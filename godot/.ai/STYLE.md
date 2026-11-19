@@ -73,3 +73,14 @@ A dark, gritty, damp Transylvanian autumn (1521). Pixel-art characters stand in 
 3. Does it read next to the neighbouring houses and sprites (not too realistic, not too flat)?
 4. Add it to this file if it creates a new rule, and note it in HANDOFF.md.
 5. Check for black or transparent faces, bad winding, floating props and doors that cannot be reached.
+
+## 13. Reference sheets (the target look, Nano Banana, 2026-11-20)
+Pictures in `.ai/reference/`. They are the look to match; build the game's assets toward them.
+- `characters.png`: vampire baron, sexton, Joimărița, Magda, Vlad Laurențiu, Radu, Meister Thomas, Old Dumitru, priests, Azorel, villagers (the Cățelul pământului and Azorel keep their current in-game designs where they already exist).
+- `creatures.png`: wolf, strigoi, moroi, balaur (three heads; animate as a 2D puppet: body + neck chains + heads), vârcolac, Solomonar, iele, spiriduși, Marțolea.
+- `buildings.png`: Saxon and big Saxon house (stone base, half-timber, dormers, steep tile roof), Romanian house with prispa (thatch), barn, cellar tower (round, conical roof) + separate cellar hatch, gate tower, guild tower, clock tower, fortified church, Orthodox church, chapel.
+- `fortified_churches.png`: Sighișoara hill church, Viscri, Biertan, Criț, Criș, Saschiz.
+- `outdoor_trees_underground.png`: cobbles, meadow, wattle fence, palisades, drystone wall, covered fort wall, trees, cellar, salt cave, crypt.
+- `autumn_land_harvest.png`: plots, dry grass, apple and pear trees, orchard and harvest props.
+- `props.png`: notice board, well, market stalls, barrels, crates, carts, haystacks, lanterns, torches, braziers, gravestones.
+Rule: these are isometric concept images. Do not paste them into the game as sprites; recreate each asset in the game's own projection (sprites at 64 px for figures, Blender models for buildings, `decor.gd` sprites for props).
