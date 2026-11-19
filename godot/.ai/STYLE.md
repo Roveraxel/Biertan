@@ -83,4 +83,14 @@ Pictures in `.ai/reference/`. They are the look to match; build the game's asset
 - `outdoor_trees_underground.png`: cobbles, meadow, wattle fence, palisades, drystone wall, covered fort wall, trees, cellar, salt cave, crypt.
 - `autumn_land_harvest.png`: plots, dry grass, apple and pear trees, orchard and harvest props.
 - `props.png`: notice board, well, market stalls, barrels, crates, carts, haystacks, lanterns, torches, braziers, gravestones.
+- `ui_design_system.png`: HUD frame with portrait and health bar, dialogue box, quest log book with wax seals and red ribbon, parchment scroll map.
+- `story_card_folk_ink.png`: the story-card look: cream paper, black ink, red poppies, folk embroidery border in an arch, the hunter in black fur hat and embroidered shirt.
 Rule: these are isometric concept images. Do not paste them into the game as sprites; recreate each asset in the game's own projection (sprites at 64 px for figures, Blender models for buildings, `decor.gd` sprites for props).
+
+## 14. The quality bar: "super well defined" (decided 2026-11-20)
+The look the owner wants is the reference sheets' look: hand-drawn pixel art, crisp and unmistakable.
+- Every object has a clear silhouette that reads at a glance, a dark 1 px outline, and 3-5 tones per material (no soft gradients, no blur).
+- Shapes are drawn, never noisy texture: stone is individual blocks, tiles are rows, timber is separate beams, thatch is layered bundles.
+- Limited, consistent palette: dark warm browns and greys, red as the single accent (embroidery, ribbon, wax, poppies), cream for paper and plaster.
+- UI is parchment, iron corners and dark wood; story cards are cream, black and red folk ink with an embroidered arch border.
+- Anything smooth, blurry, over-realistic or untextured is out of style and gets redone.
