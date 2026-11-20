@@ -565,7 +565,7 @@ static func _curtain(cw: Dictionary) -> void:
 		wall_ends.append({"end": p0, "out": (p0 - p1).normalized(), "thick": t, "h": H, "seg": seg})
 		wall_ends.append({"end": q0, "out": (q0 - q1).normalized(), "thick": t, "h": H, "seg": seg})
 	var old_town: bool = L != null and L.id == "sighisoara"
-	var wall_mat: Material = Mats.wood() if gallery else (Mats.mat("px_stone", 1.5, Color(0.58, 0.52, 0.46), 0.25) if old_town else Mats.stone())
+	var wall_mat: Material = Mats.wood() if gallery else (Mats.mat("px_stone", 1.5, Color(0.46, 0.46, 0.42), 0.25) if old_town else Mats.stone())
 	var centroid := Vector2.ZERO
 	for p in pts: centroid += p
 	centroid /= maxi(1, pts.size())
@@ -577,7 +577,7 @@ static func _curtain(cw: Dictionary) -> void:
 		var bt := Batch.new()
 		bt.mb(wall_mat).oriented_box(a, b, t, H)
 		if not gallery:
-			bt.mb(Mats.mat("px_roof", 1.5, Color(0.62, 0.5, 0.44), 0.32) if old_town else Mats.roof()).oriented_gable(a, b, t + 0.35, H, 0.45)
+			bt.mb(Mats.mat("px_roof", 1.5, Color(0.3, 0.26, 0.25), 0.32) if old_town else Mats.roof()).oriented_gable(a, b, t + 0.35, H, 0.45)
 			if cw.style == "arches" and i % 2 == 0:
 				var inward := u(centroid) - mid; inward.y = 0; inward = inward.normalized()
 				var n := Vector3.UP.cross(dir)
@@ -648,8 +648,8 @@ static func _gates() -> void:
 				if gd < 3.0 or gd > 22.0: continue
 				var tgt: Vector3 = c3 + gv.normalized() * 3.2
 				var bt := Batch.new()
-				bt.mb(Mats.mat("px_stone", 1.5, Color(0.58, 0.52, 0.46), 0.25)).oriented_box(we.end, tgt, we.thick, we.h)
-				bt.mb(Mats.mat("px_roof", 1.5, Color(0.62, 0.5, 0.44), 0.32)).oriented_gable(we.end, tgt, we.thick + 0.35, we.h, 0.45)
+				bt.mb(Mats.mat("px_stone", 1.5, Color(0.46, 0.46, 0.42), 0.25)).oriented_box(we.end, tgt, we.thick, we.h)
+				bt.mb(Mats.mat("px_roof", 1.5, Color(0.3, 0.26, 0.25), 0.32)).oriented_gable(we.end, tgt, we.thick + 0.35, we.h, 0.45)
 				_cut(bt.commit(root, "GateWall"))
 
 ## A gate tower you can walk through gets a dark vaulted passage across it and open oak doors.
