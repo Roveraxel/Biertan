@@ -637,6 +637,20 @@ static func _gates() -> void:
 		if bd2 > 15.0 * 15.0: continue
 		passaged.append(b)
 		_passage(b, dir)
+	# Old town: close the curtain wall right up to the clock tower so the gate reads as part of the wall
+	if L != null and L.id == "sighisoara":
+		for b in L.blocks:
+			if b.style != "clocktower": continue
+			var c3 := u(b.c)
+			for we in wall_ends:
+				var gv: Vector3 = we.end - c3; gv.y = 0
+				var gd := gv.length()
+				if gd < 3.0 or gd > 22.0: continue
+				var tgt: Vector3 = c3 + gv.normalized() * 3.2
+				var bt := Batch.new()
+				bt.mb(Mats.mat("px_stone", 1.5, Color(0.58, 0.52, 0.46), 0.25)).oriented_box(we.end, tgt, we.thick, we.h)
+				bt.mb(Mats.mat("px_roof", 1.5, Color(0.62, 0.5, 0.44), 0.32)).oriented_gable(we.end, tgt, we.thick + 0.35, we.h, 0.45)
+				_cut(bt.commit(root, "GateWall"))
 
 ## A gate tower you can walk through gets a dark vaulted passage across it and open oak doors.
 static func _passage(tower: Dictionary, wall_dir: Vector3) -> void:
