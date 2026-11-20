@@ -68,9 +68,6 @@ func build() -> void:
 	for t0 in m.boxes("towers"):
 		var t := _fixed(t0)
 		var gate: bool = t.name == "Turnul cu Ceas"
-		if t.name == "Turnul Măcelarilor":
-			var wp := _wall_point(t.c)
-			if t.c.distance_to(wp) < 150.0: t.c = t.c.lerp(wp, 0.65)
 		var h := 269.0 if t.style == "clocktower" else (150.0 if t.name == "Turnul Croitorilor" else 125.0)
 		add_block_rotated(t.c, t.size, t.angle, t.style, h, not gate)
 		if gate: _gate_flanks(t)
@@ -78,6 +75,7 @@ func build() -> void:
 		if b.style == "church": add_church(b, 52.0 if b.name.contains("Capela") or b.area < 250.0 else 78.0, not (b.name.contains("Capela") or b.area < 250.0))
 		else: _row(b)
 	spawn = free_spot(m.at(76, 30), 140.0)   # the open citadel square, Piața Cetății
+	_frontage()
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
@@ -91,7 +89,7 @@ func build() -> void:
 		var n := Vector2(-dir.y, dir.x)
 		add_torch(g.c + n * (maxf(g.size.x, g.size.y) * 0.6), 260.0, Color(1, 0.62, 0.3), 0.8)
 		add_torch(g.c - n * (maxf(g.size.x, g.size.y) * 0.6), 260.0, Color(1, 0.62, 0.3), 0.8)
-	add_brazier(_on_square(m.at(66, 40) + Vector2(95, 25), 40.0)).base_energy = 0.7
+	add_brazier(m.at(77, 29)).base_energy = 0.7
 	add_torch(m.at(84, -10), 220.0, Color(1, 0.55, 0.3), 0.6)      # Casa Vlad Dracul
 	add_torch(m.at(-118, -92), 220.0, Color(1, 0.5, 0.25), 0.7)    # Butchers' Tower
 	edge_walls()
@@ -188,14 +186,38 @@ func _row(b: Dictionary) -> void:
 				var r := minf(s_sz.x, s_sz.y) * 0.34
 				var d := maxf(s_sz.x, s_sz.y) * 0.28
 				return blocks_street(c, s_sz, b.angle, 0.96) or blocked(c, r) or blocked(c + axis * d, r) or blocked(c - axis * d, r)
-			while tries < 4 and hit.call(sz):
-				sz *= 0.82; tries += 1
-			if minf(sz.x, sz.y) < 110.0 or hit.call(sz) or _on_the_square(c, sz, b.angle): continue
+			while tries < 7 and hit.call(sz):
+				sz *= 0.9; tries += 1
+			if minf(sz.x, sz.y) < 90.0 or hit.call(sz) or _on_the_square(c, sz, b.angle): continue
 			add_block_rotated(c, sz, b.angle, "house", h)
+
+## Piața Cetății gets a proper frontage: an unbroken row of facades along its north side, as the real square has.
+func _frontage() -> void:
+	var sq := m.at(76, 30)
+	var n := 0
+	for i in 9:
+		var c := sq + Vector2(-9.0 * 50.0 + i * 3.6 * 50.0 + rng.f() * 20.0, -11.5 * 50.0 + rng.f() * 30.0)
+		var sz := Vector2(3.5 * 50.0, 5.5 * 50.0)
+		if blocked(c, 120.0): continue
+		add_block_rotated(c, sz, 0.0, "house", 52.0 + rng.f() * 14.0)
+		n += 1
+	# life on the square: the old chestnut, café tables under closed parasols, planters and benches at the facades
+	var Q := 50.0
+	add_decor(sq + Vector2(5.5 * Q, -2.5 * Q), "tree_chestnut", 70.0)
+	for i in 4:
+		add_decor(sq + Vector2((-6.0 + i * 3.2) * Q, -7.4 * Q), "cafe_table", 40.0, i % 2 == 1)
+	for i in 5:
+		add_decor(sq + Vector2((-7.5 + i * 3.6) * Q, -8.7 * Q), "planter", 20.0)
+	add_decor(sq + Vector2(2.0 * Q, 5.5 * Q), "street_bench", 30.0)
+	add_decor(sq + Vector2(7.5 * Q, 3.0 * Q), "street_bench", 30.0, true)
+	for i in 5:   # and down the east side
+		var c := sq + Vector2(11.5 * 50.0 + rng.f() * 30.0, -8.0 * 50.0 + i * 3.8 * 50.0 + rng.f() * 20.0)
+		if blocked(c, 120.0): continue
+		add_block_rotated(c, Vector2(5.0 * 50.0, 3.6 * 50.0), 0.0, "house", 52.0 + rng.f() * 14.0)
 
 ## Piața Cetății stays open: no house stands on the market stalls, the well or the middle of the square.
 func _on_the_square(c: Vector2, sz: Vector2, angle: float) -> bool:
-	if c.distance_to(m.at(77, 29)) < 560.0: return true
+	if c.distance_to(m.at(77, 29)) < 420.0: return true
 	var box := {"c": c, "size": sz, "angle": angle}
 	for q in [[88, 18], [62, 22], [92, 40], [66, 40], [76, 30]]:
 		if in_box(m.at(q[0], q[1]), box, 110.0): return true
@@ -242,10 +264,10 @@ func _trees() -> void:
 ## Barrels, firewood, carts and crows against the house fronts, off the cobbles; market stalls and a well on
 ## the citadel square.
 func _clutter() -> void:
-	add_decor(m.at(66, 40), "well", 45.0)
-	add_decor(m.at(88, 18), "stall", 55.0)
-	add_decor(m.at(62, 22), "stall", 55.0, true)
-	add_decor(m.at(92, 40), "stall", 55.0)
+	add_decor(m.at(66, 40), "town_well", 45.0)
+	add_decor(m.at(88, 18), "town_stall", 55.0)
+	add_decor(m.at(62, 22), "town_stall", 55.0, true)
+	add_decor(m.at(92, 40), "town_stall", 55.0)
 	var total := 0.0
 	for c in CLUTTER: total += c[2]
 	var roads := m.lines("roads")
@@ -299,7 +321,7 @@ func _facade(g: Vector2) -> Vector2:
 ## notice board of the opening job all stand in the open on the square.
 func _on_square(g: Vector2, clear: float) -> Vector2:
 	var ok := func(p: Vector2) -> bool:
-		return not blocked(p, clear) and not near_building(p, clear) and not near_wall(p, 45.0) and not near_road(p, 42.0) and line_clear(spawn, p)
+		return not blocked(p, clear) and not near_building(p, clear) and not near_wall(p, 45.0) and line_clear(spawn, p)
 	if ok.call(g): return g
 	var r := 30.0
 	while r <= 700.0:
@@ -315,9 +337,9 @@ func _tutorial() -> void:
 	# Azorel waits by the hunter on the square; the notice board; Vlad's cart for the road east
 	add_prop("npc", "azorel", "Azorel", _on_square(m.at(76, 30) + Vector2(-90, 60), 50.0), "E   Speak to Azorel", Color("d8d0c0"))
 	var nb := _on_square(m.at(76, 30) + Vector2(220, -60), 60.0)
-	add_decor(nb + Vector2(0, -16), "notice_board", 20.0)
+	add_decor(nb + Vector2(0, -16), "town_notice", 20.0)
 	add_prop("task", "notice", "Notice board", nb, "E   Read the notice board")
-	if ModelKit.exists("street_bench_wood"):
+	if false and ModelKit.exists("street_bench_wood"):   # sprite benches on the square instead (see _frontage)
 		for bo in [Vector2(-180, -40), Vector2(180, 110)]:
 			var bp := _on_square(m.at(76, 30) + bo, 30.0)
 			add_block_rotated(bp, Vector2(54.0, 20.0), 0.0, "street_bench", 14.0, true)
@@ -382,7 +404,7 @@ func butcher_to_tower() -> void:
 # ------------------------------------------------------------------ act 3: the last night and the morning after
 
 func ambient() -> Color:
-	if not finale: return super()
+	if not finale: return Color(0.94, 0.86, 0.72)   # a warm autumn afternoon in the town
 	if night: return Color(0.2, 0.22, 0.34)
 	if G.side_has("fin_dawn"): return Color(0.88, 0.68, 0.5)   # sunrise on a wedding morning
 	return Color(0.95, 0.9, 0.82).lerp(Color(0.12, 0.14, 0.3), 0.7)

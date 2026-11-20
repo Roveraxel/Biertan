@@ -7,6 +7,7 @@ extends Node3D
 const PPU := 42.0
 ## How big each prop really stands, relative to its drawing.
 const SIZES := {
+	"cafe_table": 1.2, "planter": 0.95, "iron_railing": 1.3, "tree_chestnut": 1.1, "street_bench": 1.15,
 	"pumpkins": 0.85, "cabbages": 0.85, "wheat_shock": 0.95, "tomatoes_stakes": 0.9, "garden_bed": 1.05,
 	"wattle_fence": 0.95, "beehives": 0.85, "apple_tree_autumn": 1.9, "pepper_rack": 0.9,
 	"wheelbarrow_pumpkins": 0.75, "sunflowers_dry": 0.95, "apple_basket": 0.42, "brazier_cold": 0.7, "garden_shed": 1.45,
@@ -17,7 +18,7 @@ const SIZES := {
 	"smoke_pit": 1.2, "spiridus_lantern": 0.45, "red_cap": 0.35, "ladder": 1.6, "fish_crate": 0.75,
 	"potlid": 0.5, "shelf": 1.2, "jar_shelf": 1.5, "stump_stool": 0.55, "pallet_table": 1.0, "iron_grate": 1.9, "hook_empty": 0.9,
 	"fig_mon": 0.6, "fig_tue": 0.6, "fig_wed": 0.6, "fig_thu": 0.6, "fig_fri": 0.6, "fig_sat": 0.6, "fig_sun": 0.6,
-	"notice_board": 1.4, "guild_sign": 0.9, "portrait": 0.9, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
+	"notice_board": 1.4, "town_stall": 1.5, "town_well": 1.8, "town_notice": 1.7, "guild_sign": 0.9, "portrait": 0.9, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
 	"dog_sleep": 0.75, "dog_bark": 0.8, "goose": 0.5, "goose_honk": 0.55, "scraps": 0.4, "bone": 0.35,
 	"bellrope": 0.5, "chains": 0.9, "chalk_sign": 0.7, "map_scrap": 0.4, "goose_pen": 1.1, "hay": 1.1,
 	"kennel": 0.9, "vine_row": 0.55, "snowdrops": 0.28, "earth_dog": 0.15, "joimarita": 0.96, "cellar_door": 1.1, "lantern_iron": 0.5, "barrel_rot": 0.75, "troita": 1.9,
