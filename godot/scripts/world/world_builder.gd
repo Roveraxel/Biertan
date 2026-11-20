@@ -305,6 +305,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		elif b.h >= 58.0: name = _pick(["h_barn"], h)
 		else: name = _pick(["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"], h)
 	elif style == "cellartower": name = "tower_cellar"
+	elif style == "clocktower": name = "gate_tower"
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
 	else: return false
 	if name == "": return false
@@ -313,6 +314,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var sp := Sprite3D.new()
 	sp.texture = tex
 	var width := clampf(maxf(w, d) * 0.85, 4.2, 7.0 if name != "h_big" else 6.2)
+	if style == "clocktower": width = 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	sp.pixel_size = width / tex.get_width()
 	sp.centered = false
