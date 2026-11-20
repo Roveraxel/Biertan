@@ -39,7 +39,8 @@ func build() -> void:
 	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
 	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
 
-	add_troita(Vector2(980, 610))
+	add_decor(Vector2(980, 610), "troita", 22.0)
+	add_prop("troita", "troita", "Troiță", Vector2(980, 640), "E   Pray at the troiță")
 	add_decor(Vector2(1420, 260), "campfire", 20.0)
 	add_torch(Vector2(1420, 260), 220.0, Color(1, 0.65, 0.35), 0.7)
 	add_prop("sack", "stash", "Abandoned pack", Vector2(1500, 310), "E   Search the pack")
@@ -125,7 +126,10 @@ func build() -> void:
 
 	add_prop("task", "continue", "Road to %s" % G.NAMES.get(next_dest, next_dest.capitalize()), Vector2(2360, 710), "E   Continue to %s" % G.NAMES.get(next_dest, next_dest.capitalize()))
 	add_trigger(Rect2(2460, 560, 120, 300), func(): _finish_road())
-	finish()
+	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
+	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
+	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
+	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
 
 func _subtitle_for() -> String:
 	match route_key:

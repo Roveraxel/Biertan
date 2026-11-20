@@ -165,7 +165,7 @@ func _process(dt: float) -> void:
 	if big:
 		costache.slow_k = 1.0
 		if costache.at_goal(): food -= 5.0 * dt
-	var table_prop := prop("table")
+	var table_prop: Prop = prop_by_id("table")
 	if table_prop: table_prop.sub = "Table: %d%% left" % maxi(0, ceili(food))
 	if food <= 0.0:
 		Hud.banner("THE DEAD TAKE EVERYTHING", "The table is bare. Dumitru sighs and starts again.")
