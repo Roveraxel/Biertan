@@ -33,6 +33,7 @@ Narration and story polish for the web playtest; next big item is the final figh
 Claude (Claude Code session), 2026-11-16 03:00.
 
 ## Recent Changes
+- 2026-11-20 (Claude): Sprite-world pilot on Sighișoara only. Buildings are sprites (`sprites/World/h_*.png`, `tower_cellar`, `gate_tower`) made by Meshy image-to-3D from the user's Nano Banana sheets, rendered with `tools/render_iso.py` (Blender, 52° pitch, outline + posterise). `WorldBuilder._sprite_building` places them with variant picking; Sighișoara ground is paved cobble, warm daylight ambient, `_frontage()` adds facade rows on the square. Branch `visual/meshy-environment-pack` (untextured previews) is superseded by this pipeline and not integrated. Not published yet.
 - 2026-11-20 00:45: Added the Nano Banana reference sheets in `.ai/reference/` and a section 13 in STYLE.md; ModelKit now supports `beam_*` (dark framing) and `stone_*` parts; new two-storey half-timbered house_saxon (local only so far).
 - 2026-11-20 00:30: Added `.ai/STYLE.md`, the design system (scale, characters, models, colour, light, materials, props, UI, story art, checklist), built from the values in the code; linked from ARCHITECTURE.md.
 - 2026-11-16 23:30: Re-recorded the 11 earlier Fish Audio lines via ElevenLabs (Lily `pFZP5JQG7iQjIQuC4Bku`, `eleven_multilingual_v2`) so all 29/29 narration lines in `audio/voice/` use one consistent voice (~5,593 ElevenLabs credits remaining). Re-imported in Godot 4.7.2 and rebuilt Web export.

@@ -248,6 +248,7 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 	var F := Basis.from_scale(Vector3(1, 1, -1))
 	base = Transform3D(F * base.basis * F, Vector3(base.origin.x, base.origin.y, -base.origin.z))
 	var west := base.basis.inverse() * Vector3(-1, 0, 0)   # the tower end of a Saxon church
+	if L.id == "sighisoara" and _sprite_building(b, base, w, d, p): return true
 	match style:
 		"church":
 			var m := _church_model(b)
@@ -290,6 +291,49 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 			ModelKit.place(L, base, w, d, m, Mats.roof_at(p), wm2, h + roof_h)
 			return true
 	return false
+
+
+## Pixel-art world: a building is one hand-pixelled sprite standing on its footprint, facing the camera.
+static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: float, p: Vector2) -> bool:
+	var style: String = b.style
+	var name := ""
+	var h := int(absf(p.x * 7.0 + p.y * 13.0))
+	if style == "house":
+		if b.get("timber", false): return false
+		if b.c.distance_to(village_heart) >= romanian_from: name = _pick(["h_ro"], h)
+		elif b.get("dracul", false) or w * d > 70.0: name = _pick(["h_big", "h_v5"], h)
+		elif b.h >= 58.0: name = _pick(["h_barn"], h)
+		else: name = _pick(["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"], h)
+	elif style == "cellartower": name = "tower_cellar"
+	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
+	else: return false
+	if name == "": return false
+	var tex: Texture2D = Mats.tex("res://sprites/World/%s.png" % name)
+	if tex == null: return false
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var width := clampf(maxf(w, d) * 0.85, 4.2, 7.0 if name != "h_big" else 6.2)
+	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
+	sp.pixel_size = width / tex.get_width()
+	sp.centered = false
+	sp.offset = Vector2(-tex.get_width() / 2.0, 0)
+	sp.shaded = false
+	sp.modulate = Color(1.05, 1.02, 1.0)
+	sp.flip_h = (h % 2) == 1
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
+	sp.add_to_group("ybill")
+	sp.position = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
+	root.add_child(sp)
+	return true
+
+static func _pick(list: Array, h: int) -> String:
+	for n in list:
+		if Mats.tex("res://sprites/World/%s.png" % n) != null:
+			var avail: Array = list.filter(func(x): return Mats.tex("res://sprites/World/%s.png" % x) != null)
+			return avail[h % avail.size()]
+	return ""
 
 ## A Romanian house's walls: mostly lime-washed white, some washed the old blue, a few of bare timber.
 static func _ro_wall(p: Vector2) -> Material:
@@ -751,6 +795,7 @@ static func _wilds() -> void:
 ## Grass tufts and wildflowers scattered over open ground, kept off roads, buildings and trees (a coarse grid of
 ## occupied cells is marked first, so this stays cheap).
 static func _meadow() -> void:
+	if L.id == "sighisoara": return
 	if not (Mats.is_village(L.id) or L.id in ["stana", "vineyard", "hills", "ieleridge", "biertanfort"]): return
 	var cell := 0.95
 	var map_m := L.size * S
