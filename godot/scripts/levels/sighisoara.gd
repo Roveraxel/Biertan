@@ -261,10 +261,10 @@ func _trees() -> void:
 ## Barrels, firewood, carts and crows against the house fronts, off the cobbles; market stalls and a well on
 ## the citadel square.
 func _clutter() -> void:
-	add_decor(m.at(66, 40), "well", 45.0)
-	add_decor(m.at(88, 18), "stall", 55.0)
-	add_decor(m.at(62, 22), "stall", 55.0, true)
-	add_decor(m.at(92, 40), "stall", 55.0)
+	add_decor(m.at(66, 40), "town_well", 45.0)
+	add_decor(m.at(88, 18), "town_stall", 55.0)
+	add_decor(m.at(62, 22), "town_stall", 55.0, true)
+	add_decor(m.at(92, 40), "town_stall", 55.0)
 	var total := 0.0
 	for c in CLUTTER: total += c[2]
 	var roads := m.lines("roads")
@@ -334,7 +334,7 @@ func _tutorial() -> void:
 	# Azorel waits by the hunter on the square; the notice board; Vlad's cart for the road east
 	add_prop("npc", "azorel", "Azorel", _on_square(m.at(76, 30) + Vector2(-90, 60), 50.0), "E   Speak to Azorel", Color("d8d0c0"))
 	var nb := _on_square(m.at(76, 30) + Vector2(220, -60), 60.0)
-	add_decor(nb + Vector2(0, -16), "notice_board", 20.0)
+	add_decor(nb + Vector2(0, -16), "town_notice", 20.0)
 	add_prop("task", "notice", "Notice board", nb, "E   Read the notice board")
 	add_prop("npc", "vlad", "Vlad Laurențiu · Merchant", at.call(150, -62), "E   Speak with Vlad Laurențiu", Color("4a5a6a"))
 	add_decor(at.call(160, -70), "horse_cart", 70.0)   # Vlad's căruță, horse and all

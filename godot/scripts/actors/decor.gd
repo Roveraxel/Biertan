@@ -18,7 +18,7 @@ const SIZES := {
 	"smoke_pit": 1.2, "spiridus_lantern": 0.45, "red_cap": 0.35, "ladder": 1.6, "fish_crate": 0.75,
 	"potlid": 0.5, "shelf": 1.2, "jar_shelf": 1.5, "stump_stool": 0.55, "pallet_table": 1.0, "iron_grate": 1.9, "hook_empty": 0.9,
 	"fig_mon": 0.6, "fig_tue": 0.6, "fig_wed": 0.6, "fig_thu": 0.6, "fig_fri": 0.6, "fig_sat": 0.6, "fig_sun": 0.6,
-	"notice_board": 1.4, "guild_sign": 0.9, "portrait": 0.9, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
+	"notice_board": 1.4, "town_stall": 1.5, "town_well": 1.8, "town_notice": 1.7, "guild_sign": 0.9, "portrait": 0.9, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
 	"dog_sleep": 0.75, "dog_bark": 0.8, "goose": 0.5, "goose_honk": 0.55, "scraps": 0.4, "bone": 0.35,
 	"bellrope": 0.5, "chains": 0.9, "chalk_sign": 0.7, "map_scrap": 0.4, "goose_pen": 1.1, "hay": 1.1,
 	"kennel": 0.9, "vine_row": 0.55, "snowdrops": 0.28, "earth_dog": 0.15, "joimarita": 0.96, "cellar_door": 1.1, "lantern_iron": 0.5, "barrel_rot": 0.75, "troita": 1.9,

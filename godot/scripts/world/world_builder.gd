@@ -562,7 +562,8 @@ static func _curtain(cw: Dictionary) -> void:
 		var p0 := u(pts[0]); var p1 := u(pts[1]); var q0 := u(pts[-1]); var q1 := u(pts[-2])
 		wall_ends.append({"end": p0, "out": (p0 - p1).normalized(), "thick": t, "h": H, "seg": seg})
 		wall_ends.append({"end": q0, "out": (q0 - q1).normalized(), "thick": t, "h": H, "seg": seg})
-	var wall_mat: Material = Mats.wood() if gallery else Mats.stone()
+	var old_town: bool = L != null and L.id == "sighisoara"
+	var wall_mat: Material = Mats.wood() if gallery else (Mats.mat("px_stone", 1.5, Color(0.58, 0.52, 0.46), 0.25) if old_town else Mats.stone())
 	var centroid := Vector2.ZERO
 	for p in pts: centroid += p
 	centroid /= maxi(1, pts.size())
@@ -574,7 +575,7 @@ static func _curtain(cw: Dictionary) -> void:
 		var bt := Batch.new()
 		bt.mb(wall_mat).oriented_box(a, b, t, H)
 		if not gallery:
-			bt.mb(Mats.roof()).oriented_gable(a, b, t + 0.35, H, 0.45)
+			bt.mb(Mats.mat("px_roof", 1.5, Color(0.62, 0.5, 0.44), 0.32) if old_town else Mats.roof()).oriented_gable(a, b, t + 0.35, H, 0.45)
 			if cw.style == "arches" and i % 2 == 0:
 				var inward := u(centroid) - mid; inward.y = 0; inward = inward.normalized()
 				var n := Vector3.UP.cross(dir)
