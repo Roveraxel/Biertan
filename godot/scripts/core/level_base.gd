@@ -444,17 +444,36 @@ func _process(_dt: float) -> void:
 			Fx.set_light(l, l.get_meta("base") + 0.12 * sin((t + s) * 11.0) + 0.07 * sin((t + s) * 23.0))
 	# walls and houses between the camera and the hunter turn see-through so he stays visible
 	var pp: Vector3 = G.player.global_position
+	var step := clampf(_dt * 3.5, 0.0, 1.0)
 	for c in cutaways:
 		var ctr: Vector3 = c.centre
-		var front: bool = ctr.z > pp.z + 0.2 and ctr.z - pp.z < c.half_d + 4.5 and absf(ctr.x - pp.x) < c.half_w + 0.8
-		if front != c.faded:
-			c.faded = front
-			var mi: MeshInstance3D = c.node
+		# a little more room to leave the fade than to enter it, so standing at the edge does not flicker
+		var m_x := 0.8 + (0.6 if c.faded else 0.0); var m_z := 4.5 + (0.8 if c.faded else 0.0)
+		var front: bool = ctr.z > pp.z + (0.0 if c.faded else 0.2) and ctr.z - pp.z < c.half_d + m_z and absf(ctr.x - pp.x) < c.half_w + m_x
+		var want := 0.14 if front else 1.0
+		var a: float = c.get("alpha", 1.0)
+		if front == c.faded and is_equal_approx(a, want): continue
+		c.faded = front
+		a = move_toward(a, want, step)
+		c.alpha = a
+		var mi: MeshInstance3D = c.node
+		if not c.has("fmats"):   # its own see-through copies, so each piece fades on its own
+			var fm := []
 			for i in mi.mesh.get_surface_count():
 				var base: Material = c.base[i] if c.has("base") else mi.mesh.surface_get_material(i)
-				mi.set_surface_override_material(i, Mats.see_through(base) if front else (base if c.has("base") else null))
-			if c.has("caster"): c.caster.visible = not front   # a model's shadow comes from its plain box
-			else: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if front else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				var st: Material = Mats.see_through(base)
+				fm.append(st.duplicate() if st != base else null)
+			c.fmats = fm
+		for i in mi.mesh.get_surface_count():
+			var base: Material = c.base[i] if c.has("base") else null
+			var f = c.fmats[i]
+			if a >= 0.999 or f == null: mi.set_surface_override_material(i, base)
+			else:
+				(f as StandardMaterial3D).albedo_color.a = a
+				mi.set_surface_override_material(i, f)
+		var solid := a >= 0.999
+		if c.has("caster"): c.caster.visible = solid   # a model's shadow comes from its plain box
+		else: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if solid else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# a covered way's roof lifts away while he is under it
 	var p2: Vector2 = G.player.pos
 	for cw in covered:
