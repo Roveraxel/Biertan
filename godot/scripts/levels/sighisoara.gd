@@ -104,7 +104,7 @@ func build() -> void:
 	_graves()
 	_trees()
 	_clutter()
-	_railings()
+	# _railings()   # dropped for now (Alex, 2026-11-21)
 	if finale: _finale()
 	else: _tutorial()
 	for g in gates:
