@@ -23,7 +23,9 @@ func build() -> void:
 	add_block(Rect2(1000, -200, 300, 1200), "stone", 80.0)
 	add_block(Rect2(-200, DOOR.y + 20, DOOR.x + 200 - 70, 300), "stone", 80.0)
 	add_block(Rect2(DOOR.x + 70, DOOR.y + 20, 1300 - DOOR.x - 70, 300), "stone", 80.0)
-	add_patch(Vector2(550, 470), Vector2(900, 580), "px_planks", Color(0.75, 0.6, 0.48), 1.2, -990, false)   # a plank floor
+	add_patch(Vector2(550, 470), Vector2(900, 580), "px_planks", Color(0.7, 0.48, 0.34), 0.8, -990, false)   # dark polished oak
+	add_patch(Vector2(550, 430), Vector2(440, 240), "px_plaster0", Color(0.5, 0.12, 0.12), 2.0, -989, false)   # a red carpet under the table
+	add_patch(Vector2(550, DOOR.y - 105), Vector2(110, 230), "px_plaster0", Color(0.5, 0.12, 0.12), 2.0, -989, false)   # the runner from the door
 	# a stove in the corner, the long table, the portrait over it, shelves and barrels
 	add_decor(Vector2(880, 250), "hearth", 40.0)
 	add_torch(Vector2(880, 280), 380.0, Color(1, 0.55, 0.28), 0.9)
@@ -33,8 +35,14 @@ func build() -> void:
 	add_decor(Vector2(430, 440), "chair", 18.0); add_decor(Vector2(670, 440), "chair", 18.0, true)
 	add_decor(Vector2(520, 400), "candles2"); add_decor(Vector2(600, 405), "wine_jug")
 	add_torch(Vector2(550, 420), 280.0, Color(1, 0.7, 0.4), 0.7)
-	add_decor(Vector2(200, 250), "shelf", 30.0); add_decor(Vector2(170, 560), "barrels", 40.0)
-	add_decor(Vector2(330, 220), "candelabra"); add_decor(Vector2(770, 220), "candelabra")
+	add_decor(Vector2(200, 230), "bookcase", 34.0); add_decor(Vector2(290, 230), "bookcase", 34.0, true)
+	add_decor(Vector2(170, 560), "barrels", 40.0)
+	# a lord's hall: the Dragon's banners either side of the portrait, a hunting tapestry, armour by the door
+	add_decor(Vector2(430, 214), "dragon_banner"); add_decor(Vector2(670, 214), "dragon_banner", 0.0, true)
+	add_decor(Vector2(765, 214), "tapestry")
+	add_decor(Vector2(550, 360), "lord_chair", 18.0)
+	add_decor(Vector2(DOOR.x - 120, DOOR.y - 50), "armour_stand", 18.0); add_decor(Vector2(DOOR.x + 120, DOOR.y - 50), "armour_stand", 18.0, true)
+	add_decor(Vector2(360, 230), "candelabra")
 	if G.side_has("fin_spirid") and not G.side_has("fin_lorena"):
 		add_prop("npc", "baron", "The baron of Biertan", Vector2(670, 490), "E   Speak with the baron", Color("5a2030"))
 	add_prop("task", "dracul_out", "Out to the square", DOOR, "E   Go out to the square")
