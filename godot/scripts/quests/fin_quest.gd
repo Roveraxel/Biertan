@@ -210,5 +210,6 @@ func use(p: Prop) -> void:
 			else: Loader.goto_level("draculhouse")
 		"dracul_out": G.level.leave()
 		"dh_book": G.level.read_book(p)
+		"dh_door": G.level.try_door()
 		"portrait":
 			G.start_dialogue("The house with the dragon", ["Somebody else was born in this house, they say. The baron says he never met him, and that the family lowered the tone of the whole street."])

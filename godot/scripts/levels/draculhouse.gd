@@ -5,7 +5,6 @@ extends Level
 const DOOR := Vector2(550, 740)
 const ARMOUR := [Vector2(430, 690), Vector2(670, 690)]
 var armours: Array = []
-var book_decor: Decor = null
 var night := false   # the quest asks the place it is in whether midnight has come; not in here
 
 func ambient() -> Color:
@@ -34,9 +33,6 @@ func build() -> void:
 	add_torch(Vector2(880, 280), 380.0, Color(1, 0.55, 0.28), 0.9)
 	add_decor(Vector2(550, 196), "portrait")
 	add_prop("task", "portrait", "An old portrait", Vector2(550, 250), "E   Look at the portrait")
-	add_decor(Vector2(550, 420), "table", 60.0)
-	add_decor(Vector2(430, 440), "chair", 18.0); add_decor(Vector2(670, 440), "chair", 18.0, true)
-	add_decor(Vector2(520, 400), "candles2"); add_decor(Vector2(600, 405), "wine_jug")
 	add_torch(Vector2(550, 420), 280.0, Color(1, 0.7, 0.4), 0.7)
 	add_decor(Vector2(200, 230), "bookcase", 34.0); add_decor(Vector2(290, 230), "bookcase", 34.0, true)
 	add_decor(Vector2(170, 560), "barrels", 40.0)
@@ -44,14 +40,15 @@ func build() -> void:
 	add_decor(Vector2(430, 214), "dragon_banner"); add_decor(Vector2(670, 214), "dragon_banner", 0.0, true)
 	add_decor(Vector2(765, 214), "tapestry")
 	add_decor(Vector2(550, 360), "lord_chair", 18.0)
+	# the lord's writing desk, the house chronicle open on it
+	add_decor(Vector2(550, 420), "writing_desk", 50.0)
 	if not G.side_has("dh_book"):
 		for i in 2:
 			armours.append(add_decor(ARMOUR[i], "armour_stand", 18.0, i == 1))
-		# a reading table by the bookcases, the house chronicle open on it
-		add_decor(Vector2(300, 360), "table", 40.0)
-		book_decor = add_decor(Vector2(300, 352), "book")
-		add_prop("task", "dh_book", "A heavy book", Vector2(300, 400), "E   Read the book")
-	add_decor(Vector2(360, 230), "candelabra")
+		add_prop("task", "dh_book", "A heavy book", Vector2(550, 470), "E   Read the book")
+	# a locked door in the back wall: the lord's own chamber
+	add_decor(Vector2(365, 216), "locked_door")
+	add_prop("task", "dh_door", "A locked door", Vector2(360, 245), "E   Try the door")
 	if G.side_has("fin_spirid") and not G.side_has("fin_lorena"):
 		add_prop("npc", "baron", "The baron of Biertan", Vector2(670, 490), "E   Speak with the baron", Color("5a2030"))
 	add_prop("task", "dracul_out", "Out to the square", DOOR, "E   Go out to the square")
@@ -70,6 +67,12 @@ func read_book(p: Prop) -> void:
 		"\"He keeps the oath now in his own fashion, and drinks for the war he never finished. His guard still stands at the door and waits for the word.\"",
 		"(The last line is written in a different hand, still wet:  'Whoever reads this has said the word.')",
 	], _wake_armours)
+
+func try_door() -> void:
+	G.start_dialogue("A locked door", [
+		"(Oak a hand thick, iron bands, a chain through the ring and a lock the size of a fist. Cold air comes under it.)",
+		"(Somewhere behind it, very faintly, something is scratching at wood.)",
+	])
 
 func _wake_armours() -> void:
 	G.side_add("dh_book")
