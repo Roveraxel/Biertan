@@ -355,6 +355,9 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
 	else: return false
 	if name == "": return false
+	if style == "clocktower" and ResourceLoader.exists("res://models/clock_tower_3d.glb"):
+		_clock_tower_3d(b, base)   # a real model, so it has depth from every side like the walls around it
+		return true
 	var tex: Texture2D = Mats.tex("res://sprites/World/%s.png" % name)
 	if tex == null: return false
 	# a wide block is a terrace: as many facades side by side as fit across it, each a normal house's width,
@@ -401,6 +404,8 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a tilted card's shadow is a long band that shimmers as the camera moves
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
 		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
+		# pictures in one row stand in the same plane: a tiny, unique step in depth so overlaps never flicker
+		sp.position.z += 0.004 * float(absi(int(p.x * 3.0 + p.y * 7.0)) % 37) + 0.15 * k / maxf(1.0, count)
 		LayoutEdit.place(sp, "%s_%d_%d_%d" % [style, int(p.x), int(p.y), k])   # hand-placed offset from data/layout_overrides.json, and draggable with F2
 		root.add_child(sp)
 	return true
@@ -436,6 +441,33 @@ static func _gate_out(b: Dictionary) -> Vector3:
 	return -Vector3(n.x, 0, -n.y).normalized()   # map y runs to world -z (see u()); the citadel outline runs the other way round
 
 ## A drawn street (cobbles or path, at its drawn width) runs through this ground rect (map px).
+## Sighișoara's Clock Tower as a 3D model: straightened and proportioned in tools/straighten_tower.py, decimated in
+## tools/tower_to_game.py. CLOCK_HEIGHT metres tall; it is turned square to the town wall.
+const CLOCK_HEIGHT := 13.5   # metres to the tip; the fixed camera cannot take a taller one
+static func _clock_tower_3d(b: Dictionary, base: Transform3D) -> void:
+	var holder := Node3D.new(); holder.name = "ClockTower"
+	root.add_child(holder)
+	var t: Node3D = load("res://models/clock_tower_3d.glb").instantiate()
+	holder.add_child(t)
+	var inv := holder.global_transform.affine_inverse()
+	var box := AABB(); var first := true
+	for n in t.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		var bb: AABB = (inv * m.global_transform) * m.get_aabb()
+		box = bb if first else box.merge(bb); first = false
+		var mm := StandardMaterial3D.new()   # the texture ships beside the model: an image packed inside the GLB is dropped on import
+		mm.albedo_texture = load("res://models/clock_tower_3d_albedo.png")
+		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST   # crisp texels, like the pixel art around it
+		mm.albedo_color = Color(0.52, 0.48, 0.45)   # the town's light is tuned for pre-shaded pictures: a lit model needs it toned down
+		mm.roughness = 1.0; mm.metallic_specular = 0.0
+		mm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, mm)
+	var k := CLOCK_HEIGHT / maxf(0.01, box.size.y)
+	t.scale *= k
+	t.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
+	holder.position = Vector3(base.origin.x, 0.0, base.origin.z) + _gate_out(b) * 1.0
+	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4)   # the full wall angle: a model can turn freely
+
 static func _foot_on_road(r: Rect2) -> bool:
 	for road in L.roads:
 		var half: float = float(road.width) / 2.0 * 0.85
