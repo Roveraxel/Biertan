@@ -390,6 +390,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		else:
 			sp.add_to_group("ybill")
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
+		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
 		root.add_child(sp)
 	return true
 
@@ -405,6 +406,23 @@ static func _gate_turn(b: Dictionary) -> float:
 	while a > 45.0: a -= 90.0
 	while a < -45.0: a += 90.0
 	return clampf(a * 0.4, -14.0, 14.0)   # a slight turn toward the wall: more skews the flat image
+
+## Unit vector (world, flat) from a gate tower out of the town, across the wall.
+static func _gate_out(b: Dictionary) -> Vector3:
+	var c := b.c as Vector2
+	var poly = L.get("_citadel")
+	var mid := Vector2.ZERO
+	if poly is Array and not poly.is_empty():
+		for q in poly: mid += q
+		mid /= poly.size()
+	var best := INF; var dir := Vector2.RIGHT
+	for w in (L.get("m") as MapData).lines("walls"):
+		for i in w.size() - 1:
+			var d := Geometry2D.get_closest_point_to_segment(c, w[i], w[i + 1]).distance_to(c)
+			if d < best and (w[i + 1] - w[i]).length_squared() > 1.0: best = d; dir = (w[i + 1] - w[i]).normalized()
+	var n := Vector2(-dir.y, dir.x)
+	if n.dot(c - mid) < 0.0: n = -n
+	return -Vector3(n.x, 0, -n.y).normalized()   # map y runs to world -z (see u()); the citadel outline runs the other way round
 
 static func _pick(list: Array, h: int) -> String:
 	for n in list:
