@@ -171,7 +171,7 @@ static func shutter(p: Vector2) -> Color:
 static func ground_for(id: String, level: Node) -> Material:
 	if id == "stana": return mat("grass_path_2", 4.5, Color(0.55, 0.68, 0.45))
 	if id == "road_stretch": return mat("px_meadow", 2.6, Color(0.74, 0.72, 0.62), 0.1)   # open country between villages
-	if id == "sighisoara": return mat("px_cobble", 1.7, Color(1.05, 0.95, 0.84), 0.4)   # a paved town: grass only beyond the walls
+	if id == "sighisoara": return mat("px_mud", 2.2, Color(0.62, 0.55, 0.46), 0.1)   # yards and gardens behind the houses: the streets and the square are paved
 	if is_village(id): return ground()
 	if id in ["forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hills", "vineyard", "walls", "biertanfort"]: return mat("forest_leaves_02", 3.0, Color(0.6, 0.58, 0.52))
 	if id in ["arena", "hollow"]: return mat("forest_leaves_02", 3.0, Color(0.42, 0.44, 0.38))

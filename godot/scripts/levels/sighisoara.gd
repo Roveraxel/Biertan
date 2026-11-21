@@ -73,9 +73,13 @@ func build() -> void:
 		if gate: _gate_flanks(t)
 	for b in m.boxes("houses"):
 		if b.style == "church": add_church(b, 52.0 if b.name.contains("Capela") or b.area < 250.0 else 78.0, not (b.name.contains("Capela") or b.area < 250.0))
-		else: _row(b)
+	for b in m.boxes("houses"):
+		if b.style != "church": _row(b)
+	_street_rows()   # then close the gaps the surveyed blocks leave along both sides of every street
 	spawn = free_spot(m.at(76, 30), 140.0)   # the open citadel square, Piața Cetății
 	_frontage()
+	var sqc := m.at(76, 30)
+	add_cobbles(Rect2(sqc - Vector2(560, 470), Vector2(1120, 900)))   # Piața Cetății is paved edge to edge
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
@@ -161,6 +165,35 @@ func _gate_flanks(t: Dictionary) -> void:
 	var half := maxf(20.0, (along - GAP) / 2.0)
 	for side in [-1.0, 1.0]:
 		add_block_rotated(t.c + dir * side * (GAP / 2.0 + half / 2.0), Vector2(half, across), wall_angle, "hidden", 100.0)
+
+## Houses wall to wall along both sides of each street inside the citadel, set back by half the street,
+## as the old town's rows stand: a house is skipped only where it would block a lane, the square or the wall.
+func _street_rows() -> void:
+	var roads := m.lines("roads")
+	var depth := 300.0
+	for i in roads.size():
+		var half: float = m.road_width[i] / 2.0
+		if half < road_min_half: continue
+		var r: Array = roads[i]
+		for k in r.size() - 1:
+			var a: Vector2 = r[k]; var b: Vector2 = r[k + 1]
+			var seg := a.distance_to(b)
+			if seg < 200.0: continue
+			var dir := (b - a) / seg
+			var nrm := Vector2(-dir.y, dir.x)
+			var ang := rad_to_deg(atan2(-dir.y, dir.x))
+			for side in [-1.0, 1.0]:
+				var t := 60.0
+				while t < seg - 60.0:
+					var w := 240.0 + rng.f() * 90.0
+					if t + w > seg - 40.0: break
+					var c: Vector2 = a + dir * (t + w / 2.0) + nrm * side * (half + depth / 2.0 + 12.0)
+					var sz := Vector2(w, depth)
+					var ok := inside(c, _citadel) and not near_wall(c, depth * 0.6) and not _on_the_square(c, sz, ang) \
+						and not blocks_street(c, sz, ang, 0.9) and not blocked(c, 80.0) \
+						and not blocked(c + dir * w * 0.36, 55.0) and not blocked(c - dir * w * 0.36, 55.0)
+					if ok: add_block_rotated(c, sz, ang, "house", 46.0 + rng.f() * 18.0)
+					t += w if ok else 30.0
 
 ## The survey draws a whole street row as one outline: split it into narrow houses of varied height, gable
 ## after gable, as the citadel's rows really stand.
