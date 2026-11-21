@@ -332,6 +332,8 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 
 
 ## Pixel-art world: a building is one hand-pixelled sprite standing on its footprint, facing the camera.
+const _HOUSE_POOL := ["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"]
+
 static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: float, p: Vector2) -> bool:
 	var style: String = b.style
 	var name := ""
@@ -341,7 +343,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		if b.c.distance_to(village_heart) >= romanian_from: name = _pick(["h_ro"], h)
 		elif b.get("dracul", false) or w * d > 70.0: name = _pick(["h_big", "h_v5"], h)
 		elif b.h >= 58.0: name = _pick(["h_barn"], h)
-		else: name = _pick(["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"], h)
+		else: name = _pick(_HOUSE_POOL, h)
 	elif style == "cellartower": name = "tower_cellar"
 	elif style == "clocktower": name = "gate_tower"
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
@@ -349,23 +351,36 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	if name == "": return false
 	var tex: Texture2D = Mats.tex("res://sprites/World/%s.png" % name)
 	if tex == null: return false
-	var sp := Sprite3D.new()
-	sp.texture = tex
+	# a wide block is a terrace: as many facades side by side as fit across it, each a normal house's width,
+	# so the row meets wall to wall without any one house growing huge
+	var ar := deg_to_rad(float(b.get("angle", 0.0)))
+	var across := absf(w * cos(ar)) + absf(d * sin(ar))
+	var count := 1
 	var width := clampf(maxf(w, d) * 0.85, 4.2, 7.0 if name != "h_big" else 6.2)
+	if style == "house" and name != "h_big":
+		count = maxi(1, ceili(across / 5.4))
+		width = clampf(across / count * 1.1, 4.2, 5.8)
 	if style == "clocktower": width = 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
-	sp.pixel_size = width / tex.get_width()
-	sp.centered = false
-	sp.offset = Vector2(-tex.get_width() / 2.0, 0)
-	sp.shaded = false
-	sp.modulate = Color(1.05, 1.02, 1.0)
-	sp.flip_h = (h % 2) == 1
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
-	sp.add_to_group("ybill")
-	sp.position = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
-	root.add_child(sp)
+	for k in count:
+		var sp := Sprite3D.new()
+		if k > 0:   # the next house in the terrace: another facade from the same list
+			var nm2 := name if style != "house" else _pick(_HOUSE_POOL if name in _HOUSE_POOL else [name], h + k * 3)
+			var t2: Texture2D = Mats.tex("res://sprites/World/%s.png" % nm2)
+			if t2: tex = t2
+		sp.texture = tex
+		sp.pixel_size = width / tex.get_width()
+		sp.centered = false
+		sp.offset = Vector2(-tex.get_width() / 2.0, 0)
+		sp.shaded = false
+		sp.modulate = Color(1.05, 1.02, 1.0)
+		sp.flip_h = ((h + k) % 2) == 1
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
+		sp.add_to_group("ybill")
+		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
+		root.add_child(sp)
 	return true
 
 static func _pick(list: Array, h: int) -> String:
