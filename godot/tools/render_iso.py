@@ -24,11 +24,12 @@ sc=bpy.context.scene; sc.render.film_transparent=True; sc.render.resolution_x=sc
 sc.render.engine="BLENDER_EEVEE"; sc.render.filepath="/tmp/r/raw.png"
 bpy.ops.render.render(write_still=True)
 im=Image.open("/tmp/r/raw.png").convert("RGBA"); im=im.crop(im.getbbox())
-S=int(sys.argv[-4]) if False else 150
+import os
+S=int(os.environ.get("SPRITE_W", "150"))   # sprite width in pixels; big landmarks (the Clock Tower) want more
 k=S/max(im.size); im=im.resize((max(1,int(im.width*k)),max(1,int(im.height*k))),Image.BOX)
 a=np.array(im); al=(a[...,3]>100); a[...,3]=al*255
 # posterise lightly and add a dark outline
-rgb=a[...,:3].astype(float); rgb=np.round(rgb/20)*20; a[...,:3]=np.clip(rgb,0,255).astype(np.uint8)
+rgb=a[...,:3].astype(float); q=int(os.environ.get("POSTER", "20")); rgb=np.round(rgb/q)*q; a[...,:3]=np.clip(rgb,0,255).astype(np.uint8)
 from scipy import ndimage as ndi
 edge=ndi.binary_dilation(al)&~al
 a2=np.zeros((a.shape[0]+2,a.shape[1]+2,4),np.uint8); a2[1:-1,1:-1]=a
