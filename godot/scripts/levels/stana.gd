@@ -55,7 +55,7 @@ func build() -> void:
 	_fence(true)   # the gate starts shut: the hunter opens it himself
 	add_block(Rect2(FOLD.end.x - 220.0, FOLD.position.y + 30.0, 180.0, 120.0), "house", 46.0).timber = true   # the shepherds' hut
 	add_brazier(Vector2(FOLD.end.x - 130.0, FOLD.position.y + 220.0))
-	add_prop("task", "campfire_pack", "Shepherd's fire", Vector2(FOLD.end.x - 130.0, FOLD.position.y + 255.0), "E   Pack cheese & slănină")
+	if not G.side_has("stana_fire"): add_prop("task", "campfire_pack", "Shepherd's fire", Vector2(FOLD.end.x - 130.0, FOLD.position.y + 255.0), "E   Pack cheese & slănină")
 	add_decor(FOLD.position + Vector2(120, 80), "haystack_plain", 30.0)
 	add_decor(FOLD.position + Vector2(280, 70), "livestock_trough", 20.0)
 	add_decor(FOLD.position + Vector2(190, 140), "butter_churn", 12.0)
@@ -68,7 +68,7 @@ func build() -> void:
 		cows.append(cow)
 	azorel = add_prop("npc", "azorel", "Azorel", Vector2(1350, 900), "", Color("d8d0c0"))
 	add_decor(Vector2(560, 520), "sheep_lie", 16.0)
-	add_prop("task", "lost_lamb", "Lost lamb", Vector2(560, 540), "E   Free the lamb from the brambles")
+	if not G.side_has("stana_lamb"): add_prop("task", "lost_lamb", "Lost lamb", Vector2(560, 540), "E   Free the lamb from the brambles")
 	gate = add_prop("task", "gate", "Gate", GATE + Vector2(-40, 0), "E   Open the gate")
 
 func on_enter() -> void:
@@ -272,6 +272,8 @@ func use(p: Prop) -> void:
 		if gate_open: _close_gate()
 		else: _open_gate()
 	elif p.id == "lost_lamb":
+		if G.side_has("stana_lamb"): return
+		G.side_add("stana_lamb")
 		G.player.potions += 1
 		G.player.coins += 10
 		remove_prop(p)
@@ -280,6 +282,8 @@ func use(p: Prop) -> void:
 			"(Azorel gives one approving bark. Found 10 coins and a spare tincture tucked in the shepherd's pouch nearby.)"
 		])
 	elif p.id == "campfire_pack":
+		if G.side_has("stana_fire"): return
+		G.side_add("stana_fire")
 		G.player.max_hp += 15.0
 		G.player.hp = minf(G.player.max_hp, G.player.hp + 15.0)
 		G.player.potions += 1
