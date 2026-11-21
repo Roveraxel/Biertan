@@ -419,7 +419,6 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
 		# pictures in one row stand in the same plane: a tiny, unique step in depth so overlaps never flicker
 		sp.position.z += 0.004 * float(absi(int(p.x * 3.0 + p.y * 7.0)) % 37) + 0.15 * k / maxf(1.0, count)
-		LayoutEdit.place(sp, "%s_%d_%d_%d" % [style, int(p.x), int(p.y), k])   # hand-placed offset from data/layout_overrides.json, and draggable with F2
 		root.add_child(sp)
 	return true
 
