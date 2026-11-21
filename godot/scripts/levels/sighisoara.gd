@@ -4,7 +4,8 @@
 extends Village
 
 const GAP := 110.0   # gate passage width
-const GATE_LANE_TURN := 75.0   # degrees the road out of the Clock Tower turns from straight out of the wall
+const GATE_LANE_TURN := 8.0
+const GATE_LANE_SHIFT := -65.0   # px along the wall: centres the road on the arch   # degrees the road out of the Clock Tower turns from straight out of the wall
 const CLUTTER := [["barrel", 18.0, 3.0], ["barrels", 30.0, 2.0], ["crate", 20.0, 2.0], ["sacks", 24.0, 2.0], ["firewood", 34.0, 3.0],
 	["handcart", 40.0, 1.0], ["haycart", 55.0, 0.7], ["bench", 20.0, 1.0], ["trough", 30.0, 0.8], ["cauldron", 22.0, 0.5],
 	["wheel", 0.0, 1.0], ["laundry", 0.0, 1.0], ["crow", 0.0, 1.5], ["lantern", 8.0, 1.0]]
@@ -181,9 +182,9 @@ func _gate_lane(t: Dictionary, tb: Dictionary) -> void:
 	for q in _citadel: mid += q
 	mid /= _citadel.size()
 	if n.dot(t.c - mid) < 0.0: n = -n   # n points out of the town
-	var c: Vector2 = tb.c + n * 50.0   # under the arch: WorldBuilder sets the tower 1 m out from its block
+	var c: Vector2 = tb.c + n * 50.0 + dir * GATE_LANE_SHIFT   # under the arch: WorldBuilder sets the tower 1 m out from its block
 	var out_dir := n.rotated(deg_to_rad(GATE_LANE_TURN))   # out of the arch toward the camera side, as the yard opens
-	add_path([c - n * 520.0, c, c + out_dir * 900.0], GAP + 10.0, Color.WHITE, -990, "Cobbles")
+	add_path([c - n * 520.0, c, c + out_dir * 900.0], GAP + 50.0, Color.WHITE, -990, "Cobbles")
 
 ## Solid shoulders either side of a gate passage, so the tower can be walked through.
 func _gate_flanks(t: Dictionary) -> void:
