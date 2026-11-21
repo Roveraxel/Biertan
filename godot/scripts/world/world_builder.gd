@@ -34,7 +34,11 @@ static func build(level: Level) -> void:
 	_decals()
 	_prep_houses()
 	_static.clear()
-	for b in L.blocks: _block(b)
+	for i in L.blocks.size():   # each block's own nodes are tagged, for LayoutScene.bake
+		var n0 := root.get_child_count(); var l0 := L.get_child_count()
+		_block(L.blocks[i])
+		for k in range(n0, root.get_child_count()): root.get_child(k).set_meta("lk_block", i)
+		for k in range(l0, L.get_child_count()): L.get_child(k).set_meta("lk_block", i)
 	for k in _static: _static[k].commit(root, "Stones")
 	for c in L.curtains: _curtain(c)
 	_gates()
@@ -473,7 +477,7 @@ static func _clock_tower_3d(b: Dictionary, base: Transform3D) -> void:
 	t.scale *= k
 	t.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
 	holder.position = Vector3(base.origin.x, 0.0, base.origin.z) + _gate_out(b) * 1.0
-	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4)   # the full wall angle: a model can turn freely
+	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4) + float(b.get("layout_yaw", 0.0))   # the full wall angle, plus any hand turn
 
 const FOOT_BACK := 1.0
 static func _foot_on_road(r: Rect2) -> bool:

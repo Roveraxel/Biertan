@@ -122,7 +122,10 @@ func _ready() -> void:
 	Audio.set_music("music_hub", -9.0)
 	# ?level=<id> (web) or --level=<id> drops straight into a level, for testing
 	var start := ""
-	for a in OS.get_cmdline_user_args(): if a.begins_with("--level="): start = a.substr(8)
+	var bake := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--level="): start = a.substr(8)
+		if a.begins_with("--bake-layout="): bake = a.substr(14); start = bake   # write levels/layout/<id>.scn and quit
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('level') || ''")
 		if q is String and q != "": start = q
@@ -142,6 +145,11 @@ func _ready() -> void:
 		Loader.direct_start = true
 		Loader.enter(start, at)
 		Loader.direct_start = false
+		if bake != "":
+			await get_tree().process_frame
+			LayoutScene.bake(G.level)
+			get_tree().quit()
+			return
 		if at != null: _hold_at(at)
 		if OS.has_feature("web"):   # ?near=<prop id> drops the hunter in front of that prop (test shots)
 			var nr = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('near') || ''")
