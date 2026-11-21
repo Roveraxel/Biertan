@@ -125,7 +125,7 @@ func _start_wave(w: int) -> void:
 	var n: int = [6, 8, 5][w - 1]
 	for i in n:
 		var g: Vector2 = grave_at[i % 3] if not grave_at.is_empty() else table_at + Vector2(800, -400)
-		var e := spawn_enemy("dead_big" if w == 3 else "dead", free_spot(g + Vector2(rng.f_range(-180.0, 180.0), rng.f_range(-180.0, 180.0)), 30.0))
+		var e := spawn_enemy("dead_big" if w == 3 else "dead", free_spot(g + Vector2(rng.range_f(-180.0, 180.0), rng.range_f(-180.0, 180.0)), 30.0))
 		e.goal = table_at
 		if w == 1: e.speed = 165.0
 		dead.append(e)
