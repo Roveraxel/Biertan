@@ -375,8 +375,15 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var front: Vector3 = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
 	if style == "clocktower": front += _gate_out(b) * 1.0
 	var span := across * 1.05 if count > 1 else width
-	var deep := minf(span, 6.5) * 0.7
-	var foot := Rect2(front.x / S - span / S / 2.0, -front.z / S, span / S, deep / S)   # map px
+	var deep := minf(span, 6.5) * 1.15   # a picture covers about its own height of ground behind it at this camera
+	var rr := deg_to_rad(float(b.get("angle", 0.0)))
+	var bc: Vector2 = b.c   # where the picture is drawn
+	# the ground the picture covers: its width, and its depth back from where it stands (up the screen)
+	var foot := Rect2(bc.x - span / S / 2.0, bc.y - deep / S * FOOT_BACK, span / S, deep / S)
+	if style == "house" and L.has_method("near_wall") and (L.near_wall(foot.get_center(), maxf(foot.size.x, foot.size.y) * 0.5 + 60.0)):
+		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
+		b.solid = false
+		return true   # a house this close to the town wall leans its picture through it
 	if style == "house" and _foot_on_road(foot):
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
@@ -468,10 +475,12 @@ static func _clock_tower_3d(b: Dictionary, base: Transform3D) -> void:
 	holder.position = Vector3(base.origin.x, 0.0, base.origin.z) + _gate_out(b) * 1.0
 	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4)   # the full wall angle: a model can turn freely
 
+const FOOT_BACK := 1.0
 static func _foot_on_road(r: Rect2) -> bool:
 	for road in L.roads:
-		var half: float = float(road.width) / 2.0 * 0.85
-		var g := r.grow(half)
+		var half: float = float(road.width) / 2.0 * 0.6   # the cobbles' middle, not their ragged edge
+		var core := r.grow_individual(-r.size.x * 0.15, -r.size.y * 0.15, -r.size.x * 0.15, -r.size.y * 0.15)
+		var g := core.grow(half)
 		var pts: Array = road.pts
 		for i in pts.size() - 1:
 			var a: Vector2 = pts[i]; var bb: Vector2 = pts[i + 1]
