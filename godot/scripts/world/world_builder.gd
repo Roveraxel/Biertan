@@ -391,6 +391,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 			sp.add_to_group("ybill")
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
 		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
+		LayoutEdit.place(sp, "%s_%d_%d_%d" % [style, int(p.x), int(p.y), k])   # hand-placed offset from data/layout_overrides.json, and draggable with F2
 		root.add_child(sp)
 	return true
 
