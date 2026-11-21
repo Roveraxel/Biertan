@@ -104,6 +104,7 @@ func build() -> void:
 	_graves()
 	_trees()
 	_clutter()
+	_railings()
 	if finale: _finale()
 	else: _tutorial()
 	for g in gates:
@@ -324,6 +325,32 @@ func _trees() -> void:
 			add_tree(p, rng.f() < 0.2)
 			n += 1
 		x += 340.0
+
+## Strada Zidul Cetății: the lane under the citadel wall has an iron railing on its open side, where the ground drops.
+## Every drawn street running along the town wall gets railing pieces down its edge on the wall side.
+func _railings() -> void:
+	var placed := 0
+	for road in roads:   # only roads that are actually drawn
+		var half: float = float(road.width) / 2.0
+		var r: Array = road.pts
+		for k in r.size() - 1:
+			var a: Vector2 = r[k]; var b: Vector2 = r[k + 1]
+			var seg := a.distance_to(b)
+			if seg < 120.0: continue
+			var dir := (b - a) / seg
+			if absf(dir.x) < 0.94: continue   # pieces face the camera: a slanted run would step like stairs
+			var t := 40.0
+			while t < seg - 40.0:
+				var p := a + dir * t
+				t += 95.0
+				if not near_wall(p, 300.0) or near_wall(p, half + 40.0): continue
+				var w := _wall_point(p)
+				var side := Vector2(-dir.y, dir.x)
+				if side.dot(w - p) < 0.0: side = -side   # on the edge toward the wall, where the ground falls away
+				var q := p + side * (half + 14.0)
+				if blocked(q, 30.0): continue
+				add_decor(q, "iron_railing", 0.0)
+				placed += 1
 
 ## Barrels, firewood, carts and crows against the house fronts, off the cobbles; market stalls and a well on
 ## the citadel square.
