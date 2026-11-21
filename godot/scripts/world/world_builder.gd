@@ -368,6 +368,19 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		width = clampf(across / count * 1.1, 4.2, 5.8)
 	if style == "clocktower": width = 6.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
+	# where the picture stands on the ground: square to the camera, front edge at the sprite's base
+	var front: Vector3 = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
+	if style == "clocktower": front += _gate_out(b) * 1.0
+	var span := across * 1.05 if count > 1 else width
+	var deep := minf(span, 6.5) * 0.7
+	var foot := Rect2(front.x / S - span / S / 2.0, -front.z / S, span / S, deep / S)   # map px
+	if style == "house" and _foot_on_road(foot):
+		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
+		b.solid = false
+		return true   # this plot would put a house on a street: leave it empty
+	if style == "house" and b.has("shape") and is_instance_valid(b.shape):
+		b.shape.queue_free()   # the surveyed plot's box, turned with the street: swap it for the picture's own footprint
+		b.shape = L.solid_box(foot.get_center(), foot.size * Vector2(0.94, 0.8), 0.0)
 	for k in count:
 		var sp := Sprite3D.new()
 		if k > 0:   # the next house in the terrace: another facade from the same list
@@ -384,11 +397,8 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
-		if style == "clocktower":
-			# turned about the vertical to meet the wall, then tipped back to the camera like every sprite: stays upright
-			sp.basis = Basis(Vector3.UP, deg_to_rad(_gate_turn(b))) * Basis(Vector3.RIGHT, -deg_to_rad(Fx.PITCH * 0.55))
-		else:
-			sp.add_to_group("ybill")
+		sp.add_to_group("ybill")   # the Clock Tower's turn to meet the wall is in its picture (rendered turned in Blender)
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a tilted card's shadow is a long band that shimmers as the camera moves
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
 		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
 		LayoutEdit.place(sp, "%s_%d_%d_%d" % [style, int(p.x), int(p.y), k])   # hand-placed offset from data/layout_overrides.json, and draggable with F2
@@ -424,6 +434,19 @@ static func _gate_out(b: Dictionary) -> Vector3:
 	var n := Vector2(-dir.y, dir.x)
 	if n.dot(c - mid) < 0.0: n = -n
 	return -Vector3(n.x, 0, -n.y).normalized()   # map y runs to world -z (see u()); the citadel outline runs the other way round
+
+## A drawn street (cobbles or path, at its drawn width) runs through this ground rect (map px).
+static func _foot_on_road(r: Rect2) -> bool:
+	for road in L.roads:
+		var half: float = float(road.width) / 2.0 * 0.85
+		var g := r.grow(half)
+		var pts: Array = road.pts
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]; var bb: Vector2 = pts[i + 1]
+			var n := maxi(1, ceili(a.distance_to(bb) / 20.0))
+			for j in n + 1:
+				if g.has_point(a.lerp(bb, j / float(n))): return true
+	return false
 
 static func _pick(list: Array, h: int) -> String:
 	for n in list:
@@ -852,6 +875,7 @@ static func _tree_sprite(at: Vector3, sc: float, pine: bool, seed_v: int) -> voi
 	sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
 	sp.add_to_group("ybill")
 	sp.position = at
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sp)
 
 static func _trees() -> void:
