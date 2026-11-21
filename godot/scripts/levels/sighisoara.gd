@@ -13,6 +13,7 @@ static var cellar_door := Vector2.ZERO   # the hunter climbs back out here
 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
+var yards: Array = []   # earth yard cells inside the walls, drawn as one ground layer
 var _citadel: Array
 var _spawn_ref := Vector2.ZERO
 
@@ -78,8 +79,17 @@ func build() -> void:
 	_street_rows()   # then close the gaps the surveyed blocks leave along both sides of every street
 	spawn = free_spot(m.at(76, 30), 140.0)   # the open citadel square, Piața Cetății
 	_frontage()
-	var sqc := m.at(76, 30)
-	add_cobbles(Rect2(sqc - Vector2(560, 470), Vector2(1120, 900)))   # Piața Cetății is paved edge to edge
+	# inside the walls the ground between the streets is earth yards; grass only beyond the walls
+	var cell := 160.0
+	var bb := Rect2(_citadel[0], Vector2.ZERO)
+	for q in _citadel: bb = bb.expand(q)
+	var cy := bb.position.y
+	while cy < bb.end.y:
+		var cx := bb.position.x
+		while cx < bb.end.x:
+			if inside(Vector2(cx + cell / 2.0, cy + cell / 2.0), _citadel): yards.append(Rect2(cx - 2.0, cy - 2.0, cell + 4.0, cell + 4.0))
+			cx += cell
+		cy += cell
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)

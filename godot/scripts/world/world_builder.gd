@@ -158,6 +158,12 @@ static func _macro_veil(sz: Vector2, centre: Vector3) -> void:
 	mi.position = Vector3(centre.x, centre.y, -centre.z)
 
 static func _roads() -> void:
+	var yards = L.get("yards")
+	if yards is Array and not yards.is_empty():   # earth yards between the streets, under the cobbled lanes
+		var yb := Batch.new()
+		var ym: MeshBuilder = yb.mb(Mats.mat("px_mud", 2.2, Color(0.62, 0.55, 0.46), 0.1))
+		for r in yards: ym.flat_rect(u(r.get_center(), 0.02), r.size.x * S, r.size.y * S)
+		yb.commit(root, "Yards", false)
 	for r in L.cobbles:
 		var b := Batch.new()
 		b.mb(Mats.cobble()).flat_rect(u(r.get_center(), 0.045), r.size.x * S, r.size.y * S)
@@ -378,10 +384,27 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
-		sp.add_to_group("ybill")
+		if style == "clocktower":
+			# turned about the vertical to meet the wall, then tipped back to the camera like every sprite: stays upright
+			sp.basis = Basis(Vector3.UP, deg_to_rad(_gate_turn(b))) * Basis(Vector3.RIGHT, -deg_to_rad(Fx.PITCH * 0.55))
+		else:
+			sp.add_to_group("ybill")
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
 		root.add_child(sp)
 	return true
+
+## The angle of the wall running through a gate tower, folded to within 45 degrees of facing the camera.
+static func _gate_turn(b: Dictionary) -> float:
+	var c := b.c as Vector2
+	var best := INF; var dir := Vector2.RIGHT
+	for w in (L.get("m") as MapData).lines("walls"):
+		for i in w.size() - 1:
+			var d := Geometry2D.get_closest_point_to_segment(c, w[i], w[i + 1]).distance_to(c)
+			if d < best and (w[i + 1] - w[i]).length_squared() > 1.0: best = d; dir = (w[i + 1] - w[i]).normalized()
+	var a := rad_to_deg(atan2(-dir.y, dir.x))
+	while a > 45.0: a -= 90.0
+	while a < -45.0: a += 90.0
+	return clampf(a * 0.4, -14.0, 14.0)   # a slight turn toward the wall: more skews the flat image
 
 static func _pick(list: Array, h: int) -> String:
 	for n in list:
