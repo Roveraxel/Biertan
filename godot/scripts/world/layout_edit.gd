@@ -1,5 +1,6 @@
-## Hand placement on top of the generated towns. Run the game from the Godot editor, press F2 and drag a
-## building with the mouse; Q / E turn the one you last touched, R puts it back where the generator had it.
+## Hand placement on top of the generated towns. Run the game from the Godot editor, press P and drag a
+## building with the mouse; J / K turn the one you last touched, H puts it back where the generator had it.
+## (F2 also toggles; P is easier on a Mac keyboard.)
 ## Every change is saved at once to data/layout_overrides.json (commit that file to keep it).
 ## Only in debug runs: the published web build just reads the file.
 class_name LayoutEdit
@@ -27,6 +28,7 @@ static func place(sp: Sprite3D, key: String) -> void:
 	if OS.is_debug_build() and _inst == null and Engine.get_main_loop() is SceneTree:
 		_inst = LayoutEdit.new()
 		_inst.name = "LayoutEdit"
+		print("LayoutEdit ready: press P in the game to drag buildings")
 		(Engine.get_main_loop() as SceneTree).root.call_deferred("add_child", _inst)
 
 static func _apply(sp: Sprite3D, ov: Array) -> void:
@@ -57,11 +59,12 @@ func _save(sp: Sprite3D) -> void:
 	if f: f.store_string(JSON.stringify(d, "\t", true)); f.close()
 	else: Hud.toast("Could not write %s" % PATH)
 
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F2:
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_P or e.keycode == KEY_F2):
 		active = not active
 		if is_instance_valid(G.player): G.player.frozen = active
-		Hud.toast("Layout edit ON: drag buildings, Q/E turn, R reset, F2 to finish" if active else "Layout edit OFF (saved to data/layout_overrides.json)")
+		Hud.toast("Layout edit ON: drag buildings, J/K turn, H reset, P to finish" if active else "Layout edit OFF (saved to data/layout_overrides.json)")
+		print("LayoutEdit ", "on" if active else "off")
 		get_viewport().set_input_as_handled()
 		return
 	if not active: return
@@ -80,9 +83,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and is_instance_valid(last):
 		var yaw: float = float(last.get_meta("drag_yaw", 0.0))
-		if e.keycode == KEY_Q: yaw -= 2.0
-		elif e.keycode == KEY_E: yaw += 2.0
-		elif e.keycode == KEY_R:
+		if e.keycode == KEY_J: yaw -= 2.0
+		elif e.keycode == KEY_K: yaw += 2.0
+		elif e.keycode == KEY_H:
 			yaw = 0.0
 			last.position = last.get_meta("drag_home")
 		else: return
