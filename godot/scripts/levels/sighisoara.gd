@@ -71,7 +71,9 @@ func build() -> void:
 		var gate: bool = t.name == "Turnul cu Ceas"
 		var h := 269.0 if t.style == "clocktower" else (150.0 if t.name == "Turnul Croitorilor" else 125.0)
 		add_block_rotated(t.c, t.size, t.angle, t.style, h, not gate)
-		if gate: _gate_flanks(t)
+		if gate:
+			_gate_flanks(t)
+			_gate_lane(t)
 	for b in m.boxes("houses"):
 		if b.style == "church": add_church(b, 52.0 if b.name.contains("Capela") or b.area < 250.0 else 78.0, not (b.name.contains("Capela") or b.area < 250.0))
 	for b in m.boxes("houses"):
@@ -164,6 +166,18 @@ func _cut_at_gates(w: Array, gates: Array) -> Array:
 			if run.is_empty() or k == steps or run[-1].distance_to(p) >= 150.0: run.append(p)
 	if run.size() > 1: runs.append(run)
 	return runs
+
+## A cobbled lane straight through the Clock Tower's arch, across the wall, out to the yard and in to the town.
+## The tower is drawn about a metre out past the wall line (WorldBuilder), so the lane is centred there too.
+func _gate_lane(t: Dictionary) -> void:
+	var dir := _wall_dir(t.c)
+	var n := Vector2(-dir.y, dir.x)
+	var mid := Vector2.ZERO
+	for q in _citadel: mid += q
+	mid /= _citadel.size()
+	if n.dot(t.c - mid) < 0.0: n = -n   # n points out of the town
+	var c: Vector2 = t.c + n * 60.0
+	add_path([c - n * 520.0, c, c + n * 850.0], GAP + 10.0, Color.WHITE, -990, "Cobbles")
 
 ## Solid shoulders either side of a gate passage, so the tower can be walked through.
 func _gate_flanks(t: Dictionary) -> void:
