@@ -20,7 +20,7 @@ sun=bpy.data.lights.new("s","SUN"); sun.energy=3.0
 so=bpy.data.objects.new("s",sun); so.rotation_euler=(math.radians(50),0,math.radians(yaw-40)); bpy.context.scene.collection.objects.link(so)
 bpy.context.scene.world=bpy.data.worlds.new("w"); bpy.context.scene.world.use_nodes=True
 bpy.context.scene.world.node_tree.nodes["Background"].inputs[1].default_value=0.9
-sc=bpy.context.scene; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=768
+sc=bpy.context.scene; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=int(__import__("os").environ.get("RENDER_RES", "768"))
 sc.render.engine="BLENDER_EEVEE"; sc.render.filepath="/tmp/r/raw.png"
 bpy.ops.render.render(write_still=True)
 im=Image.open("/tmp/r/raw.png").convert("RGBA"); im=im.crop(im.getbbox())

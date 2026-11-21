@@ -345,7 +345,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		elif b.h >= 58.0: name = _pick(["h_barn"], h)
 		else: name = _pick(_HOUSE_POOL, h)
 	elif style == "cellartower": name = "tower_cellar"
-	elif style == "clocktower": name = "gate_tower"
+	elif style == "clocktower": name = "clock_tower" if Mats.tex("res://sprites/World/clock_tower.png") else "gate_tower"
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
 	else: return false
 	if name == "": return false
@@ -360,7 +360,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	if style == "house" and name != "h_big":
 		count = maxi(1, ceili(across / 5.4))
 		width = clampf(across / count * 1.1, 4.2, 5.8)
-	if style == "clocktower": width = 9.0
+	if style == "clocktower": width = 6.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	for k in count:
 		var sp := Sprite3D.new()
