@@ -595,7 +595,9 @@ static func _block(b: Dictionary) -> void:
 		_:   # stone, rock
 			if style == "rock": wall_mat = Mats.mat("castle_wall_slates", 2.4, Color(0.42, 0.4, 0.38))
 			var uw := Mats.under_wall(L.id)
-			if uw != null:
+			if uw != null and maxf(b.size.x, b.size.y) < 200.0:   # a free-standing pillar: dressed all round
+				bt.mb(uw).box(mn, mx, true)
+			elif uw != null:
 				# underground: only the face toward the room is seen, the rock's top is black (the mass of the wall is unseen)
 				bt.mb(uw).box(mn, mx, false)
 				var dark := bt.mb(Mats.plain(Color(0.008, 0.007, 0.006), 0.0))

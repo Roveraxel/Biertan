@@ -40,7 +40,7 @@ func build() -> void:
 	rng = NetRandom.new(1345)
 	add_patch(Vector2(1200, 900), Vector2(2000, 1500), "px_stone", Color(0.62, 0.6, 0.62), 1.4, -990, false)   # the flagstone floor
 	add_block(Rect2(-200, -200, 2800, 400), "stone", 90.0)
-	add_block(Rect2(-200, 1700, 2800, 300), "stone", 90.0)
+	add_block(Rect2(-200, 1700, 2800, 300), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen
 	add_block(Rect2(-200, -200, 300, 2200), "stone", 90.0)
 	add_block(Rect2(2300, -200, 300, 2200), "stone", 90.0)
 	for i in 4:   # two rows of pillars down the nave
@@ -51,6 +51,9 @@ func build() -> void:
 		for y: float in [920.0, 1020.0, 1400.0, 1500.0]:
 			add_block(Rect2(1200.0 + side * 520.0 - 130.0, y, 260, 30), "pew", 26.0)
 	add_decor(Vector2(1200, 300), "altar")
+	# Anatolian carpets hung on the north wall, as in the Saxon churches, and a red runner up the aisle
+	for tx in [420.0, 760.0, 1640.0, 1980.0]: add_decor(Vector2(tx, 202), "tapestry")
+	add_patch(Vector2(1200, 900), Vector2(150, 1100), "px_plaster0", Color(0.46, 0.12, 0.11), 2.0, -989, false)
 	add_decor(Vector2(980, 330), "iron_candelabrum"); add_decor(Vector2(1420, 330), "iron_candelabrum")
 	add_decor(Vector2(1110, 340), "votive_candles"); add_decor(Vector2(1290, 340), "votive_candles")
 	add_torch(Vector2(1200, 420), 420.0, Color(1, 0.65, 0.35), 0.8)
