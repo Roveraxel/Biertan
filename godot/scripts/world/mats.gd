@@ -147,7 +147,7 @@ static func see_through(src: Material) -> Material:
 # ---- the named surfaces of the Unity build ----
 static func ground() -> Material: return mat("px_meadow", 2.6, Color(0.74, 0.72, 0.62), 0.1) if px() else mat("grass_path_2", 5.0, Color(0.62, 0.66, 0.55))
 static func cobble() -> Material: return mat("px_cobble", 2.2, Color(1.08, 1.03, 0.96), 0.25) if px() else mat("cobblestone_floor_08", 2.4, Color(0.78, 0.76, 0.72), 0.2)
-static func road() -> Material: return mat("forest_leaves_02", 3.0, Color(0.7, 0.62, 0.52))
+static func road() -> Material: return mat("px_mud", 2.2, Color(0.66, 0.56, 0.44), 0.1) if G.current == "sighisoara" else mat("forest_leaves_02", 3.0, Color(0.7, 0.62, 0.52))
 static func roof() -> Material: return mat("px_roof", 1.5, Color(1, 0.96, 0.94), 0.32) if px() else mat("clay_roof_tiles_02", 1.6, Color(0.85, 0.8, 0.78), 0.18)
 static func plaster() -> Material: return mat("px_plaster0", 1.8, Color.WHITE) if px() else mat("clay_plaster", 2.5, Color(0.92, 0.88, 0.8))
 static func stone() -> Material: return mat("px_stone", 1.5, Color(0.85, 0.85, 0.85), 0.25) if px() else mat("castle_wall_slates", 2.4, Color(0.8, 0.78, 0.74))
@@ -171,7 +171,7 @@ static func shutter(p: Vector2) -> Color:
 static func ground_for(id: String, level: Node) -> Material:
 	if id == "stana": return mat("grass_path_2", 4.5, Color(0.55, 0.68, 0.45))
 	if id == "road_stretch": return mat("px_meadow", 2.6, Color(0.74, 0.72, 0.62), 0.1)   # open country between villages
-	if id == "sighisoara": return mat("px_mud", 2.2, Color(0.62, 0.55, 0.46), 0.1)   # yards and gardens behind the houses: the streets and the square are paved
+	if id == "sighisoara": return mat("px_meadow", 2.6, Color(0.46, 0.44, 0.32), 0.1)   # late-October grass: gardens behind the houses and the slopes outside the walls; streets and square are paved
 	if is_village(id): return ground()
 	if id in ["forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hills", "vineyard", "walls", "biertanfort"]: return mat("forest_leaves_02", 3.0, Color(0.6, 0.58, 0.52))
 	if id in ["arena", "hollow"]: return mat("forest_leaves_02", 3.0, Color(0.42, 0.44, 0.38))

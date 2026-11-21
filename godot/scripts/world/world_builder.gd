@@ -788,6 +788,30 @@ static func _chunk(chunks: Dictionary, at: Vector3) -> Batch:
 	if not chunks.has(key): chunks[key] = Batch.new()
 	return chunks[key]
 
+## The sprite-world town: trees as pixel-art sprites like the houses, not modelled ones.
+static func _sprite_trees() -> bool:
+	return L.id == "sighisoara"
+
+const _TREE_SPRITES := ["tree_oak_autumn", "tree_beech_autumn", "tree_birch_autumn", "tree_chestnut"]
+static func _tree_sprite(at: Vector3, sc: float, pine: bool, seed_v: int) -> void:
+	var nm: String = "tree_fir" if pine else _TREE_SPRITES[seed_v % _TREE_SPRITES.size()]
+	var tex: Texture2D = Mats.tex("res://sprites/Props/%s.png" % nm)
+	if tex == null: return
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var h := (5.2 if nm != "tree_birch_autumn" else 5.6) * sc
+	sp.pixel_size = h / tex.get_height()
+	sp.centered = false
+	sp.offset = Vector2(-tex.get_width() / 2.0, 0)
+	sp.shaded = false
+	sp.flip_h = (seed_v / 7) % 2 == 1
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
+	sp.add_to_group("ybill")
+	sp.position = at
+	root.add_child(sp)
+
 static func _trees() -> void:
 	var deep := L.id in Mats.WOODS
 	var village := Mats.is_village(L.id)
@@ -796,6 +820,9 @@ static func _trees() -> void:
 		var at := u(t.p)
 		var seed_v := absi(int(t.p.x * 13 - t.p.y * 7))
 		var rnd := NetRandom.new(seed_v)
+		if _sprite_trees():
+			_tree_sprite(at, t.sc, t.pine, seed_v)
+			continue
 		var bt := _chunk(chunks, at)
 		bt.xf = Transform3D(Basis(), at)
 		var dead: bool = not t.pine and deep and rnd.f() < 0.14
@@ -849,6 +876,9 @@ static func _wilds() -> void:
 			var at := Vector3(px, 0, -pz)
 			var bt := _chunk(chunks, at)
 			var sc := 0.85 + rnd.f() * 0.5
+			if _sprite_trees():
+				_tree_sprite(at, sc, rnd.f() < 0.3, int(absf(px) * 97.0 + absf(pz) * 31.0))
+				continue
 			if rnd.f() < (0.5 if deep else 0.3):
 				Trees.spruce(_tree_parts(bt, bark, Trees.SPRUCE_A, Trees.SPRUCE_B), at, sc, rnd, true)
 			else:
