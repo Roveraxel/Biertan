@@ -24,7 +24,7 @@ const STATS := {
 	"costache": [45, 72, 3, 24, 5, 0], "vantoasa": [30, 150, 6, 13, 2, 9999, "chase"],
 	"maiastra": [18, 260, 6, 10, 2, 9999, "chase"], "snarebear": [150, 128, 11, 30, 0, 0],
 	"cow": [40, 45, 0, 18, 0, 0], "brawler": [14, 130, 3, 13, 0, 9999, "chase"],
-	"sexton": [150, 88, 15, 16, 20, 420], "bat": [6, 235, 4, 8, 1, 380],
+	"sexton": [150, 88, 15, 16, 20, 420], "knight": [70, 82, 10, 16, 10, 700], "bat": [6, 235, 4, 8, 1, 380],
 }
 ## kind: [figure (or fallbacks), height in metres]
 const FIGURES := {
@@ -35,7 +35,7 @@ const FIGURES := {
 	"bull": ["limousin_bull", 2.7], "snarebear": ["snare_bear", 2.1], "vantoasa": [["vantoasa", "shade"], 1.25],
 	"maiastra": [["maiastra", "spiridus"], 0.9], "iele_s": ["iele", 1.18], "vampire": [["vampire", "strigoi"], 1.55],
 	"strigoi_mort": [["strigoi_mort", "strigoi"], 2.3], "warden": [["crypt_warden", "strigoi"], 1.9],
-	"rat": ["rat", 0.55], "sexton": [["sexton", "npc_sexton"], 1.35],
+	"rat": ["rat", 0.55], "knight": [["armour_knight", "thrall"], 1.5], "sexton": [["sexton", "npc_sexton"], 1.35],
 }
 const BRAWLERS := ["npc_konrad", "npc_vasile", "npc_hans", "npc_andreas"]
 const FAINTS := ["thrall", "sexton", "brawler", "cow", "bull", "costache", "snarebear"]

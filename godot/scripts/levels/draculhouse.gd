@@ -3,6 +3,9 @@
 extends Level
 
 const DOOR := Vector2(550, 740)
+const ARMOUR := [Vector2(430, 690), Vector2(670, 690)]
+var armours: Array = []
+var book_decor: Decor = null
 var night := false   # the quest asks the place it is in whether midnight has come; not in here
 
 func ambient() -> Color:
@@ -41,12 +44,43 @@ func build() -> void:
 	add_decor(Vector2(430, 214), "dragon_banner"); add_decor(Vector2(670, 214), "dragon_banner", 0.0, true)
 	add_decor(Vector2(765, 214), "tapestry")
 	add_decor(Vector2(550, 360), "lord_chair", 18.0)
-	add_decor(Vector2(DOOR.x - 120, DOOR.y - 50), "armour_stand", 18.0); add_decor(Vector2(DOOR.x + 120, DOOR.y - 50), "armour_stand", 18.0, true)
+	if not G.side_has("dh_book"):
+		for i in 2:
+			armours.append(add_decor(ARMOUR[i], "armour_stand", 18.0, i == 1))
+		# a reading table by the bookcases, the house chronicle open on it
+		add_decor(Vector2(300, 360), "table", 40.0)
+		book_decor = add_decor(Vector2(300, 352), "book")
+		add_prop("task", "dh_book", "A heavy book", Vector2(300, 400), "E   Read the book")
 	add_decor(Vector2(360, 230), "candelabra")
 	if G.side_has("fin_spirid") and not G.side_has("fin_lorena"):
 		add_prop("npc", "baron", "The baron of Biertan", Vector2(670, 490), "E   Speak with the baron", Color("5a2030"))
 	add_prop("task", "dracul_out", "Out to the square", DOOR, "E   Go out to the square")
 	add_trigger(Rect2(DOOR.x - 70, DOOR.y + 30, 140, 40), leave)
+
+## The house chronicle: reading it to the end wakes the two suits of armour by the door.
+func read_book(p: Prop) -> void:
+	if G.side_has("dh_book"): return
+	G.start_dialogue("The chronicle of the house", [
+		"(Heavy boards, a brass clasp shaped like a coiled dragon. The ink is brown, the hand old and careful.)",
+		"\"In the year 1431 the Emperor Sigismund girded Vlad, son of Mircea, with the Order of the Dragon, and the lord came to live in this house in Schäßburg.\"",
+		"\"The people of Wallachia called him Dracul, for the dragon on his breast. The priests heard the same word and said it meant the Devil.\"",
+		"\"He swore on the dragon to stand against the infidel for ever. He did not know that an oath sworn on the Dragon is heard by more than emperors.\"",
+		"\"In the marshes by Bălteni his own boyars cut him down. They buried him without a candle, without a priest, and with his oath still unkept.\"",
+		"\"On the fortieth night the ground at Bălteni lay open. The house in Schäßburg heard knocking on the door, and the shutters of his chamber were found unbarred.\"",
+		"\"He keeps the oath now in his own fashion, and drinks for the war he never finished. His guard still stands at the door and waits for the word.\"",
+		"(The last line is written in a different hand, still wet:  'Whoever reads this has said the word.')",
+	], _wake_armours)
+
+func _wake_armours() -> void:
+	G.side_add("dh_book")
+	remove_prop(prop_by_id("dh_book"))
+	Audio.sfx("boss_roar", -8.0, 1.6)
+	Hud.toast("Behind you, steel scrapes on stone...")
+	for i in armours.size():
+		var d: Decor = armours[i]
+		if is_instance_valid(d): d.queue_free()
+		spawn_enemy("knight", ARMOUR[i])
+	armours.clear()
 
 func leave() -> void:
 	var sc: GDScript = load("res://scripts/levels/sighisoara.gd")

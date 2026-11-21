@@ -22,7 +22,7 @@ const SIZES := {
 	"dog_sleep": 0.75, "dog_bark": 0.8, "goose": 0.5, "goose_honk": 0.55, "scraps": 0.4, "bone": 0.35,
 	"bellrope": 0.5, "chains": 0.9, "chalk_sign": 0.7, "map_scrap": 0.4, "goose_pen": 1.1, "hay": 1.1,
 	"kennel": 0.9, "vine_row": 0.55, "snowdrops": 0.28, "earth_dog": 0.15, "joimarita": 0.96, "cellar_door": 1.1, "lantern_iron": 0.5, "barrel_rot": 0.75, "troita": 1.9,
-	"lamp_post": 1.3, "lamp_lit": 1.3, "geraniums": 0.7, "logs": 1.0, "hammock": 1.0, "book": 0.35,
+	"lamp_post": 1.3, "lamp_lit": 1.3, "geraniums": 0.7, "logs": 1.0, "hammock": 1.0, "book": 0.5,
 	"sheep_lie": 0.6, "sheep_graze": 0.65, "wine_jug": 0.4, "planks": 0.9, "table": 1.0, "pot_fire": 0.8,
 	"music_stand": 0.7, "letters": 0.35, "ghost_lantern": 0.5, "church_door": 1.2,
 	"lye": 0.5, "ribbons": 1.3, "rose_bush": 0.9, "rose_bare": 0.9, "poppies": 0.5, "petals": 0.4,

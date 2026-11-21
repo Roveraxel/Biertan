@@ -209,5 +209,6 @@ func use(p: Prop) -> void:
 			if not has("fin_spirid"): G.start_dialogue("The house with the dragon", ["(Shut, and bolted from inside. A tall figure at an upstairs window. The curtain drops.)"])
 			else: Loader.goto_level("draculhouse")
 		"dracul_out": G.level.leave()
+		"dh_book": G.level.read_book(p)
 		"portrait":
 			G.start_dialogue("The house with the dragon", ["Somebody else was born in this house, they say. The baron says he never met him, and that the family lowered the tone of the whole street."])
