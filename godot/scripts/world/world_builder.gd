@@ -792,11 +792,13 @@ static func _gates() -> void:
 		for b in L.blocks:
 			if b.style != "clocktower": continue
 			var c3 := u(b.c)
+			var tw := root.get_node_or_null("ClockTower") as Node3D   # the 3D tower, set out past the wall line
+			if tw: c3 = Vector3(tw.position.x, 0.0, -tw.position.z)   # block transforms run z the other way from u()
 			for we in wall_ends:
 				var gv: Vector3 = we.end - c3; gv.y = 0
 				var gd := gv.length()
-				if gd < 3.0 or gd > 22.0: continue
-				var tgt: Vector3 = c3 + gv.normalized() * 3.2
+				if gd < 1.0 or gd > 12.0: continue   # only the two runs cut for the gate; farther ends are other openings
+				var tgt: Vector3 = c3 + gv.normalized() * 1.2   # into the tower's flank, so no gap shows
 				var bt := Batch.new()
 				bt.mb(Mats.mat("px_stone", 1.5, Color(0.46, 0.46, 0.42), 0.25)).oriented_box(we.end, tgt, we.thick, we.h)
 				bt.mb(Mats.mat("px_roof", 1.5, Color(0.3, 0.26, 0.25), 0.32)).oriented_gable(we.end, tgt, we.thick + 0.35, we.h, 0.45)
