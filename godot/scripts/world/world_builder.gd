@@ -366,7 +366,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	if style == "house" and name != "h_big":
 		count = maxi(1, ceili(across / 5.4))
 		width = clampf(across / count * 1.1, 4.2, 5.8)
-	if style == "clocktower": width = 6.0 if name == "clock_tower" else 9.0
+	if style == "clocktower": width = 5.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	# where the picture stands on the ground: square to the camera, front edge at the sprite's base
 	var front: Vector3 = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
