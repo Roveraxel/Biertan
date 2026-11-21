@@ -31,14 +31,14 @@ func build() -> void:
 	# a stove in the corner, the long table, the portrait over it, shelves and barrels
 	add_decor(Vector2(880, 250), "hearth", 40.0)
 	add_torch(Vector2(880, 280), 380.0, Color(1, 0.55, 0.28), 0.9)
-	add_decor(Vector2(550, 196), "portrait")
+	add_decor(Vector2(550, 182), "portrait_wall")
 	add_prop("task", "portrait", "An old portrait", Vector2(550, 250), "E   Look at the portrait")
 	add_torch(Vector2(550, 420), 280.0, Color(1, 0.7, 0.4), 0.7)
 	add_decor(Vector2(200, 230), "bookcase", 34.0); add_decor(Vector2(290, 230), "bookcase", 34.0, true)
 	add_decor(Vector2(170, 560), "barrels", 40.0)
 	# a lord's hall: the Dragon's banners either side of the portrait, a hunting tapestry, armour by the door
-	add_decor(Vector2(430, 214), "dragon_banner"); add_decor(Vector2(670, 214), "dragon_banner", 0.0, true)
-	add_decor(Vector2(765, 214), "tapestry")
+	add_decor(Vector2(430, 182), "dragon_banner"); add_decor(Vector2(670, 182), "dragon_banner", 0.0, true)
+	add_decor(Vector2(765, 182), "tapestry")
 	add_decor(Vector2(550, 360), "lord_chair", 18.0)
 	# the lord's writing desk, the house chronicle open on it
 	add_decor(Vector2(550, 420), "writing_desk", 50.0)
@@ -47,7 +47,7 @@ func build() -> void:
 			armours.append(add_decor(ARMOUR[i], "armour_stand", 18.0, i == 1))
 		add_prop("task", "dh_book", "A heavy book", Vector2(550, 470), "E   Read the book")
 	# a locked door in the back wall: the lord's own chamber
-	add_decor(Vector2(365, 216), "locked_door")
+	add_decor(Vector2(365, 182), "locked_door")
 	add_prop("task", "dh_door", "A locked door", Vector2(360, 245), "E   Try the door")
 	if G.side_has("fin_spirid") and not G.side_has("fin_lorena"):
 		add_prop("npc", "baron", "The baron of Biertan", Vector2(670, 490), "E   Speak with the baron", Color("5a2030"))

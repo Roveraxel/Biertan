@@ -18,7 +18,7 @@ const SIZES := {
 	"smoke_pit": 1.2, "spiridus_lantern": 0.45, "red_cap": 0.35, "ladder": 1.6, "fish_crate": 0.75,
 	"potlid": 0.5, "shelf": 1.2, "jar_shelf": 1.5, "stump_stool": 0.55, "pallet_table": 1.0, "iron_grate": 1.9, "hook_empty": 0.9,
 	"fig_mon": 0.6, "fig_tue": 0.6, "fig_wed": 0.6, "fig_thu": 0.6, "fig_fri": 0.6, "fig_sat": 0.6, "fig_sun": 0.6,
-	"notice_board": 1.4, "town_stall": 1.5, "town_well": 1.8, "town_notice": 1.7, "guild_sign": 0.9, "portrait": 1.3, "dragon_banner": 1.35, "tapestry": 1.45, "armour_stand": 1.5, "bookcase": 1.3, "lord_chair": 1.1, "writing_desk": 1.3, "locked_door": 1.1, "chandelier": 1.0, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
+	"notice_board": 1.4, "town_stall": 1.5, "town_well": 1.8, "town_notice": 1.7, "guild_sign": 0.9, "portrait": 1.3, "portrait_wall": 1.3, "dragon_banner": 1.2, "tapestry": 1.45, "armour_stand": 1.5, "bookcase": 1.3, "lord_chair": 1.1, "writing_desk": 1.3, "locked_door": 1.1, "chandelier": 1.0, "grating": 0.8, "flour": 0.8, "hook_wall": 0.9,
 	"dog_sleep": 0.75, "dog_bark": 0.8, "goose": 0.5, "goose_honk": 0.55, "scraps": 0.4, "bone": 0.35,
 	"bellrope": 0.5, "chains": 0.9, "chalk_sign": 0.7, "map_scrap": 0.4, "goose_pen": 1.1, "hay": 1.1,
 	"kennel": 0.9, "vine_row": 0.55, "snowdrops": 0.28, "earth_dog": 0.15, "joimarita": 0.96, "cellar_door": 1.1, "lantern_iron": 0.5, "barrel_rot": 0.75, "troita": 1.9,
@@ -100,6 +100,9 @@ var pos: Vector2:
 static func size_of(s: String) -> float:
 	return SIZES.get(s, 1.0)
 
+## Things hung flat on a wall face: metres above the floor.
+const WALL_HUNG := {"dragon_banner": 0.1, "tapestry": 0.25, "locked_door": 0.0, "portrait_wall": 0.55}
+
 func setup(at: Vector2, sprite_id: String, r := 0.0, flip := false, scale_override := 0.0) -> void:
 	pos = at
 	sprite_name = sprite_id
@@ -128,8 +131,10 @@ func setup(at: Vector2, sprite_id: String, r := 0.0, flip := false, scale_overri
 			_base_tint = Color(0.88, 0.76, 0.48)
 		sprite.modulate = _base_tint
 		add_child(sprite)
-		if sprite_id in ["cellar_door", "door_locks", "door_open", "flour", "rot_mark", "petals"]:   # flush with wall or ground: no drop shadow of its own
-			if sprite_id in ["cellar_door", "door_locks", "door_open"]: sprite.rotation.x = 0.0; sprite.remove_from_group("ybill")
+		if sprite_id in ["cellar_door", "door_locks", "door_open", "flour", "rot_mark", "petals"] or WALL_HUNG.has(sprite_id):   # flush with wall or ground: no drop shadow of its own
+			if sprite_id in ["cellar_door", "door_locks", "door_open"] or WALL_HUNG.has(sprite_id):
+				sprite.rotation.x = 0.0; sprite.remove_from_group("ybill")   # upright on the wall face, not leaning back into it
+				sprite.position.y += WALL_HUNG.get(sprite_id, 0.0)   # hung this many metres up the wall
 			return
 		var sh := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
