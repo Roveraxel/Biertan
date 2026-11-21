@@ -267,7 +267,7 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 	var F := Basis.from_scale(Vector3(1, 1, -1))
 	base = Transform3D(F * base.basis * F, Vector3(base.origin.x, base.origin.y, -base.origin.z))
 	var west := base.basis.inverse() * Vector3(-1, 0, 0)   # the tower end of a Saxon church
-	if L.id == "sighisoara" and _sprite_building(b, base, w, d, p): return true
+	if L.id in SPRITE_TOWNS and _sprite_building(b, base, w, d, p): return true
 	match style:
 		"church":
 			var m := _church_model(b)
@@ -342,6 +342,8 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 
 
 ## Pixel-art world: a building is one hand-pixelled sprite standing on its footprint, facing the camera.
+## Towns drawn with pixel-art building and tree sprites instead of modelled ones.
+const SPRITE_TOWNS := ["sighisoara", "crit", "viscri"]
 const _HOUSE_POOL := ["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"]
 
 static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: float, p: Vector2) -> bool:
@@ -349,10 +351,10 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var name := ""
 	var h := int(absf(p.x * 7.0 + p.y * 13.0))
 	if style == "house":
-		if b.get("timber", false): return false
-		if b.c.distance_to(village_heart) >= romanian_from: name = _pick(["h_ro"], h)
+		if b.get("timber", false) and L.id == "sighisoara": return false
+		if b.c.distance_to(village_heart) >= romanian_from and h % 3 == 0: name = _pick(["h_ro"], h)   # a few Romanian houses at the edge
 		elif b.get("dracul", false) or w * d > 70.0: name = _pick(["h_big", "h_v5"], h)
-		elif b.h >= 58.0: name = _pick(["h_barn"], h)
+		elif b.h >= 58.0: name = _pick(["h_barn", "h_big", "h_v5"], h)   # barns: the big farmhouses until a barn sprite exists
 		else: name = _pick(_HOUSE_POOL, h)
 	elif style == "cellartower": name = "tower_cellar"
 	elif style == "clocktower": name = "clock_tower" if Mats.tex("res://sprites/World/clock_tower.png") else "gate_tower"
@@ -904,7 +906,7 @@ static func _chunk(chunks: Dictionary, at: Vector3) -> Batch:
 
 ## The sprite-world town: trees as pixel-art sprites like the houses, not modelled ones.
 static func _sprite_trees() -> bool:
-	return L.id == "sighisoara"
+	return L.id in SPRITE_TOWNS
 
 const _TREE_SPRITES := ["tree_oak_autumn", "tree_beech_autumn", "tree_birch_autumn", "tree_chestnut"]
 static func _tree_sprite(at: Vector3, sc: float, pine: bool, seed_v: int) -> void:
