@@ -427,7 +427,6 @@ func _draw_hud(p: Player) -> void:
 	if p.vamp_t > 0.0: box(full, Color(0.4, 0, 0.05, 0.12))
 	bar(R.call(24, 24, 250, 18), p.hp / p.max_hp, Color("b3372f"), k)
 	txt(R.call(30, 24, 250, 18), "HEALTH  %d / %d" % [int(p.hp), int(p.max_hp)], 13 * k, TEXT, ML)
-	bar(R.call(24, 45, 250, 6), p.stamina / p.max_stamina, Color("8a7038") if p.sprint_exhausted else Color("d8a84a"), k)
 	var sub: Rect2 = R.call(24, 56, 250, 8)
 	var sub_label: Rect2 = R.call(284, 52, 400, 16)
 	if G.current in ["forest", "hills", "vineyard"]:
