@@ -168,7 +168,7 @@ static func _roads() -> void:
 	if yards is Array and not yards.is_empty():   # earth yards between the streets, under the cobbled lanes
 		var yb := Batch.new()
 		var ym: MeshBuilder = yb.mb(Mats.mat("px_mud", 2.2, Color(0.62, 0.55, 0.46), 0.1))
-		for r in yards: ym.flat_rect(u(r.get_center(), 0.02), r.size.x * S, r.size.y * S)
+		for r in yards: ym.flat_rect(u(r.get_center(), 0.03), r.size.x * S, r.size.y * S)   # above the macro veil (0.02), which flickered against it
 		yb.commit(root, "Yards", false)
 	for r in L.cobbles:
 		var b := Batch.new()
