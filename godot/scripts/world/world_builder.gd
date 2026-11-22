@@ -387,6 +387,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		count = maxi(1, ceili(across / 5.4))
 		width = clampf(across / count * 1.1, 4.2, 5.8)
 	if b.get("inn", false): count = 1; width = 8.5
+	if name.begins_with("h_ro"): width = clampf(maxf(w, d), 6.2, 7.6)   # the long low prispă house: drawn wide, it stands lower than the Saxon houses
 	if style == "clocktower": width = 5.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	# where the picture stands on the ground: square to the camera, front edge at the sprite's base
