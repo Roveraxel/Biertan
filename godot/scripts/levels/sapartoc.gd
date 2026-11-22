@@ -101,6 +101,13 @@ func _quest_things() -> void:
 	add_decor(garden, "feast_table", 32.0)
 	add_decor(garden + Vector2(-90, 15), "chair"); add_decor(garden + Vector2(90, 15), "chair", 0.0, true)
 	add_decor(garden + Vector2(140, -30), "barrel", 18.0)
+	# the inn garden: a second table under the walnut, benches, a keg rack and lanterns
+	var g2 := free_spot(garden + Vector2(40, 130), 50.0)
+	add_decor(g2, "feast_table", 32.0)
+	add_decor(g2 + Vector2(-90, 15), "chair"); add_decor(g2 + Vector2(90, 15), "chair", 0.0, true)
+	add_decor(garden + Vector2(-170, 90), "bench_walnut", 20.0); add_decor(garden + Vector2(-60, 200), "bench2", 16.0)
+	add_decor(garden + Vector2(200, 70), "barrel", 18.0); add_decor(garden + Vector2(225, 95), "barrel", 18.0)
+	add_torch(g2 + Vector2(0, -40), 200.0, Color(1, 0.62, 0.3), 0.6)
 	add_torch(radu + Vector2(0, -60), 240.0, Color(1, 0.62, 0.3), 0.7)
 	var horia := free_spot(m.at(148, -236), 50.0)
 	add_prop("npc", "horia", "Horia · Mayor", horia, "E   Speak with Horia", Color("4a4a5a"))
@@ -118,6 +125,9 @@ func _quest_things() -> void:
 		if lit: _light_at(i)
 		add_prop("task", "lamp%d" % i, "Lamp", lamp_at[i] + Vector2(0, 30), "E   Light the lamp")
 	ana_at = free_spot(bo + Vector2(-240, -60), 50.0)
+	for o: Vector2 in [Vector2(-120, 0), Vector2(0, 120), Vector2(-240, 60), Vector2(0, -140), Vector2(140, 80)]:
+		if not near_road(ana_at + Vector2(0, -40), 90.0): break
+		ana_at = free_spot(bo + Vector2(-240, -60) + o, 50.0)   # her hammock hangs in the orchard, never across the lane
 	if has.call("sp_ana") and not has.call("sp_done"): _show_ana()
 	elif has.call("sp_done"):
 		add_decor(ana_at + Vector2(0, -40), "hammock"); add_decor(ana_at + Vector2(40, -20), "book")

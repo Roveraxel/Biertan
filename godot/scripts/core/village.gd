@@ -406,7 +406,11 @@ func add_graves(limit := 120, dx := 70.0, dy := 90.0, mind_walls := true) -> voi
 				var p := Vector2(x + rng.f() * 20.0, y + rng.f() * 20.0)
 				y += dy
 				if not inside(p, cem) or near_building(p, 20.0) or (mind_walls and near_wall(p, 40.0)) or near_road(p, 10.0): continue
-				add_block(Rect2(p.x - 9, p.y - 4, 18, 8), "stone", 14.0 + rng.f() * 8.0)
+				if id in WorldBuilder.SPRITE_TOWNS:   # the pixel-art villages: a drawn cross, a grassed mound or a headstone
+					var r := rng.f()
+					add_decor(p, "grave_cross" if r < 0.45 else ("grave_mound" if r < 0.8 else "grave_markers"), 10.0, rng.f() < 0.5)
+				else:
+					add_block(Rect2(p.x - 9, p.y - 4, 18, 8), "stone", 14.0 + rng.f() * 8.0)
 				n += 1
 			x += dx
 

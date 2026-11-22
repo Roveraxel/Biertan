@@ -24,6 +24,16 @@ func build() -> void:
 		if blocks_street(b.c, sz, b.angle, 1.05): continue
 		if blocked(b.c, minf(sz.x, sz.y) * 0.45): continue
 		add_block_rotated(b.c, sz, b.angle, "house", 60.0 if b.style == "barn" else 44.0 + rng.f() * 12.0)
+	# Hanul Cetății: the house nearest the square is the inn, long and white, with its sign out
+	var sqc := centre_spot()
+	var inn: Dictionary = {}
+	var best := INF
+	for b in blocks:
+		if b.style == "house" and b.c.distance_to(sqc) < best: best = b.c.distance_to(sqc); inn = b
+	if not inn.is_empty():
+		inn["inn"] = true
+		add_decor(free_spot(inn.c + Vector2(90, 70), 30.0), "guild_sign")
+		add_decor(free_spot(inn.c + Vector2(-60, 90), 30.0), "feast_table", 30.0)
 	add_yard_walls()
 	spawn = free_spot(Vector2(6600, 15500), 120.0)   # the road from Criț comes in from the south
 	add_graves(90, 80.0, 100.0, false)
@@ -46,7 +56,7 @@ func _quest_things() -> void:
 	add_prop("clue", "tracks", "Footprints", free_spot(Vector2(4200, 6900), 30.0), "E   Look at the footprints")
 	add_prop("clue", "clayhorse", "Clay horse", free_spot(Vector2(3600, 8200), 30.0), "E   Look at the clay figure")
 	var stones := free_spot(Vector2(2300, 6300), 80.0)
-	for k in 3: add_block(Rect2(stones.x - 30.0 + k * 4.0, stones.y - 30.0 - k * 55.0, 60, 55), "rock", 24.0 + k * 14.0)
+	for k in 3: add_decor(stones + Vector2(k * 14.0 - 14.0, -k * 30.0), "forest_boulder", 30.0 if k == 0 else 0.0, k % 2 == 1)   # the giant's toy: boulders stacked like bricks
 	add_prop("clue", "stones", "Stacked stones", stones + Vector2(0, 60), "E   Look at the stones")
 	var carts := free_spot(Vector2(10000, 4000), 90.0)
 	add_decor(carts, "haycart", 55.0); add_decor(carts + Vector2(160, 40), "haycart", 55.0, true); add_decor(carts + Vector2(70, 120), "handcart", 30.0)

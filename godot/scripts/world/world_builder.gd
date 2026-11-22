@@ -13,6 +13,7 @@ static var root: Node3D
 static var wall_ends: Array[Dictionary] = []
 static var village_heart := Vector2.ZERO
 static var romanian_from := INF
+static var _feet: Array[Rect2] = []   # ground already covered by a house picture this build
 static var _static := {}   # plain masonry (stones, rocks, low walls) merged by patch of ground
 
 ## A map point in the old build's 3D space.
@@ -24,6 +25,7 @@ static func _yaw(deg: float) -> Basis:
 
 static func build(level: Level) -> void:
 	L = level
+	_feet.clear()
 	root = Node3D.new()
 	root.name = "World"
 	L.add_child(root)
@@ -327,8 +329,16 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 			ModelKit.place(L, base, w, d, "street_bench_wood", Mats.wood(), Mats.wood(), maxf(h, 0.9))
 			return true
 		"fence_rail":
-			if not ModelKit.exists("fence_post_rail"): return false
-			ModelKit.place(L, base, w, d, "fence_post_rail", Mats.wood(), Mats.wood(), maxf(h, 1.1))
+			# a post-and-rail yard fence of weathered wood: a post at each end and two rails between, so the
+			# pieces of one fence line meet post to post
+			var fbt := Batch.new(); fbt.xf = base
+			var fw := fbt.mb(Mats.mat("px_planks", 1.1, Color(0.5, 0.41, 0.32), 0.04))
+			var zc := -d * 0.5
+			for px: float in [-w * 0.5, w * 0.5]:
+				fw.box(Vector3(px - 0.07, 0.0, zc - 0.07), Vector3(px + 0.07, 1.15, zc + 0.07), true)
+			for ry: float in [0.42, 0.88]:
+				fw.box(Vector3(-w * 0.5, ry, zc - 0.035), Vector3(w * 0.5, ry + 0.09, zc + 0.035), true)
+			fbt.commit(root, "Fence", false)
 			return true
 		"culvert_bridge":
 			if not ModelKit.exists("culvert_bridge"): return false
@@ -343,8 +353,8 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 
 ## Pixel-art world: a building is one hand-pixelled sprite standing on its footprint, facing the camera.
 ## Towns drawn with pixel-art building and tree sprites instead of modelled ones.
-const SPRITE_TOWNS := ["sighisoara", "crit", "viscri"]
-const _HOUSE_POOL := ["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"]
+const SPRITE_TOWNS := ["sighisoara", "crit", "viscri", "saschiz", "sapartoc", "apold", "malancrav", "richisvillage", "cris"]
+const _HOUSE_POOL := ["h_saxon", "h_v1", "h_v2", "h_v3", "h_v6"]
 
 static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: float, p: Vector2) -> bool:
 	var style: String = b.style
@@ -352,7 +362,8 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var h := int(absf(p.x * 7.0 + p.y * 13.0))
 	if style == "house":
 		if b.get("timber", false) and L.id == "sighisoara": return false
-		if b.c.distance_to(village_heart) >= romanian_from and h % 3 == 0: name = _pick(["h_ro"], h)   # a few Romanian houses at the edge
+		if b.get("inn", false): name = _pick(["h_v1", "h_big"], 0)   # an inn: the long white house, drawn wide
+		elif b.c.distance_to(village_heart) >= romanian_from and (h % 3 == 0 or L.id in ["cris", "sapartoc"]): name = _pick(["h_ro", "h_ro2", "h_ro3"], h)   # a few Romanian houses at the edge
 		elif b.get("dracul", false) or w * d > 70.0: name = _pick(["h_big", "h_v5"], h)
 		elif b.h >= 58.0: name = _pick(["h_barn", "h_big", "h_v5"], h)   # barns: the big farmhouses until a barn sprite exists
 		else: name = _pick(_HOUSE_POOL, h)
@@ -372,9 +383,10 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var across := absf(w * cos(ar)) + absf(d * sin(ar))
 	var count := 1
 	var width := clampf(maxf(w, d) * 0.85, 4.2, 7.0 if name != "h_big" else 6.2)
-	if style == "house" and name != "h_big":
+	if style == "house" and name != "h_big" and not name.begins_with("h_ro"):
 		count = maxi(1, ceili(across / 5.4))
 		width = clampf(across / count * 1.1, 4.2, 5.8)
+	if b.get("inn", false): count = 1; width = 8.5
 	if style == "clocktower": width = 5.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	# where the picture stands on the ground: square to the camera, front edge at the sprite's base
@@ -390,6 +402,15 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
 		return true   # a house this close to the town wall leans its picture through it
+	if style == "house" and L.id != "sighisoara" and _foot_on_road(foot):
+		# a village plot that would stand its picture on the street: nudge it back off the road, down the
+		# screen or to the side, before giving the plot up (Sighișoara is laid out by hand instead)
+		for v: Vector2 in [Vector2(0, 80), Vector2(0, 160), Vector2(0, 240), Vector2(110, 0), Vector2(-110, 0), Vector2(0, 320), Vector2(220, 80), Vector2(-220, 80)]:
+			var f2 := Rect2(foot.position + v, foot.size)
+			if not _foot_on_road(f2) and not _feet_overlap(f2) and not (L.has_method("near_wall") and L.near_wall(f2.get_center(), maxf(f2.size.x, f2.size.y) * 0.5 + 60.0)):
+				foot = f2
+				base.origin += Vector3(v.x * S, 0, v.y * S)
+				break
 	if style == "house" and _foot_on_road(foot):
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
@@ -397,6 +418,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	if style == "house" and b.has("shape") and is_instance_valid(b.shape):
 		b.shape.queue_free()   # the surveyed plot's box, turned with the street: swap it for the picture's own footprint
 		b.shape = L.solid_box(foot.get_center(), foot.size * Vector2(0.94, 0.8), 0.0)
+	if style == "house": _feet.append(foot)
 	for k in count:
 		var sp := Sprite3D.new()
 		if k > 0:   # the next house in the terrace: another facade from the same list
@@ -481,6 +503,12 @@ static func _clock_tower_3d(b: Dictionary, base: Transform3D) -> void:
 	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4) + float(b.get("layout_yaw", 0.0))   # the full wall angle, plus any hand turn
 
 const FOOT_BACK := 1.0
+static func _feet_overlap(r: Rect2) -> bool:
+	var core := r.grow(-minf(r.size.x, r.size.y) * 0.2)
+	for f in _feet:
+		if core.intersects(f.grow(-minf(f.size.x, f.size.y) * 0.2)): return true
+	return false
+
 static func _foot_on_road(r: Rect2) -> bool:
 	for road in L.roads:
 		var half: float = float(road.width) / 2.0 * 0.6   # the cobbles' middle, not their ragged edge
@@ -1041,7 +1069,7 @@ static func _meadow() -> void:
 		if is_instance_valid(pr): mark.call(pr.pos.x * S, pr.pos.y * S, 0.9)
 	var is_autumn := L.id == "apold"
 	var greens := [Color(0.46, 0.44, 0.18), Color(0.55, 0.46, 0.20), Color(0.38, 0.40, 0.16), Color(0.58, 0.42, 0.18)] if is_autumn else [Color(0.2, 0.36, 0.13), Color(0.27, 0.45, 0.16), Color(0.36, 0.5, 0.2), Color(0.45, 0.5, 0.24)]
-	var flowers := [Color(0.95, 0.94, 0.86), Color(0.96, 0.8, 0.2), Color(0.62, 0.42, 0.78), Color(0.9, 0.35, 0.3), Color(0.55, 0.65, 0.95)]
+	var flowers := [Color(0.88, 0.86, 0.78), Color(0.62, 0.48, 0.72), Color(0.82, 0.68, 0.3)]   # late October: yarrow, autumn crocus, the last hawkweed
 	var rnd := NetRandom.new(hash(L.id + "meadow") & 0x7fffffff)
 	var chunks := {}
 	for i in nx:
@@ -1062,7 +1090,7 @@ static func _meadow() -> void:
 				var h := 0.28 + rnd.f() * 0.28
 				var tip := base + dir * (0.05 + rnd.f() * 0.08) + Vector3(0, h, 0)
 				m.tri(base - side, base + side, tip)
-			if not is_autumn and rnd.f() < 0.14:
+			if not is_autumn and rnd.f() < 0.035:
 				var fc: Color = flowers[int(rnd.f() * flowers.size()) % flowers.size()]
 				var fp := Vector3((rnd.f() - 0.5) * 0.4, 0, (rnd.f() - 0.5) * 0.4)
 				var fh := 0.18 + rnd.f() * 0.08
