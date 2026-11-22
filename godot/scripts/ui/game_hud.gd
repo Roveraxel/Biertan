@@ -510,13 +510,50 @@ func _draw_pointer(p: Player, at: Vector2, label: String, k: float) -> void:
 	var c := cv.size / 2.0
 	var world := Fx.to3(p.pos, 0.7)
 	if not Fx.cam.is_position_behind(world): c = Fx.cam.unproject_position(world)
-	var dir := d.normalized()
+	var dir := (_road_aim(p.pos, at) - p.pos).normalized()
 	var pos := c + dir * 92.0 * k
 	var side := dir.orthogonal()
 	for o in [[Vector2(1.5, 1.5) * k, Color(0, 0, 0, 0.6)], [Vector2.ZERO, AMBER]]:
 		var q: Vector2 = pos + o[0]
 		cv.draw_colored_polygon(PackedVector2Array([q + dir * 13.0 * k, q - dir * 13.0 * k + side * 11.0 * k, q - dir * 13.0 * k - side * 11.0 * k]), o[1])
 	txt(Rect2(pos.x - 160 * k, pos.y + (18.0 if dir.y > 0.3 else -38.0) * k, 320 * k, 20 * k), "%s · %d m" % [label, roundi(metres)], 13 * k, AMBER, MC)
+
+## Where the arrow should point: straight at the goal, unless the hunter stands on a road that also passes near
+## the goal; then a spot a little way along that road toward it, so the arrow follows the bends.
+func _road_aim(from: Vector2, at: Vector2) -> Vector2:
+	if not is_instance_valid(G.level) or from.distance_to(at) < 260.0: return at
+	for r in G.level.roads:
+		var pts: Array = r.pts
+		if pts.size() < 2: continue
+		var a := _along(pts, from)
+		if a[1] > r.width * 0.5 + 90.0: continue
+		var b := _along(pts, at)
+		if b[1] > r.width * 0.5 + 260.0: continue
+		var s: float = a[0] + clampf(b[0] - a[0], -220.0, 220.0)
+		if absf(b[0] - a[0]) < 60.0: return at
+		return _point_at(pts, s)
+	return at
+
+## [distance along the polyline to the spot nearest q, how far q is from it]
+func _along(pts: Array, q: Vector2) -> Array:
+	var best := INF; var best_s := 0.0; var acc := 0.0
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
+		var ab := b - a; var L2 := ab.length_squared()
+		var t := 0.0 if L2 == 0.0 else clampf((q - a).dot(ab) / L2, 0.0, 1.0)
+		var dd := q.distance_to(a + ab * t)
+		if dd < best: best = dd; best_s = acc + sqrt(L2) * t
+		acc += sqrt(L2)
+	return [best_s, best]
+
+func _point_at(pts: Array, s: float) -> Vector2:
+	var acc := 0.0
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
+		var l := a.distance_to(b)
+		if acc + l >= s: return a.lerp(b, (s - acc) / maxf(l, 0.001))
+		acc += l
+	return pts[pts.size() - 1]
 
 func _draw_story() -> void:
 	var W := cv.size.x; var H := cv.size.y

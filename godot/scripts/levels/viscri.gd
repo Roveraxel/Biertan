@@ -260,7 +260,7 @@ func watch_barn(done: Callable) -> void:
 		Fx.text(stops[i], "...", Color(0.75, 0.72, 0.68), 30.0)
 		await get_tree().create_timer(1.1).timeout
 	# the geese see him
-	Audio.sfx("crow", -2.0, 0.72)
+	Audio.sfx("goose", -1.0)
 	Fx.text(goose_at, "HONK! HONK!", Fx.AMBER, 50.0)
 	Fx.shake(0.18)
 	await get_tree().create_timer(0.5).timeout

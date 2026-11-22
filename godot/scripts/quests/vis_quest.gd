@@ -263,7 +263,7 @@ func use(p: Prop) -> void:
 		var after := func():
 			if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()] + (". Watch the old barn after dark." if ready_to_watch() else ""))
 		match p.id:
-			"geese": G.start_dialogue("Geese", ["The geese in the pen crane their necks toward the old barn on the church lane, hissing at nothing you can see.", "The dogs in the yards around them do not stir."], after)
+			"geese": Audio.sfx("goose", -6.0, 1.1); G.start_dialogue("Geese", ["The geese in the pen crane their necks toward the old barn on the church lane, hissing at nothing you can see.", "The dogs in the yards around them do not stir."], after)
 			"dog": G.start_dialogue("Sleeping dog", ["A big yard dog asleep in its straw, belly round as a drum. It does not wake when you crouch next to it.", "Its muzzle smells of fresh blood and raw pork. Somebody has been feeding it well."], after)
 			_: G.start_dialogue("Meat scraps", ["Scraps of raw meat in the mud, every few steps. Fresh, not dragged by a dog.", "The trail runs between the farms and up the lane toward the church hill."], after)
 		return
