@@ -4,6 +4,8 @@
 extends Village
 
 const GAP := 110.0   # gate passage width
+const GATE_LANE_TURN := 8.0
+const GATE_LANE_SHIFT := -65.0   # px along the wall: centres the road on the arch   # degrees the road out of the Clock Tower turns from straight out of the wall
 const CLUTTER := [["barrel", 18.0, 3.0], ["barrels", 30.0, 2.0], ["crate", 20.0, 2.0], ["sacks", 24.0, 2.0], ["firewood", 34.0, 3.0],
 	["handcart", 40.0, 1.0], ["haycart", 55.0, 0.7], ["bench", 20.0, 1.0], ["trough", 30.0, 0.8], ["cauldron", 22.0, 0.5],
 	["wheel", 0.0, 1.0], ["laundry", 0.0, 1.0], ["crow", 0.0, 1.5], ["lantern", 8.0, 1.0]]
@@ -43,10 +45,14 @@ func build() -> void:
 	scatter(Rect2(Vector2.ZERO, size), 300, [Color("3a402c"), Color("2a2e22"), Color("46443a")])
 	var roads := m.lines("roads")
 	var east_gate_x: float = m.at(60, 0).x
+	var clock_c := Vector2.ZERO
+	for t0 in m.boxes("towers"):
+		if t0.name == "Turnul cu Ceas": clock_c = t0.c
 	for i in roads.size():
 		var pts: Array = []
 		var any_in := false
 		for rp in roads[i]:
+			if not inside(rp, _citadel) and rp.distance_to(clock_c) < 1600.0: continue   # the gate lane replaces these
 			if rp.x >= east_gate_x or inside(rp, _citadel):
 				pts.append(rp)
 				if inside(rp, _citadel): any_in = true
@@ -70,8 +76,10 @@ func build() -> void:
 		var t := _fixed(t0)
 		var gate: bool = t.name == "Turnul cu Ceas"
 		var h := 269.0 if t.style == "clocktower" else (150.0 if t.name == "Turnul Croitorilor" else 125.0)
-		add_block_rotated(t.c, t.size, t.angle, t.style, h, not gate)
-		if gate: _gate_flanks(t)
+		var tb := add_block_rotated(t.c, t.size, t.angle, t.style, h, not gate)
+		if gate:
+			_gate_flanks(t)
+			_gate_lane(t, tb)
 	for b in m.boxes("houses"):
 		if b.style == "church": add_church(b, 52.0 if b.name.contains("Capela") or b.area < 250.0 else 78.0, not (b.name.contains("Capela") or b.area < 250.0))
 	for b in m.boxes("houses"):
@@ -96,6 +104,7 @@ func build() -> void:
 	_graves()
 	_trees()
 	_clutter()
+	# _railings()   # dropped for now (Alex, 2026-11-21)
 	if finale: _finale()
 	else: _tutorial()
 	for g in gates:
@@ -164,6 +173,19 @@ func _cut_at_gates(w: Array, gates: Array) -> Array:
 			if run.is_empty() or k == steps or run[-1].distance_to(p) >= 150.0: run.append(p)
 	if run.size() > 1: runs.append(run)
 	return runs
+
+## A cobbled lane straight through the Clock Tower's arch, across the wall, out to the yard and in to the town.
+## The tower is drawn about a metre out past the wall line (WorldBuilder), so the lane is centred there too.
+func _gate_lane(t: Dictionary, tb: Dictionary) -> void:
+	var dir := _wall_dir(t.c)
+	var n := Vector2(-dir.y, dir.x)
+	var mid := Vector2.ZERO
+	for q in _citadel: mid += q
+	mid /= _citadel.size()
+	if n.dot(t.c - mid) < 0.0: n = -n   # n points out of the town
+	var c: Vector2 = tb.c + n * 50.0 + dir * GATE_LANE_SHIFT   # under the arch: WorldBuilder sets the tower 1 m out from its block
+	var out_dir := n.rotated(deg_to_rad(GATE_LANE_TURN))   # out of the arch toward the camera side, as the yard opens
+	add_path([c - n * 520.0, c, c + out_dir * 900.0], GAP + 50.0, Color.WHITE, -990, "Cobbles")
 
 ## Solid shoulders either side of a gate passage, so the tower can be walked through.
 func _gate_flanks(t: Dictionary) -> void:
@@ -303,6 +325,32 @@ func _trees() -> void:
 			add_tree(p, rng.f() < 0.2)
 			n += 1
 		x += 340.0
+
+## Strada Zidul Cetății: the lane under the citadel wall has an iron railing on its open side, where the ground drops.
+## Every drawn street running along the town wall gets railing pieces down its edge on the wall side.
+func _railings() -> void:
+	var placed := 0
+	for road in roads:   # only roads that are actually drawn
+		var half: float = float(road.width) / 2.0
+		var r: Array = road.pts
+		for k in r.size() - 1:
+			var a: Vector2 = r[k]; var b: Vector2 = r[k + 1]
+			var seg := a.distance_to(b)
+			if seg < 120.0: continue
+			var dir := (b - a) / seg
+			if absf(dir.x) < 0.94: continue   # pieces face the camera: a slanted run would step like stairs
+			var t := 40.0
+			while t < seg - 40.0:
+				var p := a + dir * t
+				t += 95.0
+				if not near_wall(p, 300.0) or near_wall(p, half + 40.0): continue
+				var w := _wall_point(p)
+				var side := Vector2(-dir.y, dir.x)
+				if side.dot(w - p) < 0.0: side = -side   # on the edge toward the wall, where the ground falls away
+				var q := p + side * (half + 14.0)
+				if blocked(q, 30.0): continue
+				add_decor(q, "iron_railing", 0.0)
+				placed += 1
 
 ## Barrels, firewood, carts and crows against the house fronts, off the cobbles; market stalls and a well on
 ## the citadel square.

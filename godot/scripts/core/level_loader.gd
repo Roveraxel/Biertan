@@ -73,6 +73,7 @@ func enter(level_id: String, at = null) -> void:
 	Road.dress(level)
 	_clear_quest_spots(level)
 	if level is Village: level.compact()
+	LayoutScene.apply(level)   # a hand-arranged layout (levels/layout/<id>.scn) overrules the generator
 	WorldBuilder.build(level)
 	level.built = true
 
@@ -121,11 +122,19 @@ func _add_stall(level: Level) -> void:
 	for i in 16:
 		var a := i * PI / 8.0; var r := 360.0 + (i / 8) * 140.0   # near the troiță, but with room between them
 		var q := c + Vector2(cos(a), -sin(a)) * r
-		if level.is_free(q, 46.0) and level.is_free(q + Vector2(0, -40), 40.0):
+		if level.is_free(q, 46.0) and level.is_free(q + Vector2(0, -40), 40.0) and not _on_road(level, q, 130.0):
 			at = q
 			break
 	level.add_decor(at + Vector2(0, -34), "stall", 30.0)
 	level.add_prop("npc", "shop_" + level.id, st.keeper, at, "E   Trade with " + st.keeper.split(",")[0])
+
+## A drawn road (cobbles or path) runs within pad of p: stalls keep off them.
+func _on_road(level: Level, p: Vector2, pad: float) -> bool:
+	for r in level.roads:
+		var pts: Array = r.pts
+		for i in pts.size() - 1:
+			if Level.dist_to_segment(p, pts[i], pts[i + 1]) < float(r.width) / 2.0 + pad: return true
+	return false
 
 ## Clutter never boxes in something you have to use: decorations standing on top of a person, a clue or a task
 ## keep their looks but lose their collision, so the spot can be walked up to from any side.

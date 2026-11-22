@@ -33,7 +33,7 @@ const FIGURES := {
 	"shade": ["shade", 1.3], "thrall": ["thrall", 1.25], "giant": ["uriasul", 3.0], "varcolac": ["varcolac", 2.6], "cow": ["limousin_cow", 1.2],
 	"dead": ["shade", 1.25], "dead_big": ["shade", 1.75], "costache": [["costache_sheet", "shade"], 1.5],
 	"bull": ["limousin_bull", 2.7], "snarebear": ["snare_bear", 2.1], "vantoasa": [["vantoasa", "shade"], 1.25],
-	"maiastra": [["maiastra", "spiridus"], 0.9], "iele_s": ["iele", 1.18], "vampire": [["vampire", "strigoi"], 1.55],
+	"maiastra": [["maiastra", "spiridus"], 0.9], "iele_s": ["iele", 1.18], "vampire": [["vampire", "strigoi"], 2.0],
 	"strigoi_mort": [["strigoi_mort", "strigoi"], 2.3], "warden": [["crypt_warden", "strigoi"], 1.9],
 	"rat": ["rat", 0.55], "knight": [["armour_knight", "thrall"], 1.5], "sexton": [["sexton", "npc_sexton"], 1.35],
 }

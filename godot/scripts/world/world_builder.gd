@@ -34,7 +34,11 @@ static func build(level: Level) -> void:
 	_decals()
 	_prep_houses()
 	_static.clear()
-	for b in L.blocks: _block(b)
+	for i in L.blocks.size():   # each block's own nodes are tagged, for LayoutScene.bake
+		var n0 := root.get_child_count(); var l0 := L.get_child_count()
+		_block(L.blocks[i])
+		for k in range(n0, root.get_child_count()): root.get_child(k).set_meta("lk_block", i)
+		for k in range(l0, L.get_child_count()): L.get_child(k).set_meta("lk_block", i)
 	for k in _static: _static[k].commit(root, "Stones")
 	for c in L.curtains: _curtain(c)
 	_gates()
@@ -263,7 +267,7 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 	var F := Basis.from_scale(Vector3(1, 1, -1))
 	base = Transform3D(F * base.basis * F, Vector3(base.origin.x, base.origin.y, -base.origin.z))
 	var west := base.basis.inverse() * Vector3(-1, 0, 0)   # the tower end of a Saxon church
-	if L.id == "sighisoara" and _sprite_building(b, base, w, d, p): return true
+	if L.id in SPRITE_TOWNS and _sprite_building(b, base, w, d, p): return true
 	match style:
 		"church":
 			var m := _church_model(b)
@@ -338,6 +342,8 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 
 
 ## Pixel-art world: a building is one hand-pixelled sprite standing on its footprint, facing the camera.
+## Towns drawn with pixel-art building and tree sprites instead of modelled ones.
+const SPRITE_TOWNS := ["sighisoara", "crit", "viscri"]
 const _HOUSE_POOL := ["h_saxon", "h_v1", "h_v2", "h_v3", "h_v4", "h_v6"]
 
 static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: float, p: Vector2) -> bool:
@@ -345,16 +351,19 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var name := ""
 	var h := int(absf(p.x * 7.0 + p.y * 13.0))
 	if style == "house":
-		if b.get("timber", false): return false
-		if b.c.distance_to(village_heart) >= romanian_from: name = _pick(["h_ro"], h)
+		if b.get("timber", false) and L.id == "sighisoara": return false
+		if b.c.distance_to(village_heart) >= romanian_from and h % 3 == 0: name = _pick(["h_ro"], h)   # a few Romanian houses at the edge
 		elif b.get("dracul", false) or w * d > 70.0: name = _pick(["h_big", "h_v5"], h)
-		elif b.h >= 58.0: name = _pick(["h_barn"], h)
+		elif b.h >= 58.0: name = _pick(["h_barn", "h_big", "h_v5"], h)   # barns: the big farmhouses until a barn sprite exists
 		else: name = _pick(_HOUSE_POOL, h)
 	elif style == "cellartower": name = "tower_cellar"
 	elif style == "clocktower": name = "clock_tower" if Mats.tex("res://sprites/World/clock_tower.png") else "gate_tower"
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
 	else: return false
 	if name == "": return false
+	if style == "clocktower" and ResourceLoader.exists("res://models/clock_tower_3d.glb"):
+		_clock_tower_3d(b, base)   # a real model, so it has depth from every side like the walls around it
+		return true
 	var tex: Texture2D = Mats.tex("res://sprites/World/%s.png" % name)
 	if tex == null: return false
 	# a wide block is a terrace: as many facades side by side as fit across it, each a normal house's width,
@@ -372,8 +381,15 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var front: Vector3 = base.origin + Vector3(0, 0, minf(w, d) * 0.25)
 	if style == "clocktower": front += _gate_out(b) * 1.0
 	var span := across * 1.05 if count > 1 else width
-	var deep := minf(span, 6.5) * 0.7
-	var foot := Rect2(front.x / S - span / S / 2.0, -front.z / S, span / S, deep / S)   # map px
+	var deep := minf(span, 6.5) * 1.15   # a picture covers about its own height of ground behind it at this camera
+	var rr := deg_to_rad(float(b.get("angle", 0.0)))
+	var bc: Vector2 = b.c   # where the picture is drawn
+	# the ground the picture covers: its width, and its depth back from where it stands (up the screen)
+	var foot := Rect2(bc.x - span / S / 2.0, bc.y - deep / S * FOOT_BACK, span / S, deep / S)
+	if style == "house" and L.has_method("near_wall") and (L.near_wall(foot.get_center(), maxf(foot.size.x, foot.size.y) * 0.5 + 60.0)):
+		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
+		b.solid = false
+		return true   # a house this close to the town wall leans its picture through it
 	if style == "house" and _foot_on_road(foot):
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
@@ -401,7 +417,8 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a tilted card's shadow is a long band that shimmers as the camera moves
 		sp.position = base.origin + Vector3((k - (count - 1) / 2.0) * across / count, 0, minf(w, d) * 0.25)
 		if style == "clocktower": sp.position += _gate_out(b) * 1.0   # stands out past the wall line, so the wall runs into its sides
-		LayoutEdit.place(sp, "%s_%d_%d_%d" % [style, int(p.x), int(p.y), k])   # hand-placed offset from data/layout_overrides.json, and draggable with F2
+		# pictures in one row stand in the same plane: a tiny, unique step in depth so overlaps never flicker
+		sp.position.z += 0.004 * float(absi(int(p.x * 3.0 + p.y * 7.0)) % 37) + 0.15 * k / maxf(1.0, count)
 		root.add_child(sp)
 	return true
 
@@ -436,10 +453,39 @@ static func _gate_out(b: Dictionary) -> Vector3:
 	return -Vector3(n.x, 0, -n.y).normalized()   # map y runs to world -z (see u()); the citadel outline runs the other way round
 
 ## A drawn street (cobbles or path, at its drawn width) runs through this ground rect (map px).
+## Sighișoara's Clock Tower as a 3D model: straightened and proportioned in tools/straighten_tower.py, decimated in
+## tools/tower_to_game.py. CLOCK_HEIGHT metres tall; it is turned square to the town wall.
+const CLOCK_HEIGHT := 13.5   # metres to the tip; the fixed camera cannot take a taller one
+static func _clock_tower_3d(b: Dictionary, base: Transform3D) -> void:
+	var holder := Node3D.new(); holder.name = "ClockTower"
+	root.add_child(holder)
+	var t: Node3D = load("res://models/clock_tower_3d.glb").instantiate()
+	holder.add_child(t)
+	var inv := holder.global_transform.affine_inverse()
+	var box := AABB(); var first := true
+	for n in t.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		var bb: AABB = (inv * m.global_transform) * m.get_aabb()
+		box = bb if first else box.merge(bb); first = false
+		var mm := StandardMaterial3D.new()   # the texture ships beside the model: an image packed inside the GLB is dropped on import
+		mm.albedo_texture = load("res://models/clock_tower_3d_albedo.png")
+		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST   # crisp texels, like the pixel art around it
+		mm.albedo_color = Color(0.52, 0.48, 0.45)   # the town's light is tuned for pre-shaded pictures: a lit model needs it toned down
+		mm.roughness = 1.0; mm.metallic_specular = 0.0
+		mm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, mm)
+	var k := CLOCK_HEIGHT / maxf(0.01, box.size.y)
+	t.scale *= k
+	t.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
+	holder.position = Vector3(base.origin.x, 0.0, base.origin.z) + _gate_out(b) * 1.0
+	holder.rotation.y = deg_to_rad(_gate_turn(b) / 0.4) + float(b.get("layout_yaw", 0.0))   # the full wall angle, plus any hand turn
+
+const FOOT_BACK := 1.0
 static func _foot_on_road(r: Rect2) -> bool:
 	for road in L.roads:
-		var half: float = float(road.width) / 2.0 * 0.85
-		var g := r.grow(half)
+		var half: float = float(road.width) / 2.0 * 0.6   # the cobbles' middle, not their ragged edge
+		var core := r.grow_individual(-r.size.x * 0.15, -r.size.y * 0.15, -r.size.x * 0.15, -r.size.y * 0.15)
+		var g := core.grow(half)
 		var pts: Array = road.pts
 		for i in pts.size() - 1:
 			var a: Vector2 = pts[i]; var bb: Vector2 = pts[i + 1]
@@ -550,7 +596,9 @@ static func _block(b: Dictionary) -> void:
 		_:   # stone, rock
 			if style == "rock": wall_mat = Mats.mat("castle_wall_slates", 2.4, Color(0.42, 0.4, 0.38))
 			var uw := Mats.under_wall(L.id)
-			if uw != null:
+			if uw != null and maxf(b.size.x, b.size.y) < 200.0:   # a free-standing pillar: dressed all round
+				bt.mb(uw).box(mn, mx, true)
+			elif uw != null:
 				# underground: only the face toward the room is seen, the rock's top is black (the mass of the wall is unseen)
 				bt.mb(uw).box(mn, mx, false)
 				var dark := bt.mb(Mats.plain(Color(0.008, 0.007, 0.006), 0.0))
@@ -760,11 +808,13 @@ static func _gates() -> void:
 		for b in L.blocks:
 			if b.style != "clocktower": continue
 			var c3 := u(b.c)
+			var tw := root.get_node_or_null("ClockTower") as Node3D   # the 3D tower, set out past the wall line
+			if tw: c3 = Vector3(tw.position.x, 0.0, -tw.position.z)   # block transforms run z the other way from u()
 			for we in wall_ends:
 				var gv: Vector3 = we.end - c3; gv.y = 0
 				var gd := gv.length()
-				if gd < 3.0 or gd > 22.0: continue
-				var tgt: Vector3 = c3 + gv.normalized() * 3.2
+				if gd < 1.0 or gd > 12.0: continue   # only the two runs cut for the gate; farther ends are other openings
+				var tgt: Vector3 = c3 + gv.normalized() * 1.2   # into the tower's flank, so no gap shows
 				var bt := Batch.new()
 				bt.mb(Mats.mat("px_stone", 1.5, Color(0.46, 0.46, 0.42), 0.25)).oriented_box(we.end, tgt, we.thick, we.h)
 				bt.mb(Mats.mat("px_roof", 1.5, Color(0.3, 0.26, 0.25), 0.32)).oriented_gable(we.end, tgt, we.thick + 0.35, we.h, 0.45)
@@ -855,7 +905,7 @@ static func _chunk(chunks: Dictionary, at: Vector3) -> Batch:
 
 ## The sprite-world town: trees as pixel-art sprites like the houses, not modelled ones.
 static func _sprite_trees() -> bool:
-	return L.id == "sighisoara"
+	return L.id in SPRITE_TOWNS
 
 const _TREE_SPRITES := ["tree_oak_autumn", "tree_beech_autumn", "tree_birch_autumn", "tree_chestnut"]
 static func _tree_sprite(at: Vector3, sc: float, pine: bool, seed_v: int) -> void:

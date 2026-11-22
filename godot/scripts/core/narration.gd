@@ -51,6 +51,10 @@ const LINES := {
 	"lvl_richisforest": ["The forest behind Richiș, all moss and green faces carved in the stone. Three children went in there, and did not come out."],
 	"lvl_ieleridge": ["The ridge where the iele dance. Do not look at them, hunter. Do not listen. And whatever you do, do not dance."],
 	"lvl_uriasi": ["Up the hill above Saschiz, in the giants' old fortress, something very big was playing with the village children. It did not want to stop."],
+	"saschiz": ["The giant set the children down in the church square, one by one, as gently as eggs. My hunter carried the last one himself. He says the giant cried. I think it was my hunter."],
+	"richis": ["Three children came home through the beech woods at dawn, with moss in their hair and a story nobody believed. My hunter believed them. He had seen the Green Men smile."],
+	"mosna": ["The carts rolled down the Biertan road again, and every family in Moșna cut a slice of ham from the tower. My hunter got two. He told them he was still growing."],
+	"biertan": ["The great bell rang over the valley, and the dead lay down at last. The children of Biertan climbed all three walls to watch the sun come up. And my hunter? He was already on the road. Coming home to me."],
 }
 
 static func key_for(card: String, panel: int) -> String:

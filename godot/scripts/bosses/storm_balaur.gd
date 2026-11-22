@@ -21,6 +21,30 @@ var sprite: Sprite3D
 var body: MeshInstance3D
 var smat: ShaderMaterial
 var wave := 1.0
+# the cut-out rig: the drawing is split into body, skull and lower jaw. The body ripples (shader), the head
+# turns on its neck and the jaw drops on the dive and the roar. Everything hangs off one node, mirrored to face.
+var rig: Node3D
+var head_pivot: Node3D
+var jaw_pivot: Node3D
+var part_mats: Array[ShaderMaterial] = []
+var jaw_open := 0.0
+var roar_t := 0.0
+const HEAD_RECT := Rect2i(176, 0, 56, 64)   # in balaur_storm.png
+const HEAD_CUT_X := 184                      # body pixels right of this and above the neck belong to the head
+const NECK := Vector2(188, 42)               # where the head turns
+const JAW_PIVOT := Vector2(206, 50)          # hinge of the lower jaw
+const JAW_FROM := Vector2i(205, 49)          # pixels right of / below this are the jaw
+const PART := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_prepass_alpha;
+uniform sampler2D tex : filter_nearest;
+uniform float flash = 0.0;
+void fragment() {
+	vec4 c = texture(tex, UV);
+	if (c.a < 0.5) discard;
+	ALBEDO = c.rgb * (1.0 + flash * 0.7);
+}
+"""
 
 const SERPENT := """
 shader_type spatial;
@@ -69,6 +93,27 @@ func setup(_k: String) -> void:
 	sprite.visible = false
 	add_child(sprite)
 	var w := 5.2
+	rig = Node3D.new(); rig.name = "Rig"
+	rig.rotation.x = -deg_to_rad(Fx.PITCH * 0.55); rig.add_to_group("ybill")
+	add_child(rig)
+	var img: Image = tex.get_image()
+	if img and img.is_compressed(): img.decompress()
+	var k := w / tex.get_width()
+	var to_local := func(px: Vector2) -> Vector3: return Vector3((px.x - tex.get_width() / 2.0) * k, (tex.get_height() / 2.0 - px.y) * k, 0.0)
+	var body_tex: Texture2D = tex
+	var skull_img: Image = null; var jaw_img: Image = null
+	if img:
+		var bimg := img.duplicate() as Image
+		skull_img = img.get_region(HEAD_RECT); jaw_img = skull_img.duplicate() as Image
+		for y in HEAD_RECT.size.y:
+			for x in HEAD_RECT.size.x:
+				var ox := HEAD_RECT.position.x + x; var oy := HEAD_RECT.position.y + y
+				if ox >= HEAD_CUT_X and oy < 60: bimg.set_pixel(ox, oy, Color(0, 0, 0, 0))
+				var in_jaw := ox >= JAW_FROM.x and oy >= JAW_FROM.y
+				if in_jaw: skull_img.set_pixel(x, y, Color(0, 0, 0, 0))
+				else: jaw_img.set_pixel(x, y, Color(0, 0, 0, 0))
+				if ox < HEAD_CUT_X - 6: skull_img.set_pixel(x, y, Color(0, 0, 0, 0))   # leave the mane to the body
+		body_tex = ImageTexture.create_from_image(bimg)
 	var qm := QuadMesh.new(); qm.size = Vector2(w, w * tex.get_height() / tex.get_width())
 	body = MeshInstance3D.new()
 	body.mesh = qm
@@ -76,11 +121,33 @@ func setup(_k: String) -> void:
 	var sh := Shader.new()
 	sh.code = SERPENT
 	smat = ShaderMaterial.new(); smat.shader = sh
-	smat.set_shader_parameter("tex", tex)
+	smat.set_shader_parameter("tex", body_tex)
 	body.material_override = smat
-	body.rotation.x = -deg_to_rad(Fx.PITCH * 0.55); body.add_to_group("ybill")
-	add_child(body)
+	rig.add_child(body)
+	if skull_img:
+		var psh := Shader.new(); psh.code = PART
+		head_pivot = Node3D.new(); head_pivot.position = to_local.call(NECK) + Vector3(0, 0, 0.01)
+		body.add_child(head_pivot)   # turns with the body
+		var hc: Vector2 = Vector2(HEAD_RECT.position) + Vector2(HEAD_RECT.size) / 2.0
+		var skull := _part(skull_img, k, psh)
+		skull.position = to_local.call(hc) - to_local.call(NECK)
+		head_pivot.add_child(skull)
+		jaw_pivot = Node3D.new(); jaw_pivot.position = to_local.call(JAW_PIVOT) - to_local.call(NECK) + Vector3(0, 0, -0.005)
+		head_pivot.add_child(jaw_pivot)
+		var jaw := _part(jaw_img, k, psh)
+		jaw.position = to_local.call(hc) - to_local.call(JAW_PIVOT)
+		jaw_pivot.add_child(jaw)
 	G.boss = self
+
+func _part(img: Image, k: float, psh: Shader) -> MeshInstance3D:
+	var q := QuadMesh.new(); q.size = Vector2(img.get_width(), img.get_height()) * k
+	var mi := MeshInstance3D.new(); mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = psh
+	m.set_shader_parameter("tex", ImageTexture.create_from_image(img))
+	mi.material_override = m
+	part_mats.append(m)
+	return mi
 
 func step(dt: float, to: Vector2, d: float, mult: float) -> bool:
 	vel = Vector2.ZERO
@@ -99,6 +166,7 @@ func step(dt: float, to: Vector2, d: float, mult: float) -> bool:
 				bolt_cd = 1.5
 				bolts += 1
 				arena.lightning(player.pos + player.vel * 0.35)
+				roar_t = 0.45   # it snaps at the sky as the bolt falls
 			if bolts >= 3 and bolt_cd < 0.6:
 				bstate = "dive_tel"; bt = 0.0
 				lane_from = pos
@@ -136,10 +204,19 @@ func step(dt: float, to: Vector2, d: float, mult: float) -> bool:
 	var want_wave: float = {"dive": 2.4, "dive_tel": 1.6, "grounded": 0.45, "down": 0.15}.get(bstate, 1.0)
 	wave = move_toward(wave, want_wave, dt * 2.0)
 	var tt := Time.get_ticks_msec() / 1000.0
-	body.position.y = alt + 1.1 + sin(tt * 1.7) * 0.18 * wave
-	body.rotation.z = sin(tt * 1.1) * 0.06 * wave + (0.25 if bstate == "dive" else 0.0) * (-1.0 if sprite.flip_h else 1.0)
-	body.scale = Vector3.ONE * (1.0 + sin(tt * 2.3) * 0.02)
-	smat.set_shader_parameter("flip", 1.0 if sprite.flip_h else 0.0)
+	rig.position.y = alt + 1.1 + sin(tt * 1.7) * 0.18 * wave
+	rig.scale = Vector3(-1.0 if sprite.flip_h else 1.0, 1.0, 1.0) * (1.0 + sin(tt * 2.3) * 0.02)
+	body.rotation.z = sin(tt * 1.1) * 0.06 * wave + (0.25 if bstate == "dive" else 0.0)
+	smat.set_shader_parameter("flip", 0.0)   # the rig is mirrored instead, so the head stays on its neck
+	roar_t = maxf(0.0, roar_t - dt)
+	var want_jaw: float = {"dive_tel": 0.55, "dive": 0.7, "down": 0.15}.get(bstate, 0.0)
+	if roar_t > 0.0: want_jaw = 0.6
+	jaw_open = move_toward(jaw_open, want_jaw, dt * 4.0)
+	if head_pivot:
+		var lift: float = {"dive_tel": 0.22, "dive": -0.25, "grounded": -0.08, "down": -0.35}.get(bstate, 0.0)
+		head_pivot.rotation.z = lift + sin(tt * 1.9) * 0.07 * wave + jaw_open * 0.15
+		jaw_pivot.rotation.z = -jaw_open
+	for m in part_mats: m.set_shader_parameter("flash", 1.0 if flash > 0.0 else 0.0)
 	smat.set_shader_parameter("amp", 0.022 * wave + 0.006)
 	smat.set_shader_parameter("speed", 2.5 + 2.5 * wave)
 	smat.set_shader_parameter("flash", 1.0 if flash > 0.0 else 0.0)

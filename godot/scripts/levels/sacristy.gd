@@ -28,7 +28,7 @@ func build() -> void:
 	quest = BtQuest.new()
 	rng = NetRandom.new(1515)
 	add_block(Rect2(-200, -200, 2800, 400), "stone", 90.0)
-	add_block(Rect2(-200, 1500, 2800, 300), "stone", 90.0)
+	add_block(Rect2(-200, 1500, 2800, 300), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen
 	add_block(Rect2(-200, -200, 300, 2000), "stone", 90.0)
 	add_block(Rect2(2300, -200, 300, 2000), "stone", 90.0)
 	# the hall church: two rows of pillars, the pews between
@@ -40,6 +40,9 @@ func build() -> void:
 			add_block(Rect2(x + 120, 1230, 180, 34), "pew", 26.0)
 			add_block(Rect2(x + 120, 1330, 180, 34), "pew", 26.0)
 	add_decor(Vector2(1200, 330), "altar")
+	# Anatolian carpets hung on the north wall, as in the Saxon churches, and a red runner up the aisle
+	for tx in [420.0, 760.0, 1640.0, 1980.0]: add_decor(Vector2(tx, 202), "tapestry")
+	add_patch(Vector2(1200, 900), Vector2(150, 1100), "px_plaster0", Color(0.46, 0.12, 0.11), 2.0, -989, false)
 	add_decor(Vector2(980, 360), "candelabra"); add_decor(Vector2(1420, 360), "candelabra")
 	add_torch(Vector2(1200, 420), 380.0, Color(1, 0.65, 0.35), 0.7)
 	add_torch(Vector2(1200, 1200), 520.0, Color(1, 0.78, 0.55), 0.3)
