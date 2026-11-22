@@ -13,6 +13,7 @@ var wave := 0
 var food := 100.0
 var wave_t := 0.0
 var banner_pause_t := 0.0
+var rest_t := 0.0
 var restart_t := 0.0
 var between := ""          # "pot" or "candles" while the hunter helps between waves
 var dead: Array[Enemy] = []
@@ -75,8 +76,6 @@ func _quest_things() -> void:
 	add_prop("task", "table", "The table", table_at, "")
 	add_decor(table_at + Vector2(0, -10), "feast_table", 40.0)
 	add_decor(table_at + Vector2(-110, 20), "chair"); add_decor(table_at + Vector2(110, 20), "chair", 0.0, true)
-	add_prop("task", "pot", "The pot", table_at + Vector2(-260, 160), "E   Carry the pot to the table")
-	add_prop("task", "candles", "The candles", grave_at[1] + Vector2(0, 120), "E   Light the candles")
 	var pub_house := nearest_house(Vector2(4300, 7700))
 	pub_door = free_spot(pub_house.c + Vector2(0, maxf(pub_house.size.x, pub_house.size.y) * 0.5 + 80.0), 40.0)
 	add_prop("task", "pub", "The pub", pub_door, "")
@@ -108,11 +107,11 @@ func begin_night() -> void:
 	_start_wave(1)
 
 func night_line() -> String:
-	if between == "pot": return "The dead fall back. Carry the pot of colivă to the table."
-	if between == "candles": return "The dead fall back. Light the candles on the graves."
+	if between == "rest": return "The dead fall back. Wave %d/3 comes in %d s. Stay by the table." % [wave + 1, ceili(rest_t)]
 	if wave == 3 and is_instance_valid(costache) and not costache_down:
 		return "Last wave: keep them off the graves, and stop that big one at the table. (Offerings left: %d%%)" % ceili(food)
-	return "Wave %d/3: keep the dead off the offerings until the ritual step is done. (Offerings left: %d%%  ·  %d s)" % [wave, ceili(food), ceili(maxf(0.0, WAVE_TIME[wave] - wave_t))]
+	var hint := "" if G.side_has("ap_fire") else "  The fire on the hill slows them."
+	return "Wave %d/3: defend the table, knock the dead back. Offerings left: %d%%  ·  %d s%s" % [wave, ceili(food), ceili(maxf(0.0, WAVE_TIME[wave] - wave_t)), hint]
 
 func _clear_dead() -> void:
 	for e in dead:
@@ -144,7 +143,13 @@ func _process(dt: float) -> void:
 		if pub_t > 0.8:
 			pub_pending = false
 			_pub_dialogue()
-	if wave == 0 or between != "": return
+	if wave == 0: return
+	if between == "rest":
+		if G.state == G.State.PLAY:
+			rest_t -= dt
+			if rest_t <= 0.0: _start_wave(wave + 1)
+		return
+	if between != "": return
 	if G.state != G.State.PLAY or banner_pause_t > 0.0:
 		if banner_pause_t > 0.0 and G.state == G.State.PLAY: banner_pause_t = maxf(0.0, banner_pause_t - dt)
 		for e in dead:
@@ -183,9 +188,11 @@ func _process(dt: float) -> void:
 			get_tree().create_timer(0.4, false).timeout.connect(e.queue_free)
 	dead.clear()
 	if wave == 1:
-		between = "pot"; Hud.toast("Carry the pot of colivă to the table.")
+		between = "rest"; rest_t = 8.0; add_decor(table_at + Vector2(-40, 30), "pot_steam"); Hud.toast("The dead fall back. Hold the table.")
 	elif wave == 2:
-		between = "candles"; Hud.toast("Light the candles on the graves.")
+		between = "rest"; rest_t = 8.0
+		for at in grave_at: add_torch(at + Vector2(0, 30), 160.0, Color(1, 0.8, 0.45), 0.7)
+		Hud.toast("The dead fall back. One more wave.")
 	else: _dawn()
 
 func help(id: String) -> void:

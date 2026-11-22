@@ -54,9 +54,6 @@ func target() -> Array:
 		return _near(l)
 	if not has("ap_night"): return _to("dumitru", "Old Dumitru")
 	if not has("ap_dawn"):
-		var b: String = G.level.get("between") if G.level.get("between") != null else ""
-		if b != "": return _to(b, "The pot" if b == "pot" else "The graves")
-		if not has("ap_fire"): return _to("fire", "The woodpile on the hill")
 		return _to("table", "The table")
 	if not has("ap_done"): return _to("pub", "The pub")
 	return _to("road", "The road west")
