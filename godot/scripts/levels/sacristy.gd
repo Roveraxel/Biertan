@@ -18,6 +18,14 @@ var stake_prop: Prop
 var bell_cd := 0.0
 var rings := 0
 
+## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
+func _glb(name: String, p: Vector2) -> void:
+	var ps := load("res://models/interior/%s.glb" % name) as PackedScene
+	if ps == null: return
+	var n := ps.instantiate() as Node3D
+	n.position = Fx.to3(p, 0.0)
+	add_child(n)
+
 func build() -> void:
 	title = "THE CHURCH OF BIERTAN"
 	subtitle = "The sacristy door, 1515"
@@ -36,17 +44,17 @@ func build() -> void:
 		var x := 560.0 + i * 430.0
 		add_block(Rect2(x - 40, 650, 80, 80), "hidden", 0.0)
 		add_block(Rect2(x - 40, 1100, 80, 80), "hidden", 0.0)
-		add_decor(Vector2(x, 735), "church_pier"); add_decor(Vector2(x, 1185), "church_pier")   # slender piers under the net vault
+		_glb("pier", Vector2(x, 735)); _glb("pier", Vector2(x, 1185))   # slender piers under the net vault
 		if i < 3:
 			for py in [1230.0, 1330.0]:
 				add_block(Rect2(x + 120, py, 180, 34), "hidden", 0.0)
-				add_decor(Vector2(x + 210, py + 40), "church_pew")
+				_glb("pew", Vector2(x + 210, py + 40))
 	# the real Biertan hall church: the winged altar and font at the east end, tall windows, carved choir stalls along the walls
-	for wx in [265.0, 595.0, 925.0, 1455.0, 1785.0, 2115.0]: add_decor(Vector2(wx, 525), "church_window")
-	add_decor(Vector2(775, 552), "church_altar"); add_decor(Vector2(775, 640), "church_font")
+	for wx in [265.0, 595.0, 925.0, 1455.0, 1785.0, 2115.0]: _glb("window", Vector2(wx, 525))
+	_glb("altar", Vector2(775, 552)); _glb("font", Vector2(775, 640))
 	for sy in [800.0, 1060.0]:
-		add_block(Rect2(100, sy - 130, 120, 260), "hidden", 0.0); add_decor(Vector2(165, sy + 130), "church_stalls_w")
-		add_block(Rect2(2180, sy - 130, 120, 260), "hidden", 0.0); add_decor(Vector2(2235, sy + 130), "church_stalls_e")
+		add_block(Rect2(100, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls", Vector2(165, sy + 130))
+		add_block(Rect2(2180, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls_e", Vector2(2235, sy + 130))
 	# Anatolian carpets hung on the north wall, as in the Saxon churches, and a red runner up the aisle
 	add_patch(Vector2(1200, 900), Vector2(150, 1100), "px_plaster0", Color(0.46, 0.12, 0.11), 2.0, -989, false)
 	add_decor(Vector2(980, 360), "candelabra"); add_decor(Vector2(1420, 360), "candelabra")

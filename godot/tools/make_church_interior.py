@@ -31,9 +31,9 @@ def mat(name, rgb, rough=0.85, tex=None, tile=1.0, emit=0.0):
     return m
 
 M = {
-    "plaster": mat("plaster", (0.92, 0.88, 0.78), 0.95, "px_plaster0", 2.0),
+    "plaster": mat("plaster", (0.78, 0.74, 0.66), 0.95, "px_plaster0", 2.0),
     "stone": mat("stone", (0.86, 0.82, 0.74), 0.9, "px_stone", 1.2),
-    "shaft": mat("shaft", (0.74, 0.69, 0.6), 0.9),
+    "shaft": mat("shaft", (0.5, 0.46, 0.4), 0.9),
     "wood": mat("wood", (0.36, 0.23, 0.13), 0.7, "px_planks", 1.0),
     "wood_l": mat("wood_l", (0.5, 0.34, 0.2), 0.7, "px_planks", 1.0),
     "gold": mat("gold", (0.9, 0.68, 0.2), 0.35),
