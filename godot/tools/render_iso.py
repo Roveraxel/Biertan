@@ -27,6 +27,11 @@ im=Image.open("/tmp/r/raw.png").convert("RGBA"); im=im.crop(im.getbbox())
 import os
 S=int(os.environ.get("SPRITE_W", "150"))   # sprite width in pixels; big landmarks (the Clock Tower) want more
 k=S/max(im.size); im=im.resize((max(1,int(im.width*k)),max(1,int(im.height*k))),Image.BOX)
+if os.environ.get("PIXEL"):   # pixel-art look: a limited per-sprite palette, crisp pixels
+    from PIL import ImageEnhance
+    rgbim=ImageEnhance.Contrast(im.convert("RGB")).enhance(1.15); alpha=im.getchannel("A")
+    rgbim=rgbim.quantize(colors=int(os.environ["PIXEL"]),method=Image.MEDIANCUT,dither=Image.NONE).convert("RGB")
+    im=rgbim.convert("RGBA"); im.putalpha(alpha)
 a=np.array(im); al=(a[...,3]>100); a[...,3]=al*255
 # posterise lightly and add a dark outline
 rgb=a[...,:3].astype(float); q=int(os.environ.get("POSTER", "20")); rgb=np.round(rgb/q)*q; a[...,:3]=np.clip(rgb,0,255).astype(np.uint8)
