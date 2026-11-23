@@ -113,9 +113,7 @@ elif KIND == "pier":   # a slender clustered pier: plinth, shaft, capital and th
     for k in range(4):
         a = math.radians(45 + 90 * k); cyl((math.cos(a) * 0.38, math.sin(a) * 0.38, 3.2), 0.12, 5.6, "shaft", 6)
     cyl((0, 0, 6.3), 0.62, 0.3, "shaft", 10)
-    for k in range(8):
-        a = math.radians(45 * k)
-        box((math.cos(a) * 0.55, math.sin(a) * 0.55, 6.9), (0.14, 0.14, 1.0), "shaft", (math.sin(a) * 0.5, -math.cos(a) * 0.5, 0))
+    cyl((0, 0, 6.75), 0.5, 0.6, "shaft", 10, r2=0.9)
 elif KIND == "window":   # a plaster wall slab with two tall pointed windows
     box((0, 0.2, 2.0), (6.6, 0.6, 4.0), "plaster")
     box((0, 0.1, 0.1), (6.8, 0.8, 0.2), "stone"); box((0, 0.1, 4.05), (6.8, 0.8, 0.14), "stone")
