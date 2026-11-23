@@ -67,24 +67,51 @@ def lancet(x, z0, w, h, y=0.0, glass=True):
     cyl((x, y - 0.18, z0 + h * 0.8 + 0.18), w * 0.16, 0.06, "stone", 10, (math.radians(90), 0, 0))
     box((x, y - 0.1, z0 - 0.05), (w + 0.5, 0.26, 0.12), "stone")
 
-if KIND == "altar":   # the winged polyptych altar: predella, open wings with painted panels, gilded crest and pinnacles
-    box((0, 0, 0.45), (5.0, 1.0, 0.9), "wood"); box((0, -0.52, 0.45), (4.6, 0.05, 0.6), "gold")
-    for k in range(5): box((-1.8 + k * 0.9, -0.56, 0.45), (0.7, 0.04, 0.45), ("red", "blue", "ochre", "green", "red")[k])
-    box((0, 0, 2.7), (1.9, 0.7, 3.6), "wood"); box((0, -0.36, 2.6), (1.6, 0.04, 2.7), "gold")
-    box((0, -0.4, 2.2), (0.18, 0.05, 1.5), "dark"); box((0, -0.4, 2.75), (1.0, 0.05, 0.16), "dark")   # the crucifix
-    for sx in (-1, 1):   # the wings, open, each with two rows of painted scenes
-        box((sx * 1.55, -0.22, 2.7), (1.3, 0.12, 3.4), "wood", (0, 0, 0))
+if KIND == "altar":   # the winged Gothic polyptych: stone mensa, carved predella, a niched shrine with figures, open painted wings, a gilded openwork canopy with crocketed spires
+    M["wood"] = mat("wood2", (0.2, 0.12, 0.07), 0.6, "px_planks", 1.0); M["gold"] = mat("gold2", (0.95, 0.72, 0.22), 0.3, emit=0.35)
+    M["blue"] = mat("blue2", (0.08, 0.13, 0.36), 0.8); M["red"] = mat("red2", (0.5, 0.07, 0.07), 0.8)
+    M["green"] = mat("green2", (0.12, 0.3, 0.16), 0.8); M["ochre"] = mat("ochre2", (0.66, 0.42, 0.12), 0.8)
+    M["cloth"] = mat("cloth", (0.9, 0.88, 0.8), 0.95)
+    def gfig(x, z, y, h, body, sc=1.0):   # a carved saint: robe, head and halo
+        cyl((x, y, z + h * 0.3), 0.17 * sc, h * 0.6, body, 8, r2=0.08 * sc)
+        sphere = lambda c, r, m: (bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=r, location=c), bpy.context.object.data.materials.append(M[m]))
+        sphere((x, y, z + h * 0.68), 0.09 * sc, "skin"); cyl((x, y - 0.03, z + h * 0.7), 0.14 * sc, 0.02, "gold", 10, (math.radians(90), 0, 0))
+    def gpanel(x, z, w, h, body, y=-0.33):   # a painted wing scene in a gilded frame
+        box((x, y, z), (w + 0.1, 0.05, h + 0.1), "gold"); box((x, y - 0.03, z), (w, 0.04, h), body)
+        gfig(x, z - h * 0.4, y - 0.06, h * 0.8, "red" if body != "red" else "blue", 0.9)
+        tri((x - w / 2, y - 0.05, z + h / 2), (x + w / 2, y - 0.05, z + h / 2), (x, y - 0.05, z + h / 2 + w * 0.35), "gold")
+    # stone steps and mensa with a white cloth
+    box((0, -0.9, 0.1), (6.2, 2.4, 0.2), "stone"); box((0, -0.6, 0.3), (5.6, 1.8, 0.2), "stone")
+    box((0, 0, 0.9), (3.6, 1.0, 0.8), "stone"); box((0, -0.55, 0.85), (3.7, 0.12, 0.85), "cloth"); box((0, 0, 1.33), (3.8, 1.1, 0.06), "cloth")
+    box((0, -0.62, 0.85), (1.2, 0.04, 0.6), "gold")
+    # predella with carved busts
+    box((0, 0.1, 1.75), (4.6, 0.8, 0.9), "wood"); box((0, -0.32, 1.75), (4.5, 0.05, 0.8), "gold")
+    for k in range(5): gfig(-1.7 + k * 0.85, 1.5, -0.38, 0.55, ("red", "blue", "green", "ochre", "red")[k], 0.9)
+    # the shrine: a deep niche under a pointed arch, with the Virgin and two saints on blue ground
+    box((0, 0.15, 4.0), (2.3, 0.9, 4.2), "wood"); box((0, -0.32, 3.75), (1.9, 0.05, 3.3), "gold")
+    box((0, -0.36, 3.75), (1.7, 0.05, 3.1), "blue")
+    for sx in (-1, 1): box((sx * 0.95, -0.4, 3.75), (0.12, 0.2, 3.3), "gold")
+    tri((-1.0, -0.38, 5.4), (1.0, -0.38, 5.4), (0, -0.38, 6.4), "gold"); tri((-0.8, -0.42, 5.4), (0.8, -0.42, 5.4), (0, -0.42, 6.15), "blue")
+    gfig(0, 2.3, -0.5, 2.7, "red", 1.9); gfig(-0.62, 2.3, -0.5, 1.8, "green", 1.5); gfig(0.62, 2.3, -0.5, 1.8, "ochre", 1.5)
+    for k in range(9): box((-0.7 + (k % 3) * 0.7, -0.4, 4.9 + (k // 3) * 0.25), (0.08, 0.02, 0.08), "gold")   # gilded stars on the blue
+    # open wings, angled forward, two rows of painted panels each
+    for sx in (-1, 1):
+        pivot = Vector((sx * 1.15, -0.3, 0))
         for r in range(2):
             for c in range(2):
-                box((sx * (1.2 + c * 0.62), -0.3, 3.5 - r * 1.5), (0.52, 0.04, 1.25), ("red", "blue", "green", "ochre")[(r * 2 + c + (1 if sx > 0 else 0)) % 4])
-                box((sx * (1.2 + c * 0.62), -0.33, 3.5 - r * 1.5), (0.1, 0.03, 0.4), "skin")
-        box((sx * 2.4, -0.1, 2.7), (0.14, 0.5, 3.6), "wood")
-    box((0, 0.1, 5.5), (1.7, 0.4, 1.4), "wood"); box((0, -0.15, 5.5), (1.3, 0.04, 1.0), "dark")   # the gilded crest picture
-    for k, px in enumerate((-2.4, -1.5, -0.85, 0, 0.85, 1.5, 2.4)):
-        hgt = 1.6 if k in (0, 6) else (2.4 if k in (1, 5) else 3.2 if k == 3 else 2.0)
-        cyl((px, -0.15, 4.5 + hgt * 0.5 + (0.9 if k in (2, 3, 4) else 0)), 0.12, hgt, "gold", 6, r2=0.0)
-    box((0, 0.1, 4.55), (2.0, 0.6, 0.12), "gold")
-    for k in range(9): box((-1.9 + k * 0.475, -0.2, 4.4), (0.06, 0.06, 0.4), "gold")
+                bx = sx * (1.8 + c * 0.9); bz = 4.7 - r * 1.75
+                body = ("red", "blue", "green", "ochre")[(r * 2 + c + (sx > 0)) % 4]
+                gpanel(bx, bz, 0.8, 1.45, body, y=-0.42 + c * 0.03 * 0)
+        box((sx * 2.25, -0.2, 3.9), (2.1, 0.14, 3.9), "wood")
+    # the gilded openwork canopy: stacked pointed arches, then the crocketed spires
+    for k, (w, z) in enumerate(((2.6, 6.4), (2.0, 7.0), (1.4, 7.6))):
+        tri((-w / 2, -0.2, z), (w / 2, -0.2, z), (0, -0.2, z + w * 0.62), "gold"); tri((-w / 2 + 0.2, -0.25, z), (w / 2 - 0.2, -0.25, z), (0, -0.25, z + w * 0.5), "wood")
+    for k, (px, hh) in enumerate(((-2.6, 2.2), (-1.8, 3.2), (-1.0, 2.6), (0, 4.4), (1.0, 2.6), (1.8, 3.2), (2.6, 2.2))):
+        z0 = 5.6 if abs(px) < 1.1 else 5.9 if abs(px) < 2 else 5.9
+        z0 = 6.3 if abs(px) < 1.1 else 5.9
+        cyl((px, -0.1, z0 + hh / 2), 0.1, hh, "gold", 6, r2=0.0)
+        for t in range(int(hh * 2.2)): box((px, -0.1, z0 + 0.35 + t * 0.42), (0.26, 0.04, 0.07), "gold")
+    box((0, -0.1, 11.6), (0.1, 0.1, 0.8), "gold"); box((0, -0.1, 11.7), (0.5, 0.1, 0.1), "gold")   # a cross on the top
 elif KIND == "font":
     cyl((0, 0, 0.3), 0.32, 0.6, "stone", 10); cyl((0, 0, 0.7), 0.6, 0.35, "stone", 12); cyl((0, 0, 0.9), 0.55, 0.08, "dark", 12); cyl((0, 0, 0.35), 0.5, 0.12, "stone", 10)
     cyl((0, 0, 0.98), 0.36, 0.5, "wood", 8, r2=0.1)   # the wooden cover, a small cone

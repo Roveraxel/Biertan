@@ -19,11 +19,12 @@ var bell_cd := 0.0
 var rings := 0
 
 ## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
-func _glb(name: String, p: Vector2) -> void:
+func _glb(name: String, p: Vector2, sc: float = 1.0) -> void:
 	var ps := load("res://models/interior/%s.glb" % name) as PackedScene
 	if ps == null: return
 	var n := ps.instantiate() as Node3D
 	n.position = Fx.to3(p, 0.0)
+	n.scale = Vector3.ONE * sc
 	add_child(n)
 
 func build() -> void:
@@ -51,7 +52,7 @@ func build() -> void:
 				_glb("pew", Vector2(x + 210, py + 40))
 	# the real Biertan hall church: the winged altar and font at the east end, tall windows, carved choir stalls along the walls
 	for wx in [265.0, 595.0, 925.0, 1455.0, 1785.0, 2115.0]: _glb("window", Vector2(wx, 525))
-	_glb("altar", Vector2(775, 552)); _glb("font", Vector2(775, 640))
+	_glb("altar", Vector2(775, 580), 0.72); _glb("font", Vector2(775, 720))
 	for sy in [800.0, 1060.0]:
 		add_block(Rect2(100, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls", Vector2(165, sy + 130))
 		add_block(Rect2(2180, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls_e", Vector2(2235, sy + 130))
