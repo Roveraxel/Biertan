@@ -31,13 +31,13 @@ def mat(name, rgb, rough=0.85, tex=None, tile=1.0, emit=0.0):
     return m
 
 M = {
-    "plaster": mat("plaster", (0.78, 0.74, 0.66), 0.95, "px_plaster0", 2.0),
-    "stone": mat("stone", (0.86, 0.82, 0.74), 0.9, "px_stone", 1.2),
-    "shaft": mat("shaft", (0.5, 0.46, 0.4), 0.9),
-    "wood": mat("wood", (0.36, 0.23, 0.13), 0.7, "px_planks", 1.0),
-    "wood_l": mat("wood_l", (0.5, 0.34, 0.2), 0.7, "px_planks", 1.0),
+    "plaster": mat("plaster", (0.58, 0.56, 0.52), 0.95, "px_plaster0", 2.0),
+    "stone": mat("stone", (0.5, 0.48, 0.45), 0.9, "px_stone", 1.2),
+    "shaft": mat("shaft", (0.2, 0.19, 0.17), 0.9),
+    "wood": mat("wood", (0.14, 0.09, 0.05), 0.7, "px_planks", 1.0),
+    "wood_l": mat("wood_l", (0.24, 0.15, 0.09), 0.7, "px_planks", 1.0),
     "gold": mat("gold", (0.9, 0.68, 0.2), 0.35),
-    "glass": mat("glass", (1.0, 0.93, 0.7), 0.4, emit=1.6),
+    "glass": mat("glass", (0.8, 0.58, 0.26), 0.4, emit=1.1), "glass_b": mat("glass_b", (0.22, 0.34, 0.7), 0.4, emit=1.0),
     "red": mat("red", (0.62, 0.1, 0.1), 0.8), "blue": mat("blue", (0.15, 0.25, 0.5), 0.8),
     "green": mat("green", (0.2, 0.4, 0.22), 0.8), "ochre": mat("ochre", (0.78, 0.55, 0.2), 0.8),
     "dark": mat("dark", (0.1, 0.07, 0.05), 0.8), "skin": mat("skin", (0.85, 0.7, 0.55), 0.8),
@@ -59,19 +59,20 @@ def lancet(x, z0, w, h, y=0.0, glass=True):
     """A pointed window in the wall plane y (front = -y): stone frame, glowing glass, mullions and a tracery head."""
     box((x, y - 0.05, z0 + h * 0.4), (w + 0.3, 0.14, h * 0.8), "stone")
     box((x, y - 0.11, z0 + h * 0.4), (w, 0.05, h * 0.8), "glass")
+    for k in range(3): box((x, y - 0.12, z0 + h * (0.1 + k * 0.28)), (w, 0.06, 0.05), "stone")   # transoms
     hh = w * 0.9
     tri((x - w / 2 - 0.15, y - 0.12, z0 + h * 0.8), (x + w / 2 + 0.15, y - 0.12, z0 + h * 0.8), (x, y - 0.12, z0 + h * 0.8 + hh + 0.2), "stone")
-    tri((x - w / 2, y - 0.15, z0 + h * 0.8), (x + w / 2, y - 0.15, z0 + h * 0.8), (x, y - 0.15, z0 + h * 0.8 + hh), "glass")
+    tri((x - w / 2, y - 0.15, z0 + h * 0.8), (x + w / 2, y - 0.15, z0 + h * 0.8), (x, y - 0.15, z0 + h * 0.8 + hh), "glass_b")
     for k in (-1, 0, 1): box((x + k * w * 0.28, y - 0.16, z0 + h * 0.4), (0.07, 0.07, h * 0.8), "stone")
     box((x, y - 0.16, z0 + h * 0.62), (w, 0.07, 0.07), "stone")
     cyl((x, y - 0.18, z0 + h * 0.8 + 0.18), w * 0.16, 0.06, "stone", 10, (math.radians(90), 0, 0))
     box((x, y - 0.1, z0 - 0.05), (w + 0.5, 0.26, 0.12), "stone")
 
 if KIND == "altar":   # the winged Gothic polyptych with carved figures: Virgin and Child in the shrine, Christ above, saints on the wings
-    M["wood"] = mat("wood2", (0.15, 0.09, 0.05), 0.6, "px_planks", 1.0); M["gold"] = mat("gold2", (0.62, 0.45, 0.14), 0.45)
-    M["blue"] = mat("blue2", (0.05, 0.08, 0.22), 0.8); M["red"] = mat("red2", (0.32, 0.05, 0.05), 0.8)
-    M["green"] = mat("green2", (0.08, 0.2, 0.11), 0.8); M["ochre"] = mat("ochre2", (0.45, 0.28, 0.08), 0.8)
-    M["cloth"] = mat("cloth", (0.62, 0.6, 0.54), 0.95); M["hair"] = mat("hair", (0.12, 0.07, 0.04), 0.9); M["cream"] = mat("cream", (0.66, 0.6, 0.46), 0.9)
+    M["wood"] = mat("wood2", (0.08, 0.05, 0.03), 0.6, "px_planks", 1.0); M["gold"] = mat("gold2", (0.46, 0.33, 0.1), 0.5)
+    M["blue"] = mat("blue2", (0.025, 0.04, 0.14), 0.8); M["red"] = mat("red2", (0.2, 0.03, 0.03), 0.8)
+    M["green"] = mat("green2", (0.04, 0.12, 0.07), 0.8); M["ochre"] = mat("ochre2", (0.3, 0.18, 0.05), 0.8)
+    M["cloth"] = mat("cloth", (0.46, 0.44, 0.4), 0.95); M["hair"] = mat("hair", (0.12, 0.07, 0.04), 0.9); M["cream"] = mat("cream", (0.66, 0.6, 0.46), 0.9)
     def ball(c, r, m, sc=(1, 1, 1)):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=7, radius=r, location=c); o = bpy.context.object; o.scale = sc; o.data.materials.append(M[m]); return o
     def halo(c, r, cross=False):
@@ -139,6 +140,11 @@ if KIND == "altar":   # the winged Gothic polyptych with carved figures: Virgin 
                 box((bx, -0.4, bz), (0.82, 0.05, 1.5), "gold"); box((bx, -0.43, bz), (0.72, 0.04, 1.4), ("blue", "red", "green", "ochre")[(r * 2 + c + (sx > 0)) % 4])
                 saint(bx, bz - 0.68, -0.5, 0.82, ("red", "blue", "green", "ochre")[(r * 2 + c + 1 + (sx > 0)) % 4])
         box((sx * 2.25, -0.2, 3.9), (2.1, 0.14, 3.9), "wood")
+        for c in range(2):
+            gx = sx * (1.8 + c * 0.9)
+            tri((gx - 0.45, -0.42, 5.5), (gx + 0.45, -0.42, 5.5), (gx, -0.42, 6.35), "gold"); tri((gx - 0.32, -0.46, 5.5), (gx + 0.32, -0.46, 5.5), (gx, -0.46, 6.05), "wood")
+            cyl((gx, -0.35, 6.55), 0.07, 0.7, "gold", 6, r2=0.0)
+        cyl((sx * 3.25, -0.2, 6.1), 0.1, 2.4, "gold", 6, r2=0.0)
     # the gilded openwork canopy with Christ in the gable
     for k, (w, z) in enumerate(((2.6, 6.4), (2.0, 7.0), (1.4, 7.6))):
         tri((-w / 2, -0.2, z), (w / 2, -0.2, z), (0, -0.2, z + w * 0.62), "gold"); tri((-w / 2 + 0.2, -0.25, z), (w / 2 - 0.2, -0.25, z), (0, -0.25, z + w * 0.5), "blue")
@@ -178,6 +184,18 @@ elif KIND == "pier":   # a slender clustered pier: plinth, shaft, capital and th
         a = math.radians(45 + 90 * k); cyl((math.cos(a) * 0.38, math.sin(a) * 0.38, 3.2), 0.12, 5.6, "shaft", 6)
     cyl((0, 0, 6.3), 0.62, 0.3, "shaft", 10)
     cyl((0, 0, 6.75), 0.5, 0.6, "shaft", 10, r2=0.9)
+elif KIND in ("arch_x", "arch_y"):   # a two-centred pointed arch springing from pier to pier (flattened lancet)
+    span = 8.6 if KIND == "arch_x" else 9.0
+    def pt(side, deg):   # the left arc is centred on the right springer; the right arc mirrors it
+        t = math.radians(deg); x = span / 2 + span * math.cos(t); z = span * math.sin(t) * 0.55
+        return Vector((x * (1 if side == -1 else -1), 0, z))
+    N = 10
+    for side in (-1, 1):
+        for k in range(N):
+            p0, p1 = pt(side, 180 - k * 60 / N), pt(side, 180 - (k + 1) * 60 / N)
+            d = p1 - p0; c = (p0 + p1) / 2
+            box(tuple(c), (d.length * 1.12, 0.22, 0.2), "shaft", (0, -math.atan2(d.z, d.x), 0))
+    box((0, 0, span * 0.866 * 0.55 + 0.05), (0.3, 0.3, 0.2), "shaft")   # a boss at the crown
 elif KIND == "window":   # a plaster wall slab with two tall pointed windows
     box((0, 0.2, 2.0), (6.6, 0.6, 4.0), "plaster")
     box((0, 0.1, 0.1), (6.8, 0.8, 0.2), "stone"); box((0, 0.1, 4.05), (6.8, 0.8, 0.14), "stone")

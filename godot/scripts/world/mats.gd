@@ -23,7 +23,7 @@ const SALT_LEVELS := ["tunnel", "caves"]
 static func under_wall(id: String) -> Material:
 	if id in BRICK_LEVELS: return mat("px_brick", 2.2, Color(0.66, 0.6, 0.56), 0.1)
 	if id == "draculhouse": return mat("px_plaster3", 1.4, Color(0.62, 0.22, 0.2), 0.12)   # a lord's house: oxblood plaster
-	if id == "sacristy": return mat("px_plaster0", 2.0, Color(1.12, 1.07, 0.96), 0.1)   # Biertan's whitewashed hall church
+	if id == "sacristy": return mat("px_plaster0", 2.0, Color(0.85, 0.83, 0.8), 0.1)   # Biertan's whitewashed hall church
 	if id == "hillchurch": return mat("px_stone", 1.6, Color(1.15, 1.08, 0.96), 0.15)   # Saxon church inside: worn sandstone
 	if id in SALT_LEVELS: return mat("px_salt", 3.2, Color(0.5, 0.46, 0.42), 0.08)
 	return null
@@ -181,6 +181,6 @@ static func ground_for(id: String, level: Node) -> Material:
 	if id in BRICK_LEVELS: return mat("px_flag", 2.6, Color(0.82, 0.78, 0.72), 0.2)
 	if id in SALT_LEVELS: return mat("px_gravel", 2.0, Color(0.55, 0.52, 0.48), 0.05)
 	if id in ["caves", "gorge"]: return mat("castle_wall_slates", 3.0, Color(0.36, 0.34, 0.32))
-	if id in ["sacristy", "hillchurch"]: return mat("px_slab", 2.0, Color(1.3, 1.25, 1.12) if id == "sacristy" else Color(1.05, 0.97, 0.86), 0.05)   # worn stone slabs
+	if id in ["sacristy", "hillchurch"]: return mat("px_slab", 2.0, Color(0.95, 0.92, 0.86) if id == "sacristy" else Color(1.05, 0.97, 0.86), 0.05)   # worn stone slabs
 	if id in ["church"]: return mat("cobblestone_floor_08", 1.6, Color(0.55, 0.53, 0.5), 0.3)
 	return plain(level.ground * 0.9) if level.tile == "" else ground()

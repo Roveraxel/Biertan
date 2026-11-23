@@ -19,11 +19,12 @@ var bell_cd := 0.0
 var rings := 0
 
 ## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
-func _glb(name: String, p: Vector2, sc: float = 1.0) -> void:
+func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float = 0.0) -> void:
 	var ps := load("res://models/interior/%s.glb" % name) as PackedScene
 	if ps == null: return
 	var n := ps.instantiate() as Node3D
-	n.position = Fx.to3(p, 0.0)
+	n.position = Fx.to3(p, up)
+	n.rotation.y = yaw
 	n.scale = Vector3.ONE * sc
 	add_child(n)
 
@@ -45,7 +46,10 @@ func build() -> void:
 		var x := 560.0 + i * 430.0
 		add_block(Rect2(x - 40, 650, 80, 80), "hidden", 0.0)
 		add_block(Rect2(x - 40, 1100, 80, 80), "hidden", 0.0)
-		_glb("pier", Vector2(x, 735)); _glb("pier", Vector2(x, 1185))   # slender piers under the net vault
+		_glb("pier", Vector2(x, 735)); _glb("pier", Vector2(x, 1185))
+		if i < 3:   # pointed arches span the nave between the piers, and across it between the rows
+			_glb("arch_x", Vector2(x + 215, 735), 1.0, 6.95); _glb("arch_x", Vector2(x + 215, 1185), 1.0, 6.95)
+		_glb("arch_y", Vector2(x, 960), 1.0, 6.95, PI / 2)   # slender piers under the net vault
 		if i < 3:
 			for py in [1230.0, 1330.0]:
 				add_block(Rect2(x + 120, py, 180, 34), "hidden", 0.0)
