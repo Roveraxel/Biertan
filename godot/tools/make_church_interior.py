@@ -67,51 +67,88 @@ def lancet(x, z0, w, h, y=0.0, glass=True):
     cyl((x, y - 0.18, z0 + h * 0.8 + 0.18), w * 0.16, 0.06, "stone", 10, (math.radians(90), 0, 0))
     box((x, y - 0.1, z0 - 0.05), (w + 0.5, 0.26, 0.12), "stone")
 
-if KIND == "altar":   # the winged Gothic polyptych: stone mensa, carved predella, a niched shrine with figures, open painted wings, a gilded openwork canopy with crocketed spires
-    M["wood"] = mat("wood2", (0.2, 0.12, 0.07), 0.6, "px_planks", 1.0); M["gold"] = mat("gold2", (0.95, 0.72, 0.22), 0.3, emit=0.35)
-    M["blue"] = mat("blue2", (0.08, 0.13, 0.36), 0.8); M["red"] = mat("red2", (0.5, 0.07, 0.07), 0.8)
-    M["green"] = mat("green2", (0.12, 0.3, 0.16), 0.8); M["ochre"] = mat("ochre2", (0.66, 0.42, 0.12), 0.8)
-    M["cloth"] = mat("cloth", (0.9, 0.88, 0.8), 0.95)
-    def gfig(x, z, y, h, body, sc=1.0):   # a carved saint: robe, head and halo
-        cyl((x, y, z + h * 0.3), 0.17 * sc, h * 0.6, body, 8, r2=0.08 * sc)
-        sphere = lambda c, r, m: (bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=r, location=c), bpy.context.object.data.materials.append(M[m]))
-        sphere((x, y, z + h * 0.68), 0.09 * sc, "skin"); cyl((x, y - 0.03, z + h * 0.7), 0.14 * sc, 0.02, "gold", 10, (math.radians(90), 0, 0))
-    def gpanel(x, z, w, h, body, y=-0.33):   # a painted wing scene in a gilded frame
-        box((x, y, z), (w + 0.1, 0.05, h + 0.1), "gold"); box((x, y - 0.03, z), (w, 0.04, h), body)
-        gfig(x, z - h * 0.4, y - 0.06, h * 0.8, "red" if body != "red" else "blue", 0.9)
-        tri((x - w / 2, y - 0.05, z + h / 2), (x + w / 2, y - 0.05, z + h / 2), (x, y - 0.05, z + h / 2 + w * 0.35), "gold")
+if KIND == "altar":   # the winged Gothic polyptych with carved figures: Virgin and Child in the shrine, Christ above, saints on the wings
+    M["wood"] = mat("wood2", (0.15, 0.09, 0.05), 0.6, "px_planks", 1.0); M["gold"] = mat("gold2", (0.62, 0.45, 0.14), 0.45)
+    M["blue"] = mat("blue2", (0.05, 0.08, 0.22), 0.8); M["red"] = mat("red2", (0.32, 0.05, 0.05), 0.8)
+    M["green"] = mat("green2", (0.08, 0.2, 0.11), 0.8); M["ochre"] = mat("ochre2", (0.45, 0.28, 0.08), 0.8)
+    M["cloth"] = mat("cloth", (0.62, 0.6, 0.54), 0.95); M["hair"] = mat("hair", (0.12, 0.07, 0.04), 0.9); M["cream"] = mat("cream", (0.66, 0.6, 0.46), 0.9)
+    def ball(c, r, m, sc=(1, 1, 1)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=7, radius=r, location=c); o = bpy.context.object; o.scale = sc; o.data.materials.append(M[m]); return o
+    def halo(c, r, cross=False):
+        cyl(c, r, 0.03, "gold", 16, (math.radians(90), 0, 0)); cyl((c[0], c[1] + 0.015, c[2]), r * 0.78, 0.034, "dark_g", 16, (math.radians(90), 0, 0))
+        if cross:
+            box((c[0], c[1] - 0.03, c[2]), (0.05, 0.02, r * 1.5), "gold"); box((c[0], c[1] - 0.03, c[2] + r * 0.1), (r * 1.5, 0.02, 0.05), "gold")
+    M["dark_g"] = mat("dark_g", (0.2, 0.14, 0.05), 0.8)
+    def robe(x, z, y, h, w, m, folds=5):   # a draped robe: a tapering body with fold ridges down the front
+        cyl((x, y, z + h * 0.5), w, h, m, 12, r2=w * 0.45)
+        for k in range(folds):
+            fx = x + (k - (folds - 1) / 2) * w * 0.34
+            box((fx, y - w * 0.82 * (1 - abs(k - (folds - 1) / 2) * 0.18), z + h * 0.4), (0.035, 0.05, h * 0.78), m, (0, 0, 0))
+    def head(x, z, y, r, beard=False, veil=None):
+        ball((x, y, z), r, "skin", (1, 1, 1.12))
+        ball((x, y + r * 0.2, z + r * 0.1), r * 1.06, "hair" if not veil else veil, (1, 0.9, 1.0)) if True else None
+        ball((x, y - r * 0.85, z - r * 0.1), r * 0.55, "skin", (0.8, 0.5, 0.8)) if False else None
+        box((x - r * 0.35, y - r * 0.92, z + r * 0.12), (0.025, 0.02, 0.02), "dark"); box((x + r * 0.35, y - r * 0.92, z + r * 0.12), (0.025, 0.02, 0.02), "dark")
+        if beard: cyl((x, y - r * 0.6, z - r * 0.8), r * 0.7, r * 1.3, "hair", 8, r2=0.01)
+    def madonna(x, z, y, s):
+        robe(x, z, y, 2.0 * s, 0.42 * s, "blue", 7)
+        for sx in (-1, 1):   # the mantle falls in two heavy drapes
+            box((x + sx * 0.38 * s, y - 0.12 * s, z + 0.9 * s), (0.16 * s, 0.2 * s, 1.7 * s), "blue", (0, 0, sx * 0.2))
+        cyl((x, y - 0.12 * s, z + 0.65 * s), 0.33 * s, 1.2 * s, "red", 10, r2=0.18 * s)   # red gown showing at the breast
+        head(x, z + 2.05 * s, y - 0.02, 0.2 * s, veil="blue")
+        ball((x, y + 0.02, z + 2.12 * s), 0.27 * s, "blue", (1.05, 1, 0.85))   # the veil over the head
+        cyl((x, y + 0.01, z + 2.08 * s), 0.1 * s, 0.1 * s, "gold", 8, r2=0.14 * s)   # a small crown
+        halo((x, y + 0.1, z + 2.1 * s), 0.34 * s)
+        # the Child on her left arm
+        box((x + 0.28 * s, y - 0.3 * s, z + 1.2 * s), (0.5 * s, 0.14 * s, 0.14 * s), "blue", (0, 0, 0.5))
+        cyl((x + 0.36 * s, y - 0.34 * s, z + 1.05 * s), 0.16 * s, 0.6 * s, "cream", 8, r2=0.1 * s)
+        head(x + 0.36 * s, z + 1.46 * s, y - 0.34 * s, 0.11 * s); halo((x + 0.36 * s, y - 0.26 * s, z + 1.48 * s), 0.19 * s)
+        box((x + 0.18 * s, y - 0.4 * s, z + 1.25 * s), (0.12 * s, 0.1 * s, 0.1 * s), "skin")
+    def christ(x, z, y, s):
+        robe(x, z, y, 1.9 * s, 0.38 * s, "red", 6)
+        box((x - 0.14 * s, y - 0.3 * s, z + 1.0 * s), (0.12 * s, 0.08 * s, 1.6 * s), "blue", (0, 0, -0.08))   # the mantle band across the chest
+        head(x, z + 1.95 * s, y - 0.02, 0.19 * s, beard=True)
+        for sx in (-1, 1): box((x + sx * 0.17 * s, y + 0.02, z + 1.8 * s), (0.07 * s, 0.1 * s, 0.4 * s), "hair")   # long hair
+        halo((x, y + 0.1, z + 2.0 * s), 0.34 * s, cross=True)
+        box((x + 0.42 * s, y - 0.25 * s, z + 1.5 * s), (0.08 * s, 0.1 * s, 0.5 * s), "red", (0, 0, -0.5)); ball((x + 0.55 * s, y - 0.28 * s, z + 1.75 * s), 0.07 * s, "skin")   # the blessing hand
+        ball((x - 0.4 * s, y - 0.3 * s, z + 1.25 * s), 0.14 * s, "gold"); box((x - 0.4 * s, y - 0.3 * s, z + 1.46 * s), (0.04 * s, 0.04 * s, 0.2 * s), "gold")   # the orb with a cross
+    def saint(x, z, y, s, robe_m, book=True):
+        robe(x, z, y, 1.6 * s, 0.34 * s, robe_m, 5)
+        head(x, z + 1.65 * s, y - 0.02, 0.17 * s, beard=(robe_m == "green")); halo((x, y + 0.08, z + 1.68 * s), 0.28 * s)
+        if book: box((x + 0.18 * s, y - 0.32 * s, z + 1.0 * s), (0.22 * s, 0.07 * s, 0.3 * s), "gold", (0, 0, 0.2))
     # stone steps and mensa with a white cloth
     box((0, -0.9, 0.1), (6.2, 2.4, 0.2), "stone"); box((0, -0.6, 0.3), (5.6, 1.8, 0.2), "stone")
     box((0, 0, 0.9), (3.6, 1.0, 0.8), "stone"); box((0, -0.55, 0.85), (3.7, 0.12, 0.85), "cloth"); box((0, 0, 1.33), (3.8, 1.1, 0.06), "cloth")
     box((0, -0.62, 0.85), (1.2, 0.04, 0.6), "gold")
-    # predella with carved busts
+    # predella with a row of carved busts
     box((0, 0.1, 1.75), (4.6, 0.8, 0.9), "wood"); box((0, -0.32, 1.75), (4.5, 0.05, 0.8), "gold")
-    for k in range(5): gfig(-1.7 + k * 0.85, 1.5, -0.38, 0.55, ("red", "blue", "green", "ochre", "red")[k], 0.9)
-    # the shrine: a deep niche under a pointed arch, with the Virgin and two saints on blue ground
-    box((0, 0.15, 4.0), (2.3, 0.9, 4.2), "wood"); box((0, -0.32, 3.75), (1.9, 0.05, 3.3), "gold")
-    box((0, -0.36, 3.75), (1.7, 0.05, 3.1), "blue")
+    for k in range(5):
+        x = -1.7 + k * 0.85; saint(x, 1.38, -0.34, 0.33, ("red", "blue", "green", "ochre", "red")[k], book=False)
+    # the shrine: a deep niche on a starry blue ground, Virgin and Child standing in it
+    box((0, 0.15, 4.0), (2.3, 0.9, 4.2), "wood"); box((0, -0.32, 3.75), (1.9, 0.05, 3.3), "gold"); box((0, -0.36, 3.75), (1.7, 0.05, 3.1), "blue")
     for sx in (-1, 1): box((sx * 0.95, -0.4, 3.75), (0.12, 0.2, 3.3), "gold")
     tri((-1.0, -0.38, 5.4), (1.0, -0.38, 5.4), (0, -0.38, 6.4), "gold"); tri((-0.8, -0.42, 5.4), (0.8, -0.42, 5.4), (0, -0.42, 6.15), "blue")
-    gfig(0, 2.3, -0.5, 2.7, "red", 1.9); gfig(-0.62, 2.3, -0.5, 1.8, "green", 1.5); gfig(0.62, 2.3, -0.5, 1.8, "ochre", 1.5)
-    for k in range(9): box((-0.7 + (k % 3) * 0.7, -0.4, 4.9 + (k // 3) * 0.25), (0.08, 0.02, 0.08), "gold")   # gilded stars on the blue
-    # open wings, angled forward, two rows of painted panels each
+    for k in range(12): box((-0.65 + (k % 4) * 0.43, -0.4, 4.1 + (k // 4) * 0.5), (0.07, 0.02, 0.07), "gold")
+    madonna(0, 2.15, -0.55, 1.15)
+    ball((0, -0.4, 5.85), 0.1, "gold")
+    # open wings: a standing saint in each painted niche
     for sx in (-1, 1):
-        pivot = Vector((sx * 1.15, -0.3, 0))
         for r in range(2):
             for c in range(2):
                 bx = sx * (1.8 + c * 0.9); bz = 4.7 - r * 1.75
-                body = ("red", "blue", "green", "ochre")[(r * 2 + c + (sx > 0)) % 4]
-                gpanel(bx, bz, 0.8, 1.45, body, y=-0.42 + c * 0.03 * 0)
+                box((bx, -0.4, bz), (0.82, 0.05, 1.5), "gold"); box((bx, -0.43, bz), (0.72, 0.04, 1.4), ("blue", "red", "green", "ochre")[(r * 2 + c + (sx > 0)) % 4])
+                saint(bx, bz - 0.68, -0.5, 0.82, ("red", "blue", "green", "ochre")[(r * 2 + c + 1 + (sx > 0)) % 4])
         box((sx * 2.25, -0.2, 3.9), (2.1, 0.14, 3.9), "wood")
-    # the gilded openwork canopy: stacked pointed arches, then the crocketed spires
+    # the gilded openwork canopy with Christ in the gable
     for k, (w, z) in enumerate(((2.6, 6.4), (2.0, 7.0), (1.4, 7.6))):
-        tri((-w / 2, -0.2, z), (w / 2, -0.2, z), (0, -0.2, z + w * 0.62), "gold"); tri((-w / 2 + 0.2, -0.25, z), (w / 2 - 0.2, -0.25, z), (0, -0.25, z + w * 0.5), "wood")
+        tri((-w / 2, -0.2, z), (w / 2, -0.2, z), (0, -0.2, z + w * 0.62), "gold"); tri((-w / 2 + 0.2, -0.25, z), (w / 2 - 0.2, -0.25, z), (0, -0.25, z + w * 0.5), "blue")
+    christ(0, 6.45, -0.3, 0.46)
     for k, (px, hh) in enumerate(((-2.6, 2.2), (-1.8, 3.2), (-1.0, 2.6), (0, 4.4), (1.0, 2.6), (1.8, 3.2), (2.6, 2.2))):
-        z0 = 5.6 if abs(px) < 1.1 else 5.9 if abs(px) < 2 else 5.9
         z0 = 6.3 if abs(px) < 1.1 else 5.9
+        if px == 0: continue
         cyl((px, -0.1, z0 + hh / 2), 0.1, hh, "gold", 6, r2=0.0)
         for t in range(int(hh * 2.2)): box((px, -0.1, z0 + 0.35 + t * 0.42), (0.26, 0.04, 0.07), "gold")
-    box((0, -0.1, 11.6), (0.1, 0.1, 0.8), "gold"); box((0, -0.1, 11.7), (0.5, 0.1, 0.1), "gold")   # a cross on the top
+    cyl((0, -0.1, 9.4), 0.09, 3.0, "gold", 6, r2=0.0); box((0, -0.1, 11.0), (0.1, 0.1, 0.8), "gold"); box((0, -0.1, 11.1), (0.5, 0.1, 0.1), "gold")
 elif KIND == "font":
     cyl((0, 0, 0.3), 0.32, 0.6, "stone", 10); cyl((0, 0, 0.7), 0.6, 0.35, "stone", 12); cyl((0, 0, 0.9), 0.55, 0.08, "dark", 12); cyl((0, 0, 0.35), 0.5, 0.12, "stone", 10)
     cyl((0, 0, 0.98), 0.36, 0.5, "wood", 8, r2=0.1)   # the wooden cover, a small cone
