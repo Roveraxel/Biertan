@@ -69,6 +69,8 @@ var cam: Camera3D
 var cam_target := Vector3.ZERO
 var yaw_goal := 0.0   # the view turns in quarter-eighths of a circle (Z / C), like Don't Starve
 var player: Player
+var zoom := 1.0   # the layout editor pulls the camera back
+var editor: LayoutEditor
 
 func _ready() -> void:
 	_bind_keys()
@@ -212,7 +214,7 @@ func _place_camera(dt: float) -> void:
 	var basis := Basis.from_euler(rot)
 	# a jolt on heavy blows that dies away within a quarter second
 	var jolt := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * Fx.shake_amt
-	cam.global_transform = Transform3D(basis, cam_target + basis * (Vector3(0, 0, DISTANCE) + jolt))
+	cam.global_transform = Transform3D(basis, cam_target + basis * (Vector3(0, 0, DISTANCE * zoom) + jolt))
 
 
 ## Dash on Space, Shift and the right mouse button; keys also match by position, so a held modifier or a
@@ -231,6 +233,11 @@ func _bind_keys() -> void:
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F4 and is_instance_valid(G.level) and G.state in [G.State.PLAY, G.State.EDIT]:
+		if editor == null:
+			editor = LayoutEditor.new(); add_child(editor)
+		editor.toggle()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F2:
 		folk_filter = not folk_filter
 		post_mat.set_shader_parameter("folk", 1.0 if folk_filter else 0.0)

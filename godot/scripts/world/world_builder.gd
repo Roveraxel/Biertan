@@ -23,6 +23,21 @@ static func u(p: Vector2, h := 0.0) -> Vector3:
 static func _yaw(deg: float) -> Basis:
 	return MeshBuilder._yaw(deg)
 
+static var _rebuilding := false
+
+## Draw the world again after the layout editor changed something: the same build without the sky and lights.
+static func rebuild(level: Level) -> void:
+	var old := level.get_node_or_null("World")
+	if old: old.free()
+	for n in level.get_meta("wb_nodes", []):
+		if is_instance_valid(n): n.free()
+	for c in level.get_children():
+		if c.has_meta("lk_block") and is_instance_valid(c): c.free()
+	level.cutaways.clear()
+	_rebuilding = true
+	build(level)
+	_rebuilding = false
+
 static func build(level: Level) -> void:
 	L = level
 	_feet.clear()
@@ -30,7 +45,8 @@ static func build(level: Level) -> void:
 	root.name = "World"
 	L.add_child(root)
 	wall_ends.clear()
-	Atmosphere.build(L, L.id)
+	if not _rebuilding: Atmosphere.build(L, L.id)
+	var l_start := L.get_child_count()
 	_ground()
 	_roads()
 	_decals()
@@ -39,8 +55,9 @@ static func build(level: Level) -> void:
 	for i in L.blocks.size():   # each block's own nodes are tagged, for LayoutScene.bake
 		var n0 := root.get_child_count(); var l0 := L.get_child_count()
 		_block(L.blocks[i])
-		for k in range(n0, root.get_child_count()): root.get_child(k).set_meta("lk_block", i)
-		for k in range(l0, L.get_child_count()): L.get_child(k).set_meta("lk_block", i)
+		var lkb: String = L.blocks[i].get("lk", "")
+		for k in range(n0, root.get_child_count()): root.get_child(k).set_meta("lk_block", i); root.get_child(k).set_meta("lk_b", lkb)
+		for k in range(l0, L.get_child_count()): L.get_child(k).set_meta("lk_block", i); L.get_child(k).set_meta("lk_b", lkb)
 	for k in _static: _static[k].commit(root, "Stones")
 	for c in L.curtains: _curtain(c)
 	_gates()
@@ -49,6 +66,10 @@ static func build(level: Level) -> void:
 	_meadow()
 	_cave_dressing()
 	_wilds()
+	var made := []
+	for k in range(l_start, L.get_child_count()):
+		if not L.get_child(k).has_meta("lk_block"): made.append(L.get_child(k))
+	L.set_meta("wb_nodes", made)
 
 static func _cut(node: MeshInstance3D) -> void:
 	if node == null: return
@@ -371,7 +392,9 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	elif style == "clocktower": name = "clock_tower" if Mats.tex("res://sprites/World/clock_tower.png") else "gate_tower"
 	elif style == "tower": name = "gate_tower" if not b.get("church_tower", false) else ""
 	else: return false
+	if style == "house" and b.get("sprite", "") != "": name = b.sprite   # chosen in the layout editor
 	if name == "": return false
+	if style == "house": b["picked"] = name   # the layout editor keeps a moved house looking the same
 	if style == "clocktower" and ResourceLoader.exists("res://models/clock_tower_3d.glb"):
 		_clock_tower_3d(b, base)   # a real model, so it has depth from every side like the walls around it
 		return true
@@ -399,11 +422,12 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var bc: Vector2 = b.c   # where the picture is drawn
 	# the ground the picture covers: its width, and its depth back from where it stands (up the screen)
 	var foot := Rect2(bc.x - span / S / 2.0, bc.y - deep / S * FOOT_BACK, span / S, deep / S)
-	if style == "house" and L.has_method("near_wall") and (L.near_wall(foot.get_center(), maxf(foot.size.x, foot.size.y) * 0.5 + 60.0)):
+	var manual: bool = b.get("manual", false)   # placed by hand in the layout editor: stays exactly where it was put
+	if style == "house" and not manual and L.has_method("near_wall") and (L.near_wall(foot.get_center(), maxf(foot.size.x, foot.size.y) * 0.5 + 60.0)):
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
 		return true   # a house this close to the town wall leans its picture through it
-	if style == "house" and L.id != "sighisoara" and _foot_on_road(foot):
+	if style == "house" and not manual and L.id != "sighisoara" and _foot_on_road(foot):
 		# a village plot that would stand its picture on the street: nudge it back off the road, down the
 		# screen or to the side, before giving the plot up (Sighișoara is laid out by hand instead)
 		for v: Vector2 in [Vector2(0, 80), Vector2(0, 160), Vector2(0, 240), Vector2(110, 0), Vector2(-110, 0), Vector2(0, 320), Vector2(220, 80), Vector2(-220, 80)]:
@@ -412,7 +436,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 				foot = f2
 				base.origin += Vector3(v.x * S, 0, v.y * S)
 				break
-	if style == "house" and _foot_on_road(foot):
+	if style == "house" and not manual and _foot_on_road(foot):
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
 		return true   # this plot would put a house on a street: leave it empty

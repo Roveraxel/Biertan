@@ -1,7 +1,7 @@
 ## The game's state: where the hunter is, what he has done, dialogue, story cards, saving. Autoloaded as G.
 extends Node
 
-enum State { TITLE, PLAY, DIALOGUE, DEAD, ENDING, STORY, BESTIARY, MAP }
+enum State { TITLE, PLAY, DIALOGUE, DEAD, ENDING, STORY, BESTIARY, MAP, EDIT }
 
 signal story_closed
 
