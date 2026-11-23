@@ -31,7 +31,7 @@ const SIZES := {
 	"feast_table": 1.5, "chair": 0.6, "wet_steps": 1.1, "stubs": 0.7, "woodpile": 1.2, "bonfire": 1.6,
 	"coliva": 0.45, "colac": 0.45, "wine": 0.35, "candles2": 0.45, "clothesline": 1.3, "pot_steam": 0.8,
 	"oven": 1.4, "grave_mound": 1.0, "tuica": 0.4, "bench2": 0.9,
-	"door_locks": 1.8, "door_open": 1.8, "altar": 1.6, "bell_rope": 1.2, "sarcophagus": 1.5, "candelabra": 1.0, "ash_stake": 0.7,
+	"church_altar": 1.6, "church_font": 1.6, "church_pew": 1.6, "church_pier": 1.6, "church_window": 1.6, "church_stalls_w": 1.6, "church_stalls_e": 1.6, "door_locks": 1.8, "door_open": 1.8, "altar": 1.6, "bell_rope": 1.2, "sarcophagus": 1.5, "candelabra": 1.0, "ash_stake": 0.7,
 	"nai": 0.45, "wormwood": 0.7, "walnut_leaves": 0.9, "garlic_braid": 0.5, "basil": 0.45, "decoction": 0.6,
 	"well_hole": 1.0, "flower_ring": 0.4, "clay_whistle": 0.3, "calus_bells": 0.4, "ribbon_swirl": 0.8,
 	"ridge_barrier": 1.8, "bench_walnut": 1.3, "trapdoor": 0.9, "iele_circle": 1.6,
@@ -127,6 +127,8 @@ func setup(at: Vector2, sprite_id: String, r := 0.0, flip := false, scale_overri
 			_base_tint = Color(0.52, 0.50, 0.46)
 		elif sprite_id in ["quarry_winch", "wine_press", "butter_churn", "washtub", "laundry_tub", "sluice_gate", "carpentry_bench", "kitchen_counter", "wooden_bench_3d"]:
 			_base_tint = Color(0.66, 0.54, 0.40)
+		elif sprite_id in ["church_pier", "church_window"]:
+			_base_tint = Color(0.8, 0.76, 0.7)
 		elif sprite_id == "cheese_wheel":
 			_base_tint = Color(0.88, 0.76, 0.48)
 		sprite.modulate = _base_tint

@@ -121,7 +121,7 @@ static func apply_darkness(level: Level) -> void:
 	if level.id == "sacristy":
 		# inside the hall church: candlelight and stone, no moon
 		moon_col = Color(0.8, 0.66, 0.52); moon_e = 0.8 * k; shadow = 0.6
-		sky = Color(0.3, 0.26, 0.22) * k; eq = Color(0.24, 0.2, 0.17) * k
+		sky = Color(0.46, 0.41, 0.36) * k; eq = Color(0.36, 0.32, 0.28) * k   # window light through the tall lancets
 		fog_c = Color(0.06, 0.05, 0.04)
 	if level.id in Mats.BRICK_LEVELS or level.id in Mats.SALT_LEVELS:
 		# cellars and caves: black but for pools of warm lamp and torch light, a little amber glow off the stone

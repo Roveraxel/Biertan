@@ -34,14 +34,20 @@ func build() -> void:
 	# the hall church: two rows of pillars, the pews between
 	for i in 4:
 		var x := 560.0 + i * 430.0
-		add_block(Rect2(x - 40, 650, 80, 80), "stone", 170.0)
-		add_block(Rect2(x - 40, 1100, 80, 80), "stone", 170.0)
+		add_block(Rect2(x - 40, 650, 80, 80), "hidden", 0.0)
+		add_block(Rect2(x - 40, 1100, 80, 80), "hidden", 0.0)
+		add_decor(Vector2(x, 735), "church_pier"); add_decor(Vector2(x, 1185), "church_pier")   # slender piers under the net vault
 		if i < 3:
-			add_block(Rect2(x + 120, 1230, 180, 34), "pew", 26.0)
-			add_block(Rect2(x + 120, 1330, 180, 34), "pew", 26.0)
-	add_decor(Vector2(1200, 330), "altar")
+			for py in [1230.0, 1330.0]:
+				add_block(Rect2(x + 120, py, 180, 34), "hidden", 0.0)
+				add_decor(Vector2(x + 210, py + 40), "church_pew")
+	# the real Biertan hall church: the winged altar and font at the east end, tall windows, carved choir stalls along the walls
+	for wx in [265.0, 595.0, 925.0, 1455.0, 1785.0, 2115.0]: add_decor(Vector2(wx, 525), "church_window")
+	add_decor(Vector2(775, 552), "church_altar"); add_decor(Vector2(775, 640), "church_font")
+	for sy in [800.0, 1060.0]:
+		add_block(Rect2(100, sy - 130, 120, 260), "hidden", 0.0); add_decor(Vector2(165, sy + 130), "church_stalls_w")
+		add_block(Rect2(2180, sy - 130, 120, 260), "hidden", 0.0); add_decor(Vector2(2235, sy + 130), "church_stalls_e")
 	# Anatolian carpets hung on the north wall, as in the Saxon churches, and a red runner up the aisle
-	for tx in [420.0, 760.0, 1640.0, 1980.0]: add_decor(Vector2(tx, 202), "tapestry")
 	add_patch(Vector2(1200, 900), Vector2(150, 1100), "px_plaster0", Color(0.46, 0.12, 0.11), 2.0, -989, false)
 	add_decor(Vector2(980, 360), "candelabra"); add_decor(Vector2(1420, 360), "candelabra")
 	add_torch(Vector2(1200, 420), 380.0, Color(1, 0.65, 0.35), 0.7)
@@ -56,8 +62,8 @@ func build() -> void:
 	door_prop = add_prop("task", "door", "The sacristy door", DOOR_AT + Vector2(0, 60), "" if open else "E   The nineteen locks")
 	add_decor(DOOR_AT, "door_open" if open else "door_locks")
 	# the sacristy wall across the east end of the church, with the door set in it
-	add_block(Rect2(100, 470, DOOR_AT.x - 90.0 - 100.0, 50), "stone", 60.0)
-	add_block(Rect2(DOOR_AT.x + 90.0, 470, 2300.0 - DOOR_AT.x - 90.0, 50), "stone", 60.0)
+	add_block(Rect2(100, 470, DOOR_AT.x - 90.0 - 100.0, 50), "hidden", 0.0)   # drawn by the window slabs
+	add_block(Rect2(DOOR_AT.x + 90.0, 470, 2300.0 - DOOR_AT.x - 90.0, 50), "hidden", 0.0)
 	if not open: door_block = add_block(Rect2(DOOR_AT.x - 90.0, 470, 180, 50), "hidden", 0.0)
 	spots["out"] = Vector2(1200, 1440)
 	if G.side_has("bt_fled"):

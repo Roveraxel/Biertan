@@ -180,6 +180,6 @@ static func ground_for(id: String, level: Node) -> Material:
 	if id in BRICK_LEVELS: return mat("px_flag", 2.6, Color(0.82, 0.78, 0.72), 0.2)
 	if id in SALT_LEVELS: return mat("px_gravel", 2.0, Color(0.55, 0.52, 0.48), 0.05)
 	if id in ["caves", "gorge"]: return mat("castle_wall_slates", 3.0, Color(0.36, 0.34, 0.32))
-	if id in ["sacristy", "hillchurch"]: return mat("px_slab", 2.0, Color(1.05, 0.97, 0.86), 0.05)   # worn stone slabs
+	if id in ["sacristy", "hillchurch"]: return mat("px_slab", 2.0, Color(1.5, 1.4, 1.24) if id == "sacristy" else Color(1.05, 0.97, 0.86), 0.05)   # worn stone slabs
 	if id in ["church"]: return mat("cobblestone_floor_08", 1.6, Color(0.55, 0.53, 0.5), 0.3)
 	return plain(level.ground * 0.9) if level.tile == "" else ground()
