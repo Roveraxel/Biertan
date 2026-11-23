@@ -27,6 +27,7 @@ var props: Array[Prop] = []
 var decors: Array[Decor] = []
 var cutaways: Array[Dictionary] = []
 var solids: StaticBody3D
+var cboxes: Array[Dictionary] = []   # collision boxes laid by hand in the layout editor: {c, size, angle, cs}
 var built := false
 var quest = null            # the quest script this place shares with its village (else the level answers itself)
 var spots := {}             # prop id -> where it stands, for quest pointers
@@ -71,6 +72,18 @@ func solid_box(centre: Vector2, sz: Vector2, angle_deg := 0.0, body: StaticBody3
 	(body if body else solids).add_child(cs)
 	return cs
 
+## A hand-made collision box: solid for the hunter and a wall for the pathfinder.
+func add_cbox(centre: Vector2, sz: Vector2, angle_deg := 0.0) -> Dictionary:
+	var cs := solid_box(centre, sz, angle_deg)
+	cs.set_meta("cbox", true)
+	var cb := {"c": centre, "size": sz, "angle": angle_deg, "cs": cs}
+	cboxes.append(cb)
+	return cb
+
+func remove_cbox(cb: Dictionary) -> void:
+	cboxes.erase(cb)
+	if is_instance_valid(cb.cs): cb.cs.free()
+
 func solid_circle(centre: Vector2, radius: float, body: StaticBody3D = null) -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
@@ -113,6 +126,13 @@ func find_path(from: Vector2, to: Vector2, radius := 8.0, ignore: Node = null, m
 		stamp.call(mid, Vector2(ext, ext), func(q: Vector2) -> bool:
 			var rel: Vector2 = q - mid
 			return absf(rel.dot(rt)) < b.size.x / 2.0 + radius and absf(rel.dot(up)) < b.size.y / 2.0 + radius)
+	for cb in cboxes:
+		var cr := deg_to_rad(float(cb.angle))
+		var cext: float = (cb.size.x + cb.size.y) / 2.0
+		if not box.grow(cext).has_point(cb.c): continue
+		stamp.call(cb.c, Vector2(cext, cext), func(q: Vector2) -> bool:
+			var crel: Vector2 = q - cb.c
+			return absf(crel.dot(Vector2(cos(cr), -sin(cr)))) < cb.size.x / 2.0 + radius and absf(crel.dot(Vector2(-sin(cr), -cos(cr)))) < cb.size.y / 2.0 + radius)
 	for t in trees:
 		var tr: float = 11.0 * t.sc
 		if box.grow(tr).has_point(t.p): stamp.call(t.p, Vector2(tr, tr), func(q: Vector2) -> bool: return q.distance_to(t.p) < tr + radius)
@@ -164,6 +184,10 @@ func is_free(at: Vector2, radius: float, ignore: Node = null) -> bool:
 		var rel: Vector2 = at - (b.c + up * b.size.y / 2.0)
 		var lx := rel.dot(Vector2(cos(r), -sin(r))); var ly := rel.dot(up)
 		if absf(lx) < b.size.x / 2.0 + radius and absf(ly) < b.size.y / 2.0 + radius: return false
+	for cb in cboxes:
+		var cr := deg_to_rad(float(cb.angle))
+		var crel: Vector2 = at - cb.c
+		if absf(crel.dot(Vector2(cos(cr), -sin(cr)))) < cb.size.x / 2.0 + radius and absf(crel.dot(Vector2(-sin(cr), -cos(cr)))) < cb.size.y / 2.0 + radius: return false
 	for t in trees:
 		if at.distance_to(t.p) < 11.0 * t.sc + radius: return false
 	for d in decors:

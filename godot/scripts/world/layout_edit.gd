@@ -55,6 +55,42 @@ static func add_block(L: Level, b: Dictionary) -> void:
 	L.blocks.append(b)
 	LayoutScene._reshape(L, b)
 
+## Key every collision shape the generator made, so the editor can name it later.
+static func stamp_solids(L: Level) -> void:
+	if L.solids == null: return
+	var seen := {}
+	for cs in L.solids.get_children():
+		if not cs is CollisionShape3D or cs.has_meta("sk"): continue
+		var st := shape_state(cs)
+		var k := "%d_%d_%d_%d" % [roundi(st[0]), roundi(st[1]), roundi(st[2]), roundi(st[3])]
+		seen[k] = seen.get(k, 0) + 1
+		cs.set_meta("sk", k if seen[k] == 1 else "%s_%d" % [k, seen[k]])
+
+## [x, y, width, depth, angle] of a box shape on the map (a circle: width = depth = 2 radius).
+static func shape_state(cs: CollisionShape3D) -> Array:
+	var c := Fx.to2(cs.position)
+	var a := rad_to_deg(cs.rotation.y)
+	if cs.shape is BoxShape3D: return [c.x, c.y, cs.shape.size.x / Fx.S, cs.shape.size.z / Fx.S, a]
+	if cs.shape is CylinderShape3D: return [c.x, c.y, cs.shape.radius * 2.0 / Fx.S, cs.shape.radius * 2.0 / Fx.S, 0.0]
+	return [c.x, c.y, 0.0, 0.0, 0.0]
+
+static func set_shape_state(cs: CollisionShape3D, st: Array) -> void:
+	cs.position = Fx.to3(Vector2(st[0], st[1]), 2.0)
+	if cs.shape is BoxShape3D:
+		cs.rotation.y = deg_to_rad(float(st[4]))
+		cs.shape.size = Vector3(float(st[2]) * Fx.S, 4.0, float(st[3]) * Fx.S)
+
+## Take a collision shape out of the level: also out of the pathfinder's walls, and off the building that owned it.
+static func free_shape(L: Level, cs: CollisionShape3D) -> void:
+	var st := shape_state(cs)
+	for w in L.walls.duplicate():
+		if w.c.distance_to(Vector2(st[0], st[1])) < 2.0 and w.size.distance_to(Vector2(st[2], st[3])) < 2.0: L.walls.erase(w)
+	for b in L.blocks:
+		if b.get("shape") == cs: b.solid = false; b.erase("shape")
+	for cb in L.cboxes.duplicate():
+		if cb.cs == cs: L.cboxes.erase(cb)
+	cs.free()
+
 ## Apply the saved layout to a level, before WorldBuilder draws it (LayoutScene.stamp has already keyed everything).
 static func apply(L: Level) -> void:
 	var d := load_data(L.id)
@@ -83,6 +119,16 @@ static func apply(L: Level) -> void:
 	for a in d.get("props", []):
 		var p := L.add_decor(Vector2(a.x, a.y), a.sprite, float(a.get("radius", 0.0)), bool(a.get("flip", false)))
 		p.set_meta("lk", a.lk); p.set_meta("user", true)
+	var by_sk := {}
+	if L.solids:
+		for cs in L.solids.get_children():
+			if cs is CollisionShape3D and cs.has_meta("sk"): by_sk[cs.get_meta("sk")] = cs
+	for sk in d.get("solids_removed", []):
+		if by_sk.has(sk) and is_instance_valid(by_sk[sk]): free_shape(L, by_sk[sk])
+	var chg: Dictionary = d.get("solids_changed", {})
+	for sk in chg:
+		if by_sk.has(sk) and is_instance_valid(by_sk[sk]): set_shape_state(by_sk[sk], chg[sk])
+	for a in d.get("cboxes", []): L.add_cbox(Vector2(a.x, a.y), Vector2(a.w, a.d), float(a.get("angle", 0.0)))
 	if d.has("roads"):
 		var roads: Array[Dictionary] = []
 		for r in d.roads:

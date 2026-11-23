@@ -73,6 +73,7 @@ func enter(level_id: String, at = null) -> void:
 	Road.dress(level)
 	_clear_quest_spots(level)
 	if level is Village: level.compact()
+	LayoutEdit.stamp_solids(level)
 	LayoutScene.apply(level)   # a hand-arranged layout (levels/layout/<id>.scn) overrules the generator
 	LayoutEdit.apply(level)   # the player's own edits (F4 layout editor) go on top
 	WorldBuilder.build(level)

@@ -569,7 +569,7 @@ static func _ro_roof(p: Vector2) -> Material:
 static func _block(b: Dictionary) -> void:
 	var style: String = b.style
 	if style in ["hidden", "vine", "model"]: return   # a "model" block is drawn by its 3D model
-	if style == "wall": _note_wall(b)
+	if style == "wall" and not b.get("user", false): _note_wall(b)   # hand-laid pieces are not gate ends
 	if style == "wall" and maxf(b.size.x, b.size.y) > 120.0:
 		_ring_wall(b)
 		return
@@ -579,7 +579,7 @@ static func _block(b: Dictionary) -> void:
 	if style == "rock": h = minf(h, 1.3)
 	elif style in ["wall", "stone", "ruin"]: h = minf(h, 2.2)
 	var base := Transform3D(_yaw(-b.angle), u(b.c))
-	var merged := style in ["stone", "rock", "ruin", "pew", "wall"]
+	var merged: bool = style in ["stone", "rock", "ruin", "pew", "wall"] and not b.get("user", false)   # pieces laid by hand each keep their own angle
 	var bt: Batch = _chunk(_static, u(b.c)) if merged else Batch.new()
 	bt.xf = base
 	var mn := Vector3(-w / 2.0, 0, 0); var mx := Vector3(w / 2.0, h, d)
