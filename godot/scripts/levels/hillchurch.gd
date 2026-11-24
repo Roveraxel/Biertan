@@ -29,6 +29,16 @@ func ambient() -> Color:
 	if phase in [1, 2, 3]: return Color(0.3, 0.3, 0.42)   # his earth takes the light out of the morning
 	return Color(0.52, 0.44, 0.38)   # the first sun through the high windows
 
+## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
+func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float = 0.0) -> void:
+	var ps := load("res://models/interior/%s.glb" % name) as PackedScene
+	if ps == null: return
+	var n := ps.instantiate() as Node3D
+	n.position = Fx.to3(p, up)
+	n.rotation.y = yaw
+	n.scale = Vector3.ONE * sc
+	add_child(n)
+
 func build() -> void:
 	title = "THE CHURCH ON THE HILL"
 	subtitle = "The Saxon hall church · A wedding"
@@ -39,20 +49,24 @@ func build() -> void:
 	quest = FinQuest.new()
 	rng = NetRandom.new(1345)
 	add_patch(Vector2(1200, 900), Vector2(2000, 1500), "px_stone", Color(0.62, 0.6, 0.62), 1.4, -990, false)   # the flagstone floor
-	add_block(Rect2(-200, -200, 2800, 400), "stone", 90.0)
+	add_block(Rect2(-200, -200, 2800, 400), "hidden", 0.0)   # drawn by the window slabs below
+	for wx in [265.0, 595.0, 925.0, 1255.0, 1585.0, 1915.0, 2245.0]: _glb("window", Vector2(wx, 205))
 	add_block(Rect2(-200, 1700, 2800, 300), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen
 	add_block(Rect2(-200, -200, 300, 2200), "stone", 90.0)
 	add_block(Rect2(2300, -200, 300, 2200), "stone", 90.0)
 	for i in 4:   # two rows of pillars down the nave
 		var x := 560.0 + i * 430.0
-		add_block(Rect2(x - 40, 760, 80, 80), "stone", 170.0)
-		add_block(Rect2(x - 40, 1210, 80, 80), "stone", 170.0)
+		add_block(Rect2(x - 40, 760, 80, 80), "hidden", 0.0)
+		add_block(Rect2(x - 40, 1210, 80, 80), "hidden", 0.0)
+		_glb("pier", Vector2(x, 800)); _glb("pier", Vector2(x, 1250))
+		if i < 3: _glb("arch_x", Vector2(x + 215, 800), 1.0, 6.95); _glb("arch_x", Vector2(x + 215, 1250), 1.0, 6.95)
+		_glb("arch_y", Vector2(x, 1025), 1.0, 6.95, PI / 2)
 	for side in [-1.0, 1.0]:   # pews in the side bays, the aisle left clear
 		for y: float in [920.0, 1020.0, 1400.0, 1500.0]:
-			add_block(Rect2(1200.0 + side * 520.0 - 130.0, y, 260, 30), "pew", 26.0)
-	add_decor(Vector2(1200, 300), "altar")
+			add_block(Rect2(1200.0 + side * 520.0 - 130.0, y, 260, 30), "hidden", 0.0)
+			_glb("pew", Vector2(1200.0 + side * 520.0, y + 30.0), 1.7)
+	_glb("altar", Vector2(1200, 340), 0.9)
 	# Anatolian carpets hung on the north wall, as in the Saxon churches, and a red runner up the aisle
-	for tx in [420.0, 760.0, 1640.0, 1980.0]: add_decor(Vector2(tx, 202), "tapestry")
 	add_patch(Vector2(1200, 900), Vector2(150, 1100), "px_plaster0", Color(0.46, 0.12, 0.11), 2.0, -989, false)
 	add_decor(Vector2(980, 330), "iron_candelabrum"); add_decor(Vector2(1420, 330), "iron_candelabrum")
 	add_decor(Vector2(1110, 340), "votive_candles"); add_decor(Vector2(1290, 340), "votive_candles")
