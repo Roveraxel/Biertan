@@ -64,7 +64,7 @@ func _near(ids: Array) -> Array:
 
 func target() -> Array:
 	if G.current == "sacristy":
-		return _to("door", "The sacristy door") if not has("bt_open") else ([] if not has("bt_fled") else _to("trapdoor", "The stair under the tomb"))
+		return [] if not has("bt_fled") else _to("trapdoor", "The stair under the altar")
 	if has("bt_fled"): return _to("down", "The road down to the gorge")
 	if has("bt_night"):
 		for i in 3:
@@ -112,7 +112,6 @@ func pending(p: Prop) -> bool:
 		"grave": return has("bt_supper") and not has("bt_i_grave")
 		"ledger": return has("bt_supper") and not has("bt_i_ledger")
 		"church": return night() and bolts() == 3
-		"door": return not has("bt_open")
 	return false
 
 func arrive() -> void:
@@ -260,7 +259,8 @@ func use(p: Prop) -> void:
 			if has("bt_fled"): G.start_dialogue("The church door", ["Open. Somebody has already been up the tower: the bell is ringing properly, for the first time in thirty years."])
 			elif not has("bt_night"): G.start_dialogue("The church door", ["Locked. \"Repairs,\" says a card in the sexton's neat hand. The card has gone yellow."])
 			elif bolts() < 3: G.start_dialogue("The church door", ["The way to the church goes through all three walls. Gates open: %d/3." % bolts()])
-			else: Loader.goto_level("sacristy")
+			elif has("bt_open"): Loader.goto_level("sacristy")
+			else: _locks()
 		"down":
 			if has("bt_fled"): Loader.goto_level("gorge")
 			elif night() and tokens_have() >= TOKENS.size(): G.start_dialogue("The road down", ["Not while he is still up there."])
@@ -270,7 +270,6 @@ func use(p: Prop) -> void:
 				"(Down, a long way, on steps worn into a dip by somebody's feet. Then a passage, then up again, into wind and the smell of wet stone.)",
 				"(It comes out in the side of an old quarry, east of Biertan. His footprints go on along the gorge. So does the storm.)",
 			], func(): Loader.goto_level("gorge"))
-		"door": G.level.door()
 		"bell": G.level.ring_bell()
 		"out": G.level.leave()
 
@@ -288,3 +287,27 @@ func _supper(who: String) -> void:
 		mark("bt_supper")
 		Hud.toast("Something is wrong in Biertan. Ask in each of the three walls.")
 		Loader.goto_level("biertanfort", G.player.pos))   # morning: the baron has gone, the table is as it was
+
+
+## The nineteen bolts of the church door, drawn from outside. Each thing carried from the road fits two of them; the baron draws the last.
+static func _locks() -> void:
+	if tokens_have() < TOKENS.size():
+		var missing := PackedStringArray()
+		for tk in TOKENS:
+			if not G.side_has(tk[0]): missing.append(tk[1])
+		G.start_dialogue("The church door", [
+			"(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. You can draw %d.)" % (2 * tokens_have()),
+			"Each thing you carry from the road fits two of them. Still missing: " + ", ".join(missing) + "."])
+		return
+	var lines := ["(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. This door was never meant to keep anything in.)"]
+	var n := 0
+	for tk in TOKENS:
+		n += 2
+		lines.append("(%s: two bolts slide back. %d of 19.)  %s" % [tk[1].substr(0, 1).to_upper() + tk[1].substr(1), n, tk[2]])
+	lines.append("(Eighteen. One bolt left, and nothing left in your pockets.)")
+	lines.append("(It slides back by itself.)")
+	lines.append("(Inside, at the foot of the altar, somebody is standing very still. Waiting.)")
+	G.start_dialogue("The church door", lines, func():
+		G.side_add("bt_open")
+		Audio.sfx("shriek", -2.0, 0.5)
+		Loader.goto_level("sacristy"))

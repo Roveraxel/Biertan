@@ -3,18 +3,15 @@
 ## lord with the old bell rope, breaks into wolves and bats, and is gone down the tunnel under his own tomb.
 extends Level
 
-const DOOR_AT := Vector2(1200, 1495)
 const LORD_AT := Vector2(1200, 660)
 const BELL_AT := Vector2(260, 820)
-const SPAWN_AT := Vector2(1200, 1560)
+const SPAWN_AT := Vector2(1200, 1440)
 
 var phase := 0              # 0 locked, 1 lord, 2 swarm, 3 mort, 4 done
 var lord: VampireBoss
 var mort_b: VampireBoss
 var swarm: Array[Enemy] = []
 var allies: Array[Dictionary] = []
-var door_block := {}
-var door_prop: Prop
 var stake_prop: Prop
 var bell_cd := 0.0
 var rings := 0
@@ -31,7 +28,7 @@ func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float
 
 func build() -> void:
 	title = "THE CHURCH OF BIERTAN"
-	subtitle = "The sacristy door, 1515"
+	subtitle = "The nineteen bolts, 1515"
 	size = Vector2(2400, 1600)
 	spawn = SPAWN_AT
 	ground = Color("242220")
@@ -39,7 +36,7 @@ func build() -> void:
 	quest = BtQuest.new()
 	rng = NetRandom.new(1515)
 	add_block(Rect2(-200, -200, 2800, 400), "stone", 90.0)
-	add_block(Rect2(-200, 1500, 1310, 60), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen; the west door is the gap
+	add_block(Rect2(-200, 1500, 1310, 60), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen; the door is the gap
 	add_block(Rect2(1290, 1500, 1310, 60), "stone", 14.0)
 	add_block(Rect2(-200, -200, 300, 2000), "stone", 90.0)
 	add_block(Rect2(2300, -200, 300, 2000), "stone", 90.0)
@@ -70,20 +67,14 @@ func build() -> void:
 	add_torch(BELL_AT, 240.0, Color(1, 0.7, 0.4), 0.5)
 	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
 	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
-	add_trigger(Rect2(1100, 1594, 200, 6), leave)
-	# the church door, nineteen bolts shot from the inside; the baron waits at the altar
-	var open := G.side_has("bt_open")
-	door_prop = add_prop("task", "door", "The church door", DOOR_AT + Vector2(0, 30), "" if open else "E   The nineteen locks")
-	add_decor(DOOR_AT, "door_open" if open else "door_locks")
-	if not open: door_block = add_block(Rect2(DOOR_AT.x - 90.0, 1490, 180, 25), "hidden", 0.0)
-	add_block(Rect2(DOOR_AT.x - 230, 470, 460, 90), "hidden", 0.0)   # the altar
+	add_trigger(Rect2(1100, 1480, 200, 20), leave)
+	add_block(Rect2(1200 - 230, 470, 460, 90), "hidden", 0.0)   # the altar
 	if not G.side_has("bt_fled"):
+		# the baron waits at the altar until the hunter has come up the nave
 		lord = spawn_enemy("vampire", LORD_AT, VampireBoss)
 		lord.face = Vector2.DOWN
-		if open: _wake()
-		else:
-			lord.dormant = true; G.boss = null
-	spots["out"] = Vector2(1200, 1560)
+		lord.dormant = true; G.boss = null
+	spots["out"] = Vector2(1200, 1440)
 	if G.side_has("bt_fled"):
 		phase = 4
 		add_decor(Vector2(1200, 640), "trapdoor")
@@ -91,13 +82,11 @@ func build() -> void:
 
 func line() -> String:
 	match phase:
-		0: return "The church door. Nineteen bolts, shot from the inside; you can draw %d of them." % _locks()
+		0: return "The baron waits at the altar."
 		1: return "The baron. Mind the bell rope's lash."
 		2: return "He has broken into wolves and bats. (%d left)" % _swarm_left()
 		3: return "He's down. Drive Muma's oak stake into his heart." if is_instance_valid(mort_b) and mort_b.hp <= 1.0 else "The strigoi mort. Ring the bell to pin him, then strike. (Rings: %d)" % rings
 	return "He is gone, down the tunnel under his own tomb. Out, and after him."
-
-func _locks() -> int: return 2 * BtQuest.tokens_have()
 
 func _swarm_left() -> int:
 	var n := 0
@@ -108,40 +97,13 @@ func _swarm_left() -> int:
 func bell_ready() -> bool: return phase == 3 and is_instance_valid(mort_b) and mort_b.hp > 1.0 and mort_b.stun_t2 <= 0.0 and bell_cd <= 0.0
 func stake_ready() -> bool: return phase == 3 and is_instance_valid(mort_b) and mort_b.hp <= 1.0
 
-# ------------------------------------------------------------------ the nineteen locks
-
-func door() -> void:
-	if phase != 0: return
-	if BtQuest.tokens_have() < BtQuest.TOKENS.size():
-		var missing := PackedStringArray()
-		for tk in BtQuest.TOKENS:
-			if not G.side_has(tk[0]): missing.append(tk[1])
-		G.start_dialogue("The church door", [
-			"(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. You can draw %d.)" % _locks(),
-			"Each thing you carry from the road fits two of them. Still missing: " + ", ".join(missing) + "."])
-		return
-	var lines := ["(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. This door was never meant to keep anything in.)"]
-	var n := 0
-	for tk in BtQuest.TOKENS:
-		n += 2
-		lines.append("(%s: two bolts slide back. %d of 19.)  %s" % [tk[1].substr(0, 1).to_upper() + tk[1].substr(1), n, tk[2]])
-	lines.append("(Eighteen. One bolt left, and nothing left in your pockets.)")
-	lines.append("(It slides back by itself.)")
-	lines.append("The baron: You took your time. Supper is cold.")
-	G.start_dialogue("The church door", lines, func():
-		G.side_add("bt_open")
-		if not door_block.is_empty(): remove_block(door_block)
-		for d in decors.duplicate():
-			if is_instance_valid(d) and d.sprite_name == "door_locks": remove_decor(d)
-		add_decor(DOOR_AT, "door_open")
-		if is_instance_valid(door_prop): remove_prop(door_prop)
-		Audio.sfx("shriek", -2.0, 0.5)
-		Hud.banner("THE BARON OF BIERTAN", "Midnight. He is not the man who carved your supper.")
-		_wake())
+# ------------------------------------------------------------------ the baron wakes
 
 ## The baron, who has been standing at the altar all this time, turns round.
 func _wake() -> void:
 	phase = 1
+	Audio.sfx("shriek", -2.0, 0.5)
+	Hud.banner("THE BARON OF BIERTAN", "Midnight. He is not the man who carved your supper.")
 	if is_instance_valid(lord):
 		lord.dormant = false
 		G.boss = lord
@@ -205,6 +167,7 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not is_instance_valid(G.player) or G.state != G.State.PLAY: return
 	bell_cd = maxf(0.0, bell_cd - dt)
+	if phase == 0 and is_instance_valid(lord) and lord.dormant and G.player.pos.y < 1250.0: _wake()
 	for a in allies:
 		var p: Prop = a.p
 		if not is_instance_valid(p): continue
