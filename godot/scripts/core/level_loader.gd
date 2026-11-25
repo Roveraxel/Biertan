@@ -41,13 +41,14 @@ func goto_level(level_id: String, at = null) -> void:
 			rs.set("next_dest", level_id)
 			dest = "road_stretch"
 	unload()
-	Hud.loading("On the road...")
+	Hud.loading("On the road...", _pretty(from), _pretty(level_id))
 	await get_tree().process_frame   # let the old level go
 	await get_tree().process_frame   # and let the line reach the screen before the build blocks it
 	_gen += 1
 	var gen := _gen
+	_progress_ms = Time.get_ticks_msec()
 	_watchdog(gen, from)
-	enter(dest, at)
+	await enter(dest, at, true)
 	_done_gen = gen
 	Hud.loading("")
 	G.state = G.State.PLAY
@@ -56,12 +57,28 @@ func goto_level(level_id: String, at = null) -> void:
 
 var _gen := 0
 var _done_gen := 0
+var _progress_ms := 0
+
+const NAMES := {"sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz", "sapartoc": "Șapartoc", "apold": "Apold",
+	"cris": "Criș", "biertanfort": "Biertan", "stana": "The stână", "malancrav": "Mălâncrav", "richisvillage": "Richiș", "hillchurch": "The Church on the Hill"}
+
+func _pretty(id: String) -> String:
+	if id == "": return "the road"
+	return NAMES.get(id, id.capitalize())
+
+func _stage(p: float) -> void:
+	if G.side_has("test_slowload"): await get_tree().create_timer(2.5).timeout   # testing: hold each stage so the loading screen can be looked at
+	_progress_ms = Time.get_ticks_msec()
+	Hud.load_progress(p)
 
 ## If a level's build errors out, the script stops half way and the screen would stay black on "On the road...".
 ## This notices, puts the hunter back where he came from and lets the game go on.
 func _watchdog(gen: int, from: String) -> void:
-	await get_tree().create_timer(8.0, true, false, true).timeout
-	if _done_gen == gen or _gen != gen: return
+	while true:
+		await get_tree().create_timer(8.0, true, false, true).timeout
+		if _done_gen == gen or _gen != gen: return
+		if Time.get_ticks_msec() - _progress_ms < 7000: continue   # still moving: a slow machine is not a broken level
+		break
 	push_warning("Level build did not finish; returning to " + from)
 	unload()
 	if from != "" and exists(from): enter(from, null)
@@ -79,7 +96,7 @@ func unload() -> void:
 	G.boss = null
 	G.current = ""
 
-func enter(level_id: String, at = null) -> void:
+func enter(level_id: String, at = null, staged := false) -> void:
 	var script: GDScript = load("res://scripts/levels/%s.gd" % level_id)
 	var level: Level = script.new()
 	level.id = level_id
@@ -89,7 +106,9 @@ func enter(level_id: String, at = null) -> void:
 	G.level = level
 	G.midnight_done = false
 	get_tree().current_scene.add_child(level)
+	if staged: await _stage(0.05); await get_tree().process_frame
 	level.build()
+	if staged: await _stage(0.45); await get_tree().process_frame
 	_add_stall(level)
 	Road.dress(level)
 	_clear_quest_spots(level)
@@ -97,7 +116,9 @@ func enter(level_id: String, at = null) -> void:
 	LayoutEdit.stamp_solids(level)
 	LayoutScene.apply(level)   # a hand-arranged layout (levels/layout/<id>.scn) overrules the generator
 	LayoutEdit.apply(level)   # the player's own edits (F4 layout editor) go on top
+	if staged: await _stage(0.6); await get_tree().process_frame
 	WorldBuilder.build(level)
+	if staged: await _stage(0.95); await get_tree().process_frame
 	level.built = true
 
 	var p: Player = G.player

@@ -13,6 +13,46 @@ const AMBER := Color("ffb347")
 const BLOOD := Color("b31b22")
 const UL := 0; const UC := 1; const UR := 2; const ML := 3; const MC := 4; const MR := 5
 
+## A dotted route from where the hunter set out (a ring) to where he is going (an X): the dots fill in as the place is built,
+## and one bright dot runs along them toward the X.
+class LoadTrail extends Control:
+	var hud
+	var t := 0.0
+	func _process(dt: float) -> void:
+		t += dt
+		queue_redraw()
+	func _pt(a: Vector2, c: Vector2, b: Vector2, u: float) -> Vector2:
+		return a.lerp(c, u).lerp(c.lerp(b, u), u)   # a quadratic curve: the road bends
+	func _draw() -> void:
+		var f: Font = hud.font
+		var sz := size
+		var a := Vector2(sz.x * 0.18, sz.y * 0.68)
+		var b := Vector2(sz.x * 0.82, sz.y * 0.36)
+		var c := Vector2(sz.x * 0.5, sz.y * 0.80)
+		var n := 36
+		var lit := int(floor(clampf(hud.load_p, 0.0, 1.0) * n))
+		var run := fmod(t * 0.55, 1.0)
+		for i in n + 1:
+			var u := i / float(n)
+			var p := _pt(a, c, b, u)
+			var col := Color(0.85, 0.74, 0.5, 0.95) if i <= lit else Color(0.5, 0.45, 0.35, 0.28)
+			var r := 3.0 if i <= lit else 2.2
+			# the bright runner moves along the lit part only
+			var d := absf(u - run * clampf(hud.load_p, 0.05, 1.0))
+			if i <= lit and d < 0.05: col = Color(1.0, 0.92, 0.7, 1.0); r = 5.0 - d * 40.0
+			draw_circle(p, r, col)
+		# the start: a ring
+		draw_arc(a, 11.0, 0.0, TAU, 28, Color(0.85, 0.74, 0.5), 2.5, true)
+		draw_circle(a, 3.5, Color(0.85, 0.74, 0.5))
+		# the destination: an X, blood-red, that pulses as it gets close
+		var pulse := 0.75 + 0.25 * sin(t * 4.0) if hud.load_p > 0.8 else 0.8
+		var xc := Color(0.78, 0.16, 0.18, pulse)
+		draw_line(b + Vector2(-13, -13), b + Vector2(13, 13), xc, 5.0, true)
+		draw_line(b + Vector2(-13, 13), b + Vector2(13, -13), xc, 5.0, true)
+		if f != null:
+			draw_string(f, a + Vector2(-60, 34), hud._load_from, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color(0.85, 0.74, 0.5, 0.9))
+			draw_string(f, b + Vector2(-80, 40), hud._load_to, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(0.95, 0.85, 0.6, 1.0))
+
 class Canvas extends Control:
 	var hud
 	func _draw() -> void: hud.draw()
@@ -37,6 +77,10 @@ var pages: Array = []         # extra screens (map, journal, bestiary) that draw
 var _fade: ColorRect
 var _fade_tw: Tween
 var _loading: Label
+var _trail: Control   # the dotted route drawn on the black screen while a level loads
+var load_p := 0.0     # 0..1, how far the load has got
+var _load_from := ""
+var _load_to := ""
 var _soft: Texture2D
 var _moon: Texture2D
 var _grad: Texture2D
@@ -68,6 +112,12 @@ func _ready() -> void:
 	_loading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loading.visible = false
 	top.add_child(_loading)
+	_trail = LoadTrail.new()
+	_trail.hud = self
+	_trail.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_trail.visible = false
+	top.add_child(_trail)
 	_soft = _soft_blob()
 	_moon = _blood_moon()
 	var g := Gradient.new()
@@ -138,9 +188,18 @@ func fade_to(alpha: float, duration: float) -> void:
 	await get_tree().create_timer(duration).timeout
 
 ## A line on the black screen while a level is built: big towns take seconds in a browser.
-func loading(text: String) -> void:
+func loading(text: String, from := "", to := "") -> void:
 	_loading.text = text
 	_loading.visible = text != ""
+	_load_from = from; _load_to = to
+	load_p = 0.0
+	_trail.visible = text != "" and to != ""
+	if _trail.visible: _loading.position.y = -sz_up()
+
+func sz_up() -> float: return get_viewport().get_visible_rect().size.y * 0.3
+
+func load_progress(p: float) -> void:
+	load_p = p
 
 func set_black(alpha: float) -> void:
 	if _fade_tw: _fade_tw.kill()
