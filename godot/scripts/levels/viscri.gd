@@ -38,8 +38,11 @@ func build() -> void:
 	add_block_rotated(gate.c, gate.size, gate.angle, "tower", 150.0, false)
 	_gate_shoulders(gate)
 	for c in m.boxes("church"): add_church(c, 80.0, true, 0.8, 210.0)
+	_street_rows()
 	for b in m.boxes("houses"):
+		if not near_road(b.c, 420.0): continue   # the map has plenty of farmsteads off in the fields; the village is what lines its streets
 		var sz: Vector2 = b.size
+		if blocked(b.c, minf(sz.x, sz.y) * 0.5): continue
 		var tries := 0
 		while tries < 3 and blocks_street(b.c, sz, b.angle):
 			sz *= 0.8; tries += 1
@@ -47,7 +50,8 @@ func build() -> void:
 		add_block_rotated(b.c, sz, b.angle, "house", 62.0 if b.style == "barn" else 46.0 + rng.f() * 12.0)
 	# the low walls with their gates that join house to house along the street
 	for w in m.lines("yardwalls"):
-		for run in cut_at(w, crossings(w)): add_curtain(run, 16.0, 18.0, "ring")
+		for run in cut_at(w, crossings(w)):
+			if run.size() > 0 and near_road(run[run.size() / 2], 420.0): add_curtain(run, 16.0, 18.0, "ring")
 	spawn = free_spot(Vector2(13250, 3560), 120.0, 40.0, 800.0)   # where the lane from Bunești meets the main street
 	if Loader.direct_start:
 		# dropped straight into the level (testing): start on the path in front of the church gate
@@ -59,6 +63,39 @@ func build() -> void:
 	edge_walls()
 	_fort_life()
 	plant_gardens(9001, garden_ok)
+
+## Viscri is one long street village: gable-fronted farmhouses in a row on both sides of each main street, fronts to the road.
+func _street_rows() -> void:
+	var roads := m.lines("roads")
+	for i in roads.size():
+		var half: float = m.road_width[i] / 2.0
+		if half < 69.0: continue
+		var r: Array = roads[i]
+		var carry := 0.0
+		for k in r.size() - 1:
+			var a: Vector2 = r[k]; var bb: Vector2 = r[k + 1]
+			var seg := a.distance_to(bb)
+			if seg < 1.0: continue
+			var dir := (bb - a) / seg
+			var side_n := Vector2(-dir.y, dir.x)
+			var t := carry
+			while t < seg:
+				var p := a + dir * t
+				t += 470.0 + rng.f() * 150.0
+				for sd in [-1.0, 1.0]:
+					if rng.f() < 0.12: continue   # a gap: a yard, a gate
+					var w := 250.0 + rng.f() * 90.0
+					var d := 400.0 + rng.f() * 100.0
+					var sz := Vector2(w, d)
+					var n: Vector2 = -side_n * sd   # the front looks at the road
+					var back: Vector2 = p + side_n * sd * (half + 70.0 + d)
+					var ang := rad_to_deg(atan2(n.x, n.y))
+					var cen := back + n * d / 2.0
+					if inside(cen, fort) or cen.distance_to(gate_c) < 900.0: continue
+					if cen.x < 200.0 or cen.y < 200.0 or cen.x > size.x - 200.0 or cen.y > size.y - 200.0: continue
+					if blocks_street(cen, sz, ang, 1.0) or blocked(cen, minf(w, d) * 0.5) or near_wall(cen, 60.0): continue
+					add_block_rotated(back, sz, ang, "house", 46.0 + rng.f() * 12.0)
+			carry = t - seg
 
 func free_ok(p: Vector2, _from: Vector2) -> bool:
 	return not near_wall(p, 40.0) and not inside(p, fort) and p.x > 80.0 and p.y > 80.0 and p.x < size.x - 80.0 and p.y < size.y - 80.0
