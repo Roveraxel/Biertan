@@ -179,6 +179,8 @@ func _clear_grid(g: AStarGrid2D, box: Rect2, a: Vector2, b: Vector2) -> bool:
 func is_free(at: Vector2, radius: float, ignore: Node = null) -> bool:
 	for b in blocks:
 		if not b.solid: continue
+		var reach: float = b.size.length() + radius   # cheap reject before any trigonometry
+		if absf(at.x - b.c.x) > reach or absf(at.y - b.c.y) > reach: continue
 		var r := deg_to_rad(b.angle)
 		var up := Vector2(-sin(r), -cos(r))
 		var rel: Vector2 = at - (b.c + up * b.size.y / 2.0)
@@ -197,8 +199,11 @@ func is_free(at: Vector2, radius: float, ignore: Node = null) -> bool:
 	for w in walls:
 		if Rect2(w.c - w.size / 2.0, w.size).grow(radius).has_point(at): return false
 	for cw in curtains:
+		var lim: float = cw.thick / 2.0 + radius
 		for i in cw.pts.size() - 1:
-			if dist_to_segment(at, cw.pts[i], cw.pts[i + 1]) < cw.thick / 2.0 + radius: return false
+			var a: Vector2 = cw.pts[i]; var e: Vector2 = cw.pts[i + 1]
+			if at.x < minf(a.x, e.x) - lim or at.x > maxf(a.x, e.x) + lim or at.y < minf(a.y, e.y) - lim or at.y > maxf(a.y, e.y) + lim: continue
+			if dist_to_segment(at, a, e) < lim: return false
 	for b in Brazier.all:
 		if at.distance_to(b.pos) < 13.0 + radius: return false
 	return true

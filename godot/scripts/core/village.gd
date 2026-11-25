@@ -12,6 +12,7 @@ var road_min_half := 30.0       # narrower ways (footpaths, steps) may squeeze b
 var free_r1 := 600.0            # how far free_spot looks
 var arrive_flag := ""           # set: the quest's arrive() scene plays once, when the fade-in has finished
 var _arrive_t := 0.0
+var _street_grid := {}
 var _street_samples: Array = []
 
 func load_map(map_id: String) -> void:
@@ -292,13 +293,24 @@ func blocks_street(c: Vector2, sz: Vector2, angle: float, pad_k := 0.85) -> bool
 			var r: Array = roads[i]
 			for k in r.size() - 1:
 				var n := maxi(1, ceili(r[k].distance_to(r[k + 1]) / 30.0))
-				for j in n + 1: _street_samples.append([r[k].lerp(r[k + 1], j / float(n)), half])
+				for j in n + 1:
+					var smp := [r[k].lerp(r[k + 1], j / float(n)), half]
+					_street_samples.append(smp)
+					var key := Vector2i(floori(smp[0].x / 256.0), floori(smp[0].y / 256.0))
+					if not _street_grid.has(key): _street_grid[key] = []
+					_street_grid[key].append(smp)
 	var box := {"c": c, "size": sz, "angle": angle}
 	var reach := maxf(sz.x, sz.y)
-	for s in _street_samples:
-		var p: Vector2 = s[0]
-		if absf(p.x - c.x) > reach or absf(p.y - c.y) > reach: continue
-		if in_box(p, box, s[1] * pad_k): return true
+	var lo := Vector2i(floori((c.x - reach) / 256.0), floori((c.y - reach) / 256.0))
+	var hi := Vector2i(floori((c.x + reach) / 256.0), floori((c.y + reach) / 256.0))
+	for gx in range(lo.x, hi.x + 1):
+		for gy in range(lo.y, hi.y + 1):
+			var cell = _street_grid.get(Vector2i(gx, gy))
+			if cell == null: continue
+			for s in cell:
+				var p: Vector2 = s[0]
+				if absf(p.x - c.x) > reach or absf(p.y - c.y) > reach: continue
+				if in_box(p, box, s[1] * pad_k): return true
 	return false
 
 ## What else a free spot must satisfy in this village (stay off the wall, inside the map...).
