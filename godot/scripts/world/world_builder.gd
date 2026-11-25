@@ -442,7 +442,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		return true   # this plot would put a house on a street: leave it empty
 	if style == "house" and b.has("shape") and is_instance_valid(b.shape):
 		b.shape.queue_free()   # the surveyed plot's box, turned with the street: swap it for the picture's own footprint
-		b.shape = L.solid_box(foot.get_center() + Vector2(0, foot.size.y * 0.17), foot.size * Vector2(0.9, 0.62), 0.0)   # the base of the picture, not the ground its roof hides
+		b.shape = L.solid_box(foot.get_center() + Vector2(0, foot.size.y * 0.27), foot.size * Vector2(0.9, 0.46), 0.0)   # the base of the picture, not the ground its roof hides
 	if style == "house": _feet.append(foot)
 	for k in count:
 		var sp := Sprite3D.new()
