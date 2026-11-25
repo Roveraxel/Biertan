@@ -98,6 +98,18 @@ func build() -> void:
 			if inside(Vector2(cx + cell / 2.0, cy + cell / 2.0), _citadel): yards.append(Rect2(cx - 2.0, cy - 2.0, cell + 4.0, cell + 4.0))
 			cx += cell
 		cy += cell
+	# the lower town beyond the citadel wall stands on beaten earth too, not on grass between the houses
+	var have := {}
+	for q in yards: have[Vector2i(roundi((q.position.x + 2.0) / cell), roundi((q.position.y + 2.0) / cell))] = true
+	for b in blocks:
+		if b.style != "house": continue
+		var ci := Vector2i(floori(b.c.x / cell), floori(b.c.y / cell))
+		for dx in range(-2, 3):
+			for dy in range(-2, 3):
+				var k := Vector2i(ci.x + dx, ci.y + dy)
+				if have.has(k): continue
+				have[k] = true
+				yards.append(Rect2(k.x * cell - 2.0, k.y * cell - 2.0, cell + 4.0, cell + 4.0))
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
