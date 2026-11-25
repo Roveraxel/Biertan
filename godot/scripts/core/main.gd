@@ -132,6 +132,9 @@ func _ready() -> void:
 		var q = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('level') || ''")
 		if q is String and q != "": start = q
 		if JavaScriptBridge.eval("window.location.search.indexOf('fast') >= 0"): G.instant = true
+		var fl = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('flags') || ''")   # testing: ?flags=a,b starts with those story flags set
+		if fl is String and fl != "":
+			for f in fl.split(","): G.side_add(f)
 	var at = null
 	if OS.has_feature("web"):
 		var yq = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('yaw') || '0'")

@@ -29,6 +29,7 @@ var _cow_path := {}
 var _cow_t := {}
 
 func build() -> void:
+	if G.side_has("test_morning"): get_tree().create_timer(6.0).timeout.connect(func(): _morning())   # testing: ?flags=test_morning plays the descent at once
 	title = "THE STÂNĂ"
 	subtitle = "High pasture above Sibiu, the last evening of summer"
 	size = Vector2(3000, 2200)
