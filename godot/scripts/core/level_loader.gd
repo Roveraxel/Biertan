@@ -44,9 +44,30 @@ func goto_level(level_id: String, at = null) -> void:
 	Hud.loading("On the road...")
 	await get_tree().process_frame   # let the old level go
 	await get_tree().process_frame   # and let the line reach the screen before the build blocks it
+	_gen += 1
+	var gen := _gen
+	_watchdog(gen, from)
 	enter(dest, at)
+	_done_gen = gen
 	Hud.loading("")
 	G.state = G.State.PLAY
+	await Hud.fade_to(0.0, 0.35)
+	G.transitioning = false
+
+var _gen := 0
+var _done_gen := 0
+
+## If a level's build errors out, the script stops half way and the screen would stay black on "On the road...".
+## This notices, puts the hunter back where he came from and lets the game go on.
+func _watchdog(gen: int, from: String) -> void:
+	await get_tree().create_timer(8.0, true, false, true).timeout
+	if _done_gen == gen or _gen != gen: return
+	push_warning("Level build did not finish; returning to " + from)
+	unload()
+	if from != "" and exists(from): enter(from, null)
+	Hud.loading("")
+	G.state = G.State.PLAY
+	Hud.toast("The road was washed out. Try again.")
 	await Hud.fade_to(0.0, 0.35)
 	G.transitioning = false
 
