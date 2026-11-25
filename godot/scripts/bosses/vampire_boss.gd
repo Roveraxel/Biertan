@@ -32,8 +32,13 @@ func setup(k: String) -> void:
 	set_body_radius(radius * 0.9)
 	G.boss = self
 
+var dormant := false   # waiting for the church door to be opened
+
 func step(dt: float, to: Vector2, d: float, mult: float) -> bool:
 	bt += dt
+	if dormant:
+		vel = Vector2.ZERO; face = to.normalized(); bt = 0.0
+		return true
 	var dir := to.normalized()
 	if mort:
 		if stun_t2 > 0.0:

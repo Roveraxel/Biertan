@@ -3,9 +3,10 @@
 ## lord with the old bell rope, breaks into wolves and bats, and is gone down the tunnel under his own tomb.
 extends Level
 
-const DOOR_AT := Vector2(1200, 520)
+const DOOR_AT := Vector2(1200, 1495)
+const LORD_AT := Vector2(1200, 660)
 const BELL_AT := Vector2(260, 820)
-const SPAWN_AT := Vector2(1200, 1380)
+const SPAWN_AT := Vector2(1200, 1560)
 
 var phase := 0              # 0 locked, 1 lord, 2 swarm, 3 mort, 4 done
 var lord: VampireBoss
@@ -38,7 +39,8 @@ func build() -> void:
 	quest = BtQuest.new()
 	rng = NetRandom.new(1515)
 	add_block(Rect2(-200, -200, 2800, 400), "stone", 90.0)
-	add_block(Rect2(-200, 1500, 2800, 300), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen
+	add_block(Rect2(-200, 1500, 1310, 60), "stone", 14.0)   # the wall nearest the camera stays low, so the hall can be seen; the west door is the gap
+	add_block(Rect2(1290, 1500, 1310, 60), "stone", 14.0)
 	add_block(Rect2(-200, -200, 300, 2000), "stone", 90.0)
 	add_block(Rect2(2300, -200, 300, 2000), "stone", 90.0)
 	# the hall church: two rows of pillars, the pews between
@@ -68,16 +70,20 @@ func build() -> void:
 	add_torch(BELL_AT, 240.0, Color(1, 0.7, 0.4), 0.5)
 	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
 	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
-	add_trigger(Rect2(1050, 1480, 300, 20), leave)
-	# the winged altar stands against the east wall; the baron's stair lies under it
+	add_trigger(Rect2(1100, 1594, 200, 6), leave)
+	# the church door, nineteen bolts shot from the inside; the baron waits at the altar
 	var open := G.side_has("bt_open")
-	door_prop = add_prop("task", "door", "The altar of Biertan", DOOR_AT + Vector2(0, 80), "" if open else "E   The nineteen locks")
-	# the sacristy wall across the east end of the church, with the door set in it
-	add_block(Rect2(100, 470, DOOR_AT.x - 90.0 - 100.0, 50), "hidden", 0.0)   # drawn by the window slabs
-	add_block(Rect2(DOOR_AT.x + 90.0, 470, 2300.0 - DOOR_AT.x - 90.0, 50), "hidden", 0.0)
-	if not open: door_block = add_block(Rect2(DOOR_AT.x - 90.0, 470, 180, 50), "hidden", 0.0)
-	add_block(Rect2(DOOR_AT.x - 230, 470, 460, 90), "hidden", 0.0)
-	spots["out"] = Vector2(1200, 1440)
+	door_prop = add_prop("task", "door", "The church door", DOOR_AT + Vector2(0, 30), "" if open else "E   The nineteen locks")
+	add_decor(DOOR_AT, "door_open" if open else "door_locks")
+	if not open: door_block = add_block(Rect2(DOOR_AT.x - 90.0, 1490, 180, 25), "hidden", 0.0)
+	add_block(Rect2(DOOR_AT.x - 230, 470, 460, 90), "hidden", 0.0)   # the altar
+	if not G.side_has("bt_fled"):
+		lord = spawn_enemy("vampire", LORD_AT, VampireBoss)
+		lord.face = Vector2.DOWN
+		if open: _wake()
+		else:
+			lord.dormant = true; G.boss = null
+	spots["out"] = Vector2(1200, 1560)
 	if G.side_has("bt_fled"):
 		phase = 4
 		add_decor(Vector2(1200, 640), "trapdoor")
@@ -85,7 +91,7 @@ func build() -> void:
 
 func line() -> String:
 	match phase:
-		0: return "The sacristy door. Nineteen bolts, shot from the inside; you can draw %d of them." % _locks()
+		0: return "The church door. Nineteen bolts, shot from the inside; you can draw %d of them." % _locks()
 		1: return "The baron. Mind the bell rope's lash."
 		2: return "He has broken into wolves and bats. (%d left)" % _swarm_left()
 		3: return "He's down. Drive Muma's oak stake into his heart." if is_instance_valid(mort_b) and mort_b.hp <= 1.0 else "The strigoi mort. Ring the bell to pin him, then strike. (Rings: %d)" % rings
@@ -110,7 +116,7 @@ func door() -> void:
 		var missing := PackedStringArray()
 		for tk in BtQuest.TOKENS:
 			if not G.side_has(tk[0]): missing.append(tk[1])
-		G.start_dialogue("The sacristy door", [
+		G.start_dialogue("The church door", [
 			"(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. You can draw %d.)" % _locks(),
 			"Each thing you carry from the road fits two of them. Still missing: " + ", ".join(missing) + "."])
 		return
@@ -122,16 +128,23 @@ func door() -> void:
 	lines.append("(Eighteen. One bolt left, and nothing left in your pockets.)")
 	lines.append("(It slides back by itself.)")
 	lines.append("The baron: You took your time. Supper is cold.")
-	G.start_dialogue("The sacristy door", lines, func():
+	G.start_dialogue("The church door", lines, func():
 		G.side_add("bt_open")
 		if not door_block.is_empty(): remove_block(door_block)
 		for d in decors.duplicate():
-			pass
+			if is_instance_valid(d) and d.sprite_name == "door_locks": remove_decor(d)
+		add_decor(DOOR_AT, "door_open")
 		if is_instance_valid(door_prop): remove_prop(door_prop)
 		Audio.sfx("shriek", -2.0, 0.5)
 		Hud.banner("THE BARON OF BIERTAN", "Midnight. He is not the man who carved your supper.")
-		phase = 1
-		lord = spawn_enemy("vampire", DOOR_AT + Vector2(0, 120), VampireBoss))
+		_wake())
+
+## The baron, who has been standing at the altar all this time, turns round.
+func _wake() -> void:
+	phase = 1
+	if is_instance_valid(lord):
+		lord.dormant = false
+		G.boss = lord
 
 func call_thralls(at: Vector2) -> void:
 	for o in [Vector2(-160, -40), Vector2(160, -40)]:
