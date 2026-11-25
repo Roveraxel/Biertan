@@ -50,13 +50,13 @@ func build() -> void:
 		if i < 3:   # pointed arches span the nave between the piers, and across it between the rows
 			_glb("arch_x", Vector2(x + 215, 735), 1.0, 6.95); _glb("arch_x", Vector2(x + 215, 1185), 1.0, 6.95)
 		_glb("arch_y", Vector2(x, 960), 1.0, 6.95, PI / 2)   # slender piers under the net vault
-		if i < 3:
+		if i != 1 and i < 3:   # the middle bay stays open as the aisle
 			for py in [1230.0, 1330.0]:
 				add_block(Rect2(x + 120, py, 180, 34), "hidden", 0.0)
 				_glb("pew", Vector2(x + 210, py + 40))
 	# the real Biertan hall church: the winged altar and font at the east end, tall windows, carved choir stalls along the walls
 	for wx in [265.0, 595.0, 925.0, 1455.0, 1785.0, 2115.0]: _glb("window", Vector2(wx, 525))
-	_glb("altar", Vector2(775, 580), 0.72); _glb("font", Vector2(775, 720))
+	_glb("altar", Vector2(1200, 545), 1.3); _glb("font", Vector2(1010, 700))
 	for sy in [800.0, 1060.0]:
 		add_block(Rect2(100, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls", Vector2(165, sy + 130))
 		add_block(Rect2(2180, sy - 130, 120, 260), "hidden", 0.0); _glb("stalls_e", Vector2(2235, sy + 130))
@@ -69,20 +69,19 @@ func build() -> void:
 	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
 	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
 	add_trigger(Rect2(1050, 1480, 300, 20), leave)
-	# the sacristy: a room behind the door, the vampire's sarcophagus inside
-	add_decor(Vector2(1200, 250), "sarcophagus")
+	# the winged altar stands against the east wall; the baron's stair lies under it
 	var open := G.side_has("bt_open")
-	door_prop = add_prop("task", "door", "The sacristy door", DOOR_AT + Vector2(0, 60), "" if open else "E   The nineteen locks")
-	add_decor(DOOR_AT, "door_open" if open else "door_locks")
+	door_prop = add_prop("task", "door", "The altar of Biertan", DOOR_AT + Vector2(0, 80), "" if open else "E   The nineteen locks")
 	# the sacristy wall across the east end of the church, with the door set in it
 	add_block(Rect2(100, 470, DOOR_AT.x - 90.0 - 100.0, 50), "hidden", 0.0)   # drawn by the window slabs
 	add_block(Rect2(DOOR_AT.x + 90.0, 470, 2300.0 - DOOR_AT.x - 90.0, 50), "hidden", 0.0)
 	if not open: door_block = add_block(Rect2(DOOR_AT.x - 90.0, 470, 180, 50), "hidden", 0.0)
+	add_block(Rect2(DOOR_AT.x - 230, 470, 460, 90), "hidden", 0.0)
 	spots["out"] = Vector2(1200, 1440)
 	if G.side_has("bt_fled"):
 		phase = 4
-		add_decor(Vector2(1200, 300), "trapdoor")
-		add_prop("task", "trapdoor", "The stair under the tomb", Vector2(1200, 360), "E   Follow him down")
+		add_decor(Vector2(1200, 640), "trapdoor")
+		add_prop("task", "trapdoor", "The stair under the altar", Vector2(1200, 700), "E   Follow him down")
 
 func line() -> String:
 	match phase:
@@ -127,8 +126,7 @@ func door() -> void:
 		G.side_add("bt_open")
 		if not door_block.is_empty(): remove_block(door_block)
 		for d in decors.duplicate():
-			if is_instance_valid(d) and d.sprite_name == "door_locks": remove_decor(d)
-		add_decor(DOOR_AT, "door_open")
+			pass
 		if is_instance_valid(door_prop): remove_prop(door_prop)
 		Audio.sfx("shriek", -2.0, 0.5)
 		Hud.banner("THE BARON OF BIERTAN", "Midnight. He is not the man who carved your supper.")
@@ -177,14 +175,14 @@ func _swarm_check() -> void:
 		if is_instance_valid(e) and e.hp > 0.0: e.queue_free()   # his servants drop where they stand
 	G.start_dialogue("The sacristy", [
 		"(The last bat goes up into the vault and does not come down. The church is silent.)",
-		"(In the sacristy the lid of the sarcophagus has been pushed aside. No body. A stair, going down, older than the church, and a cold draught coming up it that smells of earth.)",
-		"(On the lid, a name the chisel never finished, and a year: 1321. Beside it, somebody has cut a wreath, the kind a bridegroom wears.)",
+		"(Before the altar a flagstone has been pushed aside. No body. A stair, going down, older than the church, and a cold draught coming up it that smells of earth.)",
+		"(On the flagstone, a name the chisel never finished, and a year: 1321. Beside it, somebody has cut a wreath, the kind a bridegroom wears.)",
 		"(Far below, getting fainter, something is barking. A small dog, by the sound. Under the ground.)",
 		"(The tunnel runs east. East is Criț, and Viscri. And Lorena's gate, which stood open.)",
 	], func():
 		G.side_add("bt_fled")
-		add_decor(Vector2(1200, 300), "trapdoor")
-		add_prop("task", "trapdoor", "The stair under the tomb", Vector2(1200, 360), "E   Follow him down")
+		add_decor(Vector2(1200, 640), "trapdoor")
+		add_prop("task", "trapdoor", "The stair under the altar", Vector2(1200, 700), "E   Follow him down")
 		G.player.coins += 60
 		Audio.sfx("bell", -2.0, 0.8)
 		Hud.banner("HE HAS FLED", "Outside, somebody has found the bell rope. Biertan is waking up.")
@@ -256,7 +254,7 @@ func stake() -> void:
 			if is_instance_valid(a.p): remove_prop(a.p)
 		if is_instance_valid(stake_prop): remove_prop(stake_prop)
 		phase = 4
-		add_decor(Vector2(1200, 330), "ash_stake")
+		add_decor(Vector2(1200, 640), "ash_stake")
 		G.player.coins += 100
 		Hud.banner("THE BELLS OF BIERTAN", "It's over. Go home, hunter. Viscri, and Lorena, and Azorel.")
 		Hud.toast("Quest complete: The Locked Door. Walk home to Viscri."))
