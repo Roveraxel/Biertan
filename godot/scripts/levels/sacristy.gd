@@ -4,7 +4,6 @@
 extends Level
 
 const LORD_AT := Vector2(1200, 660)
-const BELL_AT := Vector2(260, 820)
 const SPAWN_AT := Vector2(1200, 1440)
 
 var phase := 0              # 0 locked, 1 lord, 2 swarm, 3 mort, 4 done
@@ -13,8 +12,6 @@ var mort_b: VampireBoss
 var swarm: Array[Enemy] = []
 var allies: Array[Dictionary] = []
 var stake_prop: Prop
-var bell_cd := 0.0
-var rings := 0
 
 ## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
 func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float = 0.0) -> void:
@@ -64,8 +61,6 @@ func build() -> void:
 	add_decor(Vector2(980, 360), "candelabra"); add_decor(Vector2(1420, 360), "candelabra")
 	add_torch(Vector2(1200, 420), 380.0, Color(1, 0.65, 0.35), 0.7)
 	add_torch(Vector2(1200, 1200), 520.0, Color(1, 0.78, 0.55), 0.3)
-	add_torch(BELL_AT, 240.0, Color(1, 0.7, 0.4), 0.5)
-	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
 	add_trigger(Rect2(1100, 1480, 200, 20), leave)
 	add_block(Rect2(1200 - 230, 470, 460, 90), "hidden", 0.0)   # the altar
 	if not G.side_has("bt_fled"):
@@ -84,7 +79,6 @@ func line() -> String:
 		0: return "The baron waits at the altar."
 		1: return "The baron. Keep moving; he is faster than he looks."
 		2: return "He has broken into wolves and bats. (%d left)" % _swarm_left()
-		3: return "He's down. Drive Muma's oak stake into his heart." if is_instance_valid(mort_b) and mort_b.hp <= 1.0 else "The strigoi mort. Ring the bell to pin him, then strike. (Rings: %d)" % rings
 	return "He is gone, down the tunnel under his own tomb. Out, and after him."
 
 func _swarm_left() -> int:
@@ -93,7 +87,6 @@ func _swarm_left() -> int:
 		if is_instance_valid(e) and e.hp > 0.0 and not e.fleeing: n += 1
 	return n
 
-func bell_ready() -> bool: return phase == 3 and is_instance_valid(mort_b) and mort_b.hp > 1.0 and mort_b.stun_t2 <= 0.0 and bell_cd <= 0.0
 func stake_ready() -> bool: return phase == 3 and is_instance_valid(mort_b) and mort_b.hp <= 1.0
 
 # ------------------------------------------------------------------ the baron wakes
@@ -165,7 +158,6 @@ func _swarm_check() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if not is_instance_valid(G.player) or G.state != G.State.PLAY: return
-	bell_cd = maxf(0.0, bell_cd - dt)
 	if phase == 0 and is_instance_valid(lord) and lord.dormant and G.player.pos.y < 1250.0: _wake()
 	for a in allies:
 		var p: Prop = a.p
@@ -187,22 +179,6 @@ func _process(dt: float) -> void:
 			p.pos = pp.move_toward(G.player.pos, 160.0 * dt)
 
 # ------------------------------------------------------------------ the bell and the stake
-
-func ring_bell() -> void:
-	if phase != 3 or not is_instance_valid(mort_b):
-		G.start_dialogue("The bell rope", ["The great bell's rope, hanging in the tower doorway. Not yet."])
-		return
-	if mort_b.hp <= 1.0: return
-	if bell_cd > 0.0:
-		Hud.toast("The bell is still swinging back.")
-		return
-	bell_cd = 7.0; rings += 1
-	mort_b.stun_t2 = 4.0
-	Audio.sfx("bell", 0.0, 0.6)
-	Fx.shake(0.3)
-	Fx.ring(BELL_AT, Color(1, 0.85, 0.5, 0.9), 400.0, 0.7)
-	Fx.ring(mort_b.pos, Color(1, 0.85, 0.5, 0.9), 120.0, 0.6)
-	Hud.toast("DONG. The bell's voice pins him to the floor. Strike!" if rings == 1 else "DONG. Again. Strike!")
 
 func mort_down(v: VampireBoss) -> void:
 	if is_instance_valid(stake_prop): return

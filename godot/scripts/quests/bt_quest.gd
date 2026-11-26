@@ -270,7 +270,6 @@ func use(p: Prop) -> void:
 				"(Down, a long way, on steps worn into a dip by somebody's feet. Then a passage, then up again, into wind and the smell of wet stone.)",
 				"(It comes out in the side of an old quarry, east of Biertan. His footprints go on along the gorge. So does the storm.)",
 			], func(): Loader.goto_level("gorge"))
-		"bell": G.level.ring_bell()
 		"out": G.level.leave()
 
 ## Supper at the baron's table: the picture first, then the talk.
