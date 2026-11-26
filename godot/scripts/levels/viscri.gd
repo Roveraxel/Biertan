@@ -51,7 +51,8 @@ func build() -> void:
 	# the low walls with their gates that join house to house along the street
 	for w in m.lines("yardwalls"):
 		for run in cut_at(w, crossings(w)):
-			if run.size() > 0 and near_road(run[run.size() / 2], 420.0): add_curtain(run, 16.0, 18.0, "ring")
+			if run.size() < 2 or not _wall_belongs(run): continue   # a wall that joins no house is just rubble lying in the grass
+			add_curtain(run, 16.0, 18.0, "ring")
 	spawn = free_spot(Vector2(13250, 3560), 120.0, 40.0, 800.0)   # where the lane from Bunești meets the main street
 	if Loader.direct_start:
 		# dropped straight into the level (testing): start on the path in front of the church gate
@@ -69,7 +70,7 @@ func _street_rows() -> void:
 	var roads := m.lines("roads")
 	for i in roads.size():
 		var half: float = m.road_width[i] / 2.0
-		if half < 69.0: continue
+		if half < 29.0: continue
 		var r: Array = roads[i]
 		var carry := 0.0
 		for k in r.size() - 1:
@@ -96,6 +97,16 @@ func _street_rows() -> void:
 					if blocks_street(cen, sz, ang, 1.0) or blocked(cen, minf(w, d) * 0.5) or near_wall(cen, 60.0): continue
 					add_block_rotated(back, sz, ang, "house", 46.0 + rng.f() * 12.0)
 			carry = t - seg
+
+## A yard wall is kept when it is long enough to be a wall and a house stands against it.
+func _wall_belongs(run: Array) -> bool:
+	var len := 0.0
+	for i in run.size() - 1: len += run[i].distance_to(run[i + 1])
+	if len < 450.0: return false
+	var mid: Vector2 = run[run.size() / 2]
+	for b in blocks:
+		if b.style == "house" and b.c.distance_to(mid) < 380.0: return true
+	return false
 
 func free_ok(p: Vector2, _from: Vector2) -> bool:
 	return not near_wall(p, 40.0) and not inside(p, fort) and p.x > 80.0 and p.y > 80.0 and p.x < size.x - 80.0 and p.y < size.y - 80.0
