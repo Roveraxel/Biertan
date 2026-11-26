@@ -66,7 +66,6 @@ func build() -> void:
 	add_torch(Vector2(1200, 1200), 520.0, Color(1, 0.78, 0.55), 0.3)
 	add_torch(BELL_AT, 240.0, Color(1, 0.7, 0.4), 0.5)
 	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
-	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
 	add_trigger(Rect2(1100, 1480, 200, 20), leave)
 	add_block(Rect2(1200 - 230, 470, 460, 90), "hidden", 0.0)   # the altar
 	if not G.side_has("bt_fled"):
@@ -83,7 +82,7 @@ func build() -> void:
 func line() -> String:
 	match phase:
 		0: return "The baron waits at the altar."
-		1: return "The baron. Mind the bell rope's lash."
+		1: return "The baron. Keep moving; he is faster than he looks."
 		2: return "He has broken into wolves and bats. (%d left)" % _swarm_left()
 		3: return "He's down. Drive Muma's oak stake into his heart." if is_instance_valid(mort_b) and mort_b.hp <= 1.0 else "The strigoi mort. Ring the bell to pin him, then strike. (Rings: %d)" % rings
 	return "He is gone, down the tunnel under his own tomb. Out, and after him."
