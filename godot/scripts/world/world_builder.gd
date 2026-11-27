@@ -134,6 +134,8 @@ static func apply_darkness(level: Level) -> void:
 		moon_col = Color(0.82, 0.76, 0.68); moon_e = 0.7; shadow = 0.6
 		sky = Color(0.36, 0.33, 0.3); eq = Color(0.3, 0.27, 0.24); gnd = Color(0.11, 0.1, 0.09)
 		fog_d = 0.035; fog_c = Color(0.025, 0.018, 0.014)
+		if level.id == "cellar":   # the smoke-cellar is lit enough to read: warm stone, amber glow
+			moon_e = 1.2; sky = Color(0.55, 0.5, 0.45); eq = Color(0.46, 0.41, 0.36); gnd = Color(0.2, 0.17, 0.14)
 	main.set_light(moon_col, moon_e, shadow, sky, eq, gnd, fog_d, fog_c)
 
 # ------------------------------------------------------------------ ground

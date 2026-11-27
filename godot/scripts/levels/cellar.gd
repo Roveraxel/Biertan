@@ -16,7 +16,7 @@ const STORES := [
 	[470, 780, "ham_pile"], [640, 800, "chopping_block"], [820, 790, "crate"], [960, 760, "fish_crate"],
 	[120, 540, "ladder"], [1200, 420, "hook_empty"], [1480, 760, "spiridus_lantern"],
 	# a pickle cellar corner: muted barrels/crates, a stump to sit on, a pallet table
-	[830, 890, "barrels"], [560, 640, "stump_stool"], [470, 660, "pallet_table"], [1100, 880, "crate"],
+	[830, 890, "barrels"], [560, 660, "barrel"], [470, 680, "salt_barrel"], [1100, 880, "crate"],
 	# the captain's den
 	[2420, 560, "ham_pile"], [2650, 520, "potlid"], [2700, 680, "red_cap"], [2470, 700, "spiridus_lantern"],
 	[2380, 400, "sacks"], [2700, 420, "barrels"], [2690, 800, "crate"], [2390, 800, "barrel"],
@@ -43,11 +43,11 @@ func build() -> void:
 	add_block(Rect2(-600, -600, 600, 2400), "stone", 70.0)
 	add_block(Rect2(2800, -600, 600, 2400), "stone", 70.0)
 	for s in STORES: add_decor(Vector2(s[0], s[1]), s[2], 22.0, rng.f() < 0.5)
-	add_torch(Vector2(200, 560), 360.0, Color(1, 0.65, 0.35), 1.3)
-	add_torch(Vector2(680, 600), 440.0, Color(0.85, 0.82, 0.92), 1.1)   # cold store: a grey draught of daylight
-	add_torch(Vector2(1340, 600), 420.0, Color(1, 0.65, 0.35), 1.3)
-	for x in [1900.0, 1730.0, 2190.0]: add_torch(Vector2(x, 320.0 if x == 1900.0 else 880.0), 380.0, Color(1, 0.52, 0.22), 1.4)   # smoking fires
-	add_torch(Vector2(2540, 600), 440.0, Color(1, 0.62, 0.3), 1.4)
+	add_torch(Vector2(200, 560), 360.0, Color(1, 0.65, 0.35), 1.95)
+	add_torch(Vector2(680, 600), 440.0, Color(0.85, 0.82, 0.92), 1.65)   # cold store: a grey draught of daylight
+	add_torch(Vector2(1340, 600), 420.0, Color(1, 0.65, 0.35), 1.95)
+	for x in [1900.0, 1730.0, 2190.0]: add_torch(Vector2(x, 320.0 if x == 1900.0 else 880.0), 420.0, Color(1, 0.52, 0.22), 1.9)   # smoking fires
+	add_torch(Vector2(2540, 600), 440.0, Color(1, 0.62, 0.3), 2.1)
 	# the smokehouse: hams on chains swinging across the way through
 	for h in [[1800, 600, 0.0, false, "ham_hook"], [1940, 460, 0.6, true, "bacon_hook"], [1940, 760, 1.3, true, "sausage_hook"], [2090, 600, 0.9, false, "ham_hook"]]:
 		var hk := SwingingHook.new()

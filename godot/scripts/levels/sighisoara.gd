@@ -91,9 +91,9 @@ func build() -> void:
 	var cell := 160.0
 	var bb := Rect2(_citadel[0], Vector2.ZERO)
 	for q in _citadel: bb = bb.expand(q)
-	var cy := bb.position.y
+	var cy := floorf(bb.position.y / cell) * cell   # on the same grid as the street-side cells, so no slivers of grass show between
 	while cy < bb.end.y:
-		var cx := bb.position.x
+		var cx := floorf(bb.position.x / cell) * cell
 		while cx < bb.end.x:
 			if inside(Vector2(cx + cell / 2.0, cy + cell / 2.0), _citadel): yards.append(Rect2(cx - 2.0, cy - 2.0, cell + 4.0, cell + 4.0))
 			cx += cell
@@ -123,6 +123,38 @@ func build() -> void:
 						if have.has(k2): continue
 						have[k2] = true
 						yards.append(Rect2(k2.x * cell - 2.0, k2.y * cell - 2.0, cell + 4.0, cell + 4.0))
+	var tc := Vector2.ZERO; var tn := 0
+	for b in blocks:
+		if b.style == "house": tc += b.c; tn += 1
+	tc /= float(maxi(tn, 1))
+	for w in m.lines("walls"):   # a strip of earth on the town side of every wall, so no grass shows between wall and houses
+		for i in w.size() - 1:
+			var steps2 := maxi(1, ceili(w[i].distance_to(w[i + 1]) / 100.0))
+			for t in steps2 + 1:
+				var pt2: Vector2 = w[i].lerp(w[i + 1], float(t) / steps2)
+				var dir2 := (tc - pt2).normalized()
+				for off in [60.0, 160.0, 260.0]:
+					var q2: Vector2 = pt2 + dir2 * off
+					var k4 := Vector2i(floori(q2.x / cell), floori(q2.y / cell))
+					if have.has(k4): continue
+					have[k4] = true
+					yards.append(Rect2(k4.x * cell - 2.0, k4.y * cell - 2.0, cell + 4.0, cell + 4.0))
+	for _pass in 3:   # holes: a cell with earth on three sides is earth too
+		var add: Array[Vector2i] = []
+		var cells := have.keys()
+		var seen := {}
+		for k3 in cells:
+			for d3 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q3: Vector2i = k3 + d3
+				if have.has(q3) or seen.has(q3): continue
+				seen[q3] = true
+				var n3 := 0
+				for e3 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if have.has(q3 + e3): n3 += 1
+				if n3 >= 3: add.append(q3)
+		for q3 in add:
+			have[q3] = true
+			yards.append(Rect2(q3.x * cell - 2.0, q3.y * cell - 2.0, cell + 4.0, cell + 4.0))
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
@@ -246,7 +278,7 @@ func _street_rows() -> void:
 					if t + w > seg - 40.0: break
 					var c: Vector2 = a + dir * (t + w / 2.0) + nrm * side * (half + depth / 2.0 + 12.0)
 					var sz := Vector2(w, depth)
-					var ok := inside(c, _citadel) and not near_wall(c, depth * 0.6) and not _on_the_square(c, sz, ang) \
+					var ok := inside(c, _citadel) and not near_wall(c, depth * 0.6 + 120.0) and not _on_the_square(c, sz, ang) \
 						and not blocks_street(c, sz, ang, 0.9) and not blocked(c, 80.0) \
 						and not blocked(c + dir * w * 0.36, 55.0) and not blocked(c - dir * w * 0.36, 55.0)
 					if ok: add_block_rotated(c, sz, ang, "house", 46.0 + rng.f() * 18.0)
@@ -478,7 +510,6 @@ func _tutorial() -> void:
 	butcher = add_prop("npc", "butcher", "Meister Thomas · Guild master", butcher_at_tower if G.side_has("sig_job") else at_square, "E   Speak with Meister Thomas", Color("6a3a30"))
 	var face := free_spot(_facade(m.at(86, -8)), 25.0)   # hung on the house front, off the street
 	_dracul_house(face)
-	add_decor(face, "portrait")
 	add_prop("task", "portrait", "Casa Vlad Dracul", face + Vector2(0, 26), "E   Look into Casa Vlad Dracul")
 	# the butchers' quarter by the tower
 	var wife: Vector2 = at.call(-100, -80)
@@ -509,6 +540,7 @@ func _tutorial() -> void:
 	add_prop("task", "sign", "Guild sign", gs + Vector2(0, 14), "E   Look at the guild sign")
 	var crate: Vector2 = free_spot(cw + Vector2(96, 26), 38.0)
 	add_decor(crate + Vector2(0, -14), "crate", 16.0)
+	add_decor(crate + Vector2(-44, -2), "crate", 16.0); add_decor(crate + Vector2(26, -34), "crate", 14.0)   # a stack, so it can be found
 	add_prop("task", "crate", "Crate", crate, "E   Look at the crate")
 
 ## After giving the job Meister Thomas walks down to the tower, so the rest of the quest stays there.
@@ -541,7 +573,6 @@ func _finale() -> void:
 	# the baron, at the house with the dragon on its sign
 	var face := _facade(m.at(86, -8))
 	_dracul_house(face)
-	add_decor(face, "portrait")
 	var dawn: bool = has.call("fin_dawn")
 	# before he hands over the key he is inside the house; afterwards he comes out onto the square
 	if has.call("fin_lorena"):
@@ -657,6 +688,5 @@ func _dracul_house(face: Vector2) -> void:
 		best["dracul"] = true
 		best.h = maxf(best.h, 64.0)
 	dracul_door = face + Vector2(60, 10)
-	add_decor(face + Vector2(-70, -4), "guild_sign")
 	add_decor(face + Vector2(130, 6), "lamp_lit")
 	add_torch(face + Vector2(60, 30), 260.0, Color(1, 0.6, 0.3), 0.8)
