@@ -80,6 +80,7 @@ func _quest_things() -> void:
 	pub_door = free_spot(pub_house.c + Vector2(0, maxf(pub_house.size.x, pub_house.size.y) * 0.5 + 80.0), 40.0)
 	add_prop("task", "pub", "The pub", pub_door, "")
 	if has.call("ap_dawn") and not has.call("ap_done"): _pub_scene()
+	if has.call("ap_night") and not has.call("ap_dawn"): begin_night.call_deferred()   # died or left mid-night: the dead come again from wave 1
 	add_prop("task", "road", "The road west", free_spot(Vector2(500, 9700), 40.0), "E   Take the road west")
 	add_troita(centre_spot())
 
