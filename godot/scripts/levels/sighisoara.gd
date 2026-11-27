@@ -110,6 +110,19 @@ func build() -> void:
 				if have.has(k): continue
 				have[k] = true
 				yards.append(Rect2(k.x * cell - 2.0, k.y * cell - 2.0, cell + 4.0, cell + 4.0))
+	for rl in m.lines("roads"):
+		for i in range(rl.size() - 1):
+			var seg: float = rl[i].distance_to(rl[i + 1])
+			var steps := maxi(1, ceili(seg / 100.0))
+			for t in steps + 1:
+				var pt: Vector2 = rl[i].lerp(rl[i + 1], float(t) / steps)
+				var ci2 := Vector2i(floori(pt.x / cell), floori(pt.y / cell))
+				for dx in range(-1, 2):
+					for dy in range(-1, 2):
+						var k2 := Vector2i(ci2.x + dx, ci2.y + dy)
+						if have.has(k2): continue
+						have[k2] = true
+						yards.append(Rect2(k2.x * cell - 2.0, k2.y * cell - 2.0, cell + 4.0, cell + 4.0))
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)

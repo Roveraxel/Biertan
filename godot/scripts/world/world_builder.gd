@@ -444,6 +444,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		b.shape.queue_free()   # the surveyed plot's box, turned with the street: swap it for the picture's own footprint
 		b.shape = L.solid_box(foot.get_center() + Vector2(0, foot.size.y * 0.27), foot.size * Vector2(0.9, 0.46), 0.0)   # the base of the picture, not the ground its roof hides
 	if style == "house": _feet.append(foot)
+	if style == "house": _house_shadow(foot)
 	for k in count:
 		var sp := Sprite3D.new()
 		if k > 0:   # the next house in the terrace: another facade from the same list
@@ -455,7 +456,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.centered = false
 		sp.offset = Vector2(-tex.get_width() / 2.0, 0)
 		sp.shaded = false
-		sp.modulate = Color(1.05, 1.02, 1.0)
+		sp.modulate = Color(0.97, 0.94, 0.92) if L.id == "crit" else Color(1.05, 1.02, 1.0)
 		sp.flip_h = ((h + k) % 2) == 1
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -468,6 +469,33 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.position.z += 0.004 * float(absi(int(p.x * 3.0 + p.y * 7.0)) % 37) + 0.15 * k / maxf(1.0, count)
 		root.add_child(sp)
 	return true
+
+static var _blob_tex: GradientTexture2D
+static var _blob_mat: StandardMaterial3D
+
+## A soft dark patch under a picture house, so pale walls stand off the grass.
+static func _house_shadow(foot: Rect2) -> void:
+	if _blob_tex == null:
+		_blob_tex = GradientTexture2D.new()
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0, 0.7)); g.set_color(1, Color(0, 0, 0, 0))
+		g.add_point(0.6, Color(0, 0, 0, 0.55))
+		_blob_tex.gradient = g; _blob_tex.fill = GradientTexture2D.FILL_RADIAL
+		_blob_tex.fill_from = Vector2(0.5, 0.5); _blob_tex.fill_to = Vector2(1.0, 0.5)
+		_blob_tex.width = 64; _blob_tex.height = 64
+		_blob_mat = StandardMaterial3D.new()
+		_blob_mat.albedo_texture = _blob_tex
+		_blob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_blob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(foot.size.x * 1.5, foot.size.y * 1.05) * S
+	q.orientation = PlaneMesh.FACE_Y
+	mi.mesh = q; mi.material_override = _blob_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var c := foot.get_center() + Vector2(0, foot.size.y * 0.3)
+	mi.position = Vector3(c.x * S, 0.03, c.y * S)
+	root.add_child(mi)
 
 ## The angle of the wall running through a gate tower, folded to within 45 degrees of facing the camera.
 static func _gate_turn(b: Dictionary) -> float:

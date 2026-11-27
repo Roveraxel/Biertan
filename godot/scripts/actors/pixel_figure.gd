@@ -102,6 +102,10 @@ static func _foot_gap(char_name: String, still: Texture2D) -> float:
 	_gaps[char_name] = g
 	return g
 
+## People are drawn a touch smaller so a door is clearly taller than a person.
+static func _person_k(n: String) -> float:
+	return 0.86 if (n.begins_with("npc_") or n == "hunter") else 1.0
+
 static func exists(char_name: String) -> bool:
 	return has_model(char_name) or not library(char_name).stills.is_empty()
 
@@ -149,7 +153,7 @@ func set_figure(char_name: String) -> void:
 	_stills = lib.stills
 	_clips = lib.clips
 	var still: Texture2D = _stills.get("south", _stills.values()[0])
-	_px = height / maxf(1.0, still.get_height() * 0.82)
+	_px = height * _person_k(char_name) / maxf(1.0, still.get_height() * 0.82)
 	# stand on the feet actually drawn: animals sit high in their canvas, people near the bottom
 	_base_y = (0.47 - _foot_gap(char_name, still)) * still.get_height() * _px
 	sprite.pixel_size = _px
@@ -160,7 +164,7 @@ func _use_model(char_name: String) -> void:
 	if sprite: sprite.visible = true
 	if not has_model(char_name): return
 	model = _model_scenes[char_name].instantiate()
-	_model_scale = height / MODEL_HEIGHT
+	_model_scale = height * _person_k(char_name) / MODEL_HEIGHT
 	model.scale = Vector3.ONE * _model_scale
 	add_child(model)
 	_model_name = char_name

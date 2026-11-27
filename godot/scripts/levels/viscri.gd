@@ -102,11 +102,12 @@ func _street_rows() -> void:
 func _wall_belongs(run: Array) -> bool:
 	var len := 0.0
 	for i in run.size() - 1: len += run[i].distance_to(run[i + 1])
-	if len < 450.0: return false
+	if len < 500.0: return false
 	var mid: Vector2 = run[run.size() / 2]
+	var n := 0
 	for b in blocks:
-		if b.style == "house" and b.c.distance_to(mid) < 380.0: return true
-	return false
+		if b.style == "house" and b.c.distance_to(mid) < 260.0: n += 1
+	return n >= 2
 
 func free_ok(p: Vector2, _from: Vector2) -> bool:
 	return not near_wall(p, 40.0) and not inside(p, fort) and p.x > 80.0 and p.y > 80.0 and p.x < size.x - 80.0 and p.y < size.y - 80.0
