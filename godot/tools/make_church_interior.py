@@ -203,6 +203,83 @@ elif KIND == "window":   # a plaster wall slab with two tall pointed windows
     for x in (-3.0, 3.0):   # buttress strips
         box((x, -0.05, 2.0), (0.32, 0.2, 4.0), "stone")
 
+elif KIND in ("pew_blue", "pew_green", "pew_plain"):   # painted Saxon church bench: a panelled back in a village colour
+    pc = {"pew_blue": "blue", "pew_green": "green", "pew_plain": "wood"}[KIND]
+    box((0, 0, 0.45), (3.0, 0.5, 0.1), "wood_l"); box((0, 0.3, 0.9), (3.0, 0.1, 0.9), pc); box((0, 0.3, 1.38), (3.1, 0.18, 0.1), "wood_l")
+    for k in range(5): box((-1.2 + k * 0.6, 0.24, 0.9), (0.5, 0.03, 0.7), "wood_l")
+    for sx in (-1, 1):
+        box((sx * 1.5, 0.1, 0.55), (0.1, 0.8, 1.1), pc); box((sx * 1.5, 0.1, 1.15), (0.14, 0.9, 0.1), "wood_l")
+    box((0, 0.2, 0.05), (3.0, 0.6, 0.1), "wood")
+elif KIND == "pier_round":   # a squat Romanesque drum with a cushion capital
+    box((0, 0, 0.2), (1.9, 1.9, 0.4), "stone"); cyl((0, 0, 2.6), 0.85, 4.4, "stone", 14)
+    box((0, 0, 5.0), (1.7, 1.7, 0.35), "shaft"); cyl((0, 0, 4.75), 0.95, 0.4, "stone", 14, r2=0.85)
+elif KIND == "arch_round":   # a semicircular arcade arch between two drums
+    span = 8.0; N = 14; r = span / 2
+    for k in range(N):
+        a0, a1 = math.pi * k / N, math.pi * (k + 1) / N
+        p0 = Vector((r * math.cos(a0), 0, r * math.sin(a0) * 0.8)); p1 = Vector((r * math.cos(a1), 0, r * math.sin(a1) * 0.8))
+        d = p1 - p0; c = (p0 + p1) / 2
+        box(tuple(c), (d.length * 1.12, 0.5, 0.45), "stone", (0, -math.atan2(d.z, d.x), 0))
+elif KIND == "window_round":   # thick plaster wall with two small round-headed windows, deep splays
+    box((0, 0.3, 2.0), (6.6, 0.9, 4.0), "plaster"); box((0, 0.2, 0.1), (6.8, 1.0, 0.2), "stone"); box((0, 0.2, 4.05), (6.8, 1.0, 0.14), "stone")
+    for x in (-1.5, 1.5):
+        box((x, -0.12, 2.3), (0.9, 0.1, 1.6), "stone"); box((x, -0.18, 2.3), (0.55, 0.06, 1.4), "glass")
+        cyl((x, -0.12, 3.1), 0.45, 0.1, "stone", 14, (math.radians(90), 0, 0)); cyl((x, -0.18, 3.1), 0.28, 0.06, "glass", 14, (math.radians(90), 0, 0))
+elif KIND == "window_white":   # whitewashed wall, two tall arched windows with plain frames
+    M["white"] = mat("white", (0.86, 0.84, 0.78), 0.95, "px_plaster0", 2.0)
+    box((0, 0.2, 2.0), (6.6, 0.6, 4.0), "white"); box((0, 0.1, 0.1), (6.8, 0.8, 0.2), "wood_l")
+    for x in (-1.6, 1.6):
+        box((x, -0.1, 2.0), (1.0, 0.1, 2.4), "stone"); box((x, -0.16, 2.0), (0.8, 0.05, 2.2), "glass")
+        cyl((x, -0.1, 3.2), 0.5, 0.1, "stone", 14, (math.radians(90), 0, 0)); cyl((x, -0.16, 3.2), 0.4, 0.05, "glass", 14, (math.radians(90), 0, 0))
+        box((x, -0.18, 2.0), (0.06, 0.06, 2.2), "stone"); box((x, -0.18, 2.4), (0.8, 0.06, 0.06), "stone")
+elif KIND == "pulpit":   # a polygonal wooden pulpit on a stem with a sounding board
+    cyl((0, 0, 0.6), 0.22, 1.2, "wood", 8); cyl((0, 0, 1.5), 0.62, 1.0, "wood_l", 8, r2=0.8); cyl((0, 0, 2.05), 0.84, 0.12, "gold", 8)
+    for k in range(8):
+        a = math.radians(45 * k + 22); box((math.cos(a) * 0.7, math.sin(a) * 0.7, 1.55), (0.38, 0.04, 0.6), "red" if k % 2 else "blue", (0, 0, a + math.pi / 2))
+    cyl((0, 0, 3.5), 0.1, 2.2, "wood", 6); cyl((0, 0, 4.7), 0.95, 0.18, "wood_l", 8); cyl((0, 0, 5.0), 0.8, 0.5, "wood", 8, r2=0.2)
+    cyl((0, 0, 5.4), 0.08, 0.5, "gold", 6)
+    for k in range(5): box((0.8 + k * 0.28, 0, 0.2 + k * 0.22), (0.3, 0.7, 0.12), "wood_l")
+elif KIND == "altar_plain":   # a whitewashed village church: a plain wooden table, a black cross, two brass candlesticks
+    M["cloth"] = mat("cloth", (0.82, 0.8, 0.74), 0.95); M["black"] = mat("black", (0.04, 0.03, 0.03), 0.6); M["brass"] = mat("brass", (0.7, 0.55, 0.2), 0.4)
+    box((0, -0.7, 0.1), (4.0, 1.8, 0.2), "wood"); box((0, -0.5, 0.3), (3.3, 1.3, 0.2), "wood_l")
+    box((0, 0, 0.95), (2.2, 0.9, 0.12), "wood"); box((0, -0.2, 0.58), (2.2, 0.5, 0.86), "cloth", (0.08, 0, 0)); box((0, 0, 1.03), (2.4, 1.0, 0.06), "cloth")
+    box((0, 0.2, 3.0), (0.16, 0.12, 3.2), "black"); box((0, 0.2, 3.7), (1.1, 0.12, 0.16), "black")
+    box((0, 0.3, 2.4), (2.2, 0.12, 2.8), "plaster"); box((0, 0.22, 2.4), (1.9, 0.05, 2.5), "blue")
+    for sx in (-1, 1): cyl((sx * 0.8, 0, 1.4), 0.07, 0.8, "brass", 8); cyl((sx * 0.8, 0, 1.85), 0.1, 0.1, "brass", 8); box((sx * 0.8, 0, 1.97), (0.05, 0.05, 0.25), "cream" if "cream" in M else "cloth")
+elif KIND == "altar_baroque":   # a gilt Baroque retable: four twisted columns, a painted centre, a sunburst pediment
+    M["cloth"] = mat("cloth", (0.8, 0.78, 0.72), 0.95); M["gold2"] = mat("gold2", (0.62, 0.45, 0.14), 0.45)
+    box((0, -0.8, 0.1), (6.0, 2.0, 0.2), "stone"); box((0, -0.5, 0.3), (5.2, 1.4, 0.2), "stone")
+    box((0, 0, 0.9), (3.6, 1.0, 0.8), "stone"); box((0, -0.52, 0.85), (3.7, 0.1, 0.85), "cloth"); box((0, 0, 1.33), (3.8, 1.1, 0.06), "cloth")
+    box((0, 0.2, 1.8), (5.6, 0.7, 1.0), "wood"); box((0, -0.18, 1.8), (5.4, 0.05, 0.85), "gold2")
+    box((0, 0.2, 4.4), (3.6, 0.6, 4.2), "wood"); box((0, -0.15, 4.3), (3.0, 0.06, 3.5), "gold2"); box((0, -0.2, 4.3), (2.6, 0.05, 3.1), "blue")
+    cyl((0, -0.24, 4.6), 0.5, 0.05, "gold", 14, (math.radians(90), 0, 0)); box((0, -0.25, 3.7), (0.7, 0.05, 1.6), "red"); box((0, -0.26, 4.9), (0.35, 0.05, 0.4), "skin")
+    for sx in (-1, 1):
+        for z0, hh in ((1.0, 5.0),):
+            for k in range(14): box((sx * 1.9, -0.25, z0 + 0.7 + k * 0.34), (0.3, 0.3, 0.12), "gold", (0, 0, k * 0.5))
+            cyl((sx * 1.9, -0.25, 3.5), 0.14, 5.0, "gold2", 8)
+        box((sx * 3.2, 0.1, 3.2), (0.8, 0.5, 4.2), "wood"); cyl((sx * 3.2, -0.1, 2.0), 0.3, 1.6, "ochre", 8, r2=0.15); cyl((sx * 3.2, -0.1, 2.9), 0.15, 0.3, "skin", 8)
+    box((0, -0.1, 7.2), (4.8, 0.6, 0.35), "gold2"); box((0, -0.1, 7.5), (3.6, 0.5, 0.3), "gold")
+    for a in range(-4, 5): box((a * 0.34, -0.2, 8.2 + (4 - abs(a)) * 0.2), (0.07, 0.05, 1.5 - abs(a) * 0.08), "gold", (0, 0, -a * 0.2))
+    cyl((0, -0.22, 8.4), 0.5, 0.05, "gold", 14, (math.radians(90), 0, 0)); cyl((0, 0.3, 9.4), 0.1, 1.2, "gold", 6)
+elif KIND == "altar_triptych":   # a late Gothic stone altar with a gilt triptych, wings half open, pinnacles
+    M["cloth"] = mat("cloth", (0.8, 0.78, 0.72), 0.95); M["gold2"] = mat("gold2", (0.55, 0.4, 0.12), 0.5)
+    box((0, -0.8, 0.1), (5.4, 2.0, 0.2), "stone"); box((0, 0, 0.9), (3.4, 1.0, 1.2), "stone"); box((0, -0.55, 0.9), (3.5, 0.1, 1.0), "cloth")
+    box((0, 0.1, 1.9), (3.4, 0.7, 0.8), "wood"); box((0, -0.28, 1.9), (3.3, 0.05, 0.65), "gold2")
+    box((0, 0.1, 4.0), (2.2, 0.7, 3.4), "wood"); box((0, -0.28, 4.0), (1.9, 0.05, 3.0), "gold2")
+    for k in range(3): box((0, -0.32, 3.0 + k * 0.95), (1.5, 0.04, 0.8), ("blue", "red", "green")[k])
+    for sx in (-1, 1):
+        box((sx * 2.0, -0.25, 3.9), (1.7, 0.1, 3.0), "wood", (0, sx * 0.5, 0)); box((sx * 2.0, -0.33, 3.9), (1.4, 0.04, 2.6), "gold2", (0, sx * 0.5, 0))
+        for r in range(2): box((sx * 2.05, -0.37, 3.3 + r * 1.2), (1.1, 0.04, 0.9), ("red", "ochre")[r], (0, sx * 0.5, 0))
+    for sx in (-1, 0, 1): cyl((sx * 1.1, -0.1, 6.0), 0.12, 1.2, "gold", 6, r2=0.0)
+    tri((-1.1, -0.1, 5.7), (1.1, -0.1, 5.7), (0, -0.1, 6.9), "gold2"); cyl((0, 0, 7.2), 0.08, 1.0, "gold", 6)
+elif KIND == "altar_romanesque":   # a massive stone block on three steps and a great plain crucifix
+    M["cloth"] = mat("cloth", (0.72, 0.7, 0.64), 0.95); M["wood3"] = mat("wood3", (0.09, 0.06, 0.04), 0.7, "px_planks", 1.0)
+    for k in range(3): box((0, -0.3 - k * 0.5, 0.1 + k * 0.0), (4.6 - k * 0.0 + (2 - k) * 0.9, 1.4, 0.2 + (2 - k) * 0.0), "stone") if False else box((0, -0.3 - k * 0.55, 0.13 * (3 - k)), (4.4 + 0.9 * k, 1.2, 0.26 * (3 - k)), "stone")
+    box((0, 0.1, 1.0), (2.8, 1.2, 1.4), "stone"); box((0, 0.1, 1.74), (3.0, 1.3, 0.12), "shaft"); box((0, -0.52, 1.0), (1.2, 0.04, 1.0), "cloth")
+    box((0, 0.5, 4.0), (0.3, 0.18, 4.6), "wood3"); box((0, 0.5, 4.9), (2.2, 0.18, 0.3), "wood3")
+    cyl((0, 0.38, 4.0), 0.5, 0.06, "stone", 12, (math.radians(90), 0, 0))
+    for sx in (-1, 1): box((sx * 1.9, 0, 1.0), (0.12, 0.12, 2.0), "shaft"); cyl((sx * 1.9, 0, 2.1), 0.22, 0.12, "shaft", 8)
+
 for o in [o for o in col.objects if o.type == "MESH"]:
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)

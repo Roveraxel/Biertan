@@ -12,6 +12,10 @@ static func talk(npc: String) -> bool:
 	return q.talk(npc) if q else false
 
 static func use(p: Prop) -> void:
+	if p.has_meta("goto"):   # a church door: the way into a village church
+		ChurchHall.back_at = p.get_meta("back", Vector2.ZERO)
+		Loader.goto_level(p.get_meta("goto"))
+		return
 	var q := _q()
 	if q: q.use(p)
 

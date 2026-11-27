@@ -123,6 +123,12 @@ static func apply_darkness(level: Level) -> void:
 		moon_col = Color(0.8, 0.66, 0.52); moon_e = 0.8 * k; shadow = 0.6
 		sky = Color(0.26, 0.24, 0.23) * k; eq = Color(0.2, 0.19, 0.18) * k   # window light through the tall lancets
 		fog_c = Color(0.06, 0.05, 0.04)
+	if level.id.ends_with("_church"):
+		# a village church by day: window light and candles, no moon; each church its own brightness
+		var mood: Array = {"viscri_church": [1.5, 0.75], "crit_church": [1.0, 0.4], "saschiz_church": [1.3, 0.6], "apold_church": [1.0, 0.4]}.get(level.id, [0.8, 0.28])
+		moon_col = Color(1.0, 0.88, 0.7); moon_e = mood[0]; shadow = 0.6
+		sky = Color(0.9, 0.86, 0.78) * mood[1]; eq = Color(0.8, 0.76, 0.7) * mood[1] * 0.8; gnd = Color(0.12, 0.1, 0.09)
+		fog_d = 0.006; fog_c = Color(0.06, 0.05, 0.04)
 	if level.id in Mats.BRICK_LEVELS or level.id in Mats.SALT_LEVELS:
 		# cellars and caves: black but for pools of warm lamp and torch light, a little amber glow off the stone
 		moon_col = Color(0.82, 0.76, 0.68); moon_e = 0.7; shadow = 0.6
@@ -1034,7 +1040,7 @@ static func _trees() -> void:
 ## The world doesn't stop at the map's edge: beyond it grows thick, dark forest (thinning to a meadow strip
 ## around the villages). Roads that leave the map keep a clear lane through it. Scenery only.
 static func _wilds() -> void:
-	if L.id in ["", "caves", "cellar", "crypt", "malcrypt", "tunnel", "gorge", "church", "sacristy", "draculhouse", "hillchurch"]: return
+	if L.id in ["", "caves", "cellar", "crypt", "malcrypt", "tunnel", "gorge", "church", "sacristy", "draculhouse", "hillchurch", "viscri_church", "crit_church", "saschiz_church", "apold_church"]: return
 	var village := Mats.is_village(L.id)
 	var deep := L.id in Mats.WOODS
 	var map_m := L.size * S

@@ -4,6 +4,7 @@ class_name Village
 extends Level
 
 var m: MapData
+var _church_door_done := false
 var compact_k := 0.8   # the whole village drawn this much smaller than the survey (walk less, see more)
 var trim_k := 0.15     # and this share of its outermost houses left out
 var building_sets: Array = []   # [[boxes, extra padding]]: what near_building looks at
@@ -353,6 +354,11 @@ func add_church(b: Dictionary, h: float, with_tower: bool, tower_k := 0.5, tower
 	var cb := add_block_rotated(b.c, sz, b.angle, "church", h)
 	cb["big"] = with_tower; cb["name"] = b.get("name", "")   # for the church models (WorldBuilder)
 	if not with_tower: return
+	if not _church_door_done and ResourceLoader.exists("res://scripts/levels/%s_church.gd" % id):
+		_church_door_done = true   # the main church of a village that has an inside to see: a door on its south side
+		var dp := free_spot(b.c + Vector2(0, sz.y * 0.5 + 90.0), 40.0)
+		var pr := add_prop("task", "church_door", "The church door", dp, "E   Go into the church")
+		pr.set_meta("goto", id + "_church"); pr.set_meta("back", dp + Vector2(0, 80))
 	var la := long_axis(b)
 	var axis: Vector2 = la[0]
 	var end: Vector2 = b.c + axis * la[1] / 2.0 if axis.x < 0 else b.c - axis * la[1] / 2.0   # the western end
