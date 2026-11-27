@@ -98,6 +98,8 @@ func _wake() -> void:
 	Hud.banner("THE BARON OF BIERTAN", "Midnight. He is not the man who carved your supper.")
 	if is_instance_valid(lord):
 		lord.dormant = false
+		if G.side_has("test_weak"): lord.hp = lord.max_hp * 0.62   # testing: one hit from the shatter
+		if G.side_has("test_god"): G.player.hp = 99999.0; G.player.max_hp = 99999.0
 		G.boss = lord
 
 func call_thralls(at: Vector2) -> void:
