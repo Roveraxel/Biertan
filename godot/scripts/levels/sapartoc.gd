@@ -159,7 +159,7 @@ func _in_front_of(g: Vector2) -> Vector2:
 	for b in m.boxes("houses"):
 		if g.distance_to(b.c) < bd:
 			bd = g.distance_to(b.c); best = b
-	return free_spot(best.c + Vector2(0, maxf(best.size.x, best.size.y) * 0.5 + 70.0), 40.0)
+	return free_spot(best.c + Vector2(0, maxf(best.size.x, best.size.y) * 0.5 + 170.0), 90.0)
 
 func _light_at(i: int) -> void:
 	if lamp_light[i] == null: lamp_light[i] = add_torch(lamp_at[i] + Vector2(0, -40), 200.0, Color(1, 0.7, 0.35), 0.7)
@@ -236,3 +236,6 @@ func priest_to_church() -> void:
 	priest.display = "Father Bálint"
 	if priest.label: priest.label.text = "Father Bálint"
 	spots["traveller"] = dest
+
+func ambient() -> Color:
+	return Color(0.2, 0.22, 0.34)   # the light walks between the churches at night

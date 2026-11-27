@@ -5,6 +5,7 @@ extends Level
 
 var m: MapData
 var _church_door_done := false
+var tree_gaps: Array = []   # road ends the wood keeps open: no tree within 520 px of one
 var compact_k := 0.8   # the whole village drawn this much smaller than the survey (walk less, see more)
 var trim_k := 0.15     # and this share of its outermost houses left out
 var building_sets: Array = []   # [[boxes, extra padding]]: what near_building looks at
@@ -129,10 +130,34 @@ func plant_trees(step: float, jitter: float, thin: float, wall_pad: float, keep_
 					wood = true
 					break
 			if not wood and rng.f() < thin: continue
-			if near_road(p, 70.0) or near_building(p, 90.0) or near_wall(p, wall_pad): continue
-			if p.distance_to(keep_clear) < 300.0: continue
+			if near_road(p, 150.0) or near_building(p, 90.0) or near_wall(p, wall_pad): continue
+			if p.distance_to(keep_clear) < 300.0 or _in_gap(p): continue
 			add_tree(p, wood and rng.f() < 0.3)
 			n += 1
+		x += step
+
+func _in_gap(p: Vector2) -> bool:
+	for g in tree_gaps:
+		if p.distance_to(g) < 520.0 or (absf(p.x - g.x) < 300.0 and absf(p.y - g.y) < 1100.0): return true
+	return false
+
+## A continuous wood round the edge of the map: two ragged rows of trees close together, left open only where a
+## road leaves (the `exits`), so the way out reads as a gap in the forest rather than a clearing in random trees.
+func forest_belt(exits: Array, depth := 420.0, step := 150.0, gap := 260.0) -> void:
+	var edge := func(p: Vector2) -> float: return minf(minf(p.x, size.x - p.x), minf(p.y, size.y - p.y))
+	var x := 60.0
+	while x < size.x - 40.0:
+		var y := 60.0
+		while y < size.y - 40.0:
+			var p := Vector2(x + (rng.f() - 0.5) * 70.0, y + (rng.f() - 0.5) * 70.0)
+			y += step
+			if edge.call(p) > depth: 
+				continue
+			var open := false
+			for e in exits:
+				if p.distance_to(e) < gap or (absf(p.x - e.x) < gap * 1.3 and absf(p.y - e.y) < depth * 2.5): open = true
+			if open or _in_gap(p) or near_road(p, 120.0) or near_building(p, 90.0) or near_wall(p, 60.0): continue
+			add_tree(p, rng.f() < 0.35)
 		x += step
 
 ## Long farmsteads, gable to the street, along both sides of the cart roads.

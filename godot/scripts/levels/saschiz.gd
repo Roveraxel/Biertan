@@ -38,9 +38,11 @@ func build() -> void:
 	add_yard_walls()
 	spawn = free_spot(Vector2(6600, 15500), 120.0)   # the road from Criț comes in from the south
 	add_graves(90, 80.0, 100.0, false)
+	tree_gaps = [Vector2(4400, 300), Vector2(6600, 15500)]   # the roads out stay open, the wood walls them in
 	plant_trees(400.0, 280.0, 0.55, 130.0, Vector2(6600, 15500))
 	_quest_things()
 	edge_walls()
+	forest_belt([Vector2(4400, 300), Vector2(6600, 15500)])   # the wood closes round the village, open where the two roads leave
 	add_street_dressing()
 	plant_gardens(9001, garden_ok)
 
