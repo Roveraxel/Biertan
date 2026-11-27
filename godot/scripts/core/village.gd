@@ -136,6 +136,14 @@ func plant_trees(step: float, jitter: float, thin: float, wall_pad: float, keep_
 			n += 1
 		x += step
 
+## free_spot that also keeps the spot visible: searched in rings round p, first free place no building covers.
+func open_spot(p: Vector2, r: float) -> Vector2:
+	for ring in 6:
+		for i in (1 if ring == 0 else 8):
+			var q := p + Vector2.from_angle(i * PI / 4.0) * ring * 110.0
+			if is_free(q, r) and not hidden_by_building(q): return q
+	return free_spot(p, r)
+
 func _in_gap(p: Vector2) -> bool:
 	for g in tree_gaps:
 		if p.distance_to(g) < 520.0 or (absf(p.x - g.x) < 300.0 and absf(p.y - g.y) < 1100.0): return true

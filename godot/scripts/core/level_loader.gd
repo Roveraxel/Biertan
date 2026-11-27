@@ -166,7 +166,7 @@ func _add_stall(level: Level) -> void:
 	for i in 16:
 		var a := i * PI / 8.0; var r := 360.0 + (i / 8) * 140.0   # near the troiță, but with room between them
 		var q := c + Vector2(cos(a), -sin(a)) * r
-		if level.is_free(q, 46.0) and level.is_free(q + Vector2(0, -40), 40.0) and not _on_road(level, q, 130.0):
+		if level.is_free(q, 120.0) and level.is_free(q + Vector2(0, -40), 70.0) and level.is_free(q + Vector2(0, 110), 60.0) and not level.hidden_by_building(q) and not _on_road(level, q, 130.0):
 			at = q
 			break
 	level.add_decor(at + Vector2(0, -34), "stall", 30.0)

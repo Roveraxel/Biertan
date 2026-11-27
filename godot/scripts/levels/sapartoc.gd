@@ -109,7 +109,7 @@ func _quest_things() -> void:
 	add_decor(garden + Vector2(200, 70), "barrel", 18.0); add_decor(garden + Vector2(225, 95), "barrel", 18.0)
 	add_torch(g2 + Vector2(0, -40), 200.0, Color(1, 0.62, 0.3), 0.6)
 	add_torch(radu + Vector2(0, -60), 240.0, Color(1, 0.62, 0.3), 0.7)
-	var horia := free_spot(m.at(148, -236), 50.0)
+	var horia := open_spot(m.at(148, -236), 70.0)
 	add_prop("npc", "horia", "Horia · Mayor", horia, "E   Speak with Horia", Color("4a4a5a"))
 	add_decor(horia + Vector2(70, -20), "letters")
 	add_prop("clue", "light", "The light", free_spot(catholic.lerp(orthodox, 0.5) + Vector2(250, 0), 30.0), "E   Watch the light")

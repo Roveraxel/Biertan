@@ -53,7 +53,7 @@ func _quest_things() -> void:
 	add_torch(baker + Vector2(110, -20), 200.0, Color(1, 0.55, 0.25), 0.6)
 	var cellar := cellar_tower(c + Vector2(700, -500), 700.0, func(p): return not near_road(p, 90.0))   # the cellar opens in a little stone tower off the road
 	add_prop("task", "cellar", "The cellar", cellar + Vector2(0, 14), "E   Go down into the cellar")
-	var chairs := free_spot(Vector2(3600, 7300), 40.0)
+	var chairs := open_spot(Vector2(3600, 7300), 70.0)
 	add_decor(chairs, "feast_table", 30.0); add_decor(chairs + Vector2(-120, 20), "chair"); add_decor(chairs + Vector2(120, 20), "chair", 0.0, true)
 	add_prop("clue", "chairs", "Empty chairs", chairs + Vector2(0, 60), "E   Look at the table")
 	var steps := free_spot(c + Vector2(260, 480), 30.0)

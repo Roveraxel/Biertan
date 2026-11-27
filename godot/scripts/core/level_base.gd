@@ -295,6 +295,14 @@ func cellar_tower(near: Vector2, reach := 700.0, ok := Callable()) -> Vector2:
 	if hb.has("shape") and is_instance_valid(hb.shape): hb.shape.queue_free(); hb.erase("shape")
 	return hb.c + Vector2(0, 26)
 
+## A building south of q (nearer the camera) covers q from the camera's angle.
+func hidden_by_building(q: Vector2) -> bool:
+	for b in blocks:
+		if not b.solid or not (b.style in ["house", "cellartower", "tower", "clocktower", "church"]): continue
+		var north: float = b.c.y - b.size.y
+		if q.y < north and north - q.y < float(b.h) * 2.2 and absf(q.x - b.c.x) < b.size.x * 0.5 + 40.0: return true
+	return false
+
 ## Where no house stands close enough: a low stone cellar head built over the stair, its door facing the camera.
 ## `at` is the foot of the door; the little building rises behind it.
 func cellar_head(at: Vector2) -> void:

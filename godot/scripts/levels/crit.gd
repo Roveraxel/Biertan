@@ -25,16 +25,16 @@ func build() -> void:
 
 func _quest_things() -> void:
 	var done := G.side_has("cr_done")
-	var house := free_spot(Vector2(7500, 6950), 50.0)
+	var house := open_spot(Vector2(7500, 6950), 90.0)
 	add_prop("npc", "floarea", "Floarea", house, "E   Speak with Floarea", Color("c8b8a0"))
 	add_decor(house + Vector2(-50, -10), "bench", 20.0)
-	add_prop("npc", "mother", "Floarea's mother", free_spot(house + Vector2(140, -60), 40.0), "E   Speak with Floarea's mother", Color("5a3a30"))
+	add_prop("npc", "mother", "Floarea's mother", open_spot(house + Vector2(140, -60), 130.0), "E   Speak with Floarea's mother", Color("5a3a30"))
 	add_torch(house + Vector2(60, -60), 220.0, Color(1, 0.6, 0.3), 0.6)
-	var line := free_spot(house + Vector2(260, 40), 40.0)
+	var line := open_spot(house + Vector2(260, 40), 150.0)
 	if not done:
 		add_decor(line, "laundry"); add_decor(line + Vector2(70, 10), "linen")
 	add_prop("clue", "laundry", "Laundry", line + Vector2(0, 30), "E   Look at the laundry")
-	var well := free_spot(house + Vector2(-420, 120), 40.0)
+	var well := open_spot(house + Vector2(-420, 120), 140.0)
 	add_decor(well, "well", 45.0)
 	add_decor(well + Vector2(60, 20), "lye")
 	add_decor(well + Vector2(-60, 25), "washtub", 18.0)
