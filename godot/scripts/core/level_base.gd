@@ -290,7 +290,7 @@ func cellar_tower(near: Vector2, reach := 700.0, ok := Callable()) -> Vector2:
 		r += 50.0
 	if best == Vector2.INF: best = near
 	add_block(Rect2(best - Vector2(size, size) * 0.5, Vector2(size, size)), "cellartower", 64.0)
-	var hb := add_block(Rect2(best + Vector2(-100, size * 0.5 + 12), Vector2(200, 170)), "cellarhatch", 28.0)
+	var hb := add_block(Rect2(best + Vector2(-55, size * 0.5 + 6), Vector2(110, 84)), "cellarhatch", 28.0)
 	return hb.c + Vector2(0, 26)
 
 ## Where no house stands close enough: a low stone cellar head built over the stair, its door facing the camera.
