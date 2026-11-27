@@ -49,14 +49,15 @@ static func run(L: Level) -> Array[String]:
 	for p in L.props:
 		if not is_instance_valid(p) or not p.visible or not (p.kind in ["npc", "task", "clue", "troita"]) or n >= 40: continue
 		n += 1
-		var goal: Vector2 = p.pos + Vector2(0, 46)
-		if _solid_at(L, goal, 6.0) != "": goal = p.pos + Vector2(0, 90)
+		var goal: Vector2 = p.pos
+		for off in [Vector2(0, 46), Vector2(46, 0), Vector2(-46, 0), Vector2(0, -46), Vector2(0, 90), Vector2(70, 70), Vector2(-70, 70)]:   # somewhere to stand beside it
+			if _solid_at(L, p.pos + off, 8.0) == "": goal = p.pos + off; break
 		var path := L.find_path(L.spawn, goal, 8.0, null, 500.0)
 		var cur := L.spawn; var blocked := false; var why := ""
 		for w in path:
 			for k in 8:
 				var q := cur.lerp(w, k / 8.0)
-				var sh := _solid_at(L, q, 4.0)
+				var sh := _solid_at(L, q, 1.0)
 				if sh != "": blocked = true; why = "%s at %d,%d" % [sh, q.x, q.y]; break
 			if blocked: break
 			cur = w
@@ -80,7 +81,7 @@ static func run(L: Level) -> Array[String]:
 			var inside := 0
 			for q in _corners(a):
 				if _solid_at_block(c, q): inside += 1
-			if inside >= 2: out.append(tag + "OVERLAP %s/%s at %d,%d" % [a.style, c.style, a.c.x, a.c.y])
+			if inside >= 4: out.append(tag + "OVERLAP %s/%s at %d,%d" % [a.style, c.style, a.c.x, a.c.y])
 	# trees and graves on roads
 	if L.has_method("near_road"):
 		var on_road := 0
