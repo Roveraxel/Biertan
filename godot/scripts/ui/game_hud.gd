@@ -298,7 +298,7 @@ func _input(ev: InputEvent) -> void:
 			if G.ending_t > 4.0: G.leave_ending()
 
 func activate(i: int) -> void:
-	var enabled := has_save if i == 1 else (G.is_completed() if i == 2 else true)
+	var enabled := has_save if i == 1 else true
 	if not enabled:
 		msg = "Complete the game to unlock Chapter Select." if i == 2 else "%s is not yet part of this tale." % ITEMS[i]
 		msg_t = 2.5
@@ -443,7 +443,7 @@ func _draw_title() -> void:
 	for i in ITEMS.size():
 		var r: Rect2 = D.call(88, 466 + i * 58, 460, 50)
 		_menu_rects.append(r)
-		var enabled := has_save if i == 1 else (G.is_completed() if i == 2 else true)
+		var enabled := has_save if i == 1 else true
 		var sel := i == menu_idx
 		var col := TEXT if sel else MUTED
 		if not enabled: col.a = 0.45
