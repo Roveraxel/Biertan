@@ -238,4 +238,4 @@ func priest_to_church() -> void:
 	spots["traveller"] = dest
 
 func ambient() -> Color:
-	return Color(0.2, 0.22, 0.34)   # the light walks between the churches at night
+	return Color(0.27, 0.3, 0.44)   # the light walks between the churches at night
