@@ -7,7 +7,7 @@ class_name LayoutScene
 extends RefCounted
 
 const DIR := "res://levels/layout/"
-const FIXED := ["hidden", "wall", "stone", "rock", "ruin", "pew", "vine", "model"]   # not draggable buildings
+const FIXED := ["hidden", "wall", "stone", "rock", "ruin", "pew", "vine", "model", "cellartower", "cellarhatch"]   # not draggable buildings
 const S := Fx.S
 
 static func path(id: String) -> String: return DIR + id + ".scn"
@@ -41,7 +41,7 @@ static func apply(L: Level) -> void:
 		var b: Dictionary
 		if by_key.has(lk) and not used.has(lk):
 			b = by_key[lk]; used[lk] = true
-		elif mk.has_meta("block"):
+		elif mk.has_meta("block") and not str((mk.get_meta("block") as Dictionary).get("style", "")) in ["cellartower", "cellarhatch"]:   # the cellar is placed by code, never from an old bake
 			b = (mk.get_meta("block") as Dictionary).duplicate(true)
 			b.lk = lk + "+%d" % L.blocks.size()
 			L.blocks.append(b)

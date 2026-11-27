@@ -156,6 +156,8 @@ func _ready() -> void:
 			get_tree().quit()
 			return
 		if at != null: _hold_at(at)
+		if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('validate') || ''")) != "" and is_instance_valid(G.level):
+			for line in LayoutCheck.run(G.level): print("WATCH ", line)   # ?validate=1: the layout report
 		if OS.has_feature("web"):   # ?near=<prop id> drops the hunter in front of that prop (test shots)
 			var nr = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('near') || ''")
 			if nr is String and nr != "" and is_instance_valid(G.level):

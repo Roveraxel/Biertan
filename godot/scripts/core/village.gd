@@ -544,7 +544,7 @@ func compact() -> void:
 					if ln is Array: done.append(ln)
 	for b in blocks:
 		b.c *= f; b.size *= f; b.h = maxf(b.h * f, minf(b.h, 30.0))
-		if b.has("shape") and is_instance_valid(b.shape):
+		if b.solid and b.has("shape") and is_instance_valid(b.shape):
 			b.shape.queue_free()
 			var r := deg_to_rad(b.angle)
 			b.shape = solid_box(b.c + Vector2(-sin(r), -cos(r)) * b.size.y / 2.0, b.size, b.angle)

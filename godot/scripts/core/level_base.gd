@@ -291,6 +291,8 @@ func cellar_tower(near: Vector2, reach := 700.0, ok := Callable()) -> Vector2:
 	if best == Vector2.INF: best = near
 	add_block(Rect2(best - Vector2(size, size) * 0.5, Vector2(size, size)), "cellartower", 64.0)
 	var hb := add_block(Rect2(best + Vector2(-55, size * 0.5 + 6), Vector2(110, 84)), "cellarhatch", 28.0)
+	hb.solid = false   # the hatch is walked up to, not around
+	if hb.has("shape") and is_instance_valid(hb.shape): hb.shape.queue_free(); hb.erase("shape")
 	return hb.c + Vector2(0, 26)
 
 ## Where no house stands close enough: a low stone cellar head built over the stair, its door facing the camera.

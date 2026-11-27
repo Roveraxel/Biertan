@@ -173,7 +173,7 @@ func _graves() -> void:
 				var pw := length / float(count)
 				for k in count:
 					var q := a0.lerp(a1, (k + 0.5) / float(count))
-					if not near_road(q, 55.0): add_block_rotated(q, Vector2(pw, 14.0), ang, "fence_rail", 18.0, true)
+					if not near_road(q, 55.0) and q.distance_to(centre(m.lines("cemeteries")[0]) + Vector2(-60, 40)) > 430.0: add_block_rotated(q, Vector2(pw, 14.0), ang, "fence_rail", 18.0, true)   # an open side by the poppies
 			else:
 				var d := 0.0
 				while d < length:
