@@ -234,8 +234,8 @@ func _quest_things() -> void:
 	add_decor(barn + Vector2(70, -20), "haycart", 55.0)
 	add_prop("task", "barn", "Old barn", barn + Vector2(0, 40), "E   Watch the barn")
 	# the cellar door, in the churchyard wall just inside the gate
-	var near_door := _inside_fort(gate_c + (m.boxes("church")[0].c - gate_c).normalized() * 260.0 + Vector2(-180, 0))
-	var door := cellar_tower(near_door, 900.0, func(q: Vector2) -> bool: return inside(q, fort))   # a little cellar tower in the churchyard
+	var near_door: Vector2 = gate_c + (gate_c - m.boxes("church")[0].c).normalized() * 380.0 + Vector2(-260, 0)   # on open ground below the gate, where its door faces the street
+	var door := cellar_tower(near_door, 900.0, func(q: Vector2) -> bool: return not inside(q, fort) and not near_lines(q, [fort], 300.0) and not near_road(q, 90.0) and not near_wall(q, 120.0))   # a stout cellar tower by the church hill
 	VisQuest.crypt_door = door
 	add_prop("task", "cryptdoor", "Cellar door", door + Vector2(0, 20), "E   Open the cellar door")
 	add_decor(door + Vector2(120, 0), "lantern_iron")

@@ -12,6 +12,7 @@ func build() -> void:
 	quest = SxQuest.new()
 	arrive_flag = "sx_arrive"
 	standard("saschiz", 1347)
+	compact_k = 0.92; trim_k = 0.3
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
 	for b in m.boxes("houses"):
 		if b.name == "Turn cu Ceas":   # the clock tower the neighbours envy
@@ -19,10 +20,10 @@ func build() -> void:
 			continue
 		var sz: Vector2 = b.size
 		var tries := 0
-		while tries < 3 and blocks_street(b.c, sz, b.angle, 1.05):
+		while tries < 3 and blocks_street(b.c, sz, b.angle, 1.35):
 			sz *= 0.8; tries += 1
-		if blocks_street(b.c, sz, b.angle, 1.05): continue
-		if blocked(b.c, minf(sz.x, sz.y) * 0.45): continue
+		if blocks_street(b.c, sz, b.angle, 1.35): continue
+		if blocked(b.c, minf(sz.x, sz.y) * 0.8 + 40.0): continue
 		add_block_rotated(b.c, sz, b.angle, "house", 60.0 if b.style == "barn" else 44.0 + rng.f() * 12.0)
 	# Hanul Cetății: the house nearest the square is the inn, long and white, with its sign out
 	var sqc := centre_spot()
@@ -44,7 +45,7 @@ func build() -> void:
 	plant_gardens(9001, garden_ok)
 
 func _quest_things() -> void:
-	var ilinca := free_spot(Vector2(6900, 6600), 50.0)
+	var ilinca := free_spot(Vector2(6900, 6600), 130.0)
 	add_prop("npc", "ilinca", "Ilinca · Potter", ilinca, "E   Speak with Ilinca", Color("5a6a8a"))
 	add_decor(ilinca + Vector2(70, -20), "crate", 20.0)
 	add_torch(ilinca + Vector2(0, -50), 220.0, Color(1, 0.6, 0.3), 0.6)

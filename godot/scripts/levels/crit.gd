@@ -157,6 +157,7 @@ func _graves() -> void:
 				var p := Vector2(x + rng.f() * 24.0, y + rng.f() * 16.0)
 				y += 150.0
 				if not inside(p, cem) or near_building(p, 30.0) or near_road(p, 20.0): continue
+				if p.distance_to(centre(m.lines("cemeteries")[0]) + Vector2(-60, 40)) < 190.0: continue   # leave the poppy patch reachable
 				add_decor(p, "grave_mound")
 				add_decor(p + Vector2(0, -22), "grave_cross", 10.0, rng.f() < 0.5)
 				n += 1

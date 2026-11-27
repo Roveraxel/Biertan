@@ -34,6 +34,8 @@ func _to(id: String, label: String) -> Array:
 		return [_wp_pos, label]
 	return [dst, label]
 
+var _cur_clue := ""
+
 func target() -> Array:
 	if G.current == "uriasi": return _to("exit", "Down to Saschiz") if has("sx_giant") else _to("giant", "The giant")
 	if not has("sx_job"): return _to("ilinca", "Ilinca")
@@ -41,9 +43,12 @@ func target() -> Array:
 		var pl: Vector2 = G.player.pos
 		var best := []; var bd := INF
 		var spots: Dictionary = G.level.spots
+		if _cur_clue != "" and not has("sx_c_" + _cur_clue) and spots.has(_cur_clue):   # stay on one clue until it is found, so the distance only ever shrinks
+			return [spots[_cur_clue], "Tracks"]
+		_cur_clue = ""
 		for c in CLUES:
 			if not has("sx_c_" + c) and spots.has(c) and pl.distance_to(spots[c]) < bd:
-				bd = pl.distance_to(spots[c]); best = [spots[c], "Tracks"]
+				bd = pl.distance_to(spots[c]); best = [spots[c], "Tracks"]; _cur_clue = c
 		return best
 	if not has("sx_carts"): return _to("carts", "The neighbours' carts")
 	if not has("sx_brawl"): return _to("mob", "The mob at the clock tower")
