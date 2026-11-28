@@ -15,6 +15,7 @@ func build() -> void:
 	add_yard_walls()
 	spawn = free_spot(Vector2(13000, 8800), 120.0)   # the road from Viscri comes in from the south-east
 	_graves()
+	add_orchard()   # the Kreuz orchard: rows of apple and plum trees on open ground by the houses
 	plant_trees(400.0, 280.0, 0.55, 80.0, Vector2(13000, 8800))
 	_quest_things()
 	edge_walls()

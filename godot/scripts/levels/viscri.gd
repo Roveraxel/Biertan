@@ -42,7 +42,7 @@ func build() -> void:
 	for b in m.boxes("houses"):
 		if not near_road(b.c, 420.0): continue   # the map has plenty of farmsteads off in the fields; the village is what lines its streets
 		var sz: Vector2 = b.size
-		if blocked(b.c, minf(sz.x, sz.y) * 0.5): continue
+		if blocked(b.c, minf(sz.x, sz.y) * 0.5) or near_church(b.c, 120.0): continue
 		var tries := 0
 		while tries < 3 and blocks_street(b.c, sz, b.angle):
 			sz *= 0.8; tries += 1
@@ -60,9 +60,9 @@ func build() -> void:
 		G.side_add("vis_arrive")
 	add_graves()
 	_trees()
+	_fort_life()   # before the quest things, so the cellar tower finds room beside the smithy
 	_quest_things()
 	edge_walls()
-	_fort_life()
 	plant_gardens(9001, garden_ok)
 
 ## Viscri is one long street village: gable-fronted farmhouses in a row on both sides of each main street, fronts to the road.

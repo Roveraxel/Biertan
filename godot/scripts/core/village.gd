@@ -306,6 +306,35 @@ func near_wall(p: Vector2, pad: float) -> bool:
 	return near_lines(p, wall_lines, pad)
 
 ## Anything solid already built (a house piece, a tower, a cart) within r of the point.
+## An orchard of fruit trees in straight rows on open ground near the village: first site round the houses' centre where most
+## of the grid fits. Alternating apple and plum trees, a basket of fruit at the end of the first row.
+func add_orchard(cols := 5, rows := 4, gap := 150.0, from_r := 500.0) -> Vector2:
+	var hs := m.boxes("houses")
+	if hs.is_empty(): return Vector2.ZERO
+	var cen := Vector2.ZERO
+	for b in hs: cen += b.c
+	cen /= hs.size()
+	for r in [from_r, from_r + 250.0, from_r + 500.0, from_r + 750.0, from_r + 1000.0]:
+		for i in 12:
+			var c: Vector2 = cen + Vector2.from_angle(i * PI / 6.0 + 0.3) * r
+			var pts := []
+			for cx in cols:
+				for ry in rows:
+					var q: Vector2 = c + Vector2((cx - (cols - 1) / 2.0) * gap, (ry - (rows - 1) / 2.0) * gap * 0.9)
+					if is_free(q, 40.0) and not near_road(q, 80.0) and not near_building(q, 110.0) and not near_church(q, 60.0): pts.append([q, cx, ry])
+			if pts.size() < cols * rows * 0.8: continue
+			for e in pts:
+				add_decor(e[0], "apple_tree_autumn" if (e[1] + e[2]) % 2 == 0 else "plum_tree", 16.0, (e[1] * 3 + e[2]) % 2 == 1)
+			add_decor(c + Vector2(-(cols - 1) / 2.0 * gap - 60.0, -(rows - 1) / 2.0 * gap * 0.9), "apple_basket", 0.0)
+			return c
+	return Vector2.ZERO
+
+## Within d of a church: houses keep off so the church and its yard stand clear.
+func near_church(g: Vector2, d: float) -> bool:
+	for c in m.boxes("church"):
+		if g.distance_to(c.c) < d + maxf(c.size.x, c.size.y) * 0.5: return true
+	return false
+
 func blocked(g: Vector2, r: float) -> bool:
 	return not is_free(g, maxf(r, 30.0))
 
@@ -446,24 +475,31 @@ static func cut_at(w: Array, gaps: Array, every := 120.0) -> Array:
 	return runs
 
 ## Headstones in rows over the cemeteries.
-func add_graves(limit := 120, dx := 70.0, dy := 90.0, mind_walls := true) -> void:
+func add_graves(limit := 120, dx := 100.0, dy := 120.0, mind_walls := true) -> void:
 	var n := 0
 	for cem in m.lines("cemeteries"):
 		var bb := bounds(cem)
+		var col := 0
 		var x := bb.position.x
 		while x < bb.end.x and n < limit:
+			col += 1
+			x += dx
+			if col % 4 == 0: continue   # an aisle between every few columns
+			var row := 0
 			var y := bb.position.y
 			while y < bb.end.y and n < limit:
-				var p := Vector2(x + rng.f() * 20.0, y + rng.f() * 20.0)
+				row += 1
+				var p := Vector2(x, y)
 				y += dy
-				if not inside(p, cem) or near_building(p, 20.0) or (mind_walls and near_wall(p, 40.0)) or near_road(p, 10.0): continue
-				if id in WorldBuilder.SPRITE_TOWNS:   # the pixel-art villages: a drawn cross, a grassed mound or a headstone
-					var r := rng.f()
-					add_decor(p, "grave_cross" if r < 0.45 else ("grave_mound" if r < 0.8 else "grave_markers"), 10.0, rng.f() < 0.5)
+				if not inside(p, cem) or near_building(p, 36.0) or (mind_walls and near_wall(p, 50.0)) or near_road(p, 30.0): continue
+				if id in WorldBuilder.SPRITE_TOWNS:   # the pixel-art villages: graves in straight rows, one kind per row, a headstone now and then
+					var kind := "grave_cross"
+					if row % 5 == 0: kind = "grave_markers"
+					elif col % 3 == 0: kind = "grave_mound"
+					add_decor(p, kind, 10.0, false)
 				else:
 					add_block(Rect2(p.x - 9, p.y - 4, 18, 8), "stone", 14.0 + rng.f() * 8.0)
 				n += 1
-			x += dx
 
 # ------------------------------------------------------------------ gardens
 

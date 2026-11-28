@@ -23,7 +23,7 @@ func build() -> void:
 		while tries < 3 and blocks_street(b.c, sz, b.angle, 1.35):
 			sz *= 0.8; tries += 1
 		if blocks_street(b.c, sz, b.angle, 1.35): continue
-		if blocked(b.c, minf(sz.x, sz.y) * 0.8 + 40.0): continue
+		if blocked(b.c, minf(sz.x, sz.y) * 0.8 + 40.0) or near_church(b.c, 120.0): continue
 		add_block_rotated(b.c, sz, b.angle, "house", 60.0 if b.style == "barn" else 44.0 + rng.f() * 12.0)
 	# Hanul Cetății: the house nearest the square is the inn, long and white, with its sign out
 	var sqc := centre_spot()

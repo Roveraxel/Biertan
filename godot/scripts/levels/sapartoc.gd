@@ -43,7 +43,7 @@ func build() -> void:
 		while tries < 3 and blocks_street(b.c, sz, b.angle):
 			sz *= 0.8; tries += 1
 		if blocks_street(b.c, sz, b.angle): continue
-		if blocked(b.c, minf(sz.x, sz.y) * 0.45): continue   # drawn closer together than in life: no house on top of another
+		if blocked(b.c, minf(sz.x, sz.y) * 0.45) or near_church(b.c, 120.0): continue   # drawn closer together than in life: no house on top of another
 		var blk := add_block_rotated(b.c, sz, b.angle, "house", 58.0 if is_radu else (60.0 if b.style == "barn" else 44.0 + rng.f() * 12.0))
 		if is_radu: blk["inn"] = true
 	spawn = free_spot(m.at(-64, 28), 120.0)   # the lane from Saschiz comes in from the north
