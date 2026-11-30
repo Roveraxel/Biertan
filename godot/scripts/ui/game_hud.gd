@@ -561,7 +561,9 @@ func _draw_hud(p: Player) -> void:
 		txt(Rect2(0, H / 2.0 - 50 * k, W, 64 * k), "YOU HAVE FALLEN", 56 * k, BLOOD, MC)
 		txt(Rect2(0, H / 2.0 + 20 * k, W, 30 * k), "Press E to rise again in " + G.home_name(), 20 * k, MUTED, MC)
 	if play_time < 25.0 and G.state != G.State.DEAD:
-		txt(Rect2(24 * k, H - 40 * k, W, 20 * k), "WASD move · Mouse aim + click attack · Space dodge · E interact · Q tincture · L journal · M map · F4 edit layout", 14 * k, Color(MUTED.r, MUTED.g, MUTED.b, clampf(25.0 - play_time, 0.0, 1.0)))
+		var ha := clampf(25.0 - play_time, 0.0, 1.0)
+		box(Rect2(14 * k, H - 44 * k, 660 * k, 26 * k), Color(0.03, 0.03, 0.05, 0.65 * ha))
+		txt(Rect2(24 * k, H - 40 * k, W, 20 * k), "WASD move · Mouse aim + click attack · Space dodge · E interact · Q tincture · L journal · M map", 14 * k, Color(TEXT.r, TEXT.g, TEXT.b, 0.85 * ha))
 
 ## The quest pointer: an arrow beside the hunter turning toward where the job sends him next, with the
 ## place's name and how far it is. T turns it off for players who would rather find their way.

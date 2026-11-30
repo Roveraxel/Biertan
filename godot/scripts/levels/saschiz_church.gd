@@ -21,4 +21,4 @@ func build() -> void:
 	add_torch(Vector2(1200, 900), 740.0, Color(0.9, 0.85, 0.7), 0.4)
 	lore("triptych", "Winged altar", Vector2(1200, 540), ["Three gilded panels, the wings half open, as they were left on the last feast day. The paint under the gold is older than the village charter.",
 		"The faces on the saints are Saxon faces: broad, careful, a little tired."])
-	lore("piers", "Slender pier", Vector2(1260, 960), ["One row of tall piers holds the vault up, like a line of men carrying a roof across a river. The ribs meet overhead in a net, thin as a spider's."])
+	lore("piers", "Slender pier", Vector2(1285, 960), ["One row of tall piers holds the vault up, like a line of men carrying a roof across a river. The ribs meet overhead in a net, thin as a spider's."])

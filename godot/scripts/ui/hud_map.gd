@@ -318,9 +318,28 @@ func _local() -> void:
 			"church", "clocktower": col = Color(0.48, 0.12, 0.08, 0.85)
 			"tower": col = Color(0.35, 0.22, 0.12, 0.9)
 			"wall", "stone", "ruin", "rock": col = Color(0.3, 0.22, 0.14, 0.6)
-		cv.draw_colored_polygon(_corners(b), col)
+		var pts := _corners(b)
+		for pi in pts.size(): pts[pi] = pts[pi].clamp(area.position, area.end)
+		cv.draw_colored_polygon(pts, col)
 	# people and places worth walking to
 	var t := Time.get_ticks_msec() / 1000.0
+	var used_rects: Array[Rect2] = []
+	var place_label := func(qx: float, qy: float, text: String, col: Color):
+		var w := clampf(float(text.length()) * 6.5 * s + 12.0 * s, 44.0 * s, 160.0 * s)
+		var h := 13.0 * s
+		var lx := clampf(qx - w / 2.0, area.position.x + 2.0, area.end.x - w - 2.0)
+		var ly := clampf(qy + 4.0 * s, area.position.y + 2.0, area.end.y - h - 2.0)
+		var box := Rect2(lx, ly, w, h)
+		for step in 5:
+			var hit := false
+			for r in used_rects:
+				if box.intersects(r): hit = true; break
+			if not hit: break
+			ly = qy - 16.0 * s if step == 0 else ly + h
+			ly = clampf(ly, area.position.y + 2.0, area.end.y - h - 2.0)
+			box = Rect2(lx, ly, w, h)
+		used_rects.append(box)
+		ink(Rect2(lx - 10.0 * s, ly, w + 20.0 * s, h + 1.0 * s), text, 11 * s, col, 1)
 	for p in L.props:
 		if not is_instance_valid(p) or not area.has_point(_lp(p.pos)): continue
 		var q := _lp(p.pos)
@@ -329,15 +348,17 @@ func _local() -> void:
 			Hud.box(Rect2(q.x - 1.5 * s, q.y - 7 * s, 3 * s, 14 * s), INK); Hud.box(Rect2(q.x - 5 * s, q.y - 3 * s, 10 * s, 3 * s), INK)
 		elif p.kind == "npc" and p.display != "":
 			Hud.disc(q, 4.0 * s, RED if marked else Color("2e4a5a"))
-			ink(Rect2(q.x - 80 * s, q.y + 4 * s, 160 * s, 14 * s), p.display.get_slice(" · ", 0), 11 * s, RED if marked else SOFT, 1)
+			place_label.call(q.x, q.y, p.display.get_slice(" · ", 0), RED if marked else SOFT)
 		elif marked:
 			Hud.disc(q, 5.0 * s, RED)
-			if p.display != "": ink(Rect2(q.x - 80 * s, q.y + 5 * s, 160 * s, 14 * s), p.display, 11 * s, RED, 1)
+			if p.display != "": place_label.call(q.x, q.y, p.display, RED)
 	if is_instance_valid(G.player):
-		var pp := _lp(G.player.pos)
+		var pp := _lp(G.player.pos).clamp(area.position + Vector2(6, 6), area.end - Vector2(6, 6))
 		Hud.disc(pp, (7.0 + sin(t * 5.0) * 1.5) * s, Color(0.75, 0.12, 0.08, 0.35))
 		Hud.disc(pp, 4.5 * s, RED)
-		ink(Rect2(pp.x - 60 * s, pp.y - 24 * s, 120 * s, 16 * s), "you", 12 * s, RED, 1)
+		var yx := clampf(pp.x - 60 * s, area.position.x, area.end.x - 120 * s)
+		var yy := clampf(pp.y - 24 * s, area.position.y + 2, area.end.y - 18 * s)
+		ink(Rect2(yx, yy, 120 * s, 16 * s), "you", 12 * s, RED, 1)
 	ink(D(800, 600, 300, 24), "Tab  road map   ·   L  journal   ·   M  close", 13 * s, SOFT, 2)
 
 ## A road or wall on the sheet, drawn only inside the sheet's frame.

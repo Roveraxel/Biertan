@@ -688,14 +688,14 @@ static func _block(b: Dictionary) -> void:
 		_:   # stone, rock
 			if style == "rock": wall_mat = Mats.mat("castle_wall_slates", 2.4, Color(0.42, 0.4, 0.38))
 			var uw := Mats.under_wall(L.id)
-			if uw != null and maxf(b.size.x, b.size.y) < 200.0:   # a free-standing pillar: dressed all round
+			var is_church_int: bool = L.id in ["sacristy", "hillchurch"] or L.id.ends_with("_church")
+			if uw != null and (is_church_int or maxf(b.size.x, b.size.y) < 120.0):   # church walls and free-standing pillars: dressed all round
 				bt.mb(uw).box(mn, mx, true)
 			elif uw != null:
-				# underground: only the face toward the room is seen, the rock's top is black (the mass of the wall is unseen)
+				# underground: only the face toward the room is seen, the rock's top is a uniform dark slate cap
 				bt.mb(uw).box(mn, mx, false)
-				var dark := bt.mb(Mats.plain(Color(0.008, 0.007, 0.006), 0.0))
+				var dark := bt.mb(Mats.plain(Color(0.05, 0.045, 0.042), 0.0))
 				dark.quad(Vector3(mn.x, mx.y, mn.z), Vector3(mn.x, mx.y, mx.z), Vector3(mx.x, mx.y, mx.z), Vector3(mx.x, mx.y, mn.z))
-				dark.quad(Vector3(mn.x, mx.y, mn.z), Vector3(mx.x, mx.y, mn.z), Vector3(mx.x, mx.y, mx.z), Vector3(mn.x, mx.y, mx.z))
 			else:
 				bt.mb(wall_mat).box(mn, mx, true)
 	if style in ["house", "church"]:
