@@ -130,7 +130,7 @@ func _day() -> void:
 	var cart := Vector2(1480, 2800) * K if fled else gr + Vector2(150, 60)
 	add_decor(cart + Vector2(0, -40), "handcart", 30.0)
 	var v := add_prop("npc", "bvlad", "Vlad Laurențiu", cart + Vector2(-55, 30), "E   Speak with Vlad")
-	var mg := add_prop("npc", "bmagda", "Magda", free_spot(cart + Vector2(55, 30), 40.0), "E   Speak with Magda")
+	var mg := add_prop("npc", "bmagda", "Magda", _clear(cart + Vector2(55, 30)), "E   Speak with Magda")
 	v.facing = Vector2(1, 0); mg.facing = Vector2(-1, 0)
 	add_decor(in_band(0, 62.0), "kennel", 26.0)
 	add_prop("clue", "kennel", "A kennel", in_band(0, 62.0) + Vector2(0, 50), "E   Look at the kennel")
@@ -248,3 +248,11 @@ func _road_dist(p: Vector2, road: Array) -> float:
 	var best := INF
 	for i in road.size() - 1: best = minf(best, dist_to_segment(p, road[i], road[i + 1]))
 	return best
+
+## The nearest spot to p that no wall or block covers.
+func _clear(p: Vector2) -> Vector2:
+	for r in [0.0, 50.0, 90.0, 130.0, 180.0]:
+		for i in 8:
+			var q := p + Vector2(r, 0).rotated(i * PI / 4.0)
+			if is_free(q, 40.0): return q
+	return p

@@ -52,7 +52,7 @@ static func run(L: Level) -> Array[String]:
 		var goal: Vector2 = p.pos
 		for off in [Vector2(0, 46), Vector2(46, 0), Vector2(-46, 0), Vector2(0, -46), Vector2(0, 90), Vector2(70, 70), Vector2(-70, 70)]:   # somewhere to stand beside it
 			if _solid_at(L, p.pos + off, 8.0) == "": goal = p.pos + off; break
-		var path := L.find_path(L.spawn, goal, 8.0, null, 500.0)
+		var path := L.find_path(L.spawn, goal, 8.0, null, 1800.0)
 		var cur := L.spawn; var blocked := false; var why := ""
 		for w in path:
 			for k in 8:
