@@ -19,11 +19,26 @@ var _amb_name := ""
 var _step_t := 0.0
 var _vocal_t := 0.0
 var _night_t := 8.0
+var muted := false
+
+func set_muted(on: bool) -> void:
+	muted = on
+	AudioServer.set_bus_mute(0, on)
+
+func toggle_mute() -> void:
+	set_muted(not muted)
+	Hud.toast("Sound muted" if muted else "Sound on")
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_N, KEY_F8]:
+		toggle_mute()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_music = _player(); _music_b = _player(); _amb = _player()
 	for i in 10: _pool.append(_player())
+	if OS.has_feature("web") and JavaScriptBridge.eval("window.location.search.indexOf('mute=1') >= 0"):
+		set_muted(true)
 
 func _player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
