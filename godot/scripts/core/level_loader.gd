@@ -163,14 +163,26 @@ func _add_stall(level: Level) -> void:
 			c = p.pos
 			break
 	var at := c + Vector2(150, 40)
-	for i in 16:
-		var a := i * PI / 8.0; var r := 360.0 + (i / 8) * 140.0   # near the troiță, but with room between them
+	for i in 40:
+		var a := i * PI / 8.0; var r := 360.0 + (i / 16) * 140.0   # near the troiță, but with room between them
 		var q := c + Vector2(cos(a), -sin(a)) * r
-		if level.is_free(q, 120.0) and level.is_free(q + Vector2(0, -40), 70.0) and level.is_free(q + Vector2(0, 110), 60.0) and not level.hidden_by_building(q) and not _on_road(level, q, 130.0):
+		if level.is_free(q, 170.0) and level.is_free(q + Vector2(0, -40), 90.0) and level.is_free(q + Vector2(0, 110), 60.0) and not level.hidden_by_building(q) and not _on_road(level, q, 130.0) and not _near_cellar(level, q, 340.0):
 			at = q
 			break
+	if at == c + Vector2(150, 40):   # nothing roomy: take the first spot that is merely free and clear of the cellar
+		for i in 72:
+			var a2 := i * PI / 12.0; var r2 := 300.0 + (i / 24) * 250.0
+			var q2 := c + Vector2(cos(a2), -sin(a2)) * r2
+			if level.is_free(q2, 100.0) and not _near_cellar(level, q2, 300.0) and not _on_road(level, q2, 100.0):
+				at = q2
+				break
 	level.add_decor(at + Vector2(0, -34), "stall", 30.0)
 	level.add_prop("npc", "shop_" + level.id, st.keeper, at, "E   Trade with " + st.keeper.split(",")[0])
+
+func _near_cellar(level: Level, p: Vector2, d: float) -> bool:
+	for b in level.blocks:
+		if str(b.get("style", "")).begins_with("cellar") and b.c.distance_to(p) < d: return true
+	return false
 
 ## A drawn road (cobbles or path) runs within pad of p: stalls keep off them.
 func _on_road(level: Level, p: Vector2, pad: float) -> bool:

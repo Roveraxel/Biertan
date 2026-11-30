@@ -72,7 +72,7 @@ func _quest_things() -> void:
 	add_decor(fire_at, "bonfire" if has.call("ap_fire") and not has.call("ap_dawn") else "woodpile", 50.0)
 	add_prop("clue", "woodpile", "The woodpile", fire_at + Vector2(0, 90), "E   Look at the woodpile")
 	add_prop("task", "fire", "The Sâmedru fire", fire_at + Vector2(60, 90), "E   Light the Sâmedru fire")
-	table_at = free_spot(cem + Vector2(-900, 500), 120.0)
+	table_at = open_spot(cem + Vector2(-900, 500), 120.0)
 	add_prop("task", "table", "The table", table_at, "")
 	add_decor(table_at + Vector2(0, -10), "feast_table", 40.0)
 	add_decor(table_at + Vector2(-110, 20), "chair"); add_decor(table_at + Vector2(110, 20), "chair", 0.0, true)

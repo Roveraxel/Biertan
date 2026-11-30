@@ -95,13 +95,18 @@ func add_yard_walls() -> void:
 				if near_road(c, 65.0) or near_building(c, 16.0): continue
 				add_block_rotated(c, Vector2(piece_w, 22.0 if style == "portal_wall" else 14.0), ang, style, 36.0 if style == "portal_wall" else 18.0, true)
 
+func _near_prop(p: Vector2, d: float) -> bool:
+	for q in props:
+		if q.pos.distance_to(p) < d: return true
+	return false
+
 ## Street View roadside dressing: wooden benches, stork-nest utility poles, and culvert ditch bridges.
 func add_street_dressing() -> void:
 	var sq := centre_spot()
 	if ModelKit.exists("street_bench_wood"):
 		for o in [Vector2(-150, 90), Vector2(160, -80)]:
 			var bp := free_spot(sq + o, 30.0)
-			if not near_building(bp, 25.0) and not near_road(bp, 45.0):
+			if not near_building(bp, 25.0) and not near_road(bp, 45.0) and not _near_prop(bp, 130.0):
 				add_block_rotated(bp, Vector2(54.0, 20.0), 0.0, "street_bench", 14.0, true)
 	if ModelKit.exists("stork_nest_pole"):
 		var sp := free_spot(sq + Vector2(280, 160), 40.0)

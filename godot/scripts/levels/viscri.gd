@@ -265,7 +265,7 @@ func _fort_life() -> void:
 	var store := _inside_fort(church - side * 330.0)
 	add_decor(store, "sacks", 14.0); add_decor(store + Vector2(60, 14), "barrels", 16.0); add_decor(store + Vector2(-64, 10), "crate", 14.0)
 	add_decor(store + Vector2(130, 30), "sacks", 14.0, true); add_decor(store + Vector2(-130, 30), "handcart", 18.0)
-	add_prop("npc", "storeman", "Georg · Airing the grain", store + Vector2(10, 80), "E   Speak with Georg", Color("4a4a40"))
+	add_prop("npc", "storeman", "Georg · Airing the grain", store + (church - store).normalized() * 40.0 + Vector2(0, 30), "E   Speak with Georg", Color("4a4a40"))
 	var yard := _inside_fort(church + inward * 260.0 + side * 120.0)
 	add_decor(yard, "goose"); add_decor(yard + Vector2(50, 24), "goose_honk", 0.0, true); add_decor(yard + Vector2(-46, 30), "goose", 0.0, true)
 	add_prop("npc", "fortkid", "Children", yard + Vector2(10, 80), "E   Speak with the children", Color("6a5a40"))

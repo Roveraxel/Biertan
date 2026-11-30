@@ -11,7 +11,7 @@ func build() -> void:
 	arrive_flag = "cr_arrive"
 	standard("crit", 1270)
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
-	add_houses(44.0, 60.0)
+	add_houses(44.0, 60.0, true)
 	add_yard_walls()
 	spawn = free_spot(Vector2(13000, 8800), 120.0)   # the road from Viscri comes in from the south-east
 	_graves()
