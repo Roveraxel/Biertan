@@ -28,7 +28,7 @@ func build() -> void:
 	subtitle = "The village of three churches"
 	quest = SpQuest.new()
 	arrive_flag = "sp_arrive"
-	compact_k = 0.62; trim_k = 0.3   # a small village: less walking between the three churches
+	compact_k = 0.5; trim_k = 0.4   # a small village: less walking between the three churches
 	standard("sapartoc", 1390)
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
 	var radu_pos: Vector2 = m.at(168, -489)

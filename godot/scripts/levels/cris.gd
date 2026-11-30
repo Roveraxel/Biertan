@@ -9,6 +9,7 @@ func build() -> void:
 	subtitle = "Keresd · Muma Pădurii and the Feast"
 	quest = CsQuest.new()
 	arrive_flag = "cs_arrive"
+	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
 	standard("cris", 1452)
 	churches_and_houses()
 	spawn = free_spot(Vector2(14600, 7600), 120.0)   # the road from Apold comes in from the east

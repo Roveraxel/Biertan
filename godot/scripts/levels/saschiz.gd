@@ -12,7 +12,7 @@ func build() -> void:
 	quest = SxQuest.new()
 	arrive_flag = "sx_arrive"
 	standard("saschiz", 1347)
-	compact_k = 0.92; trim_k = 0.3
+	compact_k = 0.72; trim_k = 0.35
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
 	for b in m.boxes("houses"):
 		if b.name == "Turn cu Ceas":   # the clock tower the neighbours envy

@@ -30,6 +30,7 @@ func build() -> void:
 	subtitle = "Malmkrog · The Morning After"
 	quest = MlQuest.new()
 	arrive_flag = "ml_arrive"
+	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
 	standard("malancrav", 1460)
 	churches_and_houses()
 	hay_at = free_spot(Vector2(8150, 3500), 120.0)    # Petru's yard, by the road in from Criș

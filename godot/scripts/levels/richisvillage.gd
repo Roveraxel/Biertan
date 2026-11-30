@@ -16,6 +16,7 @@ func build() -> void:
 	subtitle = "Rätsch · The Brothers and the Iele"
 	quest = RcQuest.new()
 	arrive_flag = "rc_arrive"
+	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
 	standard("richisvillage", 1499)
 	ground = Color("2c342a")
 	scatter(Rect2(Vector2.ZERO, size), 120, [Color("50565a"), Color("585e5c")])   # frost on the grass

@@ -9,6 +9,7 @@ func build() -> void:
 	subtitle = "Deutsch-Kreuz · The Friday Curse"
 	quest = CritQuest.new()
 	arrive_flag = "cr_arrive"
+	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
 	standard("crit", 1270)
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
 	add_houses(44.0, 60.0, true)

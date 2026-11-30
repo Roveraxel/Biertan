@@ -27,7 +27,7 @@ func build() -> void:
 	subtitle = "Trappold · Sâmedru's Fire"
 	quest = ApQuest.new()
 	arrive_flag = "ap_arrive"
-	compact_k = 0.62; trim_k = 0.3
+	compact_k = 0.55; trim_k = 0.35
 	standard("apold", 1440)
 	churches_and_houses()
 	add_farms()
