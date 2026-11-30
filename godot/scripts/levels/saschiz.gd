@@ -38,11 +38,12 @@ func build() -> void:
 	add_yard_walls()
 	spawn = free_spot(Vector2(6600, 15500), 120.0)   # the road from Criț comes in from the south
 	add_graves(90, 80.0, 100.0, false)
-	tree_gaps = [Vector2(4400, 300), Vector2(6600, 15500)]   # the roads out stay open, the wood walls them in
+	var road_exits: Array = _road_exits()
+	tree_gaps = road_exits   # the roads out stay open, the wood walls them in
 	plant_trees(400.0, 280.0, 0.55, 130.0, Vector2(6600, 15500))
 	_quest_things()
 	edge_walls()
-	forest_belt([Vector2(4400, 300), Vector2(6600, 15500)])   # the wood closes round the village, open where the two roads leave
+	forest_belt(road_exits)   # the wood closes round the village, open where the two roads leave
 	add_street_dressing()
 	plant_gardens(9001, garden_ok)
 
@@ -102,3 +103,16 @@ func _end_brawl() -> void:
 		if is_instance_valid(e): e.queue_free()
 	brawlers.clear()
 	quest.after_brawl()
+
+## Where the drawn roads run off the map: the wood stays open there.
+func _road_exits() -> Array:
+	var out: Array = []
+	for rl in m.lines("roads"):
+		if rl.size() < 2: continue
+		for e in [rl[0], rl[rl.size() - 1]]:
+			if e.x > 0 and e.y > 0 and e.x < size.x and e.y < size.y and minf(minf(e.x, size.x - e.x), minf(e.y, size.y - e.y)) < 1500.0:
+				var dup := false
+				for o in out:
+					if o.distance_to(e) < 500.0: dup = true
+				if not dup: out.append(e)
+	return out
