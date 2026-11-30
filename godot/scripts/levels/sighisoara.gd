@@ -544,7 +544,7 @@ func _tutorial() -> void:
 		var cp: Vector2 = at.call(c[1], c[2])
 		if c[0] == "hook":
 			var hw := wall_door(cp, 320.0, func(p): return inside(p, _citadel) and not near_wall(p, 55.0))
-			if hw != cp: cp = hw + Vector2(0, 14)
+			if hw != cp: cp = hw + Vector2(0, 32)
 		add_decor(cp + Vector2(0, -8), c[3])
 		add_prop("clue", c[0], "", cp, "E   Examine")
 	var smoke_at: Vector2 = at.call(-112, -114)

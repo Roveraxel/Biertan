@@ -102,7 +102,7 @@ func build() -> void:
 	# the marriage prison: a little tower against the outer wall, west of the gate
 	var prison := in_band(0, 125.0, 0.75)
 	add_block(Rect2(prison.x - 50, prison.y - 50, 100, 100), "tower", 95.0)
-	add_prop("task", "prison", "The marriage prison", prison + Vector2(0, 75), "E   The marriage prison")
+	add_prop("task", "prison", "The marriage prison", prison + Vector2(0, 86), "E   The marriage prison")
 	if not night:
 		var inw := (C - prison).normalized() * 190.0   # in front of the prison, toward the middle: clear of the wall
 		spouse1 = add_prop("npc", "spouse1", "A husband", prison + inw + Vector2(-60, 0), "E   Talk to them", Color("6a5a4a"))
