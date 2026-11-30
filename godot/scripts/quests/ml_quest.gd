@@ -149,7 +149,7 @@ func talk(id: String) -> bool:
 		"mgranny":
 			G.start_dialogue("A grandmother", ["Better. Much better. Disgraceful, but better." if has("ml_pants") else "Shame! SHAME! A grown man, and a church right there! Cover yourself!"])
 		"muma":
-			if G.level.has_method("muma_talk"): G.level.muma_talk()
+			if (is_instance_valid(G.level) and G.level.has_method("muma_talk")): G.level.muma_talk()
 		"mbear":
 			G.start_dialogue("The bear", ["(The bear from the snare. It has followed you all the way from Criș. It sniffs your coat, approves, and sits down.)"])
 		_: return false

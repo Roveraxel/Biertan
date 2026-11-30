@@ -147,7 +147,7 @@ func talk(id: String) -> bool:
 					mark("sp_done"); mark("token_ana_lantern")
 					G.player.coins += 20
 					Audio.sfx("bell", -10.0, 1.2)
-					if G.level.has_method("ana_retires"): G.level.ana_retires()
+					if (is_instance_valid(G.level) and G.level.has_method("ana_retires")): G.level.ana_retires()
 					Hud.toast("Quest complete: The Three Churches.  Șapartoc: %d souls.  Token: Ana's lantern" % population()))
 			elif has("sp_done"):
 				G.start_dialogue("Ana", ["(From inside the wall, the sound of a page turning.) The door. Please."])
@@ -182,7 +182,7 @@ func _priest() -> void:
 			"(You nod. He gets up, brushes the straw off, and walks, mostly straight, toward the Orthodox church.)",
 		], func():
 			mark("sp_priest")
-			if G.level.has_method("priest_to_church"): G.level.priest_to_church()
+			if (is_instance_valid(G.level) and G.level.has_method("priest_to_church")): G.level.priest_to_church()
 			Hud.toast("Father Bálint goes to the Orthodox church.")))
 
 func use(p: Prop) -> void:

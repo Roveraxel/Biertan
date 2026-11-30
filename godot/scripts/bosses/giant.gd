@@ -107,7 +107,7 @@ func _release(broke_free: bool) -> void:
 	# dropped behind him, as far as the ground allows: never through the fortress wall
 	for back in [160.0, 120.0, 80.0, 50.0]:
 		var at: Vector2 = pos - face * back
-		var inside: bool = G.level.inside_ring(at) if G.level.has_method("inside_ring") else true
+		var inside: bool = G.level.inside_ring(at) if (is_instance_valid(G.level) and G.level.has_method("inside_ring")) else true
 		if inside and G.level.is_free(at, 14.0, null):
 			player.pos = at
 			break

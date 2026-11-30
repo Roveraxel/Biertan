@@ -303,7 +303,7 @@ func use(p: Prop) -> void:
 			elif not has("cr_poppy"):
 				mark("cr_poppy"); p.used = true
 				G.start_dialogue("Old cemetery", ["You pick the poppies, one by one. As you pull up the last, the earth on the grave beside you heaves."],
-					func(): if G.level.has_method("raise_the_dead"): G.level.raise_the_dead())
+					func(): if (is_instance_valid(G.level) and G.level.has_method("raise_the_dead")): G.level.raise_the_dead())
 		"forest": Loader.goto_level("critforest")
 		"road":
 			if not has("cr_done"): G.start_dialogue("The road north", ["Not before the wedding."])
@@ -317,4 +317,4 @@ func use(p: Prop) -> void:
 		"shrine":
 			if has("cr_shrine"): G.start_dialogue("The shrine", ["The candle you lit still burns. Ribbon after ribbon hangs from the roof."])
 			elif not gathered(): G.start_dialogue("The shrine", ["A little wooden shrine with an icon of a woman in red, the paint almost gone. Your basket is not full yet."])
-			elif G.level.has_method("offering"): G.level.offering()
+			elif (is_instance_valid(G.level) and G.level.has_method("offering")): G.level.offering()

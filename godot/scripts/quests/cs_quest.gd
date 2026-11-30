@@ -124,7 +124,7 @@ func talk(id: String) -> bool:
 					"(For the first time on the road, you don't say no. The lanterns start to swim.)",
 					"(The music goes on without you...)",
 				], func():
-					if G.level.has_method("feast"): G.level.feast())
+					if (is_instance_valid(G.level) and G.level.has_method("feast")): G.level.feast())
 			else:
 				G.start_dialogue("Gheorghe · Forester", ["You drink like a forester. Mălâncrav is down the road, if you can find it."])
 		"denisa":
@@ -148,7 +148,7 @@ func talk(id: String) -> bool:
 		"farmer": _mad("farmer", "A farmer and a scarecrow", ["(A farmer bows deeply to a scarecrow, hat in hand.)", "Your Excellency. The tithe will be late again. Forgive us. (To you:) Bow, you oaf! He's the mayor!"])
 		"towerkid": _mad("towerkid", "A child by the church", ["(A small boy is staring up at the church tower.)", "It's breathing. In... and out. In... and out. Can you see it? It's got a cold."])
 		"muma":
-			if G.level.has_method("meet_muma"): G.level.meet_muma()
+			if (is_instance_valid(G.level) and G.level.has_method("meet_muma")): G.level.meet_muma()
 		"feaster":
 			G.start_dialogue("A villager", ["(Embarrassed.) I bowed to a scarecrow for three days. Don't tell my wife. She was the hen."])
 		_: return false

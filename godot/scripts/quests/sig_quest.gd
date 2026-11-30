@@ -100,7 +100,7 @@ func talk(id: String) -> bool:
 				] if has("sig_notice") else ["Meat? The stall opens at dawn. If it is work you want, read the notice on the Clock Tower gate first."], func():
 					if has("sig_notice"):
 						mark("sig_job")
-						if G.level.has_method("butcher_to_tower"): G.level.butcher_to_tower()
+						if (is_instance_valid(G.level) and G.level.has_method("butcher_to_tower")): G.level.butcher_to_tower()
 						Hud.toast("New quest: The Stolen Bacon.  L: journal"))
 			elif has("sig_cellar") and not has("sig_deal"):
 				G.start_dialogue(who, [

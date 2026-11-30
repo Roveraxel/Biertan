@@ -213,7 +213,7 @@ func _lorena() -> void:
 			var m = G.level.prop_by_id("matei")
 			if m:
 				m.follow(false)
-				var home: Vector2 = G.level.church_lane() if G.level.has_method("church_lane") else m.pos + Vector2(-500, 300)
+				var home: Vector2 = G.level.church_lane() if (is_instance_valid(G.level) and G.level.has_method("church_lane")) else m.pos + Vector2(-500, 300)
 				m.walk(G.level.find_path(m.pos, home, 8.0, m), 150.0, func(): m.retire())
 			G.player.coins += 20
 			Audio.sfx("coin", -4.0)
@@ -282,7 +282,7 @@ func use(p: Prop) -> void:
 					"You burrow into the hay and wait. The village goes dark, one window at a time.",
 					"Near midnight, somebody comes down the lane with a sack.",
 				], func():
-					if G.level.has_method("watch_barn"): G.level.watch_barn(after)
+					if (is_instance_valid(G.level) and G.level.has_method("watch_barn")): G.level.watch_barn(after)
 					else: after.call())
 		"cryptdoor":
 			if not has("vis_key"): G.start_dialogue("Cellar door", ["A low oak door in the churchyard wall, banded with iron and locked."])

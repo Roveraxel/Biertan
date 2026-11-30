@@ -121,7 +121,7 @@ func talk(id: String) -> bool:
 					"(You tell them: the Bunești carts came in by the road and never left it. The oxen haven't moved since noon. And the footprints by the yards are a child's, with something walking beside it, something with feet as long as a cart.)",
 					"Feet as long as a... You're with them! He's with them, lads!",
 					"(Somebody throws a turnip. Somebody throws a punch. It is not clear at whom.)",
-				], func(): if G.level.has_method("brawl"): G.level.brawl())
+				], func(): if (is_instance_valid(G.level) and G.level.has_method("brawl")): G.level.brawl())
 		"giant":
 			mark("sx_giant_talk")
 			G.start_dialogue("Uriașul", [

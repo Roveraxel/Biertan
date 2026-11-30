@@ -69,7 +69,7 @@ func objective() -> String:
 		elif graves() < 3: need.append("candles on the graves (%d/3)" % graves())
 		return "Prepare the offerings: " + ", ".join(need) + "."
 	if not has("ap_night"): return "Tell Dumitru the offerings are ready."
-	if not has("ap_dawn"): return G.level.night_line() if G.level.has_method("night_line") else "Hold the dead off until the ritual is done."
+	if not has("ap_dawn"): return G.level.night_line() if (is_instance_valid(G.level) and G.level.has_method("night_line")) else "Hold the dead off until the ritual is done."
 	if not has("ap_done"): return "Dawn. Somebody is boasting in the pub."
 	return "The road west leads to Criș."
 
@@ -113,7 +113,7 @@ func talk(id: String) -> bool:
 					"You can't hurt them. Knock them back, that's all. And if you light the Sâmedru fire on the hill, the light will slow them.",
 				], func():
 					mark("ap_night")
-					if G.level.has_method("begin_night"): G.level.begin_night())
+					if (is_instance_valid(G.level) and G.level.has_method("begin_night")): G.level.begin_night())
 			elif has("ap_dawn"):
 				G.start_dialogue("Old Dumitru", ["They ate. They complained. They went. That's how it should be."])
 			else:

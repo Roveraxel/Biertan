@@ -17,7 +17,7 @@ func _run() -> void:
 	var max_frames := int(a[3]) if a.size() > 3 else 40000
 	G.state = G.State.PLAY
 	Loader.enter(a[0])
-	var last := ""; var idle := 0; var sweep := 0.0; var stuck := 0
+	var seen := {}; var last := ""; var idle := 0; var sweep := 0.0; var stuck := 0
 	for f in max_frames:
 		await process_frame
 		if G.side_has(a[1]):
@@ -26,7 +26,10 @@ func _run() -> void:
 		if not is_instance_valid(G.level) or not is_instance_valid(G.player): continue
 		G.player.hp = G.player.max_hp
 		if G.state == G.State.DIALOGUE:
-			if G.choosing_now(): G.dlg_sel = G.dlg_choices.size() - 1
+			if G.choosing_now():
+				var key := str(G.dlg_choices)
+				var n := int(seen.get(key, 0)); seen[key] = n + 1
+				G.dlg_sel = posmod(G.dlg_choices.size() - 1 - n, G.dlg_choices.size())   # last option first, then the others on repeat visits
 			G.advance_dialogue()
 			continue
 		if G.transitioning or G.state != G.State.PLAY: continue

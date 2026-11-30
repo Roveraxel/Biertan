@@ -112,7 +112,7 @@ func talk(id: String) -> bool:
 					"(He looks at the nai.) I haven't played since. I won't. The music calls them.",
 				], func(): mark("rc_job"); Hud.toast("New quest: The Brothers and the Iele"))
 			elif has("rc_iele") and not has("rc_done"):
-				if G.level.has_method("brothers"): G.level.brothers()
+				if (is_instance_valid(G.level) and G.level.has_method("brothers")): G.level.brothers()
 			elif has("rc_calm") and not has("rc_agree"):
 				G.start_dialogue("Moș Ilie", [
 					"He knew me. For a moment, he knew me. (His hands are shaking.)",
