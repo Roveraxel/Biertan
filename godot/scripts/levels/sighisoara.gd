@@ -104,8 +104,8 @@ func build() -> void:
 	for b in blocks:
 		if b.style != "house": continue
 		var ci := Vector2i(floori(b.c.x / cell), floori(b.c.y / cell))
-		for dx in range(-2, 3):
-			for dy in range(-2, 3):
+		for dx in range(-4, 5):
+			for dy in range(-4, 5):
 				var k := Vector2i(ci.x + dx, ci.y + dy)
 				if have.has(k): continue
 				have[k] = true
