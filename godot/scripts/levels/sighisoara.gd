@@ -155,6 +155,25 @@ func build() -> void:
 		for q3 in add:
 			have[q3] = true
 			yards.append(Rect2(q3.x * cell - 2.0, q3.y * cell - 2.0, cell + 4.0, cell + 4.0))
+	# any grass the earth closes in on all sides is earth too: flood the open country in from the map edge
+	var gx := ceili(size.x / cell); var gy := ceili(size.y / cell)
+	var outside := {}
+	var todo: Array[Vector2i] = []
+	for x in gx:
+		todo.append(Vector2i(x, 0)); todo.append(Vector2i(x, gy - 1))
+	for y in gy:
+		todo.append(Vector2i(0, y)); todo.append(Vector2i(gx - 1, y))
+	while not todo.is_empty():
+		var k5: Vector2i = todo.pop_back()
+		if k5.x < 0 or k5.y < 0 or k5.x >= gx or k5.y >= gy or outside.has(k5) or have.has(k5): continue
+		outside[k5] = true
+		todo.append(k5 + Vector2i(1, 0)); todo.append(k5 + Vector2i(-1, 0)); todo.append(k5 + Vector2i(0, 1)); todo.append(k5 + Vector2i(0, -1))
+	for x in gx:
+		for y in gy:
+			var k6 := Vector2i(x, y)
+			if not have.has(k6) and not outside.has(k6):
+				have[k6] = true
+				yards.append(Rect2(x * cell - 2.0, y * cell - 2.0, cell + 4.0, cell + 4.0))
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)

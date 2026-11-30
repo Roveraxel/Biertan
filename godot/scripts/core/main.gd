@@ -163,6 +163,11 @@ func _ready() -> void:
 			if nr is String and nr != "" and is_instance_valid(G.level):
 				var pr = G.level.prop_by_id(nr)
 				if pr: _hold_at(pr.pos + Vector2(0, 110))
+			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('noshadow')"): moon.shadow_enabled = false   # test shots
+			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('faintall')"):   # test shots: knock out everyone who faints
+				await get_tree().create_timer(2.0).timeout
+				for e in Enemy.all.duplicate():
+					if is_instance_valid(e) and e.kind in Enemy.FAINTS: e.die()
 			var dz = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('do') || ''")   # ?do=<level method>: play a scene
 			if dz is String and dz.begins_with("story:"):   # ?do=story:<card>: show a story card (test shots)
 				await get_tree().create_timer(2.0).timeout

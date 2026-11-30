@@ -58,52 +58,45 @@ func scale_all(f: float) -> void:
 	village = Rect2(village.position * f, village.size * f)
 	_at.k = float(_at.k) * f; _at.ox = float(_at.ox) * f; _at.oy = float(_at.oy) * f
 
-var _sq_c := Vector2.ZERO
-var _sq_r0 := 0.0
-var _sq_k := 1.0
-var _off := Vector2.ZERO
+var _crop := Rect2()
+var _old := Vector2.ZERO
 
-func _sqp(p: Vector2) -> Vector2:
-	var d := p - _sq_c
-	var r := d.length()
-	if r <= _sq_r0: return p
-	return _sq_c + d / r * (_sq_r0 + (r - _sq_r0) * _sq_k)
-
-## A map point as the squeezed, shifted map has it (for places a level names by their survey position).
+## A map point as the cropped map has it. Places inside the crop keep their spot; places beyond it are pulled
+## into a band along the near edge, in the same order, so a far end of the street becomes the edge of the map.
 func tp(p: Vector2) -> Vector2:
-	return _sqp(p) - _off
+	if _crop.size == Vector2.ZERO: return p
+	return Vector2(_ax(p.x, _crop.position.x, _crop.end.x, _old.x), _ax(p.y, _crop.position.y, _crop.end.y, _old.y)) - _crop.position
 
-## Pull everything farther than r0 from c in toward c (distance past r0 times k), so a long street ends up
-## short while the heart of the village keeps its size. Houses move but keep their size; the map is then
-## shifted and `size` becomes what is left.
-func squeeze(c: Vector2, r0: float, k: float, margin := 500.0) -> void:
-	_sq_c = c; _sq_r0 = r0; _sq_k = k
-	var lo := Vector2(INF, INF); var hi := Vector2(-INF, -INF)
-	var corners := [Vector2.ZERO, Vector2(size.x, 0), Vector2(0, size.y), size, Vector2(size.x * 0.5, 0), Vector2(size.x * 0.5, size.y)]
-	for q in corners:
-		var t := _sqp(q); lo = lo.min(t); hi = hi.max(t)
+func _ax(v: float, a: float, b: float, full: float) -> float:
+	var band := (b - a) * 0.22
+	if v > b: return b - 260.0 - (1.0 - (v - b) / maxf(full - b, 1.0)) * band
+	if v < a: return a + 260.0 + (1.0 - (a - v) / maxf(a, 1.0)) * band
+	return v
+
+## Keep only the part of the map inside r: houses, yards and graves outside it go; the rest shifts so r starts at 0.
+func crop(r: Rect2, drop_keys: Array) -> void:
+	_crop = r; _old = size
+	for key in drop_keys:
+		var v = _raw.get(key)
+		if not (v is Array) or v.is_empty(): continue
+		var arr: Array = boxes(key) if v[0] is Dictionary else lines(key)
+		var keep := []
+		for it in arr:
+			if it is Dictionary:
+				if r.grow(-40.0).has_point(it.c): keep.append(it)
+			else:
+				var inside := true
+				for q in it: if not r.has_point(q): inside = false
+				if inside: keep.append(it)
+		arr.clear(); arr.append_array(keep)
 	for key in _raw:
 		if key in ["size", "at", "roadwidth", "village"]: continue
 		var v = _raw[key]
 		if not (v is Array) or v.is_empty(): continue
 		if v[0] is Dictionary and v[0].has("c"):
-			for b in boxes(key):
-				b.c = _sqp(b.c)
-				if key != "woods": lo = lo.min(b.c); hi = hi.max(b.c)
+			for b in boxes(key): b.c -= r.position
 		elif v[0] is Array:
 			for ln in lines(key):
-				for i in ln.size():
-					ln[i] = _sqp(ln[i])
-					if key != "woods" and key != "roads": lo = lo.min(ln[i]); hi = hi.max(ln[i])
-	_off = lo - Vector2(margin, margin)
-	for key in _raw:
-		if key in ["size", "at", "roadwidth", "village"]: continue
-		var v = _raw[key]
-		if not (v is Array) or v.is_empty(): continue
-		if v[0] is Dictionary and v[0].has("c"):
-			for b in boxes(key): b.c -= _off
-		elif v[0] is Array:
-			for ln in lines(key):
-				for i in ln.size(): ln[i] -= _off
-	size = hi - lo + Vector2(margin, margin) * 2.0
+				for i in ln.size(): ln[i] -= r.position
+	size = r.size
 	village = Rect2()

@@ -14,12 +14,12 @@ func build() -> void:
 	title = "VISCRI"
 	subtitle = "Deutsch-Weißkirch · The village with the white church"
 	load_map("viscri")
-	# the church ring is wider, and the long street is drawn in toward the church (survey positions below go through m.tp)
+	# the church ring is wider, and only the church and the houses round it are kept (survey positions below go through m.tp)
 	var cc := Vector2(2638, 4759)
 	var ring: Array = m.lines("fort")[0]
 	for i in ring.size(): ring[i] = cc + (ring[i] - cc) * 1.3
 	for t in m.boxes("towers"): t.c = cc + (t.c - cc) * 1.3
-	m.squeeze(cc, 1800.0, 0.2)
+	m.crop(Rect2(cc - Vector2(2500, 1700), Vector2(5600, 3400)), ["houses", "yardwalls", "cemeteries"])
 	size = m.size
 	quest = VisQuest.new()
 	arrive_flag = "vis_arrive"

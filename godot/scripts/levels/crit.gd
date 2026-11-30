@@ -16,7 +16,7 @@ func build() -> void:
 	spawn = free_spot(Vector2(13000, 8800), 120.0)   # the road from Viscri comes in from the south-east
 	_graves()
 	add_orchard()   # the Kreuz orchard: rows of apple and plum trees on open ground by the houses
-	plant_trees(400.0, 280.0, 0.55, 80.0, Vector2(13000, 8800))
+	plant_trees(400.0, 280.0, 0.55, 80.0, Vector2(13000, 8800), 220, true)
 	_quest_things()
 	edge_walls()
 	_road_stops()
@@ -56,7 +56,7 @@ func _quest_things() -> void:
 	add_decor(rib, "ribbons"); add_decor(rib + Vector2(90, -40), "ribbons", 0.0, true)
 	for o in [Vector2(-110, -70), Vector2(140, -110), Vector2(40, -140), Vector2(-150, 60)]:
 		var tp: Vector2 = free_spot(rib + o, 30.0)
-		if not near_road(tp, 70.0) and not near_building(tp, 50.0): add_tree(tp, true)
+		if not near_road(tp, 70.0) and not near_building(tp, 50.0): add_decor(tp, "apple_tree_autumn" if o.x < 0 else "plum_tree", 16.0)
 	add_decor(free_spot(rib + Vector2(-80, 40), 25.0), "plum_tree", 20.0)
 	add_decor(free_spot(rib + Vector2(130, 30), 25.0), "apples", 20.0)
 	add_prop("clue", "ribbons", "Ribbons", rib + Vector2(0, 30), "E   Look at the ribbons")

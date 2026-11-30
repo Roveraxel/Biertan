@@ -39,6 +39,7 @@ func build() -> void:
 	spawn = free_spot(Vector2(6600, 15500), 120.0)   # the road from Criț comes in from the south
 	add_graves(90, 80.0, 100.0, false)
 	var road_exits: Array = _road_exits()
+	road_exits.append_array([Vector2(0, 2850), Vector2(320, 2850), Vector2(4400, 0), Vector2(4400, 300), Vector2(6600, size.y), Vector2(6600, 15500)])   # the fortress path, the road west and the road from Criț
 	tree_gaps = road_exits   # the roads out stay open, the wood walls them in
 	plant_trees(400.0, 280.0, 0.55, 130.0, Vector2(6600, 15500))
 	_quest_things()

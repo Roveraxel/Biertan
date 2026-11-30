@@ -109,7 +109,7 @@ func talk(id: String) -> bool:
 			elif offerings() and not has("ap_night"):
 				G.start_dialogue("Old Dumitru", [
 					"Colivă, colaci, wine, candles on every grave. Good. Then tonight we do it properly.",
-					"We set the table by the graveyard and say the names. They will come for the food before we're done; they always do. Keep them off it.",
+					"We set the table in the old church, over the graves under its floor, and say the names. They will come for the food before we're done; they always do. Keep them off it.",
 					"You can't hurt them. Knock them back, that's all. And if you light the Sâmedru fire on the hill, the light will slow them.",
 				], func():
 					mark("ap_night")

@@ -12,7 +12,9 @@ func build() -> void:
 	_glb("window", Vector2(700, 570), 0.9); _glb("window", Vector2(1700, 570), 0.9)
 	pier("pier", Vector2(1200, 700)); pier("pier", Vector2(1200, 1000))
 	_glb("arch_y", Vector2(1200, 850), 1.0, 6.95, PI / 2)
-	altar("altar_triptych", Vector2(1200, 410), 1.4, 380.0)
+	# the late Gothic winged altar (Meshy model, 2026-11-30): ~0.95 x 0.93 units, centred on its own middle
+	_glb("altar_saschiz", Vector2(1200, 400), 6.5, 0.462 * 6.5)
+	add_block(Rect2(1200 - 190.0, 400 - 90.0, 380.0, 150.0), "hidden", 0.0)
 	pews("pew_plain", [680.0, 830.0, 980.0], [800.0, 900.0, 1000.0, 1100.0, 1200.0, 1300.0])
 	pews("pew_plain", [1420.0, 1570.0, 1720.0], [800.0, 900.0, 1000.0, 1100.0, 1200.0, 1300.0])
 	_glb("font", Vector2(1050, 1390)); add_block(Rect2(1020, 1360, 60, 60), "hidden", 0.0)

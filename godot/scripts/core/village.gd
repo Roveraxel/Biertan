@@ -120,7 +120,7 @@ func add_street_dressing() -> void:
 				add_block_rotated(cp, Vector2(68.0, 34.0), h.angle, "culvert_bridge", 12.0, false)
 
 ## Trees on a jittered grid: thick in the surveyed woods, thinned elsewhere, never on streets or against houses.
-func plant_trees(step: float, jitter: float, thin: float, wall_pad: float, keep_clear: Vector2, limit := 220) -> void:
+func plant_trees(step: float, jitter: float, thin: float, wall_pad: float, keep_clear: Vector2, limit := 220, fruit := false) -> void:
 	var n := 0
 	var x := 120.0
 	while x < size.x - 120.0:
@@ -137,7 +137,8 @@ func plant_trees(step: float, jitter: float, thin: float, wall_pad: float, keep_
 			if not wood and rng.f() < thin: continue
 			if near_road(p, 150.0) or near_building(p, 90.0) or near_wall(p, wall_pad): continue
 			if p.distance_to(keep_clear) < 300.0 or _in_gap(p): continue
-			add_tree(p, wood and rng.f() < 0.3)
+			if fruit: add_decor(p, "apple_tree_autumn" if rng.f() < 0.55 else "plum_tree", 16.0, rng.f() < 0.5)   # orchard country
+			else: add_tree(p, wood and rng.f() < 0.3)
 			n += 1
 		x += step
 
@@ -691,7 +692,7 @@ func _trim_edges() -> void:
 	ds.sort()
 	var lim: float = ds[int(ds.size() * (1.0 - trim_k))]
 	for b in houses:
-		if b.c.distance_to(heart) < lim: continue
+		if b.c.distance_to(heart) < lim or b.get("inn", false): continue   # the inn the story uses always stays
 		var used := false
 		for p in props:
 			if is_instance_valid(p) and p.pos.distance_to(b.c) < 320.0:

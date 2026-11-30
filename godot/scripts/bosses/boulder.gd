@@ -8,21 +8,19 @@ var life := 1.0
 var dmg := 15.0
 var t := 0.0
 var mark: MeshInstance3D
-var rock: MeshInstance3D
+var rock: Decor
 var mark_mat: StandardMaterial3D
 
 static func launch(a: Vector2, b: Vector2, flight: float, damage: float) -> void:
 	var o := Boulder.new()
 	o.from = a; o.to = b; o.life = flight; o.dmg = damage
 	Fx.root().add_child(o)
-	var rock := MeshInstance3D.new()
-	rock.mesh = _rock_mesh(o.get_instance_id())
-	var rm := StandardMaterial3D.new()
-	rm.albedo_color = Color(0.42, 0.39, 0.35); rm.roughness = 0.95; rm.vertex_color_use_as_albedo = true
-	rock.material_override = rm
-	rock.scale = Vector3.ONE * 0.62
-	o.rock = rock
+	# one of the boulders lying about the fortress, picked up and thrown: the same picture, so the same light
+	var rock := Decor.new()
 	o.add_child(rock)
+	rock.setup(Vector2.ZERO, "forest_boulder", 0.0, randf() < 0.5, 0.0)
+	rock.position.y = -0.5
+	o.rock = rock
 	o.mark = MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(140, 140) * Fx.S
@@ -56,7 +54,7 @@ static func _rock_mesh(seed_v: int) -> ArrayMesh:
 
 func _process(dt: float) -> void:
 	t += dt
-	if rock: rock.rotation += Vector3(3.1, 2.3, 1.7) * dt
+	if rock and rock.sprite: rock.sprite.rotation.z += 5.0 * dt   # tumbling as it flies
 	var k := clampf(t / life, 0.0, 1.0)
 	position = Fx.to3(from.lerp(to, k), 0.4 + (1.1 * (1.0 - k)) + sin(k * PI) * 3.2)
 	mark_mat.albedo_color.a = 0.25 + 0.4 * k

@@ -123,6 +123,10 @@ func _make_figure() -> void:
 		set_figure(BRAWLERS[absi(roundi((pos.x - pos.y) / 7.0)) % BRAWLERS.size()], 1.25)
 	elif FIGURES.has(kind):
 		set_figure(FIGURES[kind][0], FIGURES[kind][1])
+	elif kind == "scarecrow":   # no animated figure: the field scarecrow picture itself comes after him
+		var d := Decor.new()
+		add_child(d)
+		d.setup(Vector2.ZERO, "scarecrow")
 	if fig:
 		# a pixel figure is drawn wider than its old footprint: bodies keep a believable distance
 		var b := 22.0 if kind == "pricolici" else (15.0 if kind == "wolf" else 18.0)
@@ -636,7 +640,8 @@ func _process(dt: float) -> void:
 			fig.tint_mul = Color(0.7, 0.72, 0.85, 0.86 + 0.08 * sin(now * 5.0 + _seed))
 	if state == "windup" and kind in ["wolf", "pricolici", "iele"]:
 		fig.tint_mul = fig.tint_mul.lerp(Color(1.4, 0.5, 0.4, fig.tint_mul.a), 0.5 + 0.4 * sin(t * 30.0))
-	fig.rotation.z = deg_to_rad(78.0) if fainted else 0.0   # out cold on his side
+	if fig.has_method("set_lying"): fig.set_lying(fainted)   # out cold, flat on his back
+	else: fig.rotation.z = deg_to_rad(78.0) if fainted else 0.0
 	# a monster's strike leaves three red claw rakes in front of it
 	if strike_t > _last_strike + 0.05 and kind != "iele": Fx.claw(pos, face)
 	_last_strike = strike_t

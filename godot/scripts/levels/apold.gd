@@ -27,6 +27,7 @@ func build() -> void:
 	subtitle = "Trappold · Sâmedru's Fire"
 	quest = ApQuest.new()
 	arrive_flag = "ap_arrive"
+	compact_k = 0.62; trim_k = 0.3
 	standard("apold", 1440)
 	churches_and_houses()
 	add_farms()
@@ -73,14 +74,15 @@ func _quest_things() -> void:
 	add_prop("clue", "woodpile", "The woodpile", fire_at + Vector2(0, 90), "E   Look at the woodpile")
 	add_prop("task", "fire", "The Sâmedru fire", fire_at + Vector2(60, 90), "E   Light the Sâmedru fire")
 	table_at = open_spot(cem + Vector2(-900, 500), 120.0)
-	add_prop("task", "table", "The table", table_at, "")
-	add_decor(table_at + Vector2(0, -10), "feast_table", 40.0)
-	add_decor(table_at + Vector2(-110, 20), "chair"); add_decor(table_at + Vector2(110, 20), "chair", 0.0, true)
+	if not has.call("ap_night"):   # the table is set up in the church for the night of the dead
+		add_decor(table_at + Vector2(0, -10), "feast_table", 40.0)
+		add_decor(table_at + Vector2(-110, 20), "chair"); add_decor(table_at + Vector2(110, 20), "chair", 0.0, true)
 	var pub_house := nearest_house(Vector2(4300, 7700))
 	pub_door = free_spot(pub_house.c + Vector2(0, maxf(pub_house.size.x, pub_house.size.y) * 0.5 + 80.0), 40.0)
 	add_prop("task", "pub", "The pub", pub_door, "")
 	if has.call("ap_dawn") and not has.call("ap_done"): _pub_scene()
-	if has.call("ap_night") and not has.call("ap_dawn"): begin_night.call_deferred()   # died or left mid-night: the dead come again from wave 1
+	if has.call("ap_night") and not has.call("ap_dawn") and spots.has("church_door"):
+		spots["table"] = spots["church_door"]   # the night is held in the church: the pointer leads to its door
 	add_prop("task", "road", "The road west", free_spot(Vector2(500, 9700), 40.0), "E   Take the road west")
 	add_troita(centre_spot())
 
@@ -98,14 +100,9 @@ func light_fire() -> void:
 # ------------------------------------------------------------------ the night
 
 func begin_night() -> void:
-	G.dusk = 0.8
-	WorldBuilder.apply_darkness(self)
-	add_decor(table_at + Vector2(-70, 25), "coliva")
-	add_decor(table_at + Vector2(70, 25), "colac")
-	add_decor(table_at + Vector2(60, -20), "wine")
-	add_torch(table_at, 260.0, Color(1, 0.7, 0.4), 0.8)
-	Hud.banner("THE NIGHT OF THE DEAD", "Dumitru reads the names. Somewhere in the dark, the dead are coming for their supper.")
-	_start_wave(1)
+	if spots.has("church_door"): spots["table"] = spots["church_door"]
+	Hud.toast("Dumitru carries the table into the old church.")
+	Loader.goto_level("apold_church", null)
 
 func night_line() -> String:
 	if between == "rest": return "The dead fall back. Wave %d/3 comes in %d s. Stay by the table." % [wave + 1, ceili(rest_t)]

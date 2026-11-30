@@ -28,6 +28,7 @@ func build() -> void:
 	subtitle = "The village of three churches"
 	quest = SpQuest.new()
 	arrive_flag = "sp_arrive"
+	compact_k = 0.62; trim_k = 0.3   # a small village: less walking between the three churches
 	standard("sapartoc", 1390)
 	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
 	var radu_pos: Vector2 = m.at(168, -489)
@@ -40,6 +41,19 @@ func build() -> void:
 		var is_radu: bool = not radu_house.is_empty() and b.c == radu_house.c
 		var sz: Vector2 = b.size * (1.35 if is_radu else 1.0)
 		var tries := 0
+		var bc: Vector2 = b.c
+		if is_radu:   # the inn always stands: stepped back off the street rather than dropped
+			for step in 8:
+				if not blocks_street(bc, sz, b.angle): break
+				var best_q := bc
+				for i in 8:
+					var q: Vector2 = b.c + Vector2.from_angle(i * PI / 4.0) * (step + 1) * 60.0
+					if not blocks_street(q, sz, b.angle): best_q = q; break
+				bc = best_q
+			radu_c = bc; radu_r = maxf(sz.x, sz.y) * 0.5
+			var blk0 := add_block_rotated(bc, sz, b.angle, "house", 58.0)
+			blk0["inn"] = true
+			continue
 		while tries < 3 and blocks_street(b.c, sz, b.angle):
 			sz *= 0.8; tries += 1
 		if blocks_street(b.c, sz, b.angle): continue
@@ -88,7 +102,7 @@ func _on_cow_hit(cow: Enemy) -> void:
 	if is_instance_valid(bull) or G.side_has("sp_bull"): return
 	var pl: Vector2 = G.player.pos
 	var from := (pl - (pl - cow.pos).normalized() * 900.0).clamp(Vector2(200, 200), size - Vector2(200, 200))
-	bull = spawn_enemy("bull", from, Bull)
+	bull = spawn_enemy("bull", free_spot(from, 70.0), Bull)   # out in the open, never wedged in a tree or a yard
 	bull.beaten.connect(func(): G.side_add("sp_bull"); bull = null)
 
 func _quest_things() -> void:
@@ -154,7 +168,11 @@ func _quest_things() -> void:
 	add_prop("task", "road", "The road south", free_spot(Vector2(m.at(-96, -560).x, size.y - 260.0), 40.0), "E   Take the road south")
 	add_troita(centre_spot())
 
+var radu_c := Vector2.ZERO
+var radu_r := 0.0
+
 func _in_front_of(g: Vector2) -> Vector2:
+	if radu_c != Vector2.ZERO and g.distance_to(m.at(168, -489)) < 1.0: return free_spot(radu_c + Vector2(0, radu_r + 150.0), 90.0)
 	var best: Dictionary = m.boxes("houses")[0]; var bd := INF
 	for b in m.boxes("houses"):
 		if g.distance_to(b.c) < bd:

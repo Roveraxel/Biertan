@@ -220,6 +220,24 @@ static func dir_from(v: Vector2, eight: bool) -> String:
 	return DIRS[i]
 
 ## Advance one frame. `vel` in pixels a second; `facing` is where it looks when it stands still.
+var _lying := false
+
+## Out cold: the picture lies flat on the ground, head to one side, instead of standing up.
+func set_lying(on: bool) -> void:
+	if on == _lying: return
+	_lying = on
+	if board == null:   # a 3D model just tips over onto its side
+		rotation.z = deg_to_rad(84.0) if on else 0.0
+		return
+	if on:
+		board.basis = Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.RIGHT, -PI / 2.0)
+		board.position.y = 0.04
+		sprite.rotation.x = 0.0
+	else:
+		board.basis = Basis(); board.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)
+		board.position.y = 0.0
+		sprite.rotation.x = -deg_to_rad(Fx.PITCH * 0.45)
+
 func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 	if model != null:
 		_tick_model(state, vel, facing, dt)
@@ -245,6 +263,8 @@ func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 	var anim := cur
 	if cur == "attack" and not has_clip("attack"):
 		anim = "walk"; fps = 18.0
+	if anim == "walk" and not has_clip("walk") and has_clip("charge"):   # drawn only charging (the bull): a slower charge is his walk
+		anim = "charge"; fps = clampf(speed * 2.4, 5.0, 10.0)
 	if cur == "dormant":
 		anim = "rise"; fps = 0.0
 	elif cur == "rise": fps = 11.0

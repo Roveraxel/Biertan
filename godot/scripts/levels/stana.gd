@@ -54,7 +54,7 @@ func build() -> void:
 		add_tree(p, true)
 	_fence(false)
 	_fence(true)   # the gate starts shut: the hunter opens it himself
-	var hut := add_block(Rect2(FOLD.end.x - 245.0, FOLD.position.y + 24.0, 210.0, 130.0), "house", 46.0)   # the shepherds' coliba + strunga
+	var hut := add_block(Rect2(FOLD.end.x - 205.0, FOLD.position.y + 24.0, 165.0, 102.0), "house", 36.0)   # the shepherds' coliba + strunga
 	hut.sprite = "h_stana"
 	hut.manual = true
 	add_brazier(Vector2(FOLD.end.x - 130.0, FOLD.position.y + 220.0))
@@ -70,9 +70,28 @@ func build() -> void:
 		cow.harmless = true   # nobody takes a blade to the cows he is paid to mind
 		cows.append(cow)
 	azorel = add_prop("npc", "azorel", "Azorel", Vector2(1350, 900), "", Color("d8d0c0"))
-	add_decor(Vector2(560, 520), "sheep_lie", 16.0)
-	if not G.side_has("stana_lamb"): add_prop("task", "lost_lamb", "Lost lamb", Vector2(560, 540), "E   Free the lamb from the brambles")
+	if not G.side_has("stana_lamb"):
+		# a lamb strayed from the fold and is caught in a bramble patch below the hill
+		for o in [Vector2(-34, -14), Vector2(30, -18), Vector2(0, 16)]: add_decor(Vector2(560, 520) + o, "rose_bare", 0.0, o.x > 0)
+		lamb = add_decor(Vector2(560, 520), "sheep_lie", 16.0)
+		add_prop("task", "lost_lamb", "Lamb caught in brambles", Vector2(560, 545), "E   Free the lamb (it strayed from the fold)")
+	else:
+		add_decor(FOLD.position + Vector2(380, 260), "sheep_graze")
 	gate = add_prop("task", "gate", "Gate", GATE + Vector2(-40, 0), "E   Open the gate")
+
+var lamb: Decor
+
+## The freed lamb runs home: it stands up and trots to the fold, then grazes inside it.
+func _lamb_home() -> void:
+	if not is_instance_valid(lamb): return
+	var from := lamb.pos
+	remove_decor(lamb)
+	lamb = add_decor(from, "sheep_graze")
+	var home := FOLD.position + Vector2(380, 260)
+	var tw := create_tween()
+	tw.tween_property(lamb, "pos", from.lerp(home, 0.5) + Vector2(0, -120), 2.2)
+	tw.tween_property(lamb, "pos", GATE + Vector2(-60, 0), 2.0)
+	tw.tween_property(lamb, "pos", home, 1.4)
 
 func on_enter() -> void:
 	G.player.unarmed = true   # the knife stays in his belt for the cows
@@ -288,9 +307,10 @@ func use(p: Prop) -> void:
 		G.player.potions += 1
 		G.player.coins += 10
 		remove_prop(p)
+		_lamb_home()
 		G.start_dialogue("Lost lamb", [
-			"(You part the brambles carefully. The lamb scrambles free and trots straight toward the fold.)",
-			"(Azorel gives one approving bark. Found 10 coins and a spare tincture tucked in the shepherd's pouch nearby.)"
+			"(The lamb strayed from the fold and got its wool caught in the brambles. You part the thorns and it scrambles free.)",
+			"(It bolts back toward the fold with Azorel at its heels. Under the brambles you find a shepherd's pouch someone lost: 10 coins and a tincture.)"
 		])
 	elif p.id == "campfire_pack":
 		if G.side_has("stana_fire"): return

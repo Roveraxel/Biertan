@@ -8,6 +8,8 @@ var resolved := false
 var stash_taken := false
 var wolves_left := 0
 
+var crate_decor: Decor
+
 func build() -> void:
 	id = "road_stretch"
 	size = Vector2(2600, 1400)
@@ -44,12 +46,14 @@ func build() -> void:
 	add_decor(Vector2(1420, 260), "campfire", 20.0)
 	add_torch(Vector2(1420, 260), 220.0, Color(1, 0.65, 0.35), 0.7)
 	if not G.side_has("rs_stash_" + route_key):
+		add_decor(Vector2(1500, 296), "pack_saddle", 12.0)
 		add_prop("task", "stash", "Abandoned pack", Vector2(1500, 310), "E   Search the pack")
 	# a road already cleared stays cleared: no second fight and no second reward after a death or a reload
 	resolved = G.side_has("rs_enc_" + route_key)
 	if not resolved:
 		match route_key:
 			"sighisoara_viscri":
+				crate_decor = add_decor(Vector2(1380, 350), "crate", 18.0)
 				add_prop("task", "encounter", "Peddler's crate", Vector2(1380, 370), "E   Search the crate")
 				wolves_left = 3
 				for wp in [Vector2(1020, 680), Vector2(1320, 420), Vector2(1680, 720)]:
@@ -61,7 +65,7 @@ func build() -> void:
 				add_decor(Vector2(1420, 370), "haystack_plain", 30.0)
 				add_prop("task", "encounter", "Trampled hay", Vector2(1360, 420), "E   Search the hay")
 				wolves_left = 3
-				var sc := spawn_enemy("scarecrow", Vector2(1430, 320))
+				var sc := spawn_enemy("scarecrow", Vector2(1220, 470))
 				sc.died.connect(func(_e):
 					wolves_left -= 1
 					if wolves_left <= 0: Hud.toast("The hollow is quiet. Check the hay!"))

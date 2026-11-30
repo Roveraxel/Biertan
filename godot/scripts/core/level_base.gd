@@ -512,7 +512,9 @@ func _process(_dt: float) -> void:
 				mi.set_surface_override_material(i, f)
 		var solid := a >= 0.999
 		if c.has("caster"): c.caster.visible = solid   # a model's shadow comes from its plain box
-		else: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if solid else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			if not c.has("cast0"): c.cast0 = mi.cast_shadow   # a piece built without a shadow never gets one
+			mi.cast_shadow = c.cast0 if solid else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# a covered way's roof lifts away while he is under it
 	var p2: Vector2 = G.player.pos
 	for cw in covered:
