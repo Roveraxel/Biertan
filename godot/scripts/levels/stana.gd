@@ -106,7 +106,7 @@ func _fence(shut: bool) -> void:
 				var dd := add_decor(q, "wattle_fence", 30.0, int(d / 44.0) % 2 == 0)
 				if vert: dd.rotation.y = PI / 2.0
 				if in_gap: _gap.append(dd)
-			d += 44.0
+			d += 36.0
 	var tl := FOLD.position; var br := FOLD.end
 	if not shut:
 		side.call(tl, Vector2(br.x, tl.y), false)
@@ -310,7 +310,7 @@ func pending(p: Prop) -> bool:
 func target() -> Array:
 	var pp: Vector2 = G.player.pos
 	if step == 1:
-		if not gate_open or penned() == cows.size(): return [GATE, "Gate"]
+		if not gate_open or penned() == cows.size(): return [gate.pos if is_instance_valid(gate) else GATE, "Gate"]
 		var best: Enemy = null; var bd := 1e9
 		for c in cows:
 			if not FOLD.has_point(c.pos) and pp.distance_to(c.pos) < bd:

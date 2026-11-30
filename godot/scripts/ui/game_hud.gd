@@ -169,6 +169,10 @@ static func _blood_moon() -> Texture2D:
 # ------------------------------------------------------------------ what the game calls
 
 func toast(s: String) -> void:
+	for t in toasts:
+		if t[0] == s:
+			t[1] = 4.5
+			return
 	toasts.append([s, 4.5])
 	if toasts.size() > 5: toasts.pop_front()
 

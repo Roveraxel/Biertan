@@ -35,7 +35,7 @@ var fallen := {}
 var _arrive_t := 0.0
 
 func ambient() -> Color:
-	return Color(0.1, 0.1, 0.14)
+	return Color(0.28, 0.27, 0.30)
 
 ## Left or top edge of lattice line k: walls at even k, rooms at odd.
 static func _edge(k: int) -> float:
@@ -52,7 +52,7 @@ func build() -> void:
 	tile = ""
 	rng = NetRandom.new(1415)
 	var start := Vector2i(0, H / 2); var goal := Vector2i(W - 1, H / 2)
-	spawn = _room(start) + Vector2(-60, 0)
+	spawn = _room(start) + Vector2(10, 0)
 	# carve: a wandering depth-first maze, then a few walls knocked through so that it loops
 	var seen := {start: true}
 	var stack: Array[Vector2i] = [start]
@@ -138,7 +138,7 @@ func build() -> void:
 	if dog_fig:
 		if dog.sprite: dog.sprite.visible = false
 		dog.add_child(dog_fig)
-	dog_light = add_torch(dog.pos, 520.0, Color(0.8, 0.9, 0.75), 1.1)   # he is the only light down here
+	dog_light = add_torch(dog.pos, 700.0, Color(0.85, 0.92, 0.8), 1.4)   # he is the only light down here
 	add_prop("task", "dog", "A small dog", dog.pos, "E   Look at the dog")
 	if G.side_has("tn_done"):
 		at_i = n_way

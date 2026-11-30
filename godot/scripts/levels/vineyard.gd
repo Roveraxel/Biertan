@@ -11,7 +11,7 @@ const VESSELS := [
 	["pot", "pot_steam", Vector2(1900, 1130), "Pot"],
 	["tub", "washtub", Vector2(2330, 1160), "Tub"],
 	["jug", "wine_jug", Vector2(2130, 1250), "Jug"],
-	["lamp", "lantern", Vector2(2040, 1470), "Lamp"],
+	["lamp", "lantern", Vector2(2040, 1425), "Lamp"],
 	["keg", "salt_barrel", Vector2(1790, 1400), "Keg"],
 	["barrel", "barrel", Vector2(2420, 900), "Barrel"],            # round the back of the press-house
 	["trough", "trough", Vector2(1380, 1300), "Trough"],            # out by the well
@@ -82,8 +82,8 @@ func build() -> void:
 	add_decor(Vector2(2200, 1330), "feast_table", 34.0)
 	add_prop("task", "shirt", "A shirt on the table", Vector2(2200, 1390), "E   Look at the shirt")
 	add_prop("npc", "vybaba", "Baba Veta, from Criț", Vector2(2020, 1380), "E   Speak with Baba Veta", Color("3a3430"))
-	for it in [["vyw1", Vector2(1960, 1190)], ["vyw2", Vector2(2280, 1230)], ["vyw3", Vector2(2260, 1400)]]:
-		add_prop("npc", it[0], "A woman of the vineyard", it[1], "E   Talk")
+	for it in [["vyw1", "Sofia", Vector2(1960, 1190)], ["vyw2", "Katharina", Vector2(2280, 1230)], ["vyw3", "Ileana", Vector2(2260, 1400)]]:
+		add_prop("npc", it[0], it[1], it[2], "E   Talk")
 	for v in VESSELS:
 		var d := add_decor(v[2], v[1], 16.0)
 		vessel_decor[v[0]] = d

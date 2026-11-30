@@ -71,6 +71,7 @@ func build() -> void:
 						wolves_left -= 1
 						if wolves_left <= 0: Hud.toast("The hollow is quiet. Check the hay!"))
 			"crit_saschiz":
+				add_decor(Vector2(1380, 340), "sacks", 12.0)
 				add_prop("task", "encounter", "Stolen parcel", Vector2(1380, 370), "E   Recover the parcel")
 				wolves_left = 3
 				var alpha := spawn_enemy("pricolici", Vector2(1320, 410))
@@ -146,7 +147,7 @@ func objective() -> String:
 		match route_key:
 			"sighisoara_viscri": return "Fight off the wolf ambush or keep walking east."
 			"viscri_crit": return "Clear the haunted hollow off the road or keep walking east."
-			"crit_saschiz": return "Explore the roadside clearing to recover the stolen parcel, or keep walking east."
+			"crit_saschiz": return "Recover the stolen parcel in the clearing, or keep walking east."
 			"saschiz_sapartoc": return "Follow the spilled dark earth off the road, or keep walking east."
 			"sapartoc_apold": return "Clear the moroi and wolves at the autumn shrine, or keep walking east."
 			_: return "Drive off the pack and clear the fallen log on the road."

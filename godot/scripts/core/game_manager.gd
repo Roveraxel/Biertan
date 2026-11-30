@@ -206,13 +206,13 @@ func road_village() -> String:
 func home() -> String:
 	if road_village() != "": return road_village()
 	if saved_road != "": return saved_road
-	if visited_biertan: return "biertan"
-	if visited_mosna: return "mosna"
-	if visited_richis: return "richis"
-	return "hub"
+	if current in ["gorge", "vineyard", "forest", "tunnel", "sacristy", "crypt"]: return "biertanfort"
+	if visited_biertan: return "biertanfort"
+	if visited_richis: return "richisvillage"
+	return "sighisoara"
 
 func home_name() -> String:
-	return NAMES.get(home(), "Saschiz")
+	return NAMES.get(home(), "Sighișoara")
 
 # ------------------------------------------------------------------ dialogue
 

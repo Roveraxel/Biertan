@@ -43,6 +43,10 @@ func build() -> void:
 		Audio.sfx("bell", -10.0, 0.6)
 		_start_wave(1))
 
+func target() -> Array:
+	if wave >= 4 or G.side_has("ml_crypt"): return [spots["stairs"], "Back up the stairs"]
+	return []
+
 func line() -> String:
 	match wave:
 		0: return "The crypt. Something is coming up the lower stair."

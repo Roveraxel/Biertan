@@ -23,7 +23,7 @@ func build() -> void:
 	title = "THE GORGE"
 	subtitle = "The drowned quarry"
 	size = Vector2(1800, 2400)
-	spawn = Vector2(900, 2280)
+	spawn = Vector2(900, 2210)
 	ground = Color("2a2723")
 	tile = ""
 	rng = NetRandom.new(505)
@@ -67,7 +67,7 @@ func target() -> Array:
 func objective() -> String:
 	if G.side_has("gg_done"): return "The gorge is quiet. The road runs on down to the vineyards."
 	if not cursed: return "The road back runs through the old quarry. Somebody is sitting in the middle of it."
-	if is_instance_valid(balaur) and not balaur.done: return "The Solomonar's storm. Beat his balaur back; lightning takes the tallest thing."
+	if not is_instance_valid(balaur) or not balaur.done: return "The Solomonar's storm. Beat his balaur back; lightning takes the tallest thing."
 	return "The balaur is down. The old man is climbing off his rock."
 
 func marker(id: String) -> bool:

@@ -124,10 +124,10 @@ static func apply_darkness(level: Level) -> void:
 		sky = Color(0.26, 0.24, 0.23) * k; eq = Color(0.2, 0.19, 0.18) * k   # window light through the tall lancets
 		fog_c = Color(0.06, 0.05, 0.04)
 	if level.id.ends_with("_church"):
-		# a village church by day: window light and candles, no moon; each church its own brightness
-		var mood: Array = {"viscri_church": [1.5, 0.75], "crit_church": [1.0, 0.4], "saschiz_church": [1.3, 0.6], "apold_church": [1.0, 0.4]}.get(level.id, [0.8, 0.28])
-		moon_col = Color(1.0, 0.88, 0.7); moon_e = mood[0]; shadow = 0.6
-		sky = Color(0.9, 0.86, 0.78) * mood[1]; eq = Color(0.8, 0.76, 0.7) * mood[1] * 0.8; gnd = Color(0.12, 0.1, 0.09)
+		# a village church by day: window light and candles, no moon; balanced so white plaster/altars do not clip
+		var mood: Array = {"viscri_church": [0.85, 0.42], "crit_church": [0.78, 0.38], "saschiz_church": [0.88, 0.42], "apold_church": [0.82, 0.42]}.get(level.id, [0.8, 0.36])
+		moon_col = Color(1.0, 0.9, 0.76); moon_e = mood[0]; shadow = 0.55
+		sky = Color(0.86, 0.82, 0.76) * mood[1]; eq = Color(0.76, 0.72, 0.66) * mood[1] * 0.82; gnd = Color(0.2, 0.18, 0.16)
 		fog_d = 0.006; fog_c = Color(0.06, 0.05, 0.04)
 	if level.id in Mats.BRICK_LEVELS or level.id in Mats.SALT_LEVELS:
 		# cellars and caves: black but for pools of warm lamp and torch light, a little amber glow off the stone
@@ -136,6 +136,8 @@ static func apply_darkness(level: Level) -> void:
 		fog_d = 0.035; fog_c = Color(0.025, 0.018, 0.014)
 		if level.id == "cellar":   # the smoke-cellar is lit enough to read: warm stone, amber glow
 			moon_e = 1.2; sky = Color(0.55, 0.5, 0.45); eq = Color(0.46, 0.41, 0.36); gnd = Color(0.2, 0.17, 0.14)
+		elif level.id == "tunnel":   # underground passage: moody, but walls and enemies still read
+			moon_e = 1.05; sky = Color(0.46, 0.44, 0.44); eq = Color(0.38, 0.36, 0.36); gnd = Color(0.18, 0.17, 0.16); fog_d = 0.024
 	main.set_light(moon_col, moon_e, shadow, sky, eq, gnd, fog_d, fog_c)
 
 # ------------------------------------------------------------------ ground
