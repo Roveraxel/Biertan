@@ -63,7 +63,7 @@ func _run() -> void:
 		var n = Interact.nearest(G.player.pos)
 		if n: n.interact()
 		if tg[1].begins_with("Back") or tg[1].begins_with("The way back"):
-			if G.level.has_method("leave"): G.level.leave()
+			if is_instance_valid(G.level) and G.level.has_method("leave"): G.level.leave()
 			else: G.player.pos = Vector2(30, tg[0].y)   # step into the trigger at the map edge
 	print("end: level=%s objective=%s target=%s coins=%d" % [G.current, Quests.objective(), Quests.target(), G.player.coins])
 	var fl := []
