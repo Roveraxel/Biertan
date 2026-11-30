@@ -57,3 +57,53 @@ func scale_all(f: float) -> void:
 	size *= f
 	village = Rect2(village.position * f, village.size * f)
 	_at.k = float(_at.k) * f; _at.ox = float(_at.ox) * f; _at.oy = float(_at.oy) * f
+
+var _sq_c := Vector2.ZERO
+var _sq_r0 := 0.0
+var _sq_k := 1.0
+var _off := Vector2.ZERO
+
+func _sqp(p: Vector2) -> Vector2:
+	var d := p - _sq_c
+	var r := d.length()
+	if r <= _sq_r0: return p
+	return _sq_c + d / r * (_sq_r0 + (r - _sq_r0) * _sq_k)
+
+## A map point as the squeezed, shifted map has it (for places a level names by their survey position).
+func tp(p: Vector2) -> Vector2:
+	return _sqp(p) - _off
+
+## Pull everything farther than r0 from c in toward c (distance past r0 times k), so a long street ends up
+## short while the heart of the village keeps its size. Houses move but keep their size; the map is then
+## shifted and `size` becomes what is left.
+func squeeze(c: Vector2, r0: float, k: float, margin := 500.0) -> void:
+	_sq_c = c; _sq_r0 = r0; _sq_k = k
+	var lo := Vector2(INF, INF); var hi := Vector2(-INF, -INF)
+	var corners := [Vector2.ZERO, Vector2(size.x, 0), Vector2(0, size.y), size, Vector2(size.x * 0.5, 0), Vector2(size.x * 0.5, size.y)]
+	for q in corners:
+		var t := _sqp(q); lo = lo.min(t); hi = hi.max(t)
+	for key in _raw:
+		if key in ["size", "at", "roadwidth", "village"]: continue
+		var v = _raw[key]
+		if not (v is Array) or v.is_empty(): continue
+		if v[0] is Dictionary and v[0].has("c"):
+			for b in boxes(key):
+				b.c = _sqp(b.c)
+				if key != "woods": lo = lo.min(b.c); hi = hi.max(b.c)
+		elif v[0] is Array:
+			for ln in lines(key):
+				for i in ln.size():
+					ln[i] = _sqp(ln[i])
+					if key != "woods" and key != "roads": lo = lo.min(ln[i]); hi = hi.max(ln[i])
+	_off = lo - Vector2(margin, margin)
+	for key in _raw:
+		if key in ["size", "at", "roadwidth", "village"]: continue
+		var v = _raw[key]
+		if not (v is Array) or v.is_empty(): continue
+		if v[0] is Dictionary and v[0].has("c"):
+			for b in boxes(key): b.c -= _off
+		elif v[0] is Array:
+			for ln in lines(key):
+				for i in ln.size(): ln[i] -= _off
+	size = hi - lo + Vector2(margin, margin) * 2.0
+	village = Rect2()

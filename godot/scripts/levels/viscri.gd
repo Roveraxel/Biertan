@@ -14,6 +14,13 @@ func build() -> void:
 	title = "VISCRI"
 	subtitle = "Deutsch-Weißkirch · The village with the white church"
 	load_map("viscri")
+	# the church ring is wider, and the long street is drawn in toward the church (survey positions below go through m.tp)
+	var cc := Vector2(2638, 4759)
+	var ring: Array = m.lines("fort")[0]
+	for i in ring.size(): ring[i] = cc + (ring[i] - cc) * 1.3
+	for t in m.boxes("towers"): t.c = cc + (t.c - cc) * 1.3
+	m.squeeze(cc, 1800.0, 0.2)
+	size = m.size
 	quest = VisQuest.new()
 	arrive_flag = "vis_arrive"
 	ground = Color("2a3224")
@@ -23,7 +30,7 @@ func build() -> void:
 	fort = m.lines("fort")[0]
 	building_sets = [[m.boxes("houses"), 0.0], [m.boxes("church"), 60.0]]
 	wall_lines = m.lines("yardwalls") + [fort]
-	free_spot(Vector2(13250, 3560), 120.0, 40.0, 800.0)
+	free_spot(m.tp(Vector2(13250, 3560)), 120.0, 40.0, 800.0)
 	scatter(Rect2(Vector2.ZERO, size), 360, [Color("363e2a"), Color("2a2e22"), Color("444230")])
 	var roads := m.lines("roads")
 	for i in roads.size():
@@ -53,7 +60,7 @@ func build() -> void:
 		for run in cut_at(w, crossings(w)):
 			if run.size() < 2 or not _wall_belongs(run): continue   # a wall that joins no house is just rubble lying in the grass
 			add_curtain(run, 16.0, 18.0, "ring")
-	spawn = free_spot(Vector2(13250, 3560), 120.0, 40.0, 800.0)   # where the lane from Bunești meets the main street
+	spawn = free_spot(m.tp(Vector2(13250, 3560)), 120.0, 40.0, 800.0)   # where the lane from Bunești meets the main street
 	if Loader.direct_start:
 		# dropped straight into the level (testing): start on the path in front of the church gate
 		spawn = free_spot(gate.c + (gate.c - m.boxes("church")[0].c).normalized() * 320.0, 60.0, 40.0, 800.0)
@@ -177,7 +184,7 @@ func _quest_things() -> void:
 	var done := G.side_has("vis_done")
 	var barking := G.side_has("vis_crypt")
 	# the main street runs south-west to north-east; its north-west side faces the church hill
-	var sa := Vector2(10500, 6210); var sb := Vector2(13000, 3670)
+	var sa := m.tp(Vector2(10500, 6210)); var sb := m.tp(Vector2(13000, 3670))
 	var d := (sb - sa).normalized()
 	var nw := Vector2(-d.y, d.x)
 	if nw.y > 0.0: nw = -nw
@@ -198,12 +205,12 @@ func _quest_things() -> void:
 		var m := add_prop("npc", "matei", "Matei", _free(spawn + Vector2(-40, 30), 30.0), "E   Speak with Matei", Color("6a5a40"))
 		m.follow(true)
 	# the witnesses
-	var butcher := _free(Vector2(9580, 6830), 40.0)
+	var butcher := _free(m.tp(Vector2(9580, 6830)), 40.0)
 	add_prop("npc", "vbutcher", "Hans · Butcher", butcher, "E   Speak with Hans", Color("6a3a30"))
 	add_decor(butcher + Vector2(60, -10), "chopping_block", 20.0)
 	add_decor(butcher + Vector2(-70, -20), "hams_rack", 30.0)
 	add_torch(butcher + Vector2(0, -40), 200.0, Color(1, 0.6, 0.3), 0.55)
-	var goose := _free(Vector2(6330, 6000), 60.0)
+	var goose := _free(m.tp(Vector2(6330, 6000)), 60.0)
 	add_prop("npc", "goosewife", "Katharina · Goose-keeper", _free(goose + Vector2(120, 60), 30.0), "E   Speak with Katharina", Color("5a4a5a"))
 	add_decor(goose, "goose_pen", 50.0)
 	add_decor(goose + Vector2(-30, 10), "goose" if barking else "goose_honk")
@@ -218,15 +225,15 @@ func _quest_things() -> void:
 	add_decor(dog, "dog_bark" if barking else "dog_sleep", 20.0)
 	add_decor(dog + Vector2(50, 20), "kennel", 30.0)
 	add_prop("clue", "dog", "Yard dog" if barking else "Sleeping dog", dog + Vector2(0, 30), "E   Look at the dog")
-	for p in [Vector2(12400, 4300), Vector2(11700, 4900), Vector2(9000, 7100), Vector2(8000, 8200), Vector2(12900, 3900), Vector2(7400, 6400)]:
+	for p in [m.tp(Vector2(12400, 4300)), m.tp(Vector2(11700, 4900)), m.tp(Vector2(9000, 7100)), m.tp(Vector2(8000, 8200)), m.tp(Vector2(12900, 3900)), m.tp(Vector2(7400, 6400))]:
 		add_decor(_free(p, 30.0), "dog_bark" if barking else "dog_sleep", 18.0, rng.f() < 0.5)
-	var lane0 := Vector2(7700, 6700); var lane1 := gate_c + Vector2(300, 300)
+	var lane0 := m.tp(Vector2(7700, 6700)); var lane1 := gate_c + Vector2(300, 300)
 	for i in 9:
 		var p := lane0.lerp(lane1, i / 8.0) + Vector2((rng.f() - 0.5) * 60.0, (rng.f() - 0.5) * 60.0)
 		if not barking or i % 3 == 0: add_decor(_free(p, 20.0), "scraps" if i % 2 == 0 else "bone")
 	add_prop("clue", "scraps", "Meat scraps", _free(lane0.lerp(lane1, 0.25), 20.0), "E   Look at the scraps")
 	# the old barn on the church lane, where the hunter keeps watch
-	var barn := _free(Vector2(6670, 5830), 40.0)
+	var barn := _free(m.tp(Vector2(6670, 5830)), 40.0)
 	barn_at = barn; goose_at = goose; lane_top = lane1
 	# the yard gate beside the barn
 	if gap_gate(barn, 260.0) == null: WoodGate.make(self, _free(barn + Vector2(0, 120), 60.0), 170.0, 0.0, "Yard gate")
@@ -245,11 +252,11 @@ func _quest_things() -> void:
 	add_decor(tr, "troita", 22.0)
 	add_prop("troita", "troita", "Troiță", tr + Vector2(0, 30), "E   Pray at the troiță")
 	# the road south to Criț
-	var road := _free(Vector2(7420, size.y - 260.0), 40.0)
+	var road := _free(Vector2(m.tp(Vector2(7420, 9000)).x, size.y - 260.0), 40.0)
 	road_prop = add_prop("task", "road", "Road to Criț", road, "E   Take the road south")
 	add_trigger(Rect2(road.x - 260.0, size.y - 70.0, 520, 70), func(): quest.use(road_prop))
 	# a few villagers' things along the street
-	for it in [[Vector2(12000, 4600), "barrel_rot"], [Vector2(11300, 5150), "firewood"], [Vector2(10100, 6300), "handcart"], [Vector2(9300, 6950), "trough"], [Vector2(8600, 7700), "well"], [Vector2(12600, 4150), "laundry"]]:
+	for it in [[m.tp(Vector2(12000, 4600)), "barrel_rot"], [m.tp(Vector2(11300, 5150)), "firewood"], [m.tp(Vector2(10100, 6300)), "handcart"], [m.tp(Vector2(9300, 6950)), "trough"], [m.tp(Vector2(8600, 7700)), "well"], [m.tp(Vector2(12600, 4150)), "laundry"]]:
 		add_decor(_free(it[0], 30.0), it[1], 0.0 if it[1] == "laundry" else 24.0)
 
 ## Life inside the church ring: the Speckturm where every family hangs its bacon, the grain stores along the
@@ -295,12 +302,12 @@ func watch_barn(done: Callable) -> void:
 	var old_dusk := G.dusk
 	G.dusk = 0.85
 	WorldBuilder.apply_darkness(self)
-	var start := _free(Vector2(7700, 6700) + Vector2(380, 260), 30.0)
+	var start := _free(m.tp(Vector2(7700, 6700)) + Vector2(380, 260), 30.0)
 	var s := add_prop("npc", "watchsexton", "", start, "", Color("3a3430"))
 	s.remove_from_group("interact")
 	s.set_solid(false)
 	G.cam_look = s
-	var stops := [_free(Vector2(7400, 6450), 20.0), _free(barn_at + Vector2(260, 160), 20.0), _free(goose_at + Vector2(160, 40), 20.0)]
+	var stops := [_free(m.tp(Vector2(7400, 6450)), 20.0), _free(barn_at + Vector2(260, 160), 20.0), _free(goose_at + Vector2(160, 40), 20.0)]
 	for i in stops.size():
 		await _walk_to(s, stops[i], 80.0)
 		if not is_instance_valid(s): break
