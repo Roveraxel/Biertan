@@ -298,7 +298,7 @@ static func _modelled(b: Dictionary, base: Transform3D, w: float, d: float, h: f
 	var F := Basis.from_scale(Vector3(1, 1, -1))
 	base = Transform3D(F * base.basis * F, Vector3(base.origin.x, base.origin.y, -base.origin.z))
 	var west := base.basis.inverse() * Vector3(-1, 0, 0)   # the tower end of a Saxon church
-	if L.id in SPRITE_TOWNS and _sprite_building(b, base, w, d, p): return true
+	if (L.id in SPRITE_TOWNS or b.get("sprite", "") != "") and _sprite_building(b, base, w, d, p): return true
 	match style:
 		"church":
 			var m := _church_model(b)
@@ -419,6 +419,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		width = clampf(across / count * 1.1, 4.2, 5.8)
 	if b.get("inn", false): count = 1; width = 8.5
 	if name.begins_with("h_ro"): width = clampf(maxf(w, d), 6.2, 7.6)   # the long low prispă house: drawn wide, it stands lower than the Saxon houses
+	if name == "h_stana": count = 1; width = 8.4
 	if style == "clocktower": width = 5.0 if name == "clock_tower" else 9.0
 	if name == "tower_cellar": width = clampf(maxf(w, d), 2.4, 3.4)
 	# where the picture stands on the ground: square to the camera, front edge at the sprite's base
@@ -465,7 +466,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		sp.offset = Vector2(-tex.get_width() / 2.0, 0)
 		sp.shaded = false
 		sp.modulate = Color(0.97, 0.94, 0.92) if L.id == "crit" else Color(1.05, 1.02, 1.0)
-		sp.flip_h = ((h + k) % 2) == 1
+		sp.flip_h = false if name == "h_stana" else ((h + k) % 2) == 1
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.rotation.x = -deg_to_rad(Fx.PITCH * 0.55)

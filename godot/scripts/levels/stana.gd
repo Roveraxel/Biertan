@@ -54,7 +54,9 @@ func build() -> void:
 		add_tree(p, true)
 	_fence(false)
 	_fence(true)   # the gate starts shut: the hunter opens it himself
-	add_block(Rect2(FOLD.end.x - 220.0, FOLD.position.y + 30.0, 180.0, 120.0), "house", 46.0).timber = true   # the shepherds' hut
+	var hut := add_block(Rect2(FOLD.end.x - 245.0, FOLD.position.y + 24.0, 210.0, 130.0), "house", 46.0)   # the shepherds' coliba + strunga
+	hut.sprite = "h_stana"
+	hut.manual = true
 	add_brazier(Vector2(FOLD.end.x - 130.0, FOLD.position.y + 220.0))
 	if not G.side_has("stana_fire"): add_prop("task", "campfire_pack", "Shepherd's fire", Vector2(FOLD.end.x - 130.0, FOLD.position.y + 255.0), "E   Pack cheese & slănină")
 	add_decor(FOLD.position + Vector2(120, 80), "haystack_plain", 30.0)
@@ -259,6 +261,11 @@ func _morning() -> void:
 	await G.say("You", ["(The last wolf runs for the trees. Azorel trots back, tail high, and leans against your leg.)", "Good dog. Tomorrow we go down."])
 	G.side_add("prologue_done")
 	await G.show_story("descent")
+	var full_game := OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.search.indexOf('full=1') >= 0"))
+	if OS.has_feature("web") and not full_game:
+		await G.show_story("stana_demo_end")
+		G.to_title()
+		return
 	Loader.goto_level("sighisoara")
 
 # ------------------------------------------------------------------ quest hooks

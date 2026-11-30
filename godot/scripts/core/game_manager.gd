@@ -68,6 +68,11 @@ const STORIES := {
 		"lore": "At first light he handed the cows back to their owners, took his wage in coins and cheese, and went down the old road with Azorel at his heel: through Sibiu, past a troiță at every crossroads, north to Sighișoara, where a man who knows his way with a blade can find winter work.",
 		"fact": "The road from Sibiu to Sighișoara crosses Terra Saxonum, the Saxon land of southern Transylvania, where every village stands round a fortified church."
 	},
+	"stana_demo_end": {
+		"title": "END OF PROLOGUE · THE STÂNĂ",
+		"lore": "You brought the herd home and drove the wolves back into the spruce. At first light the hunter and Azorel take the road down from the high pasture toward Sighișoara, where the rest of the story begins. Thank you for playing the Stână prologue.",
+		"fact": "Press any key or click to return to the title screen."
+	},
 	"saschiz": {
 		"title": "SASCHIZ",
 		"lore": "The giant set the three children down in the church square, one by one, as gently as eggs. By morning the children of Saschiz were running again over the green and golden hills above the village, chasing lambs between the haystacks, and nobody called them home before dark.",
