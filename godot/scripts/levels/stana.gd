@@ -261,8 +261,11 @@ func _morning() -> void:
 	await G.say("You", ["(The last wolf runs for the trees. Azorel trots back, tail high, and leans against your leg.)", "Good dog. Tomorrow we go down."])
 	G.side_add("prologue_done")
 	await G.show_story("descent")
-	var full_game := OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.search.indexOf('full=1') >= 0"))
-	if OS.has_feature("web") and not full_game:
+	# The public demo (Vercel) ends here. The full game lives on GitHub Pages and local runs; ?full=1 opens it anywhere, ?demo=1 caps it anywhere.
+	var demo := false
+	if OS.has_feature("web"):
+		demo = bool(JavaScriptBridge.eval("(function(){var q=location.search,h=location.hostname;if(q.indexOf('full=1')>=0)return false;if(q.indexOf('demo=1')>=0)return true;return !(h.endsWith('github.io')||h==='localhost'||h==='127.0.0.1');})()"))
+	if demo:
 		await G.show_story("stana_demo_end")
 		G.to_title()
 		return
