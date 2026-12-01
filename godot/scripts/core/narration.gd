@@ -41,7 +41,7 @@ const LINES := {
 	"balaur_rise": [
 		"In the quarry a beggar stood up and opened his book, and he was no beggar. A Solomonar, a master of storms.",
 		"And out of the cloud came the balaur, with hail on its back and lightning in its teeth. My hunter drew his sabre. He told me later he was not afraid. He was."],
-	"act_4": ["Then he came home, and my gate was open, and I was gone. Azorel lay on my step, black cloth in his teeth."   # short take (free Fish credits, 2026-12-01); full line next month: "...Azorel ran ahead of him up the lane and lay down across my step, with a piece of black cloth in his teeth. He would not give it to anyone else. Only to the hunter."],
+	"act_4": ["And then he came home to Viscri, and my gate was open, and I was gone. Azorel ran ahead of him up the lane and lay down across my step, with a piece of black cloth in his teeth. He would not give it to anyone else. Only to the hunter."],
 	"lvl_gorge": ["An old quarry east of Biertan, and a storm that would not move on. Somebody in that gorge was keeping it there on purpose."],
 	"lvl_vineyard": ["The vineyards above the valley, after the harvest. Empty rows, and a table set for somebody who never comes home. Mind the vessels, hunter."],
 	"lvl_forest": ["The Wolf Forest. Old beech, black paths, wolf sign everywhere. And snowdrops, in October. Even my hunter knew that was wrong."],

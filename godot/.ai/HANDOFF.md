@@ -202,3 +202,4 @@ Write a Blender script. Test before wider use:
 - recap_sapartoc.png = Ana ghost card (Meshy nano-banana-pro, house style).
 - Villages smaller: Șapartoc 0.5, Apold 0.55, Saschiz 0.72, Criș/Criț/Mălâncrav/Richiș 0.65.
 - Biertan square proposal (from Street View of Piața 1 Decembrie 1918) sent to Alex; waiting for go-ahead.
+- 2026-12-01: Alex chose ElevenLabs "Sofia" (VFtE8ZLPAiwu8dsGCy5l, eleven_v4) for ALL narration. 39 takes generated, mapping in godot/.ai/voice_sofia_map.txt (key flow_id generation_id). Not yet installed (download host blocked); fetch via creative_get_generations -> full_res_url, save as audio/voice/<key>.mp3, update Narration.VOICE comment. narration.gd act_4 text is already the full line.
