@@ -224,7 +224,7 @@ func _allies(dt: float) -> void:
 		"azorel":
 			var wolves := live.filter(func(e): return e.kind == "wolf")
 			if not wolves.is_empty(): wolves[0].hurt(10.0, Vector2.RIGHT)
-			Fx.text(p.pos, "(Azorel, limping, and going for a throat anyway)", SAY, 60.0)
+			Fx.text(p.pos, "(Azorel, going for a throat)", SAY, 60.0)
 		"lorena":
 			for e in live:
 				if e.pos.distance_to(ALTAR) < 420.0 and not e.kind.begins_with("dead"): e.hurt(7.0, (e.pos - ALTAR).normalized())

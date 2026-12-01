@@ -87,7 +87,7 @@ func talk(id: String) -> bool:
 	match id:
 		"azorel":
 			G.start_dialogue("Azorel", ["Azorel's tail thumps the cobbles. He knows a cart when he smells one."] if has("sig_deal")
-				else ["Stay here, boy. I'll be back for dinner.", "Azorel sighs through his nose, turns twice and lies down across the inn door."], func(): mark("sig_azorel"))
+				else ["(Azorel sniffs the guild-hall door, sneezes, and sits on your foot. Wherever this is going, he is coming.)"], func(): mark("sig_azorel"))
 		"butcher":
 			var who := "Meister Thomas, guild master"
 			if not has("sig_job"):
@@ -159,7 +159,7 @@ func talk(id: String) -> bool:
 			else:
 				G.start_dialogue("Vlad Laurențiu, merchant", [
 					"Viscri? I go past it. Climb up, and bring the big dog; he can guard the salt.",
-					"(You whistle. Azorel is at your side before the whistle ends.)",
+					"(Azorel is up on the sacks before you are, sitting on the salt as if he had bought it.)",
 				], func():
 					mark("sig_left")
 					Loader.goto_level("viscri"))

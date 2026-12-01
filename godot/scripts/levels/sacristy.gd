@@ -209,7 +209,7 @@ func stake() -> void:
 		phase = 4
 		add_decor(Vector2(1200, 640), "ash_stake")
 		G.player.coins += 100
-		Hud.banner("THE BELLS OF BIERTAN", "It's over. Go home, hunter. Viscri, and Lorena, and Azorel.")
+		Hud.banner("THE BELLS OF BIERTAN", "It's over. Go home, hunter, you and Azorel. Viscri, and Lorena.")
 		Hud.toast("Quest complete: The Locked Door. Walk home to Viscri."))
 
 func leave() -> void:

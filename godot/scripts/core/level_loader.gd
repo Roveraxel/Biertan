@@ -145,9 +145,9 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	Hud.banner(level.title, level.subtitle)
 	Narration.arrive(level_id)
 
-## Once Lorena is taken, Azorel goes everywhere with the hunter (unless a place walks him itself).
+## Azorel goes everywhere with the hunter after the high pasture (unless a place walks him itself).
 func _azorel_at_heel(level: Level) -> void:
-	if not G.side_has("v3_azorel") or "follower" in level or level.id in ["stana", "hillchurch"]: return
+	if level.id in ["stana", "hillchurch"] or ("follower" in level and level.follower != null): return
 	var a := level.prop_by_id("azorel")
 	if a == null: a = level.add_prop("npc", "azorel", "Azorel", level.spawn + Vector2(-60, 40), "E   Azorel", Color("d8d0c0"))
 	a.pos = G.player.pos + Vector2(-60, 40)

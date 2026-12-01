@@ -198,8 +198,8 @@ func _quest_things() -> void:
 		add_decor(lorena + Vector2(60, 10), "potlid")
 		add_prop("task", "v3road", "The road to Sighișoara", _free(spawn + Vector2(60, 90), 40.0), "E   Take the road to Sighișoara")
 	else: add_prop("npc", "lorena", "Lorena", lorena, "E   Speak with Lorena", Color("5a3a30"))
-	# Azorel at the edge of the village until he goes to Lorena
-	add_prop("npc", "azorel", "Azorel", _free(lorena + Vector2(70, 30), 40.0) if done else _free(spawn + Vector2(-90, 50), 50.0), "E   Azorel", Color("d8d0c0"))
+	# Azorel, at the hunter's heel (the loader makes him follow)
+	add_prop("npc", "azorel", "Azorel", _free(spawn + Vector2(-90, 50), 50.0), "E   Azorel", Color("d8d0c0"))
 	add_torch(lorena + Vector2(0, -40), 220.0, Color(1, 0.6, 0.3), 0.7)
 	if G.side_has("vis_matei") and not done:   # the boy came up out of the cellar with you
 		var m := add_prop("npc", "matei", "Matei", _free(spawn + Vector2(-40, 30), 30.0), "E   Speak with Matei", Color("6a5a40"))

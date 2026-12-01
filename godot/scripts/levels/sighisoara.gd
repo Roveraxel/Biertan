@@ -631,7 +631,7 @@ func _process(dt: float) -> void:
 	if not G.side_has("fin_arrive") and G.state == G.State.PLAY and not G.transitioning:
 		_fin_t += dt
 		if _fin_t > 0.6: quest.arrive()
-	if is_instance_valid(follower):   # Azorel, limping, half a pace ahead
+	if is_instance_valid(follower):   # Azorel, half a pace ahead
 		var to := pl.pos + Vector2(50, 20) - follower.pos
 		if to.length() > 60.0: follower.pos += to.limit_length(200.0 * dt)
 	if not night or G.state != G.State.PLAY: return

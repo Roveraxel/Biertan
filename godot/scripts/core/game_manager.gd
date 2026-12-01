@@ -43,7 +43,7 @@ const STORIES := {
 		{"art": "act_3", "text": "He went down the stair under his own tomb. The way runs east under the hills, through a gorge where the weather has a master, the vineyards, the Wolf Forest, and the old ground of a small pale dog."},
 	], "fact": ""},
 	"act_4": {"night": true, "title": "ACT IV · THE OPEN GATE", "panels": [
-		{"art": "act_4", "text": "Lorena's gate stands open. Her shawl is on the path and her lamp still burns. Azorel lies across the step with a scrap of very old, very good black cloth in his teeth."},
+		{"art": "act_4", "text": "Lorena's gate stands open. Her shawl is on the path and her lamp still burns. Azorel runs ahead and lies down across the step, a scrap of very old, very good black cloth in his teeth."},
 	], "fact": ""},
 	"flash_cup": {"night": true, "sway": true, "title": "LAST NIGHT", "panels": [{"art": "flash_cup", "text": "It comes back in pieces. The feast in Criș. A table. You, on the table. A bench that was not built for this."}], "fact": ""},
 	"flash_twig": {"night": true, "sway": true, "title": "LAST NIGHT", "panels": [{"art": "flash_twig", "text": "The forest edge, the moon, and an old woman made of bark. You had something very important to tell her."}], "fact": ""},

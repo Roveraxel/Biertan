@@ -66,7 +66,7 @@ func target() -> Array:
 func objective() -> String:
 	if taken() and G.current == "viscri":
 		if not has("v3_gate"): return "Viscri. Lorena's gate."
-		if not has("v3_azorel"): return "Azorel is lying by the step."
+		if not has("v3_azorel"): return "Lorena's gate stands open. Azorel has his nose on the step."
 		return "Sighișoara. He has taken her to Sighișoara. Azorel is coming with you."
 	if has("bt_done") and not has("bt_home") and G.current == "viscri": return "Home. Lorena is waiting."
 	if G.current == "crypt":
@@ -106,8 +106,8 @@ func arrive() -> void:
 	G.start_dialogue("Viscri", [
 		"Vlad's cart creaks to a halt where the lane meets the village. Vlad tips his hat and rolls on toward Bunești.",
 		"Azorel will not get down. When you lift him, he quivers and presses against your leg.",
-		"What's wrong, boy? Are you afraid? You can wait for me here.",
-		"He lies down at the edge of the lane with his ears flat, watching the houses.",
+		"What's wrong, boy? Are you afraid?",
+		"He walks so close to you that his shoulder bumps your knee at every step, ears flat, watching the houses.",
 		"It is very quiet. In a Saxon village at dusk, there should be dogs barking in every yard."])
 
 func talk(id: String) -> bool:
@@ -135,20 +135,20 @@ func talk(id: String) -> bool:
 				"Toader the peddler has a whetstone on his cart, by the troiță. Use it before you need the edge, not after."])
 		"azorel":
 			if taken():
-				if not has("v3_gate"): G.start_dialogue("Azorel", ["(Azorel is lying across Lorena's step. He lifts his head when he sees you, and does not get up.)"])
+				if not has("v3_gate"): G.start_dialogue("Azorel", ["(Azorel has his hackles up. He will not stop looking at Lorena's gate.)"])
 				else:
 					G.start_dialogue("Azorel", [
-						"(There is blood in the fur of his shoulder, and a scrap of very old, very good black cloth in his teeth. He would not let go of it for the neighbours. He lets go of it for you.)",
-						"(You wash the shoulder at the well and bind it with the last of Magda's bandage. He stands for it, shaking, looking down the road the whole time.)",
-						"(When you pick up your stick he is already at the gate. Limping. Ahead of you.)",
+						"(He has found a scrap of very old, very good black cloth caught on the step, and he has it in his teeth. He growls at the neighbours when they come near it. He lets go of it for you.)",
+						"(He puts his nose down on the step, then on the lane, then on the road west, and looks back at you. Twice.)",
+						"(When you pick up your stick he is already at the gate. Ahead of you.)",
 					], func():
 						mark("v3_azorel"); Hud.toast("Azorel is coming with you.")
 						var az = G.level.prop_by_id("azorel")
 						if az: az.follow(true))
 				return true
 			mark("vis_azorel")
-			G.start_dialogue("Azorel", ["Azorel leans his whole weight against Lorena's knees and thumps his tail on her doorstep."] if has("vis_done")
-				else ["Azorel stays flat on the ground. He licks your hand but will not get up."])
+			G.start_dialogue("Azorel", ["Azorel leans his whole weight against Lorena's knees, then comes back to your heel. He has made his choice about which of you needs minding."] if has("vis_done")
+				else ["Azorel licks your hand and stays pressed against your leg. He does not like this village tonight."])
 		"lorena": _lorena()
 		"vbutcher":
 			_witness(id, "Hans, the butcher", [
@@ -203,9 +203,9 @@ func _lorena() -> void:
 		G.start_dialogue("Lorena", [
 			"Listen! (Down the street a dog barks, then another, then every yard in the village at once.)",
 			"(Matei is off down the street before anyone can stop him, shouting for his mother. Every dog in the village runs with him.)",
-			"(Azorel trots up the lane, past you, and leans against Lorena's leg.)",
-			"You protected me the whole summer from wolves and bears. You deserve a break, boy.",
-			"He stays with me, then. And you take this. (She unrolls a map she drew herself: every village on the road to Biertan, and the troițe at the crossroads.)",
+			"(Azorel trots up the lane, leans against Lorena's leg for exactly one breath, and trots back to you.)",
+			"You protected me the whole summer from wolves and bears, boy. I was going to keep you here and spoil you.",
+			"(Azorel sits down on the hunter's boot.) No. Of course not. Then you mind him, and he minds you. And you take this. (She unrolls a map she drew herself: every village on the road to Biertan, and the troițe at the crossroads.)",
 			"Pray at a troiță and you will find your way back to any of them. Come back to me, and not in pieces.",
 			"The church caretaker brought this too. The sexton's cellar key. He said it should go with you, not stay here.",
 		], func():

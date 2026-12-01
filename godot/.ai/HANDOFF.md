@@ -195,3 +195,10 @@ Write a Blender script. Test before wider use:
 - Șapartoc: Radu's inn always stands (moved off street, exempt from trim); bull walks with its charge clip; spawns on free ground. Șapartoc & Apold compact_k 0.62, trim_k 0.3. priest_sleep 0.55.
 - Apold night of the dead moved into apold_church (table in the nave, floor graves, Costache through the door; quest = ApQuest in night mode).
 - Test params: ?noshadow, ?faintall.
+
+## 2026-12-01 — Azorel always at heel; Ana card
+- Azorel follows the hunter everywhere after the Stâna (level_loader._azorel_at_heel; skipped only at stana, hillchurch and where a level sets its own follower). Story rewritten so he never stays with Lorena: Sighișoara inn line, Viscri arrival, vis_done farewell, Vlad's and Lorena's notes (road.gd), act_4 card + narration text (no wound; he runs ahead to the step and finds the cloth), v3 cloth/scent scene, Criș forest bear line, sacristy banner, "limping" removed.
+- audio/voice/act_4_0.mp3 still has the OLD wording (blood in his fur): Fish Audio out of credits (needs ~234). Re-record with voice 6d76b9c0a0c54f6a97a1c1748270cee1, drama-3.
+- recap_sapartoc.png = Ana ghost card (Meshy nano-banana-pro, house style).
+- Villages smaller: Șapartoc 0.5, Apold 0.55, Saschiz 0.72, Criș/Criț/Mălâncrav/Richiș 0.65.
+- Biertan square proposal (from Street View of Piața 1 Decembrie 1918) sent to Alex; waiting for go-ahead.

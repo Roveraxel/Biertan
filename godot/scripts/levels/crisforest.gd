@@ -147,7 +147,7 @@ func wake_bear() -> void:
 	G.start_dialogue("The last snare", [
 		"(A bear. A big brown Carpathian bear, a steel trap on its hind leg, blood in the leaves. It has been here for days.)",
 		"(It sees you. The chain snaps.)",
-		"Where is Azorel when you need him?",
+		"(Azorel plants himself between you and the bear and barks. Of course he does.)",
 	], func():
 		bear.aggro = 3000.0; bear.state = "chase"
 		Audio.sfx("boss_roar", -2.0, 0.7)

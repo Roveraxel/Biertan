@@ -15,21 +15,21 @@ const CART := {
 		["Vlad Laurențiu: Don't eat the bread. Magda had one slice and argued with a fence post for an hour.", "Magda: I WON that argument.", "Vlad: You did. I was very proud."],
 		["Magda: You went into that forest and came out with a twig. A TWIG. I wait an hour for a twig?", "Vlad: She was worried. She walked to the last house and back eleven times.", "Magda: I was stretching my legs!"]],
 	"richisvillage": [
-		["Vlad Laurențiu: No note for you this time. I knocked at Lorena's in Viscri. The gate stood open and nobody came.", "Probably at the neighbours'. Still. Azorel did not come to the gate either, and that dog has never once missed my cart.", "(He turns his hat round in his hands, once.) I'll ask again on the way back."],
+		["Vlad Laurențiu: No note for you this time. I knocked at Lorena's in Viscri. The gate stood open and nobody came.", "Probably at the neighbours'. Still. She always comes out for the salt, and the lamp was burning in the window in broad day.", "(He turns his hat round in his hands, once.) I'll ask again on the way back."],
 		["Magda: Frost in October and seven women dancing on a hill in their shirts. I told Vlad, I am not going up there.", "Vlad: I did not ask you to.", "Magda: You were ABOUT to.", "(He was not. He lets her have it. She knows he is letting her have it.)"]],
 }
 
 ## Lorena's notes, pinned under a stone at the troiță.
 const NOTES := {
 	"crit": ["(A folded note under a stone at the foot of the troiță. Lorena's hand, small and straight.)",
-		"\"Vlad says you walk like a man carrying a wardrobe. Azorel has eaten one of your boots. The left one. I am keeping the right in case you come back with one leg.\"",
+		"\"Vlad says you walk like a man carrying a wardrobe. Azorel walks like a man carrying nothing, and he is the one who has to keep up with you.\"",
 		"\"Wear the scarf. L.\""],
 	"sapartoc": ["(Another note, weighted with a pebble.)",
 		"\"The dogs bark all night now. Thank you for that. Nobody in Viscri has slept since you left.\"",
 		"\"Matei asks if you have killed anything yet. I told him you mostly talk to people. Eat something that is not cheese. L.\""],
 	"apold": ["(A note, a little damp.)",
 		"\"I heard about Saschiz. A giant. And you sat down and talked to it. Of course you did.\"",
-		"\"Azorel sleeps on your side of the bed. He is warmer than you and complains less. L.\""],
+		"\"Your side of the bed is cold, and so is his basket. Give Azorel the end of the sausage. Not all of it. L.\""],
 	"malancrav": ["(A note. The paper has been folded and unfolded, as if somebody read it on the way.)",
 		"\"Vlad tells me there was a feast in Criș. He would not tell me the rest, and Magda could not stop laughing long enough to.\"",
 		"\"I will ask you myself. Bring the trousers. L.\""],
