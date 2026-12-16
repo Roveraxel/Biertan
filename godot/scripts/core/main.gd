@@ -88,7 +88,7 @@ func _ready() -> void:
 	we.environment = env
 	add_child(we)
 	moon = DirectionalLight3D.new()
-	moon.shadow_enabled = true
+	moon.shadow_enabled = false   # off for good (Alex, 2026-12-16): the moon shadows shimmered and flashed
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	moon.directional_shadow_max_distance = 40.0   # the view reaches ~38 units; a tighter fit gives every shadow texel more ground and less shimmer
 	moon.shadow_blur = 1.8
