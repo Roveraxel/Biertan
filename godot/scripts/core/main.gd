@@ -90,7 +90,10 @@ func _ready() -> void:
 	moon = DirectionalLight3D.new()
 	moon.shadow_enabled = true
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	moon.directional_shadow_max_distance = 60.0
+	moon.directional_shadow_max_distance = 40.0   # the view reaches ~38 units; a tighter fit gives every shadow texel more ground and less shimmer
+	moon.shadow_blur = 1.8
+	moon.shadow_bias = 0.06
+	moon.shadow_normal_bias = 1.8
 	add_child(moon)
 	moon.look_at_from_position(Vector3.ZERO, Vector3(-0.384, -0.743, -0.548))
 	cam = Camera3D.new()
