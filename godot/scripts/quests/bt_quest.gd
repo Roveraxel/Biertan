@@ -64,7 +64,8 @@ func _near(ids: Array) -> Array:
 
 func target() -> Array:
 	if G.current == "sacristy":
-		return [] if not has("bt_fled") else _to("trapdoor", "The stair under the altar")
+		if has("bt_fled"): return _to("trapdoor", "The stair under the altar")
+		return _to("altar", "The baron at the altar") if G.level.phase == 0 else []   # up the nave to him; once he wakes the fight needs no arrow
 	if has("bt_fled"): return _to("down", "The road down to the gorge")
 	if has("bt_night"):
 		for i in 3:

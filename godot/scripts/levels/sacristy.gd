@@ -69,6 +69,7 @@ func build() -> void:
 		lord.face = Vector2.DOWN
 		lord.dormant = true; G.boss = null
 	spots["out"] = Vector2(1200, 1440)
+	spots["altar"] = Vector2(1200, 900)   # where the hunter stops in the nave, short of the baron's reach
 	if G.side_has("bt_fled"):
 		phase = 4
 		add_decor(Vector2(1200, 640), "trapdoor")
