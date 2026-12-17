@@ -351,12 +351,11 @@ func _frontage() -> void:
 	# life on the square: the old chestnut, café tables under closed parasols, planters and benches at the facades
 	var Q := 50.0
 	add_decor(sq + Vector2(5.5 * Q, -2.5 * Q), "tree_chestnut", 70.0)
-	for i in 4:
-		add_decor(sq + Vector2((-6.0 + i * 3.2) * Q, -7.4 * Q), "cafe_table", 40.0, i % 2 == 1)
-	for i in 5:
-		add_decor(sq + Vector2((-7.5 + i * 3.6) * Q, -8.7 * Q), "planter", 20.0)
+	for i in 2:   # thinned out: the square was crowded (Alex 2026-12-17)
+		add_decor(sq + Vector2((-4.0 + i * 6.4) * Q, -7.4 * Q), "cafe_table", 40.0, i % 2 == 1)
+	for i in 3:
+		add_decor(sq + Vector2((-7.5 + i * 7.2) * Q, -8.7 * Q), "planter", 20.0)
 	add_decor(sq + Vector2(2.0 * Q, 5.5 * Q), "street_bench", 30.0)
-	add_decor(sq + Vector2(7.5 * Q, 3.0 * Q), "street_bench", 30.0, true)
 	for i in 5:   # and down the east side
 		var c := sq + Vector2(11.5 * 50.0 + rng.f() * 30.0, -8.0 * 50.0 + i * 3.8 * 50.0 + rng.f() * 20.0)
 		if blocked(c, 120.0): continue
@@ -438,9 +437,7 @@ func _railings() -> void:
 ## the citadel square.
 func _clutter() -> void:
 	add_decor(m.at(66, 40), "town_well", 45.0)
-	add_decor(m.at(88, 18), "town_stall", 55.0)
-	add_decor(m.at(62, 22), "town_stall", 55.0, true)
-	add_decor(m.at(92, 40), "town_stall", 55.0)
+	add_decor(m.at(88, 18), "town_stall", 55.0)   # Meister Thomas's stall; one stall only, the square was crowded (Alex 2026-12-17)
 	var total := 0.0
 	for c in CLUTTER: total += c[2]
 	var roads := m.lines("roads")
