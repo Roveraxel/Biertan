@@ -28,7 +28,7 @@ static func launch(a: Vector2, b: Vector2, flight: float, damage: float) -> void
 	o.mark_mat = Mats.unlit(Color(0.8, 0.2, 0.1, 0.35), Fx.circle_tex()).duplicate()
 	o.mark.material_override = o.mark_mat
 	Fx.root().add_child(o.mark)
-	o.mark.global_position = Fx.to3(b, 0.04)
+	o.mark.global_position = Fx.to3(b, Fx.layer("fx", 20))
 	o.position = Fx.to3(a, 1.5)
 
 ## A lumpy, faceted boulder: a sphere with its vertices pushed about, flat-shaded and tinted per face.

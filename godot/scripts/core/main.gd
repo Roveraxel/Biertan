@@ -98,7 +98,7 @@ func _ready() -> void:
 	moon.look_at_from_position(Vector3.ZERO, Vector3(-0.384, -0.743, -0.548))
 	cam = Camera3D.new()
 	cam.fov = FOV
-	cam.near = 0.3
+	cam.near = 4.0   # nothing comes closer than ~10 units; a far-off near plane gives the flat ground layers clean depth (audit 2026-12-17)
 	cam.far = 200.0
 	add_child(cam)
 	cam.make_current()

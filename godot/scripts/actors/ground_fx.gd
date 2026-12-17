@@ -17,7 +17,7 @@ var pos: Vector2:
 static func throw_at(at: Vector2) -> SaltRing:
 	var r := SaltRing.new()
 	Fx.root().add_child(r)
-	r.position = Fx.to3(at, 0.03)
+	r.position = Fx.to3(at, Fx.layer("fx", 10))
 	r._build()
 	Fx.ring(at, Color(1, 1, 1, 0.8), RADIUS, 0.4)
 	return r

@@ -163,7 +163,7 @@ static func _ground() -> void:
 			z += step
 		x += step
 	if Mats.is_village(L.id) or L.id in ["stana", "forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hills", "vineyard", "walls", "biertanfort", "arena", "hollow"]:
-		_macro_veil(Vector2(x1 - x0, z1 - z0), Vector3((x0 + x1) / 2.0, 0.02, (z0 + z1) / 2.0))
+		_macro_veil(Vector2(x1 - x0, z1 - z0), Vector3((x0 + x1) / 2.0, Fx.layer("veil"), (z0 + z1) / 2.0))
 
 ## A faint dark veil over the ground: shadowy hollows and paler stretches at a scale far larger than the
 ## texture's repeat, so its tiles don't line up into visible stripes.
@@ -201,11 +201,11 @@ static func _roads() -> void:
 		var ym: MeshBuilder = yb.mb(Mats.mat("px_mud", 2.2, Color(0.62, 0.55, 0.46), 0.1))
 		for r in yards:   # neighbouring cells overlap by a few px: each of four parities gets its own height, so the overlaps never z-fight
 			var par := (int(roundf(r.position.x / maxf(r.size.x - 4.0, 1.0))) & 1) + 2 * (int(roundf(r.position.y / maxf(r.size.y - 4.0, 1.0))) & 1)
-			ym.flat_rect(u(r.get_center(), 0.03 + par * 0.003), r.size.x * S, r.size.y * S)   # above the macro veil (0.02), which flickered against it
+			ym.flat_rect(u(r.get_center(), Fx.layer("yard", par * 10)), r.size.x * S, r.size.y * S)   # above the macro veil (0.02), which flickered against it
 		yb.commit(root, "Yards", false)
 	for r in L.cobbles:
 		var b := Batch.new()
-		b.mb(Mats.cobble()).flat_rect(u(r.get_center(), 0.045), r.size.x * S, r.size.y * S)
+		b.mb(Mats.cobble()).flat_rect(u(r.get_center(), Fx.layer("cobble")), r.size.x * S, r.size.y * S)
 		b.commit(root, "Cobbles", false)
 	for road in L.roads:
 		var cob: bool = road.cobble
@@ -215,22 +215,26 @@ static func _roads() -> void:
 		var w: float = road.width * S
 		for i in pts.size():
 			var a: Vector2 = pts[i]
-			mb.disc(u(a, 0.035 if cob else 0.024), w * 0.5, w * 0.5, 0.0, 16)
+			mb.disc(u(a, Fx.layer("road_cobble" if cob else "road_dirt")), w * 0.5, w * 0.5, 0.0, 16)
 			if i == pts.size() - 1: break
 			var c: Vector2 = pts[i + 1]
 			var ang := rad_to_deg(atan2(-(c.y - a.y), c.x - a.x))
-			mb.flat_rect(u((a + c) / 2.0, 0.037 if cob else 0.026), a.distance_to(c) * S, w, -ang)
+			mb.flat_rect(u((a + c) / 2.0, Fx.layer("road_cobble" if cob else "road_dirt", 10)), a.distance_to(c) * S, w, -ang)
 		b.commit(root, "Road", false)
 
 ## Flat ground features (lakes, yards, carpets, graves, clearings): coloured shapes, one mesh per colour.
 static func _decals() -> void:
 	var groups := {}
-	for d in L.decals:
+	var n_patch := 0; var n_decal := 0
+	var by_order := L.decals.duplicate()
+	by_order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.order < y.order)   # lower order lies lower, as before
+	for d in by_order:
 		var sz: Vector2 = d.size
 		if d.has("tex"):   # textured ground patch
 			var tb := Batch.new()
 			var tm: MeshBuilder = tb.mb(Mats.mat(d.tex, d.tile, d.col, 0.05))
-			var ta := u(d.c, 0.008 + (d.order + 1000) * 0.0008)
+			n_patch += 1
+			var ta := u(d.c, Fx.layer("patch", n_patch))   # every patch its own height: overlapping patches no longer fight
 			if d.disc: tm.disc(ta, sz.x * S / 2.0, sz.y * S / 2.0, d.rot, 40)
 			else: tm.flat_rect(ta, sz.x * S, sz.y * S, d.rot)
 			tb.commit(root, "Patch", false)
@@ -243,7 +247,8 @@ static func _decals() -> void:
 		if not groups.has(c): groups[c] = Batch.new()
 		var water := c.b > c.r * 1.25 and c.b > 0.15
 		var mb: MeshBuilder = groups[c].mb(Mats.fade(c) if faint else Mats.plain(c, 0.85 if water else 0.1))
-		var at := u(d.c, 0.008 + (d.order + 1000) * 0.0008)
+		n_decal += 1
+		var at := u(d.c, Fx.layer("decal", n_decal))
 		if d.disc: mb.disc(at, sz.x * S / 2.0, sz.y * S / 2.0, d.rot, 24)
 		else: mb.flat_rect(at, sz.x * S, sz.y * S, d.rot)
 	for c in groups: groups[c].commit(root, "Decal", false)

@@ -7,6 +7,36 @@ const HK := 2.6          # block face heights are drawn taller in 3D
 const PITCH := 52.0      # camera pitch, degrees
 const AMBER := Color("ffb347")
 
+## Ground-layer heights, bottom to top: the ONLY heights flat ground layers may use (audit 2026-12-17).
+## Layers that can overlap inside a band step up by LAYER_STEP each (at most LAYER_STEPS steps); the top of every band stays
+## at least LAYER_GAP below the next band.
+## With the camera near plane at 4 this separates cleanly on 24-bit depth. tests/validate.gd checks the order.
+const LAYER_STEP := 0.0003
+const GROUND_LAYERS := {
+	"patch": 0.004,        # textured ground patches (grass, earth, moss); each one steps up
+	"veil": 0.020,         # the faint macro veil over everything
+	"road_dirt": 0.030,    # earth roads: discs at the joints, strips between (+0.003)
+	"yard": 0.045,         # earth yards, four grid parities 0.003 apart
+	"road_cobble": 0.065,  # cobbled roads: discs, strips (+0.003)
+	"cobble": 0.080,       # cobbled squares
+	"decal": 0.095,        # plain decals (puddles, blots); each one steps up
+	"fx": 0.130,           # fire patches, ground rings, landing marks
+}
+const LAYER_GAP := 0.004
+const LAYER_STEPS := {"patch": 40, "veil": 1, "road_dirt": 11, "yard": 31, "road_cobble": 11, "cobble": 1, "decal": 100, "fx": 21}
+static func layer(name: String, step := 0) -> float:
+	return GROUND_LAYERS[name] + (step % LAYER_STEPS[name]) * LAYER_STEP
+
+## Problems with the table itself (empty when sound): bands out of order or a band's top too close to the next one.
+static func layer_problems() -> Array[String]:
+	var out: Array[String] = []
+	var names := GROUND_LAYERS.keys()
+	for i in names.size() - 1:
+		var top: float = GROUND_LAYERS[names[i]] + (LAYER_STEPS[names[i]] - 1) * LAYER_STEP
+		var nxt: float = GROUND_LAYERS[names[i + 1]]
+		if nxt - top < LAYER_GAP: out.append("GROUND_LAYERS %s tops out at %.4f, only %.4f under %s" % [names[i], top, nxt - top, names[i + 1]])
+	return out
+
 var cam: Camera3D
 var yaw := 0.0            # camera turn around the hunter (Q/E), radians
 var lights: Array[OmniLight3D] = []
@@ -113,7 +143,7 @@ func ring(at: Vector2, color: Color, radius: float, life := 0.4) -> void:
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root().add_child(mi)
-	mi.global_position = to3(at, 0.06)
+	mi.global_position = to3(at, layer("fx"))
 	var r := radius * S
 	mi.scale = Vector3(r * 0.4, 1, r * 0.4)
 	var tw := mi.create_tween().set_parallel()

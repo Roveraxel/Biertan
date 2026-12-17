@@ -19,6 +19,8 @@ func _run() -> void:
 	var ids: Array = OS.get_cmdline_user_args()
 	if ids.is_empty(): ids = ALL
 	var bad := 0; var total := 0
+	for l in load("res://scripts/core/fx.gd").layer_problems():   # the ground-layer table itself
+		print("LAYERS ", l); total += 1; bad += 1
 	for id in ids:
 		G.state = G.State.PLAY
 		Loader.unload()

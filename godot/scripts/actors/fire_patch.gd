@@ -14,7 +14,7 @@ static func spawn(at: Vector2, patch_mode := "fire") -> FirePatch:
 	p.mode = patch_mode
 	p.life = {"fire": 2.6, "frost": 3.4, "brew": 3.0, "bees": 4.0}[patch_mode]
 	Fx.root().add_child(p)
-	p.position = Fx.to3(at, 0.03)
+	p.position = Fx.to3(at, Fx.layer("fx"))
 	p._mat = Mats.unlit(Color.WHITE, Fx.circle_tex()).duplicate()
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
