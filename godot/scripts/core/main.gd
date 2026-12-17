@@ -167,6 +167,8 @@ func _ready() -> void:
 				var pr = G.level.prop_by_id(nr)
 				if pr: _hold_at(pr.pos + Vector2(0, 110))
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('noshadow')"): moon.shadow_enabled = false   # test shots
+			var zq = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('zoom')")   # overview shots: pull the camera back
+			if zq: zoom = clampf(float(zq), 0.7, 8.0); cam.far = maxf(200.0, DISTANCE * zoom * 2.5)
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('freeze')"):   # sweep shots: stop game time so two frames differ only by the camera
 				await get_tree().create_timer(4.0).timeout
 				Engine.time_scale = 0.0

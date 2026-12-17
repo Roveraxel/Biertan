@@ -19,7 +19,15 @@ func build() -> void:
 	var ring: Array = m.lines("fort")[0]
 	for i in ring.size(): ring[i] = cc + (ring[i] - cc) * 1.3
 	for t in m.boxes("towers"): t.c = cc + (t.c - cc) * 1.3
-	m.crop(Rect2(cc - Vector2(2500, 1700), Vector2(5600, 3400)), ["houses", "yardwalls", "cemeteries"])
+	# the paths round the ring grow with it, so the wall does not stand across them (audit 2026-12-17: broken ring)
+	var ring_r := 0.0
+	for q in ring: ring_r = maxf(ring_r, (q as Vector2).distance_to(cc))
+	for rd in m.lines("roads"):
+		for i in rd.size():
+			var dq: float = (rd[i] as Vector2).distance_to(cc)
+			if dq < ring_r * 1.25: rd[i] = cc + (rd[i] - cc) * lerpf(1.3, 1.0, clampf((dq - ring_r) / (ring_r * 0.25), 0.0, 1.0))
+	# the church on its hill and the main street down to the crossroads: that is Viscri (the old crop cut the street off)
+	m.crop(Rect2(Vector2(400, 3000), Vector2(6000, 3600)), ["houses", "yardwalls", "cemeteries"])
 	map_data = m   # shared modules (road bags) map their survey positions through the crop
 	size = m.size
 	quest = VisQuest.new()
@@ -41,6 +49,7 @@ func build() -> void:
 	var gate: Dictionary = m.boxes("towers")[0]
 	gate_c = gate.c
 	var gaps := crossings(fort)
+	gaps = gaps.filter(func(g) -> bool: return (g[0] as Vector2).distance_to(gate.c) > 400.0 and g[1] >= 70.0)   # only cart roads open the ring
 	gaps.append([gate.c, 150.0])
 	for run in cut_at(fort, gaps): add_curtain(run, 50.0, 50.0, "ring")
 	add_block_rotated(gate.c, gate.size, gate.angle, "tower", 150.0, false)
@@ -48,7 +57,7 @@ func build() -> void:
 	for c in m.boxes("church"): add_church(c, 80.0, true, 0.8, 210.0)
 	_street_rows()
 	for b in m.boxes("houses"):
-		if not near_road(b.c, 420.0): continue   # the map has plenty of farmsteads off in the fields; the village is what lines its streets
+		continue   # the surveyed houses are farmsteads in the fields or sit askew to the street; the rows above are the village (audit 2026-12-17)
 		var sz: Vector2 = b.size
 		if blocked(b.c, minf(sz.x, sz.y) * 0.5) or near_church(b.c, 120.0): continue
 		var tries := 0
@@ -74,11 +83,12 @@ func build() -> void:
 	plant_gardens(9001, garden_ok)
 
 ## Viscri is one long street village: gable-fronted farmhouses in a row on both sides of each main street, fronts to the road.
+const PIC_DEEP := 380.0   # ground a house picture covers above its front edge (WorldBuilder: about 6.5 m * 1.15)
 func _street_rows() -> void:
 	var roads := m.lines("roads")
 	for i in roads.size():
 		var half: float = m.road_width[i] / 2.0
-		if half < 29.0: continue
+		if half < 60.0: continue   # rows only along the main streets, not every footpath
 		var r: Array = roads[i]
 		var carry := 0.0
 		for k in r.size() - 1:
@@ -94,17 +104,44 @@ func _street_rows() -> void:
 				for sd in [-1.0, 1.0]:
 					if rng.f() < 0.12: continue   # a gap: a yard, a gate
 					var w := 250.0 + rng.f() * 90.0
-					var d := 400.0 + rng.f() * 100.0
+					var d := 260.0 + rng.f() * 60.0
 					var sz := Vector2(w, d)
-					var n: Vector2 = -side_n * sd   # the front looks at the road
-					var back: Vector2 = p + side_n * sd * (half + 70.0 + d)
-					var ang := rad_to_deg(atan2(n.x, n.y))
-					var cen := back + n * d / 2.0
-					if inside(cen, fort) or cen.distance_to(gate_c) < 900.0: continue
+					# houses are pictures square to the camera, so the plot is square to it too; it steps back from the street
+					# until neither the plot nor the ground its picture covers (about PIC_DEEP above its front) touches the road
+					var out: Vector2 = side_n * sd
+					var cen := p + out * (half + 40.0 + d / 2.0)
+					var ok := false
+					for step in 10:
+						var pic_c := cen + Vector2(0, d / 2.0 - PIC_DEEP / 2.0)
+						if not blocks_street(cen, sz, 0.0, 1.0) and not blocks_street(pic_c, Vector2(w, PIC_DEEP), 0.0, 1.0): ok = true; break
+						cen += out * 40.0
+					if not ok: continue
+					if inside(cen, fort) or cen.distance_to(gate_c) < 520.0 or _ring_dist(cen) < 220.0: continue
 					if cen.x < 200.0 or cen.y < 200.0 or cen.x > size.x - 200.0 or cen.y > size.y - 200.0: continue
-					if blocks_street(cen, sz, ang, 1.0) or blocked(cen, minf(w, d) * 0.5) or near_wall(cen, 60.0): continue
-					add_block_rotated(back, sz, ang, "house", 46.0 + rng.f() * 12.0)
+					if blocked(cen, minf(w, d) * 0.5) or _overlaps_house(cen, sz): continue
+					if near_wall(cen, 60.0): continue
+					add_block_rotated(cen, sz, 0.0, "house", 46.0 + rng.f() * 12.0)
 			carry = t - seg
+
+## Would a plot at c overlap a house already placed (with a little air between)?
+func _overlaps_house(c: Vector2, sz: Vector2) -> bool:
+	var r := Rect2(c - sz / 2.0, sz).grow(30.0)
+	for b in blocks:
+		if b.style != "house": continue
+		var up := Vector2(-sin(deg_to_rad(b.angle)), -cos(deg_to_rad(b.angle)))
+		var bc: Vector2 = b.c + up * b.size.y / 2.0
+		if r.intersects(Rect2(bc - b.size / 2.0, b.size)): return true
+	return false
+
+## Near one of the main (cart) streets.
+func _near_main_street(p: Vector2, d: float) -> bool:
+	var roads := m.lines("roads")
+	for i in roads.size():
+		if m.road_width[i] < 120.0: continue
+		var r: Array = roads[i]
+		for k in r.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, r[k], r[k + 1]).distance_to(p) < d: return true
+	return false
 
 ## A yard wall is kept when it is long enough to be a wall and a house stands against it.
 func _wall_belongs(run: Array) -> bool:
@@ -148,6 +185,15 @@ func _ring_dist(p: Vector2) -> float:
 	var best := INF
 	for k in fort.size() - 1: best = minf(best, seg_dist(p, fort[k], fort[k + 1]))
 	return best
+
+## Old Greta stands in the yard below her tower, an arm's length off the ring wall so she can be spoken to.
+func _greta_spot(g: Vector2) -> Vector2:
+	for r in range(0, 600, 30):
+		for k in 16:
+			var p := g + Vector2.from_angle(k * PI / 8.0) * float(r)
+			var dw := _ring_dist(p)
+			if inside(p, fort) and dw > 90.0 and dw < 260.0 and not near_building(p, 40.0) and is_free(p, 20.0): return p
+	return g
 
 func _inside_fort(g: Vector2) -> Vector2:
 	var ok := func(p: Vector2) -> bool:
@@ -269,7 +315,7 @@ func _fort_life() -> void:
 	add_decor(ham, "hams_rack", 24.0); add_decor(ham + Vector2(90, 6), "hams_rack", 24.0, true); add_decor(ham + Vector2(-70, 10), "ladder")
 	add_decor(ham + Vector2(40, 60), "salt_barrel", 14.0); add_decor(ham + Vector2(-30, 64), "chopping_block", 10.0)
 	add_torch(ham, 180.0, Color(1, 0.6, 0.3), 0.5)
-	add_prop("npc", "hamkeeper", "Old Greta · Keeper of the bacon tower", ham + Vector2(20, 100), "E   Speak with Old Greta", Color("5a4a5a"))
+	add_prop("npc", "hamkeeper", "Old Greta · Keeper of the bacon tower", _greta_spot(ham + Vector2(20, 140)), "E   Speak with Old Greta", Color("5a4a5a"))
 	var store := _inside_fort(church - side * 330.0)
 	add_decor(store, "sacks", 14.0); add_decor(store + Vector2(60, 14), "barrels", 16.0); add_decor(store + Vector2(-64, 10), "crate", 14.0)
 	add_decor(store + Vector2(130, 30), "sacks", 14.0, true); add_decor(store + Vector2(-130, 30), "handcart", 18.0)
