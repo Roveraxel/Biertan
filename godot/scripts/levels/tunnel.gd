@@ -160,7 +160,7 @@ func _side(i: int) -> Vector2:
 	return Vector2(-d.y, d.x)
 
 func target() -> Array:
-	if at_i >= way.size() and waiting == "": return [spots["up"], "The stairs up"]
+	if at_i >= way.size() and waiting == "": return to_spot("up", "The stairs up")
 	if waiting == "bag": return [way[at_i] + Vector2(0, 40), "Where he is barking"]
 	return [dog.pos, "The dog"]
 

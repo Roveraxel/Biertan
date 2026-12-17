@@ -42,6 +42,14 @@ func _run() -> void:
 		if f % 6 == 0:
 			for e in Enemy.all.duplicate():
 				if is_instance_valid(e) and e.hp > 0.0 and e.kind != "cow": e.hurt(30.0, Vector2.RIGHT)
+		if f % 3 == 0 and "FOLD" in G.level:   # herding: stand on the far side of the stray from the fold, it walks in
+			var ht: Array = Quests.target()
+			if not ht.is_empty() and str(ht[1]).to_lower().contains("cow"):
+				var fold_mid: Vector2 = G.level.FOLD.get_center()
+				var cow_at: Vector2 = ht[0]
+				G.player.pos = cow_at + (cow_at - fold_mid).normalized() * 60.0
+				G.player.vel = Vector2.ZERO
+				continue
 		if f % 15 != 0: continue
 		var tg: Array = Quests.target()
 		if tg.is_empty():

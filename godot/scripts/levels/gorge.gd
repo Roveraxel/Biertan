@@ -59,10 +59,10 @@ func build() -> void:
 
 func target() -> Array:
 	if not G.side_has("gg_done"):
-		if not cursed: return [spots["solomonar"], "A beggar on the road"]
+		if not cursed: return to_spot("solomonar", "A beggar on the road")
 		if is_instance_valid(balaur) and not balaur.done: return []
-		return [spots["solomonar"], "The Solomonar"]
-	return [spots["road"], "The road on"]
+		return to_spot("solomonar", "The Solomonar")
+	return to_spot("road", "The road on")
 
 func objective() -> String:
 	if G.side_has("gg_done"): return "The gorge is quiet. The road runs on down to the vineyards."

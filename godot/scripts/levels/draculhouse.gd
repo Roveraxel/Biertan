@@ -85,6 +85,10 @@ func _wake_armours() -> void:
 		spawn_enemy("knight", ARMOUR[i])
 	armours.clear()
 
+## Where the pointer leads when the goal lies outside the house: once the key is yours, the way out.
+func exit_spot() -> Variant:
+	return DOOR if G.side_has("fin_key") else null
+
 func leave() -> void:
 	var sc: GDScript = load("res://scripts/levels/sighisoara.gd")
 	var d: Vector2 = sc.get("dracul_door")

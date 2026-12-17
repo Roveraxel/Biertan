@@ -126,8 +126,8 @@ func _beast(kind: String, g: Vector2, flees: bool) -> void:
 # ------------------------------------------------------------------ pointer and objective
 
 func target() -> Array:
-	if has("wf_done"): return [spots["hole"], "The hole under the roots"]
-	if has("wf_moon"): return [spots["joimarita"], "The glade"]
+	if has("wf_done"): return to_spot("hole", "The hole under the roots")
+	if has("wf_moon"): return to_spot("joimarita", "The glade")
 	if fought: return []
 	return [MOON, "The Moon Clearing"]
 

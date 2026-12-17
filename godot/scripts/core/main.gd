@@ -167,6 +167,10 @@ func _ready() -> void:
 				var pr = G.level.prop_by_id(nr)
 				if pr: _hold_at(pr.pos + Vector2(0, 110))
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('noshadow')"): moon.shadow_enabled = false   # test shots
+			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('freeze')"):   # sweep shots: stop game time so two frames differ only by the camera
+				await get_tree().create_timer(4.0).timeout
+				Engine.time_scale = 0.0
+				JavaScriptBridge.eval("window.__frozen = true")
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('faintall')"):   # test shots: knock out everyone who faints
 				await get_tree().create_timer(2.0).timeout
 				for e in Enemy.all.duplicate():

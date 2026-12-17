@@ -100,8 +100,8 @@ func _face_down(d: Decor) -> void:
 
 func target() -> Array:
 	if night: return []
-	if not has("vy_done"): return [spots["vybaba"], "The press-house"]
-	return [spots["road"], "The road east"]
+	if not has("vy_done"): return to_spot("vybaba", "The press-house")
+	return to_spot("road", "The road east")
 
 func objective() -> String:
 	if night: return "Marțolea. She is as strong as the vessels that answered her." if is_instance_valid(boss) else "Somebody is knocking at the gate."

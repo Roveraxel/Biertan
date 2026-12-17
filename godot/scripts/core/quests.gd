@@ -37,6 +37,9 @@ static var _hold_until := 0
 static func target() -> Array:
 	var q := _q()
 	var t: Array = q.target() if q else []
+	if t.is_empty() and is_instance_valid(G.level) and G.level.has_method("exit_spot"):   # the goal is outside this room: show the door (audit 2026-12-17)
+		var ex = G.level.exit_spot()
+		if ex is Vector2: t = [ex, "The way back out"]
 	var now := Time.get_ticks_msec()
 	if t.is_empty() or G.player == null:
 		_hold = []

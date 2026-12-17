@@ -7,6 +7,7 @@ extends Level
 const ALTAR := Vector2(1200, 560)
 const BELL_AT := Vector2(760, 1320)
 const DOOR_AT := Vector2(1200, 1700)
+const WEDDING_AREA := Rect2(900, 600, 600, 260)
 const SLABS: Array[Vector2] = [Vector2(400, 1140), Vector2(880, 1250), Vector2(1520, 1250), Vector2(2000, 1140), Vector2(920, 1560), Vector2(1480, 1560)]
 const WAVE_TIME := [0.0, 34.0, 40.0]
 const SAY := Color(1, 0.88, 0.6)
@@ -91,12 +92,12 @@ func build() -> void:
 	add_prop("task", "joimarita", "Joimărița", ALTAR + Vector2(80, 30), "E   Speak with Joimărița")
 	follower = add_prop("npc", "azorel", "Azorel", spawn + Vector2(50, 0), "E   Azorel", Color("d8d0c0"))
 	add_prop("task", "down", "The church door", Vector2(1200, 1660), "E   Go back out")
-	add_trigger(Rect2(900, 600, 600, 260), _cold_feet)   # reaching the wedding party starts the ceremony
+	add_trigger(WEDDING_AREA, _cold_feet)   # reaching the wedding party starts the ceremony
 	spots["altar"] = ALTAR + Vector2(0, 60)
 	if has("fin_done"): phase = 4
 
 func pointer() -> Array:
-	if phase == 0: return [spots["altar"], "The wedding"]
+	if phase == 0: return [WEDDING_AREA.get_center() + Vector2(0, 80), "The wedding"]   # in the aisle before the party: the altar itself is solid
 	return []
 
 func line() -> String:

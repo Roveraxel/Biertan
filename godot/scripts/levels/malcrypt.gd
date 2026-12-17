@@ -44,7 +44,7 @@ func build() -> void:
 		_start_wave(1))
 
 func target() -> Array:
-	if wave >= 4 or G.side_has("ml_crypt"): return [spots["stairs"], "Back up the stairs"]
+	if wave >= 4 or G.side_has("ml_crypt"): return to_spot("stairs", "Back up the stairs")
 	return []
 
 func line() -> String:

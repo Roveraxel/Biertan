@@ -194,6 +194,10 @@ func nearest_free(p: Vector2, radius: float, reach := 400.0) -> Vector2:
 		r += 20.0
 	return p
 
+## A quest-pointer entry for a named spot, or nothing when the spot is gone (a cleared quest spot used to crash target()).
+func to_spot(id: String, label: String) -> Array:
+	return [spots[id], label] if spots.has(id) else []
+
 ## A position written for the full survey map, moved to where it lies in this level (cropped villages set `map_data`).
 var map_data = null
 func place(p: Vector2) -> Vector2:
@@ -454,7 +458,9 @@ func remove_decor(d: Decor) -> void:
 	decors.erase(d)
 	if is_instance_valid(d): d.queue_free()
 
-## Fires every time the hunter walks into the rect.
+## Fires every time the hunter walks into the rect (audit 2026-12-17: also when he walked in during a dialogue and is
+## still standing there when it ends; before, such a step was lost and the hunter had to walk out and back in).
+var _pending_triggers: Array = []
 func add_trigger(r: Rect2, on_enter_cb: Callable) -> Area3D:
 	var a := Area3D.new()
 	a.collision_layer = 0
@@ -466,7 +472,10 @@ func add_trigger(r: Rect2, on_enter_cb: Callable) -> Area3D:
 	a.add_child(cs)
 	add_child(a)
 	a.position = Fx.to3(r.get_center(), 2.0)
-	a.body_entered.connect(func(body): if body == G.player and G.state == G.State.PLAY and not G.transitioning: on_enter_cb.call_deferred())
+	a.body_entered.connect(func(body):
+		if body != G.player: return
+		if G.state == G.State.PLAY and not G.transitioning: on_enter_cb.call_deferred()
+		else: _pending_triggers.append([r, on_enter_cb]))   # walked in while a card was up: fire once play resumes, if still inside
 	exits.append(r.get_center())
 	return a
 
@@ -501,6 +510,11 @@ static func dist_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 func _process(_dt: float) -> void:
 	if not built or not is_instance_valid(G.player): return
 	_tick += 1
+	if not _pending_triggers.is_empty() and G.state == G.State.PLAY and not G.transitioning:
+		var due := _pending_triggers.duplicate()
+		_pending_triggers.clear()
+		for pt in due:
+			if (pt[0] as Rect2).has_point(G.player.pos): (pt[1] as Callable).call_deferred()
 	var t := Time.get_ticks_msec() / 1000.0
 	for l in Fx.lights:
 		if l.has_meta("flicker"):
