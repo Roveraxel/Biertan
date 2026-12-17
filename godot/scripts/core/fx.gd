@@ -23,7 +23,7 @@ const GROUND_LAYERS := {
 	"fx": 0.130,           # fire patches, ground rings, landing marks
 }
 const LAYER_GAP := 0.004
-const LAYER_STEPS := {"patch": 40, "veil": 1, "road_dirt": 11, "yard": 31, "road_cobble": 11, "cobble": 1, "decal": 100, "fx": 21}
+const LAYER_STEPS := {"patch": 40, "veil": 1, "road_dirt": 11, "yard": 31, "road_cobble": 11, "cobble": 31, "decal": 100, "fx": 21}
 static func layer(name: String, step := 0) -> float:
 	return GROUND_LAYERS[name] + (step % LAYER_STEPS[name]) * LAYER_STEP
 

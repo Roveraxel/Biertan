@@ -9,6 +9,15 @@ const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
 const BASE = process.env.SWEEP_URL || 'http://localhost:8765/index.html';
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
+  // the local server dies with the session: start it when nothing answers on :8765
+  if (!process.env.SWEEP_URL) {
+    const up = await fetch(BASE, { method: 'HEAD' }).then(() => true, () => false);
+    if (!up) {
+      const { spawn } = require('child_process');
+      spawn('python3', ['-m', 'http.server', '8765'], { cwd: require('path').join(__dirname, '../../build/web'), detached: true, stdio: 'ignore' }).unref();
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
   const browser = await puppeteer.launch({
     executablePath: '/usr/bin/google-chrome', headless: 'new',
     args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--window-size=1280,800'],

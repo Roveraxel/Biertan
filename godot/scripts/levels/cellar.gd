@@ -43,11 +43,11 @@ func build() -> void:
 	add_block(Rect2(-600, -600, 600, 2400), "stone", 70.0)
 	add_block(Rect2(2800, -600, 600, 2400), "stone", 70.0)
 	for s in STORES: add_decor(Vector2(s[0], s[1]), s[2], 22.0, rng.f() < 0.5)
-	add_torch(Vector2(200, 560), 360.0, Color(1, 0.65, 0.35), 1.95)
-	add_torch(Vector2(680, 600), 440.0, Color(0.85, 0.82, 0.92), 1.65)   # cold store: a grey draught of daylight
-	add_torch(Vector2(1340, 600), 420.0, Color(1, 0.65, 0.35), 1.95)
+	add_torch(Vector2(200, 560), 400.0, Color(1, 0.65, 0.35), 2.4)
+	add_torch(Vector2(680, 600), 480.0, Color(0.85, 0.82, 0.92), 2.1)   # cold store: a grey draught of daylight
+	add_torch(Vector2(1340, 600), 460.0, Color(1, 0.65, 0.35), 2.4)
 	for x in [1900.0, 1730.0, 2190.0]: add_torch(Vector2(x, 320.0 if x == 1900.0 else 880.0), 420.0, Color(1, 0.52, 0.22), 1.9)   # smoking fires
-	add_torch(Vector2(2540, 600), 440.0, Color(1, 0.62, 0.3), 2.1)
+	add_torch(Vector2(2540, 600), 480.0, Color(1, 0.62, 0.3), 2.5)
 	# the smokehouse: hams on chains swinging across the way through
 	for h in [[1800, 600, 0.0, false, "ham_hook"], [1940, 460, 0.6, true, "bacon_hook"], [1940, 760, 1.3, true, "sausage_hook"], [2090, 600, 0.9, false, "ham_hook"]]:
 		var hk := SwingingHook.new()
@@ -67,7 +67,7 @@ func build() -> void:
 	add_trigger(Rect2(380, 300, 80, 600), _hat_theft)
 
 func ambient() -> Color:
-	return Color(0.56, 0.52, 0.46)
+	return Color(0.56, 0.52, 0.46)   # the cellar's light itself is set in WorldBuilder (underground levels)
 
 func _open(c: Rect2) -> bool:
 	for r in ROOMS:
@@ -83,15 +83,24 @@ func _hat_theft() -> void:
 	# a spiriduș drops off a smoking-hook right beside him, snatches the hat and runs off into the dark between the hams
 	var th := add_prop("npc", "hatthief", "", pl.pos + Vector2(70, -30), "", Color("8a2a22"))
 	th.remove_from_group("interact"); th.set_solid(false)
+	var glow := add_torch(th.pos, 260.0, Color(1, 0.75, 0.45), 2.2)   # a light goes with him, so the theft can be seen
+	var gy := glow.position.y
+	var follow_glow := func() -> void:
+		while is_instance_valid(th) and is_instance_valid(glow):
+			glow.position = Fx.to3(th.pos, gy)
+			await get_tree().process_frame
+		if is_instance_valid(glow): glow.queue_free()
+	follow_glow.call()
 	Audio.sfx("cackle", -10.0, 1.8)
-	Fx.text(th.pos, "!", Fx.AMBER, 60.0)
-	await get_tree().create_timer(0.35).timeout
-	th.walk([pl.pos + Vector2(26, -6)], 260.0)
-	await get_tree().create_timer(0.35).timeout
+	Fx.text(th.pos + Vector2(0, -20), "!", Fx.AMBER, 60.0)
+	await get_tree().create_timer(0.8).timeout   # a beat to see him: small, red-capped, grinning
+	th.walk([pl.pos + Vector2(26, -6)], 200.0)
+	await get_tree().create_timer(0.45).timeout
 	Audio.sfx("swing", -8.0, 1.5)
-	Fx.text(pl.pos, "HEY!", Color(1, 0.9, 0.8), 50.0)
-	th.walk([pl.pos + Vector2(420, -60), Vector2(1340, 560), Vector2(2000, 600)], 300.0, func(): remove_prop(th))
-	await get_tree().create_timer(0.9).timeout
+	Fx.text(pl.pos + Vector2(0, -40), "HEY!", Color(1, 0.9, 0.8), 50.0)
+	Fx.text(th.pos + Vector2(0, -36), "*your hat*", Color(0.95, 0.85, 0.7), 34.0)
+	th.walk([pl.pos + Vector2(420, -60), Vector2(1340, 560), Vector2(2000, 600)], 190.0, func(): remove_prop(th))
+	await get_tree().create_timer(2.2).timeout   # watch him run off with it before anyone talks
 	pl.frozen = false
 	G.start_dialogue("Hey!", ["Something small and quick dropped from a smoking-hook, snatched the hat off your head and is gone between the hams, giggling.", "Your hat. Your good hat."],
 		func(): Hud.toast("Get your hat back."))

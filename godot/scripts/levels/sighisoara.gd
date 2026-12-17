@@ -15,6 +15,7 @@ static var cellar_door := Vector2.ZERO   # the hunter climbs back out here
 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
+const SQUARE_PAVED := 560.0   # how far round the square the ground is paved
 var yards: Array = []   # earth yard cells inside the walls, drawn as one ground layer
 var _citadel: Array
 var _spawn_ref := Vector2.ZERO
@@ -174,6 +175,11 @@ func build() -> void:
 			if not have.has(k6) and not outside.has(k6):
 				have[k6] = true
 				yards.append(Rect2(x * cell - 2.0, y * cell - 2.0, cell + 4.0, cell + 4.0))
+	# Piața Cetății is paved between its streets, not earth (the dark triangles round the notice board, Alex 2026-12-16)
+	var sq_mid := m.at(76, 30)
+	for i in range(yards.size() - 1, -1, -1):
+		if (yards[i] as Rect2).get_center().distance_to(sq_mid) < SQUARE_PAVED:
+			cobbles.append(yards[i]); yards.remove_at(i)
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
@@ -562,10 +568,20 @@ func _tutorial() -> void:
 	add_decor(crate + Vector2(-44, -2), "crate", 16.0); add_decor(crate + Vector2(26, -34), "crate", 14.0)   # a stack, so it can be found
 	add_prop("task", "crate", "Crate", crate, "E   Look at the crate")
 
-## After giving the job Meister Thomas walks down to the tower, so the rest of the quest stays there.
+## After giving the job Meister Thomas walks down to the tower WITH the hunter, as he says he will; near the tower
+## he goes to his place at Gertrud's door. (Before he walked alone for a minute and seemed to appear there: Game_changes #2.)
+var _escort := false
 func butcher_to_tower() -> void:
-	butcher.walk(find_path(butcher.pos, butcher_at_tower, 8.0, butcher), 70.0)
 	spots["butcher"] = butcher_at_tower
+	_escort = true
+	butcher.follow(true)
+
+func _escort_step() -> void:
+	if not _escort or not is_instance_valid(butcher) or not is_instance_valid(G.player): return
+	if G.player.pos.distance_to(butcher_at_tower) > 420.0: return
+	_escort = false
+	butcher.follow(false)
+	butcher.walk(find_path(butcher.pos, butcher_at_tower, 8.0, butcher), 90.0)
 
 
 # ------------------------------------------------------------------ act 3: the last night and the morning after
@@ -626,6 +642,7 @@ func _finale() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	_escort_step()
 	if not finale or not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	if not G.side_has("fin_arrive") and G.state == G.State.PLAY and not G.transitioning:

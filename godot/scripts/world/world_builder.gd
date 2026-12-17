@@ -135,7 +135,7 @@ static func apply_darkness(level: Level) -> void:
 		sky = Color(0.36, 0.33, 0.3); eq = Color(0.3, 0.27, 0.24); gnd = Color(0.11, 0.1, 0.09)
 		fog_d = 0.035; fog_c = Color(0.025, 0.018, 0.014)
 		if level.id == "cellar":   # the smoke-cellar is lit enough to read: warm stone, amber glow
-			moon_e = 1.2; sky = Color(0.55, 0.5, 0.45); eq = Color(0.46, 0.41, 0.36); gnd = Color(0.2, 0.17, 0.14)
+			moon_e = 1.5; sky = Color(0.68, 0.62, 0.55); eq = Color(0.57, 0.51, 0.44); gnd = Color(0.24, 0.2, 0.17); fog_d = 0.022   # brighter, still a cellar: Game_changes #3
 		elif level.id == "tunnel":   # underground passage: moody, but walls and enemies still read
 			moon_e = 1.05; sky = Color(0.46, 0.44, 0.44); eq = Color(0.38, 0.36, 0.36); gnd = Color(0.18, 0.17, 0.16); fog_d = 0.024
 	main.set_light(moon_col, moon_e, shadow, sky, eq, gnd, fog_d, fog_c)
@@ -205,7 +205,8 @@ static func _roads() -> void:
 		yb.commit(root, "Yards", false)
 	for r in L.cobbles:
 		var b := Batch.new()
-		b.mb(Mats.cobble()).flat_rect(u(r.get_center(), Fx.layer("cobble")), r.size.x * S, r.size.y * S)
+		var cpar := (int(roundf(r.position.x / maxf(r.size.x - 4.0, 1.0))) & 1) + 2 * (int(roundf(r.position.y / maxf(r.size.y - 4.0, 1.0))) & 1)   # paved cells overlap like yards
+		b.mb(Mats.cobble()).flat_rect(u(r.get_center(), Fx.layer("cobble", cpar * 10)), r.size.x * S, r.size.y * S)
 		b.commit(root, "Cobbles", false)
 	for road in L.roads:
 		var cob: bool = road.cobble
