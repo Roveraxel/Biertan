@@ -68,8 +68,9 @@ static func dress(level: Level) -> void:
 				level.add_prop("task", "road_note", "A note", p.pos + Vector2(46, 60), "E   Read the note")
 				break
 	if BAGS.has(id) and not G.side_has("earth_" + id):
-		level.add_decor(BAGS[id], "sacks")
-		level.add_prop("task", "road_bag", "A small bag", BAGS[id] + Vector2(0, 34), "E   Look at the bag")
+		var bag_at: Vector2 = level.place(BAGS[id])
+		level.add_decor(bag_at, "sacks")
+		level.add_prop("task", "road_bag", "A small bag", bag_at + Vector2(0, 34), "E   Look at the bag")
 
 static func bags_found() -> int:
 	var n := 0

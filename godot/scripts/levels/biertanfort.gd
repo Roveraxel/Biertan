@@ -31,6 +31,7 @@ func ambient() -> Color:
 	return Color(0.95, 0.9, 0.82).lerp(Color(0.12, 0.14, 0.3), 0.85 if BtQuest.night() else 0.35)
 
 func build() -> void:
+	layout_ok = ["prison"]   # the marriage prison is a door in the outer wall
 	var night := BtQuest.night()
 	title = "BIERTAN"
 	subtitle = "Birthälm · The Locked Door" if night else "Birthälm · The Baron's Table"

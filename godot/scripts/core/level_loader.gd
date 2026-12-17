@@ -117,6 +117,7 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	LayoutScene.apply(level)   # a hand-arranged layout (levels/layout/<id>.scn) overrules the generator
 	LayoutEdit.apply(level)   # the player's own edits (F4 layout editor) go on top
 	if staged: await _stage(0.6); await get_tree().process_frame
+	_tidy(level)
 	WorldBuilder.build(level)
 	if staged: await _stage(0.95); await get_tree().process_frame
 	level.built = true
@@ -146,6 +147,37 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	Narration.arrive(level_id)
 
 ## Azorel goes everywhere with the hunter after the high pasture (unless a place walks him itself).
+## Last pass before the world is drawn (audit 2026-12-17): no tree or grave on a road, no tree crowding a prop, no house inside another.
+func _tidy(level: Level) -> void:
+	if not level.has_method("near_road"): return
+	level.trees.assign(level.trees.filter(func(t: Dictionary) -> bool: return not level.near_road(t.p, 40.0)))
+	for d in level.decors.duplicate():
+		if is_instance_valid(d) and str(d.sprite_name).begins_with("grave") and level.near_road(d.pos, 30.0):
+			level.decors.erase(d)
+			d.queue_free()
+	# no tree crowding something the hunter has to walk up to
+	var reach: Array = level.props.filter(func(p: Prop) -> bool: return is_instance_valid(p) and p.kind in ["npc", "task", "clue"])
+	level.trees.assign(level.trees.filter(func(t: Dictionary) -> bool:
+		for p in reach:
+			if p.pos.distance_to(t.p) < 11.0 * t.sc + 30.0: return false
+		return true))
+	# a house standing wholly inside another one (source maps have a few): keep the bigger
+	var LC = load("res://scripts/core/layout_check.gd")
+	var houses: Array = level.blocks.filter(func(b: Dictionary) -> bool: return b.solid and b.style == "house")
+	for i in houses.size():
+		for j in houses.size():
+			if i == j: continue
+			var a: Dictionary = houses[i]; var c: Dictionary = houses[j]
+			if not level.blocks.has(a) or not level.blocks.has(c): continue
+			if a.size.x * a.size.y > c.size.x * c.size.y: continue
+			if a.c.distance_to(c.c) > (a.size.length() + c.size.length()) * 0.6: continue
+			var inside := 0
+			for q in LC._corners(a):
+				if LC._solid_at_block(c, q): inside += 1
+			if inside >= 4:
+				if a.has("shape") and is_instance_valid(a.shape): a.shape.queue_free()
+				level.blocks.erase(a)
+
 func _azorel_at_heel(level: Level) -> void:
 	if level.id in ["stana", "hillchurch"] or ("follower" in level and level.follower != null): return
 	var a := level.prop_by_id("azorel")

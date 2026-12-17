@@ -20,6 +20,7 @@ func build() -> void:
 	for i in ring.size(): ring[i] = cc + (ring[i] - cc) * 1.3
 	for t in m.boxes("towers"): t.c = cc + (t.c - cc) * 1.3
 	m.crop(Rect2(cc - Vector2(2500, 1700), Vector2(5600, 3400)), ["houses", "yardwalls", "cemeteries"])
+	map_data = m   # shared modules (road bags) map their survey positions through the crop
 	size = m.size
 	quest = VisQuest.new()
 	arrive_flag = "vis_arrive"

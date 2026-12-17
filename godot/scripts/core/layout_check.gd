@@ -43,7 +43,7 @@ static func run(L: Level) -> Array[String]:
 		var hit := _solid_at(L, p.pos, 0.0)
 		if hit != "": out.append(tag + "PROP_IN_SOLID %s (%s) at %d,%d" % [p.id, hit, p.pos.x, p.pos.y]); continue
 		var near := _solid_at(L, p.pos, 26.0)
-		if near != "" and p.kind in ["npc", "task", "clue"]: out.append(tag + "PROP_TIGHT %s (%s) at %d,%d" % [p.id, near, p.pos.x, p.pos.y])
+		if near != "" and p.kind in ["npc", "task", "clue"] and not (p.id in L.layout_ok): out.append(tag + "PROP_TIGHT %s (%s) at %d,%d" % [p.id, near, p.pos.x, p.pos.y])
 	# 2. quest targets the hunter can walk to from the spawn
 	var n := 0
 	for p in L.props:
@@ -62,6 +62,25 @@ static func run(L: Level) -> Array[String]:
 			if blocked: break
 			cur = w
 		if blocked or cur.distance_to(goal) > 60.0: out.append(tag + "UNREACHABLE %s at %d,%d (%s, path of %d points)" % [p.id, p.pos.x, p.pos.y, why, path.size()])
+	# 2b. spawn, bounds, exits and quest-pointer spots (audit 2026-12-17: buildings moved, these did not)
+	var bounds := Rect2(Vector2.ZERO, L.size)
+	var sp_hit := _solid_at(L, L.spawn, 4.0)
+	if sp_hit != "": out.append(tag + "SPAWN_IN_SOLID (%s) at %d,%d" % [sp_hit, L.spawn.x, L.spawn.y])
+	if not bounds.has_point(L.spawn): out.append(tag + "SPAWN_OUT_OF_BOUNDS at %d,%d size %d,%d" % [L.spawn.x, L.spawn.y, L.size.x, L.size.y])
+	for p in L.props:
+		if is_instance_valid(p) and p.visible and not bounds.grow(-20.0).has_point(p.pos): out.append(tag + "PROP_OUT_OF_BOUNDS %s at %d,%d" % [p.id, p.pos.x, p.pos.y])
+	for i in L.exits.size():
+		var ex: Vector2 = L.exits[i]
+		if not _walk_to(L, L.spawn, ex): out.append(tag + "EXIT_UNREACHABLE #%d at %d,%d" % [i, ex.x, ex.y])
+	for k in L.spots:
+		var v = L.spots[k]
+		if not (v is Vector2): continue
+		var sq: Vector2 = v
+		if not bounds.has_point(sq): out.append(tag + "SPOT_OUT_OF_BOUNDS %s at %d,%d" % [k, sq.x, sq.y]); continue
+		if L.prop_by_id(str(k)) != null: continue   # props are checked above
+		var stand := _stand_beside(L, sq)
+		if stand == Vector2.INF: out.append(tag + "SPOT_IN_SOLID %s at %d,%d" % [k, sq.x, sq.y])
+		elif not _walk_to(L, L.spawn, stand): out.append(tag + "SPOT_UNREACHABLE %s at %d,%d" % [k, sq.x, sq.y])
 	# 3. a building just south of the prop covers it from the camera
 	for p in L.props:
 		if not is_instance_valid(p) or not p.visible or not (p.kind in ["npc", "task", "clue"]): continue
@@ -108,3 +127,19 @@ static func _solid_at_block(b: Dictionary, q: Vector2) -> bool:
 	var up := Vector2(-sin(r), -cos(r))
 	var rel: Vector2 = q - (b.c + up * b.size.y / 2.0)
 	return absf(rel.dot(Vector2(cos(r), -sin(r)))) < b.size.x / 2.0 and absf(rel.dot(up)) < b.size.y / 2.0
+
+## A free place to stand at or beside q, or INF.
+static func _stand_beside(L: Level, q: Vector2) -> Vector2:
+	for off in [Vector2.ZERO, Vector2(0, 46), Vector2(46, 0), Vector2(-46, 0), Vector2(0, -46), Vector2(0, 90), Vector2(70, 70), Vector2(-70, 70)]:
+		if _solid_at(L, q + off, 8.0) == "": return q + off
+	return Vector2.INF
+
+## True when a path from a to b exists and every step of it is clear.
+static func _walk_to(L: Level, a: Vector2, b: Vector2) -> bool:
+	var path := L.find_path(a, b, 8.0, null, 1800.0)
+	var cur := a
+	for w in path:
+		for k in 8:
+			if _solid_at(L, cur.lerp(w, k / 8.0), 1.0) != "": return false
+		cur = w
+	return cur.distance_to(b) <= 60.0

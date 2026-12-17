@@ -30,6 +30,7 @@ var solids: StaticBody3D
 var cboxes: Array[Dictionary] = []   # collision boxes laid by hand in the layout editor: {c, size, angle, cs}
 var built := false
 var quest = null            # the quest script this place shares with its village (else the level answers itself)
+var layout_ok: Array[String] = []   # prop ids LayoutCheck may leave tight against a wall (built into it on purpose)
 var spots := {}             # prop id -> where it stands, for quest pointers
 var _tick := 0
 
@@ -144,6 +145,13 @@ func find_path(from: Vector2, to: Vector2, radius := 8.0, ignore: Node = null, m
 			stamp.call(p.pos, Vector2(12, 12), func(q: Vector2) -> bool: return q.distance_to(p.pos) < 12.0 + radius)
 	for w in walls:
 		stamp.call(w.c, w.size / 2.0, func(q: Vector2) -> bool: return Rect2(w.c - w.size / 2.0, w.size).grow(radius).has_point(q))
+	for cw in curtains:   # fortress walls: the gates are gaps between pieces, so they stay open (audit 2026-12-17: paths went through stone)
+		var lim: float = cw.thick / 2.0
+		for ci in cw.pts.size() - 1:
+			var p0: Vector2 = cw.pts[ci]; var p1: Vector2 = cw.pts[ci + 1]
+			var seg_box := Rect2(p0, Vector2.ZERO).expand(p1).grow(lim + radius)
+			if not box.intersects(seg_box): continue
+			stamp.call(seg_box.get_center(), seg_box.size / 2.0 - Vector2.ONE * radius, func(q: Vector2) -> bool: return Level.dist_to_segment(q, p0, p1) < lim + radius)
 	var a := Vector2i(((from - box.position) / CELL).round()); var b := Vector2i(((to - box.position) / CELL).round())
 	for e in [a, b]:   # someone standing beside a stall must still be able to step away from it
 		for dx in range(-1, 2):
@@ -175,8 +183,25 @@ func _clear_grid(g: AStarGrid2D, box: Rect2, a: Vector2, b: Vector2) -> bool:
 		if g.is_in_boundsv(c) and g.is_point_solid(c): return false
 	return true
 
-## Nothing solid within `radius` of the spot (blocks, trees, clutter, people).
+## The free spot nearest to p (spiral search), or p itself when nothing is free within `reach`.
+func nearest_free(p: Vector2, radius: float, reach := 400.0) -> Vector2:
+	if is_free(p, radius): return p
+	var r := 20.0
+	while r <= reach:
+		for i in 16:
+			var q := p + Vector2.from_angle(i * TAU / 16.0) * r
+			if is_free(q, radius): return q
+		r += 20.0
+	return p
+
+## A position written for the full survey map, moved to where it lies in this level (cropped villages set `map_data`).
+var map_data = null
+func place(p: Vector2) -> Vector2:
+	return map_data.tp(p) if map_data != null else p
+
+## Nothing solid within `radius` of the spot (blocks, trees, clutter, people), and inside the level.
 func is_free(at: Vector2, radius: float, ignore: Node = null) -> bool:
+	if not Rect2(Vector2.ZERO, size).grow(-40.0).has_point(at): return false   # audit 2026-12-17: stalls landed off the map
 	for b in blocks:
 		if not b.solid: continue
 		var reach: float = b.size.length() + radius   # cheap reject before any trigonometry

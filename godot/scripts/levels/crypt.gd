@@ -48,8 +48,9 @@ func build() -> void:
 	add_block(Rect2(2480, 450, 20, 200), "stone", 50.0)
 	add_prop("task", "chalk", "Chalk sign", Vector2(2200, 480), "E   Look at the chalk sign")
 	add_decor(Vector2(2200, 462), "chalk_sign", 0.0, rng.f() < 0.5)
-	add_prop("task", "mapscrap", "Torn map", Vector2(2360, 610), "E   Pick up the torn map")
-	add_decor(Vector2(2360, 600), "map_scrap", 0.0, rng.f() < 0.5)
+	var scrap := nearest_free(Vector2(2360, 610), 24.0)   # it lay inside a stone block (audit 2026-12-17)
+	add_prop("task", "mapscrap", "Torn map", scrap, "E   Pick up the torn map")
+	add_decor(scrap + Vector2(0, -10), "map_scrap", 0.0, rng.f() < 0.5)
 	var matei := add_prop("npc", "matei", "Matei", Vector2(1500, 1200), "E   Speak with Matei", Color("6a5a40"))
 	if G.side_has("vis_matei") and not G.side_has("vis_done"): matei.follow(true)
 	if beaten: return
