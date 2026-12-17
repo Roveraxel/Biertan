@@ -72,14 +72,30 @@ func build() -> void:
 	azorel = add_prop("npc", "azorel", "Azorel", Vector2(1350, 900), "", Color("d8d0c0"))
 	if not G.side_has("stana_lamb"):
 		# a lamb strayed from the fold and is caught in a bramble patch below the hill
-		for o in [Vector2(-34, -14), Vector2(30, -18), Vector2(0, 16)]: add_decor(Vector2(560, 520) + o, "rose_bare", 0.0, o.x > 0)
-		lamb = add_decor(Vector2(560, 520), "sheep_lie", 16.0)
-		add_prop("task", "lost_lamb", "Lamb caught in brambles", Vector2(560, 545), "E   Free the lamb (it strayed from the fold)")
-	else:
-		add_decor(FOLD.position + Vector2(380, 260), "sheep_graze")
+		for o in [Vector2(-38, -14), Vector2(36, -18), Vector2(0, -30)]: add_decor(LAMB_AT + o, "rose_bare", 0.0, o.x > 0)   # all behind it: the lamb shows in front
+		lamb = add_decor(LAMB_AT, "sheep_lie", 16.0)
+		add_prop("task", "lost_lamb", "Lamb caught in brambles", LAMB_AT + Vector2(0, 26), "E   Free the lamb")
+	ewe = add_decor(FOLD.position + Vector2(380, 260), "sheep_graze")   # its mother, calling for it from the fold
 	gate = add_prop("task", "gate", "Gate", GATE + Vector2(-40, 0), "E   Open the gate")
 
 var lamb: Decor
+var ewe: Decor
+var bleat_t := 0.0
+var lamb_heard := false
+const LAMB_AT := Vector2(560, 540)
+
+## Until it is freed, the ewe in the fold calls and the lamb in the brambles answers: the side quest tells itself.
+func _bleat(dt: float, pp: Vector2) -> void:
+	if G.side_has("stana_lamb") or not is_instance_valid(lamb): return
+	bleat_t -= dt
+	if bleat_t > 0.0 or G.state != G.State.PLAY: return
+	bleat_t = 3.2
+	if is_instance_valid(ewe) and pp.distance_to(ewe.pos) < 700.0: Fx.text(ewe.pos + Vector2(0, -34), "mee-eh!", Color(0.9, 0.88, 0.8), 10.0)
+	if pp.distance_to(lamb.pos) < 650.0:
+		Fx.text(lamb.pos + Vector2(0, -30), "beee!", Color(1, 0.95, 0.85), 12.0)
+		if not lamb_heard:
+			lamb_heard = true
+			Hud.toast("A lamb is crying in the brambles below the hill. The ewe in the fold is calling for it.")
 
 ## The freed lamb runs home: it stands up and trots to the fold, then grazes inside it.
 func _lamb_home() -> void:
@@ -87,7 +103,7 @@ func _lamb_home() -> void:
 	var from := lamb.pos
 	remove_decor(lamb)
 	lamb = add_decor(from, "sheep_graze")
-	var home := FOLD.position + Vector2(380, 260)
+	var home := FOLD.position + Vector2(432, 272)   # beside the ewe
 	var tw := create_tween()
 	tw.tween_property(lamb, "pos", from.lerp(home, 0.5) + Vector2(0, -120), 2.2)
 	tw.tween_property(lamb, "pos", GATE + Vector2(-60, 0), 2.0)
@@ -163,6 +179,7 @@ func _process(dt: float) -> void:
 				_wake()
 		return
 	_clamp_in(G.player)
+	_bleat(dt, pp)
 	# Azorel keeps at your heels while you herd, and goes for the wolves when they come
 	var a := azorel.pos
 	var prey: Enemy = null; var pd := 9999.0
@@ -309,8 +326,8 @@ func use(p: Prop) -> void:
 		remove_prop(p)
 		_lamb_home()
 		G.start_dialogue("Lost lamb", [
-			"(The lamb strayed from the fold and got its wool caught in the brambles. You part the thorns and it scrambles free.)",
-			"(It bolts back toward the fold with Azorel at its heels. Under the brambles you find a shepherd's pouch someone lost: 10 coins and a tincture.)"
+			"(Its wool is wound tight in the thorns. You part them with your hands, slowly, and it scrambles free.)",
+			"(It bolts for the fold with Azorel at its heels, straight to the ewe, and the calling stops. On the hut step the shepherds leave you their thanks: 10 coins and a tincture.)"
 		])
 	elif p.id == "campfire_pack":
 		if G.side_has("stana_fire"): return
