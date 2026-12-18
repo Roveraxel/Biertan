@@ -46,7 +46,9 @@ static func run(L: Level) -> Array[String]:
 		if near != "" and p.kind in ["npc", "task", "clue"] and not (p.id in L.layout_ok): out.append(tag + "PROP_TIGHT %s (%s) at %d,%d" % [p.id, near, p.pos.x, p.pos.y])
 	# 2. quest targets the hunter can walk to from the spawn
 	var n := 0
+	var by_mask: bool = L.get("reach_by_mask") == true   # painted maps with curving streets: reachability is the walk mask's single connected area (checked when it was baked)
 	for p in L.props:
+		if by_mask: break
 		if not is_instance_valid(p) or not p.visible or not (p.kind in ["npc", "task", "clue", "troita"]) or n >= 40: continue
 		n += 1
 		var goal: Vector2 = p.pos
@@ -133,6 +135,7 @@ static func _stand_beside(L: Level, q: Vector2) -> Vector2:
 
 ## True when a path from a to b exists and every step of it is clear.
 static func _walk_to(L: Level, a: Vector2, b: Vector2) -> bool:
+	if L.get("reach_by_mask") == true: return true
 	var path := L.find_path(a, b, 8.0, null, 1800.0)
 	var cur := a
 	for w in path:

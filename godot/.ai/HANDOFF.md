@@ -226,3 +226,13 @@ Write a Blender script. Test before wider use:
 - Not wired into the game yet. Next: walk areas, house/wall blockers, walk-behind cut-outs, exits (Butchers' Tower, cellar, Viscri).
 - sig_lane/sig_south/sig_east.png (separate neighbour scenes) are judged unusable.
 - Not deployed.
+
+
+## 2026-12-18 — sig_town is the Sighisoara level (story entry), church reachable
+- scripts/levels/sig_town.gd: the 1376x768 painted map (sprites/Scenes/sig_town/), SX 2.4, camera shows 330 painting px of height and follows the hunter.
+- Walkable ground = sprites/Scenes/sig_town/walk_mask.png (172x96, one cell = 8 painting px, white = walkable). Solid shell of hidden blocks is built from it in _walls_from_mask. Edit the PNG to change where he can walk. Generator: tools/sig_town_walk_mask.py.txt (+ tools/sig_town_cobble_detect.py.txt), rename to .py to run.
+- Walk-behind cut-outs: OCCLUDERS in sig_town.gd (gate tower, east house, tree, stalls, well, fountain, south row, central row, church).
+- Gate (south, under the clock tower) -> old "sighisoara" level (Butchers' Tower, cellar, finale). Church on the hill: path up the stairs NE of the square, door trigger in the court -> "hillchurch"; hillchurch's "down" returns to sig_town at the church court.
+- stana now goes to sig_town (sig_square stays in the repo, no longer entered). SigQuest accepts sig_town. Validator: Level.reach_by_mask skips the grid-path reachability check (curving streets); connectivity was checked when the mask was baked (one component).
+- To do: way back from the old town into sig_town (old sighisoara still ends the story), cut-outs for the west houses, more props on the stairs, a "stair" quest prop.
+- Not deployed.

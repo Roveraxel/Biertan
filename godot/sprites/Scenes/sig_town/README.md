@@ -14,3 +14,6 @@ Segments (edit or regenerate one without touching the others):
 Regenerate one segment: create_image_pro 688x384, reference_images = src/astra_<q>.png, same style image, same prompt
 ("<quarter> of a medieval Saxon walled town ... follow the reference exactly").
 Rejoin: paste the four PNGs at the offsets above.
+
+Seam repair (2026-12-18): the joins at x=688 and y=384 were repaired with PixelLab inpaint (bands 80 px wide), so the four
+segment PNGs already contain the repaired seams. If you regenerate one quarter, repair the joins on its edges the same way.

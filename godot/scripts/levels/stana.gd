@@ -305,7 +305,7 @@ func _morning() -> void:
 		await G.show_story("stana_demo_end")
 		G.to_title()
 		return
-	Loader.goto_level("sig_square")
+	Loader.goto_level("sig_town")
 
 # ------------------------------------------------------------------ quest hooks
 

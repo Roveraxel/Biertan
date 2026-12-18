@@ -30,8 +30,8 @@ func _to(id: String, label: String) -> Array:
 func target() -> Array:
 	if G.current == "cellar":
 		return [Vector2(2560, 600), "The bacon thieves"] if not has("sig_cellar") else [Vector2(115, 600), "Stairs up"]
-	if G.current == "sig_square" and has("sig_job"): return _to("out", "Down to the Butchers' Tower")
-	if G.current != "sighisoara" and G.current != "sig_square": return []
+	if (G.current == "sig_square" or G.current == "sig_town") and has("sig_job"): return _to("out", "Down to the Butchers' Tower")
+	if G.current != "sighisoara" and G.current != "sig_square" and G.current != "sig_town": return []
 	if not has("sig_notice"): return _to("notice", "Notice board")
 	if not has("sig_job"): return _to("butcher", "Meister Thomas")
 	if clues_found() < CLUES.size():
