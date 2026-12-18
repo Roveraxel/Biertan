@@ -56,6 +56,9 @@ func build() -> void:
 	_people()
 
 ## Where the hunter stands in the citadel when he comes back down from the church.
+## Just inside the gate, where the hunter stands when he comes back up from the old town.
+static func gate_spot() -> Vector2: return Vector2(788.0 * SX, 556.0 * SX / sin(deg_to_rad(Fx.PITCH)))
+
 static func church_spot() -> Vector2: return Vector2(1048.0 * SX, 200.0 * SX / sin(deg_to_rad(Fx.PITCH)))
 
 ## Solid ground everywhere the mask is black, as a shell of rectangles two cells thick round the walkable ground.

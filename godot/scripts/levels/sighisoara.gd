@@ -88,6 +88,11 @@ func build() -> void:
 		if b.style != "church": _row(b)
 	_street_rows()   # then close the gaps the surveyed blocks leave along both sides of every street
 	spawn = free_spot(m.at(76, 30), 140.0)   # the open citadel square, Piața Cetății
+	# the way back up to the painted citadel (sig_town): just inside the Clock Tower passage
+	if clock_c != Vector2.ZERO:
+		var up_at := free_spot(clock_c + (spawn - clock_c).normalized() * 260.0, 80.0)
+		spots["up_town"] = up_at
+		add_trigger(Rect2(up_at - Vector2(90, 60), Vector2(180, 120)), _to_town)
 	_frontage()
 	# inside the walls the ground between the streets is earth yards; grass only beyond the walls
 	var cell := 160.0
@@ -740,3 +745,8 @@ func _dracul_house(face: Vector2) -> void:
 	dracul_door = face + Vector2(60, 10)
 	add_decor(face + Vector2(130, 6), "lamp_lit")
 	add_torch(face + Vector2(60, 30), 260.0, Color(1, 0.6, 0.3), 0.8)
+
+## Back to the painted citadel square under the clock tower.
+func _to_town() -> void:
+	if G.state != G.State.PLAY or G.transitioning or G.player.pos.distance_to(spawn) < 200.0: return
+	Loader.goto_level("sig_town", load("res://scripts/levels/sig_town.gd").gate_spot())
