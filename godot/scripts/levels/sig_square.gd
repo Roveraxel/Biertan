@@ -83,9 +83,11 @@ const FOLK := [Vector2(412, 232), Vector2(436, 246), Vector2(458, 232), Vector2(
 func _people() -> void:
 	quest = SigQuest.new()
 	add_prop("npc", "azorel", "Azorel", pp(300, 338), "E   Speak to Azorel", Color("d8d0c0"))
-	add_prop("task", "notice", "Notice board", pp(364, 196), "E   Read the notice board")
+	add_decor(pp(364, 190), "town_notice", 20.0)
+	add_prop("task", "notice", "Notice board", pp(364, 200), "E   Read the notice board")
 	if not G.side_has("sig_keys"):
-		add_prop("task", "watch_keys", "Watchman's chest", pp(262, 304), "E   Pick up dropped keys & open chest")
+		add_decor(pp(262, 300), "crate", 18.0)
+		add_prop("task", "watch_keys", "Watchman's chest", pp(262, 312), "E   Pick up dropped keys & open chest")
 	if not G.side_has("sig_job"):
 		butcher = add_prop("npc", "butcher", "Meister Thomas · Guild master", pp(540, 322), "E   Speak with Meister Thomas", Color("6a3a30"))
 	for i in FOLK.size():
