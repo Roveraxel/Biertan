@@ -236,3 +236,6 @@ Write a Blender script. Test before wider use:
 - stana now goes to sig_town (sig_square stays in the repo, no longer entered). SigQuest accepts sig_town. Validator: Level.reach_by_mask skips the grid-path reachability check (curving streets); connectivity was checked when the mask was baked (one component).
 - To do: way back from the old town into sig_town (old sighisoara still ends the story), cut-outs for the west houses, more props on the stairs, a "stair" quest prop.
 - Not deployed.
+
+## 2026-12-18 — way back into sig_town
+Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower passage) that calls `sig_town.gate_spot()`. CHECK PASS (32 levels, story reaches fin_done). Not deployed.
