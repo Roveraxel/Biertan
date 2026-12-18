@@ -573,7 +573,7 @@ var _escort := false
 ## Townsfolk on Piața Cetății by day (Alex's reference, 2026-12-18): a knot of talkers under the chestnut, people at
 ## the café tables, buyers at the stalls. Quiet: nobody to speak to, they make the square lived in.
 const FOLK_AT := [Vector2(4635, 3300), Vector2(4700, 3330), Vector2(4775, 3315), Vector2(4780, 3262), Vector2(4625, 3245),
-	Vector2(4870, 3420), Vector2(4875, 3545), Vector2(5000, 3440), Vector2(4800, 3760), Vector2(4930, 3710)]
+	Vector2(4800, 3760), Vector2(4930, 3710)]   # the café's guests sit in its pictures now
 var _want_folk := false
 func after_layout() -> void:   # LevelLoader: final coordinates, after compact and the baked layout
 	if _want_folk: _townsfolk()

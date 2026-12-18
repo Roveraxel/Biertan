@@ -19,12 +19,13 @@ const DROP_HOUSES := ["house_203"]   # stood mid-square on the east side; its pi
 const KEEP_PROPS := ["town_notice_88", "town_well_12", "town_stall_14"]
 const NEW_PROPS := [   # [sprite, x, y, radius, flip]; fitted to the open ground between the streets (tests/plan check)
 	["tree_chestnut", 4700, 3225, 70.0, false],   # in front of the NE houses, not behind their pictures
-	["cafe_table", 4800, 3400, 40.0, false], ["cafe_table", 4935, 3405, 40.0, true],
-	["cafe_table", 4810, 3525, 40.0, true], ["cafe_table", 4945, 3530, 40.0, false],
+	["cafe_open_red", 4800, 3400, 40.0, false], ["cafe_open_orange", 4935, 3405, 40.0, true],
+	["cafe_open_orange", 4810, 3525, 40.0, false], ["cafe_open_red", 4945, 3530, 40.0, true],
 	["town_stall", 4870, 3660, 55.0, true],   # the market keeps to the east edge; the middle stays open
 	["handcart", 5000, 3610, 30.0, true], ["crate", 4790, 3700, 22.0, false], ["crate", 4975, 3690, 22.0, true],
 	["barrels", 4520, 3590, 28.0, false],
-	["planter", 4455, 3555, 20.0, false], ["planter", 4430, 3620, 20.0, false],
+	["flower_barrel_purple", 4455, 3555, 20.0, false], ["flower_barrel_pink", 4430, 3620, 20.0, false],
+	["flower_barrel_pink", 4405, 3240, 20.0, false], ["flower_barrel_purple", 4615, 3150, 20.0, true], ["flower_barrel_pink", 5010, 3330, 20.0, false],
 	["barrel", 4700, 3120, 16.0, false], ["barrels", 4935, 3135, 28.0, true],
 	["street_bench", 4560, 3430, 30.0, false]]
 
