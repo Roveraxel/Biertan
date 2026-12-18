@@ -15,11 +15,12 @@ func _run() -> void:
 	Loader.enter(args[0])
 	for i in 20: await process_frame
 	var L = G.level
-	var out := {"size": _v(L.size), "spawn": _v(L.spawn), "roads": [], "blocks": [], "curtains": [], "props": [], "trees": []}
+	var out := {"size": _v(L.size), "spawn": _v(L.spawn), "roads": [], "blocks": [], "curtains": [], "props": [], "trees": [], "decors": []}
 	for r in L.roads: out.roads.append({"w": r.width, "pts": r.pts.map(func(p): return _v(p))})
 	for b in L.blocks: out.blocks.append({"c": _v(b.c), "size": _v(b.size), "angle": b.angle, "style": b.style})
 	for c in L.curtains: out.curtains.append(c.pts.map(func(p): return _v(p)))
 	for p in L.props: if is_instance_valid(p): out.props.append({"id": p.id, "kind": p.kind, "p": _v(p.pos)})
 	for t in L.trees: out.trees.append(_v(t.p))
+	for d in L.decors: if is_instance_valid(d): out.decors.append({"s": d.sprite_name, "p": _v(d.pos)})
 	FileAccess.open(args[1], FileAccess.WRITE).store_string(JSON.stringify(out))
 	quit()

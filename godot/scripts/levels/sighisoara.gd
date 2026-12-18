@@ -15,7 +15,7 @@ static var cellar_door := Vector2.ZERO   # the hunter climbs back out here
 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
-const SQUARE_PAVED := 560.0   # how far round the square the ground is paved
+const SQUARE_PAVED := 780.0   # how far round the square the ground is paved
 var yards: Array = []   # earth yard cells inside the walls, drawn as one ground layer
 var _citadel: Array
 var _spawn_ref := Vector2.ZERO
@@ -506,6 +506,7 @@ func _tutorial() -> void:
 	var at := func(x: float, y: float) -> Vector2: return free_spot(m.at(x, y))
 	# Azorel waits by the hunter on the square; the notice board; Vlad's cart for the road east
 	add_prop("npc", "azorel", "Azorel", _on_square(m.at(76, 30) + Vector2(-90, 60), 50.0), "E   Speak to Azorel", Color("d8d0c0"))
+	_want_folk = true
 	var nb := _on_square(m.at(76, 30) + Vector2(220, -60), 60.0)
 	add_decor(nb + Vector2(0, -16), "town_notice", 20.0)
 	add_prop("task", "notice", "Notice board", nb, "E   Read the notice board")
@@ -568,6 +569,19 @@ func _tutorial() -> void:
 ## After giving the job Meister Thomas walks down to the tower WITH the hunter, as he says he will; near the tower
 ## he goes to his place at Gertrud's door. (Before he walked alone for a minute and seemed to appear there: Game_changes #2.)
 var _escort := false
+## Townsfolk on Piața Cetății by day (Alex's reference, 2026-12-18): a knot of talkers under the chestnut, people at
+## the café tables, buyers at the stalls. Quiet: nobody to speak to, they make the square lived in.
+const FOLK_AT := [Vector2(4770, 3245), Vector2(4830, 3268), Vector2(4895, 3250), Vector2(4905, 3195), Vector2(4760, 3190),
+	Vector2(4870, 3420), Vector2(4875, 3545), Vector2(5000, 3440), Vector2(4800, 3760), Vector2(4930, 3710)]
+var _want_folk := false
+func after_layout() -> void:   # LevelLoader: final coordinates, after compact and the baked layout
+	if _want_folk: _townsfolk()
+
+func _townsfolk() -> void:
+	for i in FOLK_AT.size():
+		var f := add_prop("npc", "folk_%d" % (i + 1), "", nearest_free(FOLK_AT[i], 16.0, 160.0), "")
+		f.remove_from_group("interact")
+
 func butcher_to_tower() -> void:
 	spots["butcher"] = butcher_at_tower
 	_escort = true

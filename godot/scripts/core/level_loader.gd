@@ -116,6 +116,7 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	LayoutEdit.stamp_solids(level)
 	LayoutScene.apply(level)   # a hand-arranged layout (levels/layout/<id>.scn) overrules the generator
 	LayoutEdit.apply(level)   # the player's own edits (F4 layout editor) go on top
+	if level.has_method("after_layout"): level.after_layout()   # things placed in final coordinates (after compact and the baked layout)
 	if staged: await _stage(0.6); await get_tree().process_frame
 	_tidy(level)
 	WorldBuilder.build(level)
