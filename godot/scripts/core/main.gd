@@ -66,6 +66,7 @@ var post_mat: ShaderMaterial
 var folk_filter := false   # the illustration filter test: off (it muddied the game); F2 still shows it
 var moon: DirectionalLight3D
 var cam: Camera3D
+var hide_player := false   # ?nohunter: paint-over renders
 var cam_target := Vector3.ZERO
 var yaw_goal := 0.0   # the view turns in quarter-eighths of a circle (Z / C), like Don't Starve
 var player: Player
@@ -167,8 +168,14 @@ func _ready() -> void:
 				var pr = G.level.prop_by_id(nr)
 				if pr: _hold_at(pr.pos + Vector2(0, 110))
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('noshadow')"): moon.shadow_enabled = false   # test shots
+			var qs := func(k: String) -> bool: return bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('%s')" % k))
+			if qs.call("nohud"): Hud.visible = false   # paint-over renders: no text on the picture
+			if qs.call("nohunter"): hide_player = true
 			var zq = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('zoom')")   # overview shots: pull the camera back
 			if zq: zoom = clampf(float(zq), 0.7, 8.0); cam.far = maxf(200.0, DISTANCE * zoom * 2.5)
+			if qs.call("ortho"):   # paint-over renders and the painted town: a camera without perspective, so a picture laid on the ground never distorts
+				cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+				cam.size = 26.0 * zoom
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('freeze')"):   # sweep shots: stop game time so two frames differ only by the camera
 				await get_tree().create_timer(4.0).timeout
 				Engine.time_scale = 0.0
@@ -213,7 +220,7 @@ func snap_camera() -> void:
 	_place_camera(0.0)
 
 func _process(dt: float) -> void:
-	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level)
+	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level) and not hide_player
 	_apply_yaw()
 	_place_camera(dt)
 
