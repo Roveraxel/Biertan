@@ -117,6 +117,11 @@ static func apply_darkness(level: Level) -> void:
 	fog_c = fog_c.lerp(Color(0.035, 0.045, 0.08), night).lerp(Color(0.5, 0.52, 0.5), day * 0.6)
 	fog_d *= 1.0 - day * 0.55
 	sky = sky.lerp(Color(0.62, 0.66, 0.72) * k, day * 0.6)
+	if level.id == "sighisoara" and day > 0.9:
+		# the town on a sunny afternoon (Alex's reference, 2026-12-18): warm sun, bright warm fill, almost no haze
+		moon_col = Color(1.0, 0.9, 0.74); moon_e = 2.6 * k; shadow = 0.55
+		sky = Color(0.78, 0.74, 0.66) * k; eq = Color(0.66, 0.6, 0.52) * k; gnd = Color(0.3, 0.27, 0.22) * k
+		fog_d = 0.006; fog_c = Color(0.62, 0.56, 0.46)
 	sky *= tint; eq *= tint
 	if level.id == "sacristy":
 		# inside the hall church: candlelight and stone, no moon
@@ -195,6 +200,14 @@ static func _macro_veil(sz: Vector2, centre: Vector3) -> void:
 	mi.position = Vector3(centre.x, centre.y, -centre.z)
 
 static func _roads() -> void:
+	var lawns = L.get("lawns")
+	if lawns is Array and not lawns.is_empty():   # tended grass between cobbled paths (Sighișoara's square)
+		var lb := Batch.new()
+		var lm: MeshBuilder = lb.mb(Mats.mat("px_meadow", 2.6, Color(0.6, 0.76, 0.48), 0.1))
+		for r in lawns:
+			var par := (int(roundf(r.position.x / maxf(r.size.x - 4.0, 1.0))) & 1) + 2 * (int(roundf(r.position.y / maxf(r.size.y - 4.0, 1.0))) & 1)
+			lm.flat_rect(u(r.get_center(), Fx.layer("yard", par * 10)), r.size.x * S, r.size.y * S)
+		lb.commit(root, "Lawns", false)
 	var yards = L.get("yards")
 	if yards is Array and not yards.is_empty():   # earth yards between the streets, under the cobbled lanes
 		var yb := Batch.new()
@@ -418,6 +431,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 		return true
 	var tex: Texture2D = Mats.tex("res://sprites/World/%s.png" % name)
 	if tex == null: return false
+	var pic_at: Vector2 = b.c
 	# a wide block is a terrace: as many facades side by side as fit across it, each a normal house's width,
 	# so the row meets wall to wall without any one house growing huge
 	var ar := deg_to_rad(float(b.get("angle", 0.0)))
@@ -438,7 +452,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	var span := across * 1.05 if count > 1 else width
 	var deep := minf(span, 6.5) * 1.15   # a picture covers about its own height of ground behind it at this camera
 	var rr := deg_to_rad(float(b.get("angle", 0.0)))
-	var bc: Vector2 = b.c   # where the picture is drawn
+	var bc: Vector2 = pic_at   # where the picture is drawn
 	# the ground the picture covers: its width, and its depth back from where it stands (up the screen)
 	var foot := Rect2(bc.x - span / S / 2.0, bc.y - deep / S * FOOT_BACK, span / S, deep / S)
 	var manual: bool = b.get("manual", false)   # placed by hand in the layout editor: stays exactly where it was put
@@ -455,7 +469,7 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 				foot = f2
 				base.origin += Vector3(v.x * S, 0, v.y * S)
 				break
-	if style == "house" and not manual and _foot_on_road(foot):
+	if style == "house" and not manual and L.id != "sighisoara" and _foot_on_road(foot):   # Sighișoara: its plots are off the streets; a picture may cover the lane behind it
 		if b.has("shape") and is_instance_valid(b.shape): b.shape.queue_free()
 		b.solid = false
 		return true   # this plot would put a house on a street: leave it empty

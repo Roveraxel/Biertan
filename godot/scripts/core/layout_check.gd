@@ -84,11 +84,8 @@ static func run(L: Level) -> Array[String]:
 	# 3. a building just south of the prop covers it from the camera
 	for p in L.props:
 		if not is_instance_valid(p) or not p.visible or not (p.kind in ["npc", "task", "clue"]): continue
-		for b in L.blocks:
-			if not b.solid or not (b.style in ["house", "cellartower", "tower", "clocktower", "church"]): continue
-			var north: float = b.c.y - b.size.y
-			if p.pos.y < north and north - p.pos.y < float(b.h) * 2.2 and absf(p.pos.x - b.c.x) < b.size.x * 0.5:
-				out.append(tag + "HIDDEN_BEHIND %s by %s at %d,%d" % [p.id, b.style, b.c.x, b.c.y]); break
+		var b: Dictionary = L.hiding_block(p.pos)   # one rule, shared with Level.settle_visible
+		if not b.is_empty(): out.append(tag + "HIDDEN_BEHIND %s by %s at %d,%d" % [p.id, b.style, b.c.x, b.c.y])
 	# 4. overlapping buildings
 	var big: Array = []
 	for b in L.blocks:

@@ -18,7 +18,7 @@ const SLOTS := [   # front-edge centres; the house stands north of its front edg
 const DROP_HOUSES := ["house_203"]   # stood mid-square on the east side; its picture hid the tree, the crowd and the café
 const KEEP_PROPS := ["town_notice_88", "town_well_12", "town_stall_14"]
 const NEW_PROPS := [   # [sprite, x, y, radius, flip]; fitted to the open ground between the streets (tests/plan check)
-	["tree_chestnut", 4835, 3185, 70.0, false],
+	["tree_chestnut", 4700, 3225, 70.0, false],   # in front of the NE houses, not behind their pictures
 	["cafe_table", 4800, 3400, 40.0, false], ["cafe_table", 4935, 3405, 40.0, true],
 	["cafe_table", 4810, 3525, 40.0, true], ["cafe_table", 4945, 3530, 40.0, false],
 	["town_stall", 4870, 3660, 55.0, true],   # the market keeps to the east edge; the middle stays open

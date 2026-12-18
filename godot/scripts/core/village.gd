@@ -606,6 +606,10 @@ func compact() -> void:
 			for i in r.pts.size(): r.pts[i] *= f
 			done.append(r.pts)
 	for i in cobbles.size(): cobbles[i] = Rect2(cobbles[i].position * f, cobbles[i].size * f)
+	for key in ["lawns", "yards"]:   # Sighișoara's ground cells, made in build (the yards were never scaled: earth and streets did not line up)
+		var cells = get(key)
+		if cells is Array:
+			for i in cells.size(): cells[i] = Rect2(cells[i].position * f, cells[i].size * f)
 	for w in walls: w.c *= f
 	for cv in covered:
 		cv.rect = Rect2(cv.rect.position * f, cv.rect.size * f); cv.a *= f; cv.b *= f

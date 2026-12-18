@@ -15,7 +15,8 @@ static var cellar_door := Vector2.ZERO   # the hunter climbs back out here
 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
-const SQUARE_PAVED := 780.0   # how far round the square the ground is paved
+const SQUARE_LAWN := 780.0   # how far round the square the ground between the paths is lawn
+var lawns: Array = []
 var yards: Array = []   # earth yard cells inside the walls, drawn as one ground layer
 var _citadel: Array
 var _spawn_ref := Vector2.ZERO
@@ -175,11 +176,11 @@ func build() -> void:
 			if not have.has(k6) and not outside.has(k6):
 				have[k6] = true
 				yards.append(Rect2(x * cell - 2.0, y * cell - 2.0, cell + 4.0, cell + 4.0))
-	# Piața Cetății is paved between its streets, not earth (the dark triangles round the notice board, Alex 2026-12-16)
+	# Piața Cetății: green lawns between the cobbled paths (Alex's reference picture, 2026-12-18; earth looked dead, paving flat)
 	var sq_mid := m.at(76, 30)
 	for i in range(yards.size() - 1, -1, -1):
-		if (yards[i] as Rect2).get_center().distance_to(sq_mid) < SQUARE_PAVED:
-			cobbles.append(yards[i]); yards.remove_at(i)
+		if (yards[i] as Rect2).get_center().distance_to(sq_mid) < SQUARE_LAWN:
+			lawns.append(yards[i]); yards.remove_at(i)
 	_spawn_ref = spawn
 	# the covered Scholars' Stairs (Scara Acoperită), 1642, up to the Church on the Hill
 	for s in m.lines("stairs"): add_covered_way(Rect2(), s[0], s[s.size() - 1], 130.0)
@@ -571,11 +572,13 @@ func _tutorial() -> void:
 var _escort := false
 ## Townsfolk on Piața Cetății by day (Alex's reference, 2026-12-18): a knot of talkers under the chestnut, people at
 ## the café tables, buyers at the stalls. Quiet: nobody to speak to, they make the square lived in.
-const FOLK_AT := [Vector2(4770, 3245), Vector2(4830, 3268), Vector2(4895, 3250), Vector2(4905, 3195), Vector2(4760, 3190),
+const FOLK_AT := [Vector2(4635, 3300), Vector2(4700, 3330), Vector2(4775, 3315), Vector2(4780, 3262), Vector2(4625, 3245),
 	Vector2(4870, 3420), Vector2(4875, 3545), Vector2(5000, 3440), Vector2(4800, 3760), Vector2(4930, 3710)]
 var _want_folk := false
 func after_layout() -> void:   # LevelLoader: final coordinates, after compact and the baked layout
 	if _want_folk: _townsfolk()
+	for pr in props.duplicate():   # houses from the baked layout may now stand in front of things placed before it
+		if is_instance_valid(pr) and pr.kind in ["npc", "task", "clue"]: settle_visible(pr)
 
 func _townsfolk() -> void:
 	for i in FOLK_AT.size():

@@ -198,6 +198,36 @@ func nearest_free(p: Vector2, radius: float, reach := 400.0) -> Vector2:
 func to_spot(id: String, label: String) -> Array:
 	return [spots[id], label] if spots.has(id) else []
 
+## Is p hidden from the camera by a house standing just south of it (the house picture covers it)? Same rule as LayoutCheck.
+func hidden_by_house(p: Vector2) -> bool:
+	return hiding_block(p).size() > 0
+
+## The building whose picture hides p, or {} (LayoutCheck uses this same rule).
+func hiding_block(p: Vector2) -> Dictionary:
+	for b in blocks:
+		if not b.solid or not (b.style in ["house", "cellartower", "tower", "clocktower", "church"]): continue
+		var north: float = b.c.y - b.size.y
+		if p.y < north and north - p.y < float(b.h) * 2.2 and absf(p.x - b.c.x) < b.size.x * 0.5: return b
+	return {}
+
+## Move a prop (and the decor standing with it) to the nearest spot where it is free and not hidden behind a house.
+## For levels whose houses come from a baked layout after the props were placed (audit 2026-12-18).
+func settle_visible(pr: Prop, reach := 500.0) -> void:
+	if not is_instance_valid(pr): return
+	var at := pr.pos
+	if not hidden_by_house(at) and is_free(at, 34.0, pr): return
+	var r := 30.0
+	while r <= reach:
+		for i in 16:
+			var q := at + Vector2.from_angle(i * TAU / 16.0) * r
+			if is_free(q, 34.0, pr) and not hidden_by_house(q):
+				for d in decors:
+					if is_instance_valid(d) and d.pos.distance_to(at) < 45.0: d.pos += q - at
+				pr.pos = q
+				if spots.has(pr.id): spots[pr.id] = q
+				return
+		r += 30.0
+
 ## A position written for the full survey map, moved to where it lies in this level (cropped villages set `map_data`).
 var map_data = null
 func place(p: Vector2) -> Vector2:
