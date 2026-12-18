@@ -425,6 +425,10 @@ static func _sprite_building(b: Dictionary, base: Transform3D, w: float, d: floa
 	else: return false
 	if style == "house" and b.get("sprite", "") != "": name = b.sprite   # chosen in the layout editor
 	if name == "": return false
+	if style == "house" and L.id == "sighisoara" and b.get("sprite", "") == "":
+		# Sighișoara's painted façades (Alex's reference): blue, yellow, red, green, ochre plaster, now and then the plain one
+		var cn: String = ["blue", "yellow", "red", "green", "ochre", "", "red", "green"][(h / 3) % 8]
+		if cn != "" and ResourceLoader.exists("res://sprites/World/%s_%s.png" % [name, cn]): name = "%s_%s" % [name, cn]
 	if style == "house": b["picked"] = name   # the layout editor keeps a moved house looking the same
 	if style == "clocktower" and ResourceLoader.exists("res://models/clock_tower_3d.glb"):
 		_clock_tower_3d(b, base)   # a real model, so it has depth from every side like the walls around it
