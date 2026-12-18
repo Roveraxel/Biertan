@@ -213,3 +213,9 @@ Write a Blender script. Test before wider use:
 - New level `sig_square` (scripts/levels/sig_square.gd, sprites/Scenes/sig_square.png): `painted := true` → main.gd ortho camera, `cam_size`, `clamp_cam`; world_builder skips wilds/meadow and uses the sunny light.
   Ground quad is unshaded; SX=2.2 map px per painting px, SY=SX/sin(PITCH). STREET_EDGE blocks the houses; OCCLUDERS = cut-outs from the painting, shown at 62% over the hunter while his feet are above their base line.
 - Not wired into the story yet: reach it with ?level=sig_square. Next: Alex's OK, then Thomas/townsfolk/quest props and exits, then the other scenes.
+
+### 2026-12-18 — sig_square joins the story
+- Stână now leads into `sig_square` (painted market square), not the old `sighisoara`. Its exits go to the old town (`sighisoara`).
+- sig_square holds Azorel, notice board, Meister Thomas (until `sig_job`), watchman's chest, six quiet townsfolk. `quest = SigQuest.new()`; SigQuest accepts `sig_square`; after the job its pointer leads to the square's exit.
+- Not done yet: way back from the old town into sig_square; further painted scenes (25 PixelLab generations each); old square can still be reached from the old town.
+- tests/check.sh passes incl. story bot (stana → fin_done). Not deployed.

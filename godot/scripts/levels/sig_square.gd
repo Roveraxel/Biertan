@@ -38,6 +38,7 @@ const OCCLUDERS := [
 	{"id": "cafe_5", "base": 342.0, "poly": [Vector2(638, 282), Vector2(688, 282), Vector2(688, 344), Vector2(638, 344)], "block": [[644, 314, 44, 28]]},
 ]
 
+var butcher: Prop = null
 var _occ: Array = []   # [{base, x0, x1, node}]
 
 ## A point of the painting, in map pixels.
@@ -73,7 +74,27 @@ func build() -> void:
 	add_trigger(Rect2(pp(408, 0), pp(44, 14)), leave)
 	add_trigger(Rect2(pp(190, PH - 6), pp(498, 6)), leave)
 	add_trigger(Rect2(pp(PW - 6, 220), pp(6, 160)), leave)
-	spots["out"] = pp(330, 360)
+	spots["out"] = pp(330, PH - 3)
+	_people()
+
+## The opening job of the bacon quest plays out here: Azorel, the notice board, Meister Thomas at his stall,
+## the watchman's chest, and townsfolk who make the square lived in.
+const FOLK := [Vector2(412, 232), Vector2(436, 246), Vector2(458, 232), Vector2(548, 336), Vector2(584, 340), Vector2(316, 196)]
+func _people() -> void:
+	quest = SigQuest.new()
+	add_prop("npc", "azorel", "Azorel", pp(300, 338), "E   Speak to Azorel", Color("d8d0c0"))
+	add_prop("task", "notice", "Notice board", pp(364, 196), "E   Read the notice board")
+	if not G.side_has("sig_keys"):
+		add_prop("task", "watch_keys", "Watchman's chest", pp(262, 304), "E   Pick up dropped keys & open chest")
+	if not G.side_has("sig_job"):
+		butcher = add_prop("npc", "butcher", "Meister Thomas · Guild master", pp(540, 322), "E   Speak with Meister Thomas", Color("6a3a30"))
+	for i in FOLK.size():
+		var f := add_prop("npc", "folk_%d" % (i + 1), "", pp(FOLK[i].x, FOLK[i].y), "")
+		f.remove_from_group("interact")
+
+## After the job Thomas walks down to the Butchers' Tower; he waits there in the old town.
+func butcher_to_tower() -> void:
+	if is_instance_valid(butcher): remove_prop(butcher)
 
 func on_enter() -> void:
 	var tex := load(PAINTING) as Texture2D
