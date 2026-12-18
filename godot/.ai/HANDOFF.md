@@ -219,3 +219,10 @@ Write a Blender script. Test before wider use:
 - sig_square holds Azorel, notice board, Meister Thomas (until `sig_job`), watchman's chest, six quiet townsfolk. `quest = SigQuest.new()`; SigQuest accepts `sig_square`; after the job its pointer leads to the square's exit.
 - Not done yet: way back from the old town into sig_square; further painted scenes (25 PixelLab generations each); old square can still be reached from the old town.
 - tests/check.sh passes incl. story bot (stana → fin_done). Not deployed.
+
+
+## 2026-12-18 — Sighisoara town map (pixel art, segmented)
+- New map in sprites/Scenes/sig_town/: 4 quarter PNGs (688x384 each) + sig_town_full.png (1376x768) + README.md (how to regenerate one segment) + src/ (Astra originals).
+- Not wired into the game yet. Next: walk areas, house/wall blockers, walk-behind cut-outs, exits (Butchers' Tower, cellar, Viscri).
+- sig_lane/sig_south/sig_east.png (separate neighbour scenes) are judged unusable.
+- Not deployed.
