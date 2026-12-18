@@ -173,9 +173,7 @@ func _ready() -> void:
 			if qs.call("nohunter"): hide_player = true
 			var zq = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('zoom')")   # overview shots: pull the camera back
 			if zq: zoom = clampf(float(zq), 0.7, 8.0); cam.far = maxf(200.0, DISTANCE * zoom * 2.5)
-			if qs.call("ortho"):   # paint-over renders and the painted town: a camera without perspective, so a picture laid on the ground never distorts
-				cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-				cam.size = 26.0 * zoom
+			if qs.call("ortho"): force_ortho = true   # paint-over renders: a camera without perspective
 			if JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('freeze')"):   # sweep shots: stop game time so two frames differ only by the camera
 				await get_tree().create_timer(4.0).timeout
 				Engine.time_scale = 0.0
@@ -215,6 +213,8 @@ func set_light(moon_col: Color, moon_e: float, shadow: float, sky: Color, eq: Co
 	env.fog_light_color = fog_c
 	env.fog_density = fog_d * fog_d * 27.0
 
+var force_ortho := false
+
 func snap_camera() -> void:
 	cam_target = player.global_position
 	_place_camera(0.0)
@@ -237,6 +237,16 @@ func _place_camera(dt: float) -> void:
 	if player.drunk_t > 0.0:
 		var tt := Time.get_ticks_msec() / 1000.0; var k := clampf(player.drunk_t / 2.0, 0.0, 1.0)
 		rot = Vector3(-deg_to_rad(Fx.PITCH + sin(tt * 0.9) * 3.0 * k), Fx.yaw + deg_to_rad(sin(tt * 0.53) * 6.0 * k), deg_to_rad(sin(tt * 0.71) * 7.0 * k))
+	# painted scenes and paint-over renders: no perspective, so a picture laid on the ground shows exactly as painted
+	var flat: bool = force_ortho or (is_instance_valid(G.level) and G.level.get("painted") == true)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL if flat else Camera3D.PROJECTION_PERSPECTIVE
+	if flat:
+		cam.size = 26.0 * zoom
+		if is_instance_valid(G.level) and G.level.get("cam_size") != null: cam.size = G.level.cam_size
+		if is_instance_valid(G.level) and G.level.has_method("clamp_cam"):
+			var vs := get_viewport().get_visible_rect().size
+			var half := Vector2(cam.size * vs.x / maxf(vs.y, 1.0), cam.size / sin(deg_to_rad(Fx.PITCH))) / 2.0
+			cam_target = G.level.clamp_cam(cam_target, half)
 	var basis := Basis.from_euler(rot)
 	# a jolt on heavy blows that dies away within a quarter second
 	var jolt := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * Fx.shake_amt

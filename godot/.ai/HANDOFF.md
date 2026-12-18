@@ -206,3 +206,10 @@ Write a Blender script. Test before wider use:
 - 2026-12-16: Deployed (GitHub Pages) incl. Sighisoara yard z-fight fix. Container was reset: Godot 4.7.2 + Web templates reinstalled under /home/claude/gd, /home/claude/bg relinked. Finale bot (biertanfort, nine tokens, bt_night) now reaches bt_fled; sacristy phase 0 previously had no quest pointer (added spots["altar"] + bt_quest target). Sofia voice files still not installed.
 - 2026-12-17: Full audit written to .ai/AUDIT_2026-12-17.md. Feature freeze; Phase 1 (visual sweep, story regression, ground-layer registry, placement validator) comes before further fixes. Moon shadows are off for good (ae42f23, not deployed).
 - 2026-12-17: Phase 1 safety net done: `tests/check.sh` (validate + whole-story bot, `--sweep` for screenshots). Run it before every push. Eight defects it found are fixed (see AUDIT_2026-12-17.md). Not deployed.
+
+## 2026-12-18 — Sighișoara painted scenes (painting first)
+- Alex chose "painting first": each Sighișoara scene is one PixelLab painting (create_image_pro 688x384, style = his reference), shown exactly as painted.
+- PixelLab: call via the Mac bridge MCP with data: URLs (sandbox and Mac shell cannot reach api.pixellab.ai uploads). Meshy/Higgsfield have no credits.
+- New level `sig_square` (scripts/levels/sig_square.gd, sprites/Scenes/sig_square.png): `painted := true` → main.gd ortho camera, `cam_size`, `clamp_cam`; world_builder skips wilds/meadow and uses the sunny light.
+  Ground quad is unshaded; SX=2.2 map px per painting px, SY=SX/sin(PITCH). STREET_EDGE blocks the houses; OCCLUDERS = cut-outs from the painting, shown at 62% over the hunter while his feet are above their base line.
+- Not wired into the story yet: reach it with ?level=sig_square. Next: Alex's OK, then Thomas/townsfolk/quest props and exits, then the other scenes.

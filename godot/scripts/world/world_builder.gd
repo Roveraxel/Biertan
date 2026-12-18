@@ -117,7 +117,7 @@ static func apply_darkness(level: Level) -> void:
 	fog_c = fog_c.lerp(Color(0.035, 0.045, 0.08), night).lerp(Color(0.5, 0.52, 0.5), day * 0.6)
 	fog_d *= 1.0 - day * 0.55
 	sky = sky.lerp(Color(0.62, 0.66, 0.72) * k, day * 0.6)
-	if level.id == "sighisoara" and day > 0.9:
+	if (level.id == "sighisoara" and day > 0.9) or level.get("painted") == true:
 		# the town on a sunny afternoon (Alex's reference, 2026-12-18): warm sun, bright warm fill, almost no haze
 		moon_col = Color(1.0, 0.9, 0.74); moon_e = 2.6 * k; shadow = 0.55
 		sky = Color(0.78, 0.74, 0.66) * k; eq = Color(0.66, 0.6, 0.52) * k; gnd = Color(0.3, 0.27, 0.22) * k
@@ -1071,6 +1071,7 @@ static func _trees() -> void:
 ## The world doesn't stop at the map's edge: beyond it grows thick, dark forest (thinning to a meadow strip
 ## around the villages). Roads that leave the map keep a clear lane through it. Scenery only.
 static func _wilds() -> void:
+	if L.get("painted") == true: return   # a painted scene is the whole picture
 	if L.id in ["", "caves", "cellar", "crypt", "malcrypt", "tunnel", "gorge", "church", "sacristy", "draculhouse", "hillchurch", "viscri_church", "crit_church", "saschiz_church", "apold_church"]: return
 	var village := Mats.is_village(L.id)
 	var deep := L.id in Mats.WOODS
@@ -1130,6 +1131,7 @@ static func _wilds() -> void:
 ## Grass tufts and wildflowers scattered over open ground, kept off roads, buildings and trees (a coarse grid of
 ## occupied cells is marked first, so this stays cheap).
 static func _meadow() -> void:
+	if L.get("painted") == true: return
 	if L.id == "sighisoara": return
 	if not (Mats.is_village(L.id) or L.id in ["stana", "vineyard", "hills", "ieleridge", "biertanfort"]): return
 	var cell := 1.45
