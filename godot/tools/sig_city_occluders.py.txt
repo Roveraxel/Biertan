@@ -2,7 +2,8 @@
 # Reads OCCLUDERS from scripts/levels/sighisoara.gd; writes sprites/Scenes/sig_city/occ/<id>.png at the picture's own scale.
 import re, os, numpy as np, cv2
 src = open('scripts/levels/sighisoara.gd').read()
-img = cv2.imread('sprites/Scenes/sig_city/sig_city.png', cv2.IMREAD_UNCHANGED)
+import sys
+img = cv2.imread(sys.argv[1] if len(sys.argv) > 1 else 'sprites/Scenes/sig_city/sig_city.png', cv2.IMREAD_UNCHANGED)
 PW, PH = 2720.0, 1530.0
 k = img.shape[1] / PW
 os.makedirs('sprites/Scenes/sig_city/occ', exist_ok=True)

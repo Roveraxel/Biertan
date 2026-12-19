@@ -38,7 +38,7 @@ var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
 var _escort := false
 var _occ: Array = []   # [{base, x0, x1, top, node}]
-var _paint_mat: StandardMaterial3D
+var _paint_mats: Array = []
 var _glows: Array = []   # StandardMaterial3D of each lantern glow
 var _lit := -1.0
 
@@ -297,41 +297,37 @@ func _prop(pid: String) -> Prop:
 # ------------------------------------------------------------------ the painting
 
 func on_enter() -> void:
-	var tex := load(PAINTING) as Texture2D
-	if tex == null: return
-	var q := MeshInstance3D.new()
-	var pm := PlaneMesh.new(); pm.size = Vector2(size.x * Fx.S, size.y * Fx.S)
-	q.mesh = pm
-	q.position = Fx.to3(size / 2.0, 0.002)
-	q.material_override = _flat(tex, false)
-	_paint_mat = q.material_override
-	add_child(q)
+	# The painting is stored as 2x2 tiles (each a quarter of the picture, 4x the painting coordinates), since one
+	# texture that large is past what a browser will take. Falls back to the single picture.
+	var tiles := []
+	for t in [["tl", 0, 0], ["tr", 1, 0], ["bl", 0, 1], ["br", 1, 1]]:
+		var path := "res://sprites/Scenes/sig_city/tiles/sig_city_%s.png" % t[0]
+		if not ResourceLoader.exists(path): tiles.clear(); break
+		tiles.append([load(path), Rect2(t[1] * PW / 2.0, t[2] * PH / 2.0, PW / 2.0, PH / 2.0)])
+	if tiles.is_empty(): tiles = [[load(PAINTING), Rect2(0, 0, PW, PH)]]
+	for t in tiles:
+		var r: Rect2 = t[1]
+		var q := MeshInstance3D.new()
+		var pm := PlaneMesh.new(); pm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
+		q.mesh = pm
+		q.position = Fx.to3(pp(r.get_center().x, r.get_center().y), 0.002)
+		q.material_override = _flat(t[0], false)
+		_paint_mats.append(q.material_override)
+		add_child(q)
 	_add_glows()
 	_add_smoke()
-	var img := tex.get_image()
-	if img.is_compressed(): img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
-	var k := img.get_width() / PW   # the picture may be stored larger than the painting coordinates (2x after upscaling)
-	for o in OCCLUDERS:
+	for o in OCCLUDERS:   # cut out ahead of time by tools/sig_city_occluders.py.txt
+		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id
+		if not ResourceLoader.exists(baked): continue
 		var poly := PackedVector2Array(o.poly)
 		var r := Rect2(poly[0], Vector2.ZERO)
 		for v in poly: r = r.expand(v)
 		var ri := Rect2i(int(r.position.x), int(r.position.y), int(ceil(r.size.x)), int(ceil(r.size.y))).intersection(Rect2i(0, 0, int(PW), int(PH)))
-		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id   # cut out ahead of time by tools/sig_city_occluders.py.txt
-		var cut: Image
-		if ResourceLoader.exists(baked):
-			cut = (load(baked) as Texture2D).get_image()
-		else:
-			cut = img.get_region(Rect2i(Vector2i(Vector2(ri.position) * k), Vector2i(Vector2(ri.size) * k)))
-		for y in (0 if ResourceLoader.exists(baked) else cut.get_height()):
-			for x in cut.get_width():
-				if not Geometry2D.is_point_in_polygon(Vector2(ri.position.x + (x + 0.5) / k, ri.position.y + (y + 0.5) / k), poly):
-					cut.set_pixel(x, y, Color(0, 0, 0, 0))
 		var m := MeshInstance3D.new()
 		var cm := PlaneMesh.new(); cm.size = Vector2(ri.size.x * SX * Fx.S, ri.size.y * SY * Fx.S)
 		m.mesh = cm
 		m.position = Fx.to3(pp(ri.position.x + ri.size.x / 2.0, ri.position.y + ri.size.y / 2.0), 0.004)
-		m.material_override = _flat(ImageTexture.create_from_image(cut), true)
+		m.material_override = _flat(load(baked), true)
 		m.visible = false
 		add_child(m)
 		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
@@ -387,7 +383,7 @@ func _light_painting() -> void:
 	if absf(lum - _lit) < 0.002 and _lit >= 0.0: return
 	_lit = lum
 	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
-	if _paint_mat: _paint_mat.albedo_color = t
+	for pm in _paint_mats: pm.albedo_color = t
 	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, 0.62)
 	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
 	for m in _glows:
@@ -402,6 +398,7 @@ func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # a painted picture: smooth when magnified, no stair-stepped pixels
 	mat.disable_fog = true
 	mat.disable_receive_shadows = true
+	mat.texture_repeat = false   # tile edges sample their own border, so the four quarters meet without a seam
 	if over:   # drawn after the hunter, without the depth test, a little see-through
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.no_depth_test = true
