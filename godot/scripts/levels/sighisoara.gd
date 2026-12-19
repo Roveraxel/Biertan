@@ -26,6 +26,8 @@ const OCCLUDERS := [
 	{"id": "sq_tree", "base": 760.0, "poly": [Vector2(1620, 560), Vector2(1780, 560), Vector2(1800, 680), Vector2(1730, 760), Vector2(1660, 760), Vector2(1610, 680)]},
 	{"id": "church_tree", "base": 1240.0, "poly": [Vector2(1550, 1040), Vector2(1720, 1040), Vector2(1730, 1160), Vector2(1660, 1240), Vector2(1600, 1240), Vector2(1545, 1160)]},
 	{"id": "dracul", "base": 1190.0, "poly": [Vector2(990, 900), Vector2(1190, 890), Vector2(1270, 1000), Vector2(1270, 1190), Vector2(1000, 1190)]},
+	{"id": "south_tower", "base": 1300.0, "poly": [Vector2(548, 1166), Vector2(566, 1195), Vector2(646, 1285), Vector2(640, 1300), Vector2(500, 1300), Vector2(494, 1288), Vector2(532, 1195)]},
+	{"id": "east_tower", "base": 1272.0, "poly": [Vector2(2165, 1138), Vector2(2182, 1160), Vector2(2246, 1250), Vector2(2240, 1272), Vector2(2090, 1272), Vector2(2084, 1250), Vector2(2148, 1160)]},
 	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
 ]
 
@@ -36,6 +38,9 @@ var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
 var _escort := false
 var _occ: Array = []   # [{base, x0, x1, top, node}]
+var _paint_mat: StandardMaterial3D
+var _glows: Array = []   # StandardMaterial3D of each lantern glow
+var _lit := -1.0
 
 var finale := false
 var follower: Prop           # Azorel, at heel
@@ -64,6 +69,15 @@ const AT := {
 	"captain": Vector2(262, 850), "tower": Vector2(2547, 621), "bell": Vector2(1470, 1010), "priest": Vector2(1450, 830),
 	"joimarita": Vector2(1875, 975), "baron": Vector2(1797, 861), "lorena": Vector2(1700, 985), "stair": Vector2(813, 777),
 }
+## Lanterns and lit doors that glow on the painting after dark: painting point and reach.
+const GLOWS := [
+	[Vector2(1233, 1215), 90], [Vector2(250, 790), 80], [Vector2(2547, 615), 90], [Vector2(1470, 1005), 80], [Vector2(1378, 1440), 100],
+	[Vector2(1340, 870), 70], [Vector2(1730, 890), 70], [Vector2(1950, 885), 70], [Vector2(1650, 930), 110], [Vector2(1700, 1335), 70],
+	[Vector2(370, 450), 80], [Vector2(1910, 285), 70], [Vector2(600, 938), 70], [Vector2(300, 945), 70], [Vector2(700, 1228), 70],
+	[Vector2(1000, 1218), 70], [Vector2(2330, 860), 70], [Vector2(2250, 1060), 70], [Vector2(200, 825), 70], [Vector2(805, 770), 60],
+]
+## The Butchers' Tower's smoke mouths: the smoke comes down into the yard instead of going up (the fourth clue).
+const SMOKE_MOUTHS := [Vector2(62, 680), Vector2(128, 672)]
 const FOLK := [Vector2(1580, 830), Vector2(1839, 801), Vector2(1250, 1230)]
 
 func build() -> void:
@@ -290,7 +304,10 @@ func on_enter() -> void:
 	q.mesh = pm
 	q.position = Fx.to3(size / 2.0, 0.002)
 	q.material_override = _flat(tex, false)
+	_paint_mat = q.material_override
 	add_child(q)
+	_add_glows()
+	_add_smoke()
 	var img := tex.get_image()
 	if img.is_compressed(): img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
@@ -319,6 +336,64 @@ func on_enter() -> void:
 		add_child(m)
 		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
 
+## Warm pools of light, added onto the painting; they only show once the light goes.
+func _add_glows() -> void:
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64; gt.height = 64
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.colors = PackedColorArray([Color(1, 0.78, 0.45, 1), Color(1, 0.6, 0.3, 0.45), Color(1, 0.5, 0.2, 0)])
+	gt.gradient = g
+	for gl in GLOWS:
+		var m := MeshInstance3D.new()
+		var pm := PlaneMesh.new(); pm.size = Vector2(gl[1] * 2.0 * SX * Fx.S, gl[1] * 2.0 * SY * Fx.S)
+		m.mesh = pm
+		m.position = Fx.to3(pp(gl[0].x, gl[0].y), 0.003)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = gt
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.disable_fog = true
+		mat.albedo_color = Color(1, 1, 1, 0)
+		m.material_override = mat
+		m.visible = false
+		add_child(m)
+		_glows.append(m)
+
+func _add_smoke() -> void:
+	for at in SMOKE_MOUTHS:
+		var n := Node3D.new()
+		n.position = Fx.to3(pp(at.x, at.y), 0.01)
+		add_child(n)
+		var p := Atmosphere.smoke(n)
+		p.direction = Vector3(0.35, 0, 1)   # drifting down the picture, into the yard
+		p.spread = 20.0
+		p.gravity = Vector3(0.05, 0, 0.12)
+		p.initial_velocity_min = 0.12; p.initial_velocity_max = 0.25
+		p.amount = 40
+		p.scale_amount_min = 1.6; p.scale_amount_max = 2.6
+		var g := Gradient.new()   # thicker and darker than cellar-grating smoke, so it reads against the white tower
+		g.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+		g.colors = PackedColorArray([Color(0.42, 0.4, 0.38, 0), Color(0.38, 0.37, 0.36, 0.7), Color(0.32, 0.32, 0.34, 0)])
+		p.color_ramp = g
+
+## The painting and its glows follow the hour the level asks for (day, dusk, midnight, dawn).
+func _light_painting() -> void:
+	var a := ambient()
+	var lum := a.r * 0.3 + a.g * 0.59 + a.b * 0.11
+	if absf(lum - _lit) < 0.002 and _lit >= 0.0: return
+	_lit = lum
+	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
+	if _paint_mat: _paint_mat.albedo_color = t
+	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, 0.62)
+	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
+	for m in _glows:
+		m.visible = glow > 0.01
+		m.material_override.albedo_color = Color(1, 1, 1, glow * 0.85)
+
 ## An unlit picture on the ground: the screen shows its colours as painted, with no sun, shade or haze on them.
 func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -343,6 +418,7 @@ func clamp_cam(t: Vector3, half: Vector2) -> Vector3:
 
 func _process(dt: float) -> void:
 	super(dt)
+	_light_painting()
 	_escort_step()
 	if is_instance_valid(G.player):
 		var h: Vector2 = G.player.pos
