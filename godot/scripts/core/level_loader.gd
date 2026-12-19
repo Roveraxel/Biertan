@@ -209,6 +209,7 @@ func _add_stall(level: Level) -> void:
 			if level.is_free(q2, 100.0) and not _near_cellar(level, q2, 300.0) and not _on_road(level, q2, 100.0):
 				at = q2
 				break
+	if level.spots.has("shop"): at = level.spots["shop"]   # a level that knows where its stall goes
 	level.add_decor(at + Vector2(0, -34), "stall", 30.0)
 	level.add_prop("npc", "shop_" + level.id, st.keeper, at, "E   Trade with " + st.keeper.split(",")[0])
 

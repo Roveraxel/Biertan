@@ -239,3 +239,11 @@ Write a Blender script. Test before wider use:
 
 ## 2026-12-18 — way back into sig_town
 Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower passage) that calls `sig_town.gate_spot()`. CHECK PASS (32 levels, story reaches fin_done). Not deployed.
+
+## 2026-12-19 — Sighișoara is one painted map (sig_city)
+- `scripts/levels/sighisoara.gd` is now the painted citadel: Nano Banana render 2720x1530 (`sprites/Scenes/sig_city/sig_city.png`, source in `src/`), SX=1.6. The whole story (Act I bacon quest, Act III finale) lives there; ids, `cellar_door`, `dracul_door`, FinQuest/SigQuest unchanged.
+- Walk mask `sprites/Scenes/sig_city/walk_mask.png` (cell 6 px) comes from Alex's own painted collision map (`src/user_walk_paint.png`) plus stairs, the Clock Tower passage, the Butchers' yard and short bridges: `tools/sig_city_walk_mask.py.txt`.
+- Old generated town kept in `tools/old_levels/` (script + baked layout). sig_town / sig_square levels removed (their pictures stay in sprites/Scenes).
+- LevelLoader: a level can fix its shop stall with `spots["shop"]`.
+- Validate 0 issues (31 levels), STORY PASS. Not deployed. Playtest build on branch `playtest` of Roveraxel/Biertan, served on the Mac at localhost:8083.
+

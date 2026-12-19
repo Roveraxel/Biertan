@@ -308,7 +308,7 @@ func use(p: Prop) -> void:
 		"bell": _ring()
 		"down":
 			if phase in [1, 2, 3]: Hud.toast("Not in the middle of a wedding.")
-			else: Loader.goto_level("sig_town", load("res://scripts/levels/sig_town.gd").church_spot())
+			else: Loader.goto_level("sighisoara", load("res://scripts/levels/sighisoara.gd").church_spot())
 
 ## The old bell rope by the tower door: the dead cannot stand its voice.
 func _ring() -> void:

@@ -1,0 +1,43 @@
+import numpy as np, cv2
+im=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/sig_city.png'); h,w=im.shape[:2]
+P=lambda pts: np.array(pts,np.int32)
+f=np.load('user_green.npy').astype(np.uint8)
+f=cv2.morphologyEx(f,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
+ADD=[[(1345,990),(1410,990),(1410,1530),(1345,1530)], [(1250,1450),(1520,1450),(1520,1530),(1250,1530)],   # under the Clock Tower and the road down
+     [(110,765),(335,765),(335,860),(110,860)], [(222,850),(268,850),(268,950),(222,950)],   # Butchers' yard and its wall door
+     [(2440,600),(2600,600),(2600,665),(2440,665)]]
+LINES=[([(880,935),(850,840),(805,770)],60), ([(805,770),(720,670),(640,560),(612,505)],40),   # the steps and the covered Scholars' Stair
+       ([(1910,250),(1910,330)],50),
+       ([(440,1255),(640,1245)],50), ([(2100,1200),(2280,1180)],50), ([(1960,290),(2030,400)],45), ([(1800,450),(1880,330)],40), ([(880,925),(1010,925)],45), ([(600,470),(615,525)],40), ([(700,440),(780,380),(830,300)],40)]
+add=np.zeros((h,w),np.uint8)
+for p in ADD: cv2.fillPoly(add,[P(p)],1)
+for l,wd in LINES: cv2.polylines(add,[P(l)],False,1,wd)
+f=f|add
+no=np.zeros((h,w),np.uint8)
+for p in [[(1300,1250),(1345,1250),(1345,1430),(1300,1430)],[(1410,1250),(1520,1250),(1520,1430),(1410,1430)]]: cv2.fillPoly(no,[P(p)],1)
+for x,y,r in [(1700,745,28),(1630,1225,30),(1730,885,40),(1950,880,40),(1340,862,36),(1680,905,24)]: cv2.circle(no,(x,y),r,1,-1)
+f=f&(1-no)
+C=6; gw,gh=w//C,h//C
+cell=(cv2.resize(f.astype(np.float32),(gw,gh),interpolation=cv2.INTER_AREA)>0.5).astype(np.uint8)
+n,lab,st,_=cv2.connectedComponentsWithStats(cell)
+print('components',[(i,int(st[i,4]),int(st[i,0]*C),int(st[i,1]*C)) for i in range(1,n) if st[i,4]>30])
+main=1+int(np.argmax(st[1:,4]))
+from scipy.spatial import cKDTree
+for _ in range(6):
+  n,lab,st,_=cv2.connectedComponentsWithStats(cell)
+  main=1+int(np.argmax(st[1:,4]))
+  others=[i for i in range(1,n) if i!=main and st[i,4]>400]
+  if not others: break
+  mys,mxs=np.nonzero(lab==main); T=cKDTree(np.c_[mxs,mys])
+  for i in others:
+    ys,xs=np.nonzero(lab==i); d,j=T.query(np.c_[xs,ys]); k=int(np.argmin(d))
+    print('bridge',i,int(st[i,4]),'len',round(float(d[k])*C),'from',(int(xs[k]*C),int(ys[k]*C)),'to',(int(mxs[j[k]]*C),int(mys[j[k]]*C)))
+    if d[k]*C>200: continue
+    cv2.line(cell,(int(xs[k]),int(ys[k])),(int(mxs[j[k]]),int(mys[j[k]])),1,7)
+n,lab,st,_=cv2.connectedComponentsWithStats(cell)
+main=1+int(np.argmax(st[1:,4]))
+cell=(lab==main).astype(np.uint8)
+cv2.imwrite('walk_mask.png',cell*255)
+B=cv2.resize(cell,(w,h),interpolation=cv2.INTER_NEAREST)
+ov=im.copy(); ov[B==1]=(0.55*ov[B==1]+0.45*np.array([0,210,0])).astype(np.uint8)
+cv2.imwrite('ov3_small.png',cv2.resize(ov,(1360,765),interpolation=cv2.INTER_AREA))
