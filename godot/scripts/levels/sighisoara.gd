@@ -399,7 +399,7 @@ func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = t
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # a painted picture: smooth when magnified, no stair-stepped pixels
 	mat.disable_fog = true
 	mat.disable_receive_shadows = true
 	if over:   # drawn after the hunter, without the depth test, a little see-through
