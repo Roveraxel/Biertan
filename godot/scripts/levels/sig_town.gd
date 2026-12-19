@@ -26,6 +26,11 @@ const OCCLUDERS := [
 	{"id": "fountain", "base": 238.0, "poly": [Vector2(430, 188), Vector2(488, 188), Vector2(488, 240), Vector2(430, 240)]},
 	{"id": "south_row", "base": 626.0, "poly": [Vector2(500, 505), Vector2(560, 505), Vector2(700, 556), Vector2(700, 605), Vector2(690, 626), Vector2(500, 602)]},
 	{"id": "central_row", "base": 345.0, "poly": [Vector2(495, 228), Vector2(690, 228), Vector2(690, 345), Vector2(495, 345)]},
+	{"id": "w_nw", "base": 495.0, "poly": [Vector2(283, 380), Vector2(340, 362), Vector2(405, 355), Vector2(425, 400), Vector2(410, 440), Vector2(395, 495), Vector2(335, 495), Vector2(285, 440)]},
+	{"id": "w_tall", "base": 405.0, "poly": [Vector2(370, 300), Vector2(440, 295), Vector2(467, 330), Vector2(465, 405), Vector2(400, 405), Vector2(372, 380)]},
+	{"id": "w_mid", "base": 628.0, "poly": [Vector2(332, 590), Vector2(400, 512), Vector2(440, 510), Vector2(437, 560), Vector2(425, 628), Vector2(345, 628)]},
+	{"id": "w_row", "base": 580.0, "poly": [Vector2(415, 520), Vector2(450, 465), Vector2(512, 470), Vector2(520, 510), Vector2(515, 580), Vector2(430, 580)]},
+	{"id": "w_small", "base": 655.0, "poly": [Vector2(440, 640), Vector2(475, 600), Vector2(507, 640), Vector2(505, 655), Vector2(445, 655)]},
 	{"id": "church", "base": 172.0, "poly": [Vector2(950, 48), Vector2(1150, 48), Vector2(1150, 172), Vector2(950, 172)]},
 ]
 
