@@ -1,0 +1,20 @@
+# Cuts the walk-behind pieces out of the Sighișoara painting ahead of time (rename to .py, run from godot/).
+# Reads OCCLUDERS from scripts/levels/sighisoara.gd; writes sprites/Scenes/sig_city/occ/<id>.png at the picture's own scale.
+import re, os, numpy as np, cv2
+src = open('scripts/levels/sighisoara.gd').read()
+img = cv2.imread('sprites/Scenes/sig_city/sig_city.png', cv2.IMREAD_UNCHANGED)
+PW, PH = 2720.0, 1530.0
+k = img.shape[1] / PW
+os.makedirs('sprites/Scenes/sig_city/occ', exist_ok=True)
+for m in re.finditer(r'\{"id": "(\w+)", "base": [\d.]+, "poly": \[(.*?)\]\}', src[src.index('const OCCLUDERS'):]):
+    pid = m.group(1)
+    pts = np.array([[float(a), float(b)] for a, b in re.findall(r'Vector2\(([\d.]+), ([\d.]+)\)', m.group(2))])
+    x0, y0 = int(pts[:, 0].min()), int(pts[:, 1].min())
+    x1, y1 = min(int(np.ceil(pts[:, 0].max())), int(PW)), min(int(np.ceil(pts[:, 1].max())), int(PH))
+    X0, Y0, X1, Y1 = int(x0 * k), int(y0 * k), int((x1 - x0) * k) + int(x0 * k), int((y1 - y0) * k) + int(y0 * k)
+    cut = cv2.cvtColor(img[Y0:Y1, X0:X1, :3], cv2.COLOR_BGR2BGRA)
+    mask = np.zeros(cut.shape[:2], np.uint8)
+    cv2.fillPoly(mask, [np.round((pts - [x0, y0]) * k).astype(np.int32)], 255)
+    cut[..., 3] = mask
+    cv2.imwrite('sprites/Scenes/sig_city/occ/%s.png' % pid, cut)
+    print(pid, cut.shape)

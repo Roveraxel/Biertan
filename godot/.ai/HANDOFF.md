@@ -246,4 +246,5 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Old generated town kept in `tools/old_levels/` (script + baked layout). sig_town / sig_square levels removed (their pictures stay in sprites/Scenes).
 - LevelLoader: a level can fix its shop stall with `spots["shop"]`.
 - Validate 0 issues (31 levels), STORY PASS. Not deployed. Playtest build on branch `playtest` of Roveraxel/Biertan, served on the Mac at localhost:8083.
+- 2026-12-19 later: map upscaled 2x with Real-ESRGAN x4plus (run on Alex's Mac, `Biertan/local_play/esr/`), stored 5440x3060, lossy import 0.92. Painting coordinates stay 2720x1530 (PW/PH); the level reads the picture's scale. Walk-behind pieces are baked by `tools/sig_city_occluders.py.txt` into `sprites/Scenes/sig_city/occ/` (rerun after changing OCCLUDERS). `src/` folders carry `.gdignore` so source pictures stay out of the export.
 

@@ -1,4 +1,4 @@
-## Sighișoara: the whole upper citadel as one painted map (Nano Banana render, 2720x1530, 2026-12-19,
+## Sighișoara: the whole upper citadel as one painted map (Nano Banana render 2720x1530, upscaled 2x with Real-ESRGAN x4plus, 2026-12-19,
 ## sprites/Scenes/sig_city/). Orthographic camera on the picture. Walkable ground is a mask over the map
 ## (sprites/Scenes/sig_city/walk_mask.png, one cell = 6 painting pixels, white = walkable); everything else is solid.
 ## Tall things (Clock Tower, churches, the covered stair, trees) are cut out of the same picture and laid half
@@ -294,15 +294,21 @@ func on_enter() -> void:
 	var img := tex.get_image()
 	if img.is_compressed(): img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
+	var k := img.get_width() / PW   # the picture may be stored larger than the painting coordinates (2x after upscaling)
 	for o in OCCLUDERS:
 		var poly := PackedVector2Array(o.poly)
 		var r := Rect2(poly[0], Vector2.ZERO)
 		for v in poly: r = r.expand(v)
 		var ri := Rect2i(int(r.position.x), int(r.position.y), int(ceil(r.size.x)), int(ceil(r.size.y))).intersection(Rect2i(0, 0, int(PW), int(PH)))
-		var cut := img.get_region(ri)
-		for y in cut.get_height():
+		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id   # cut out ahead of time by tools/sig_city_occluders.py.txt
+		var cut: Image
+		if ResourceLoader.exists(baked):
+			cut = (load(baked) as Texture2D).get_image()
+		else:
+			cut = img.get_region(Rect2i(Vector2i(Vector2(ri.position) * k), Vector2i(Vector2(ri.size) * k)))
+		for y in (0 if ResourceLoader.exists(baked) else cut.get_height()):
 			for x in cut.get_width():
-				if not Geometry2D.is_point_in_polygon(Vector2(ri.position.x + x + 0.5, ri.position.y + y + 0.5), poly):
+				if not Geometry2D.is_point_in_polygon(Vector2(ri.position.x + (x + 0.5) / k, ri.position.y + (y + 0.5) / k), poly):
 					cut.set_pixel(x, y, Color(0, 0, 0, 0))
 		var m := MeshInstance3D.new()
 		var cm := PlaneMesh.new(); cm.size = Vector2(ri.size.x * SX * Fx.S, ri.size.y * SY * Fx.S)
