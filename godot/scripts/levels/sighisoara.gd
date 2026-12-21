@@ -58,9 +58,9 @@ func pp(x: float, y: float) -> Vector2: return Vector2(x * SX, y * SY)
 ## Where things stand, in painting pixels.
 const SQUARE := Vector2(1650, 900)
 const AT := {
-	"spawn": Vector2(1560, 950), "azorel": Vector2(1503, 963), "notice": Vector2(1560, 1000), "stall": Vector2(1345, 925),
-	"keys": Vector2(1203, 900), "crow": Vector2(1540, 1050), "dracul": Vector2(1233, 1222), "vlad": Vector2(1378, 1490),
-	"cart": Vector2(1470, 1495), "troita": Vector2(1290, 1495),
+	"spawn": Vector2(1560, 950), "azorel": Vector2(1503, 963), "notice": Vector2(1480, 780), "stall": Vector2(1345, 925),
+	"keys": Vector2(1203, 900), "crow": Vector2(1600, 1010), "dracul": Vector2(1233, 1222), "vlad": Vector2(1378, 1490),
+	"cart": Vector2(1470, 1495), "troita": Vector2(1500, 985),   # at the crossroads in the square, where the paths meet
 	# the butchers' quarter at the Butchers' Tower, in the north-west
 	"thomas_tower": Vector2(290, 822), "wife": Vector2(225, 820), "hearth": Vector2(250, 783), "mihai": Vector2(225, 957),
 	"flour": Vector2(175, 820), "grating": Vector2(150, 842), "hook": Vector2(310, 790), "smoke": Vector2(200, 848),
@@ -159,7 +159,6 @@ func _tutorial() -> void:
 		add_decor(P("crow"), "crow", 10.0)
 		add_prop("task", "clock_crow", "Clock Tower crow", P("crow") + Vector2(0, 24), "E   Shoo the crow")
 	add_prop("npc", "vlad", "Vlad Laurențiu · Merchant", P("vlad"), "E   Speak with Vlad Laurențiu", Color("4a5a6a"))
-	add_decor(P("cart"), "horse_cart", 70.0)
 	add_decor(P("troita"), "troita", 22.0)
 	add_prop("troita", "troita", "Troiță", P("troita") + Vector2(0, 30), "E   Pray at the troiță")
 	butcher_at_tower = P("thomas_tower")
@@ -228,7 +227,6 @@ func _finale() -> void:
 	add_decor(P("bell") + Vector2(0, -30), "bell_rope")
 	add_prop("task", "bell", "The Clock Tower bell", P("bell"), "E   Ring the bell")
 	if has.call("fin_dawn"):   # the wedding of the dead wants three things
-		add_decor(P("cart"), "haycart", 55.0)
 		add_prop("npc", "bvlad", "Vlad Laurențiu", P("vlad"), "E   Speak with Vlad")
 		add_prop("npc", "bmagda", "Magda", P("vlad") + Vector2(110, 0), "E   Speak with Magda")
 		add_prop("npc", "finpriest", "Father Bálint", P("priest"), "E   Wake the priest", Color("3a3430"))
