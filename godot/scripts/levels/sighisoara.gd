@@ -31,6 +31,7 @@ const OCCLUDERS := [
 	{"id": "west_south_row", "base": 1195.0, "poly": [Vector2(240, 965), Vector2(280, 930), Vector2(430, 922), Vector2(600, 932), Vector2(690, 918), Vector2(760, 912), Vector2(990, 902), Vector2(1110, 898), Vector2(1280, 1000), Vector2(1280, 1195), Vector2(300, 1195), Vector2(240, 1110)]},
 	{"id": "west_gate", "base": 1458.0, "poly": [Vector2(1170, 1305), Vector2(1235, 1262), Vector2(1325, 1262), Vector2(1330, 1458), Vector2(1180, 1458)]},
 	{"id": "north_row", "base": 645.0, "poly": [Vector2(1600, 470), Vector2(1700, 428), Vector2(1860, 470), Vector2(1870, 645), Vector2(1600, 645)]},
+	{"id": "north_west_row", "base": 705.0, "poly": [Vector2(1280, 430), Vector2(1350, 440), Vector2(1560, 480), Vector2(1610, 600), Vector2(1580, 705), Vector2(1280, 705)]},
 	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
 ]
 
@@ -71,8 +72,8 @@ const AT := {
 	"travel": Vector2(1378, 1430),
 	# the butchers' quarter at the Butchers' Tower, in the north-west
 	"thomas_tower": Vector2(305, 830), "wife": Vector2(278, 800), "hearth": Vector2(248, 780), "mihai": Vector2(225, 957),
-	"flour": Vector2(205, 822), "grating": Vector2(162, 798), "hook": Vector2(192, 780), "smoke": Vector2(232, 845),
-	"cellar": Vector2(140, 790), "sign": Vector2(160, 780), "crate": Vector2(130, 815),
+	"flour": Vector2(205, 826), "grating": Vector2(162, 798), "hook": Vector2(192, 780), "smoke": Vector2(232, 845),
+	"cellar": Vector2(158, 786), "sign": Vector2(160, 780), "crate": Vector2(140, 812),
 	# act III
 	"captain": Vector2(262, 850), "tower": Vector2(2547, 621), "bell": Vector2(1470, 1010), "priest": Vector2(1450, 830),
 	"joimarita": Vector2(1875, 975), "baron": Vector2(1797, 861), "lorena": Vector2(1700, 985), "stair": Vector2(813, 777),
@@ -109,6 +110,7 @@ func build() -> void:
 	add_block(Rect2(-200, 0, 200, size.y), "hidden", 0.0)
 	add_block(Rect2(size.x, 0, 200, size.y), "hidden", 0.0)
 	_walls_from_mask()
+	add_block(Rect2(pp(100, 765), pp(30, 22)), "hidden", 0.0)   # the painted salt crate by the Butchers' Tower
 	cellar_door = P("cellar")
 	dracul_door = P("dracul")
 	spots["church"] = pp(700, 640)
@@ -183,11 +185,9 @@ func _tutorial() -> void:
 	# the butchers' quarter by the tower
 	add_prop("npc", "butcherwife", "Frau Gertrud", P("wife"), "E   Speak with Frau Gertrud", Color("5a4a5a"))
 	add_prop("npc", "child", "Mihai", P("mihai"), "E   Speak with Mihai", Color("6a5a40"))
-	# the hearth, the smoking hook, the cellar grating, the cellar door and the ox-head sign are painted into the map
+	# the hearth, the smoking hook, the cellar grating, the cellar door, the ox-head sign, the salt crate and the flour prints are painted into the map
 	add_prop("task", "hearth", "Hearth", P("hearth"), "E   Look at the hearth")
 	add_torch(pp(248, 735), 160.0, Color(1, 0.55, 0.25), 0.6)
-	add_decor(P("hearth") + Vector2(36, 4), "sig_lantern", 8.0)
-	add_decor(P("flour") + Vector2(0, -4), "sig_flour_prints")
 	for c in ["flour", "grating", "hook"]:
 		add_prop("clue", c, "", P(c), "E   Examine")
 	var breath := Node3D.new()   # the painted cellar grating breathes out into the yard
@@ -197,7 +197,6 @@ func _tutorial() -> void:
 	add_prop("clue", "smoke", "", P("smoke"), "E   Examine")
 	add_prop("task", "cellar", "Cellar door", cellar_door, "E   Try the cellar door")
 	add_prop("task", "sign", "Guild sign", P("sign"), "E   Look at the guild sign")
-	add_decor(P("crate") + Vector2(0, -10), "sig_salt_crate", 16.0)
 	add_prop("task", "crate", "Crate", P("crate"), "E   Look at the crate")
 	for i in FOLK.size():
 		var f := add_prop("npc", "folk_%d" % [1, 2, 4][i], "", pp(FOLK[i].x, FOLK[i].y), "")   # not folk_3: Hans looks too much like Meister Thomas
