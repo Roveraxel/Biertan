@@ -41,6 +41,10 @@ var _occ: Array = []   # [{base, x0, x1, top, node}]
 var _paint_mats: Array = []
 var _glows: Array = []   # StandardMaterial3D of each lantern glow
 var _lit := -1.0
+var _birds: Array = []   # [node, kind, phase, speed]: pigeons round the spire, and a flock now and then
+var _flock_t := 6.0
+var _bell_t := 40.0
+var _caw_t := 12.0
 
 var finale := false
 var follower: Prop           # Azorel, at heel
@@ -78,6 +82,10 @@ const GLOWS := [
 ]
 ## The Butchers' Tower's smoke mouths: the smoke comes down into the yard instead of going up (the fourth clue).
 const SMOKE_MOUTHS := [Vector2(62, 680), Vector2(128, 672)]
+## Chimneys that smoke (painting points, where the chimney tops are).
+const CHIMNEYS := [Vector2(348, 948), Vector2(465, 938), Vector2(513, 943), Vector2(855, 930), Vector2(918, 940), Vector2(1022, 1250),
+	Vector2(1147, 1253), Vector2(1733, 186), Vector2(1860, 378), Vector2(1438, 350), Vector2(1988, 538), Vector2(2100, 638), Vector2(2490, 703)]
+const SPIRE := Vector2(1408, 830)   # the top of the Clock Tower's spire: pigeons circle it
 const FOLK := [Vector2(1580, 830), Vector2(1839, 801), Vector2(1250, 1230)]
 
 func build() -> void:
@@ -313,6 +321,7 @@ func on_enter() -> void:
 		add_child(q)
 	_add_glows()
 	_add_smoke()
+	_add_life()
 	for o in OCCLUDERS:   # cut out ahead of time by tools/sig_city_occluders.py.txt
 		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id
 		if not ResourceLoader.exists(baked): continue
@@ -328,6 +337,73 @@ func on_enter() -> void:
 		m.visible = false
 		add_child(m)
 		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
+
+## The town breathing: chimney smoke, pigeons round the Clock Tower spire, a flock crossing now and then.
+func _add_life() -> void:
+	for c in CHIMNEYS:
+		var n := Node3D.new()
+		n.position = Fx.to3(pp(c.x, c.y), 0.01)
+		add_child(n)
+		var sm := Atmosphere.smoke(n)
+		sm.amount = 14
+		sm.scale_amount_min = 1.3; sm.scale_amount_max = 2.1
+		var g := Gradient.new()   # a thin grey thread against the roofs
+		g.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+		g.colors = PackedColorArray([Color(0.5, 0.49, 0.48, 0), Color(0.45, 0.45, 0.45, 0.55), Color(0.4, 0.4, 0.42, 0)])
+		sm.color_ramp = g
+	for i in 5:
+		_birds.append([_bird(), "pigeon", TAU * i / 5.0 + randf() * 0.4, 0.55 + randf() * 0.25])
+
+## One small dark bird, a flat sprite on the picture; its wings beat by squashing it.
+func _bird() -> MeshInstance3D:
+	var img := Image.create(9, 5, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var ink := Color(0.12, 0.11, 0.12, 0.95)
+	for p in [Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 3), Vector2i(4, 4), Vector2i(5, 3), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 1)]:
+		img.set_pixelv(p, ink)
+	var m := MeshInstance3D.new()
+	var pm := PlaneMesh.new(); pm.size = Vector2(9 * 3.6 * Fx.S, 5 * 3.6 * Fx.S)
+	m.mesh = pm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.no_depth_test = true
+	mat.render_priority = 30
+	m.material_override = mat
+	add_child(m)
+	return m
+
+func _life_step(dt: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for b in _birds:
+		var m: MeshInstance3D = b[0]
+		if b[1] == "pigeon":   # a loose ring round the spire, a little above it on the picture
+			var a: float = b[2] + t * b[3]
+			m.position = Fx.to3(pp(SPIRE.x + cos(a) * 55.0, SPIRE.y - 20.0 + sin(a) * 24.0), 0.02)
+		else:   # a flock bird crossing the screen
+			b[2] += dt
+			m.position += Vector3(b[3], 0, -b[3] * 0.18) * dt
+			if b[2] > 14.0: m.visible = false
+		m.scale = Vector3(1, 1, 0.45 + 0.55 * absf(sin(t * 9.0 + b[2] * 3.0)))
+	_birds = _birds.filter(func(b): return b[0].visible or b[1] == "pigeon")
+	_flock_t -= dt
+	if _flock_t <= 0.0 and is_instance_valid(G.player):   # a flock passes over, starting off the left edge of the screen
+		_flock_t = 18.0 + randf() * 14.0
+		var start := Fx.to3(G.player.pos + Vector2(-760, -260 + randf() * 300.0), 0.02)
+		for i in 6:
+			var m := _bird()
+			m.position = start + Vector3(-absf(i - 2.5) * 0.25, 0, (i - 2.5) * 0.22)
+			_birds.append([m, "flock", 0.0, 1.6 + randf() * 0.2])
+	_bell_t -= dt
+	if _bell_t <= 0.0:   # the Clock Tower strikes; the crows answer
+		_bell_t = 75.0 + randf() * 30.0
+		Audio.sfx("bell", -16.0, 0.9)
+	_caw_t -= dt
+	if _caw_t <= 0.0:
+		_caw_t = 20.0 + randf() * 25.0
+		Audio.sfx("crow", -20.0, 0.9 + randf() * 0.2)
 
 ## Warm pools of light, added onto the painting; they only show once the light goes.
 func _add_glows() -> void:
@@ -413,6 +489,7 @@ func clamp_cam(t: Vector3, half: Vector2) -> Vector3:
 func _process(dt: float) -> void:
 	super(dt)
 	_light_painting()
+	_life_step(dt)
 	_escort_step()
 	if is_instance_valid(G.player):
 		var h: Vector2 = G.player.pos
