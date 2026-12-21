@@ -41,7 +41,9 @@ func goto_level(level_id: String, at = null) -> void:
 			rs.set("next_dest", level_id)
 			dest = "road_stretch"
 	unload()
-	Hud.loading("On the road...", _pretty(from), _pretty(level_id))
+	if card != "": Hud.loading(card)   # a level asked for its own line on the black screen (a stair, a door)
+	else: Hud.loading("On the road...", _pretty(from), _pretty(level_id))
+	card = ""
 	await get_tree().process_frame   # let the old level go
 	await get_tree().process_frame   # and let the line reach the screen before the build blocks it
 	_gen += 1
@@ -55,6 +57,8 @@ func goto_level(level_id: String, at = null) -> void:
 	await Hud.fade_to(0.0, 0.35)
 	G.transitioning = false
 
+## A line for the next loading screen instead of the road card; cleared once used.
+var card := ""
 var _gen := 0
 var _done_gen := 0
 var _progress_ms := 0
@@ -210,7 +214,7 @@ func _add_stall(level: Level) -> void:
 				at = q2
 				break
 	if level.spots.has("shop"): at = level.spots["shop"]   # a level that knows where its stall goes
-	level.add_decor(at + Vector2(0, -34), "stall", 30.0)
+	if not level.spots.has("shop_painted"): level.add_decor(at + Vector2(0, -34), "stall", 30.0)
 	level.add_prop("npc", "shop_" + level.id, st.keeper, at, "E   Trade with " + st.keeper.split(",")[0])
 
 func _near_cellar(level: Level, p: Vector2, d: float) -> bool:

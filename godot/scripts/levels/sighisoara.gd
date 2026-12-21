@@ -60,7 +60,7 @@ const SQUARE := Vector2(1650, 900)
 const AT := {
 	"spawn": Vector2(1560, 950), "azorel": Vector2(1503, 963), "notice": Vector2(1480, 780), "stall": Vector2(1345, 925),
 	"keys": Vector2(1203, 900), "crow": Vector2(1600, 1010), "dracul": Vector2(1233, 1222), "vlad": Vector2(1378, 1490),
-	"cart": Vector2(1470, 1495), "troita": Vector2(1500, 985),   # at the crossroads in the square, where the paths meet
+	"travel": Vector2(1378, 1430),
 	# the butchers' quarter at the Butchers' Tower, in the north-west
 	"thomas_tower": Vector2(290, 822), "wife": Vector2(225, 820), "hearth": Vector2(250, 783), "mihai": Vector2(225, 957),
 	"flour": Vector2(175, 820), "grating": Vector2(150, 842), "hook": Vector2(310, 790), "smoke": Vector2(200, 848),
@@ -99,7 +99,8 @@ func build() -> void:
 	cellar_door = P("cellar")
 	dracul_door = P("dracul")
 	spots["church"] = pp(700, 640)
-	spots["shop"] = pp(1250, 860)   # Meister Georg the cutler, at the west edge of the square
+	spots["shop"] = pp(1730, 950)   # Meister Georg the cutler, at the striped stall painted in the square
+	spots["shop_painted"] = true
 	if not finale:   # the church on the hill is open from the start; in the last act the stair waits for the wedding
 		add_trigger(Rect2(pp(590, 495), pp(50, 18)), to_church)
 		add_trigger(Rect2(pp(335, 440), pp(70, 14)), to_church)
@@ -159,8 +160,7 @@ func _tutorial() -> void:
 		add_decor(P("crow"), "crow", 10.0)
 		add_prop("task", "clock_crow", "Clock Tower crow", P("crow") + Vector2(0, 24), "E   Shoo the crow")
 	add_prop("npc", "vlad", "Vlad Laurențiu · Merchant", P("vlad"), "E   Speak with Vlad Laurențiu", Color("4a5a6a"))
-	add_decor(P("troita"), "troita", 22.0)
-	add_prop("troita", "troita", "Troiță", P("troita") + Vector2(0, 30), "E   Pray at the troiță")
+	add_prop("troita", "travel", "The Clock Tower gate", P("travel"), "E   Set out from the Clock Tower gate")
 	butcher_at_tower = P("thomas_tower")
 	butcher = add_prop("npc", "butcher", "Meister Thomas · Guild master", butcher_at_tower if G.side_has("sig_job") else P("stall"), "E   Speak with Meister Thomas", Color("6a3a30"))
 	if G.side_has("sig_job"): spots["butcher"] = butcher_at_tower
@@ -212,8 +212,7 @@ func ambient() -> Color:
 func _finale() -> void:
 	var has := func(f: String) -> bool: return G.side_has(f)
 	follower = add_prop("npc", "azorel", "Azorel", P("azorel"), "E   Azorel", Color("d8d0c0"))
-	add_decor(P("troita"), "troita", 22.0)
-	add_prop("troita", "troita", "Troiță", P("troita") + Vector2(0, 30), "E   Pray at the troiță")
+	add_prop("troita", "travel", "The Clock Tower gate", P("travel"), "E   Set out from the Clock Tower gate")
 	add_prop("npc", "captain", "The spiriduș captain", P("captain"), "E   Speak with the captain")
 	add_prop("npc", "butcher", "Meister Thomas · Guild master", P("thomas_tower"), "E   Speak with Meister Thomas", Color("6a3a30"))
 	add_decor(P("hearth") + Vector2(40, -10), "hams_rack", 30.0)
@@ -436,4 +435,15 @@ func _process(dt: float) -> void:
 ## The way up to the church on the hill, where the vampire waits.
 func to_church() -> void:
 	if G.state != G.State.PLAY or G.transitioning: return
+	G.transitioning = true
+	await Hud.fade_to(1.0, 0.3)
+	for i in range(1, STAIR_STEPS + 1, 6):   # the covered stair had 300 steps before 1849
+		Hud.loading("%d" % i)
+		await get_tree().create_timer(0.025).timeout
+	Hud.loading("%d steps.\n%d too many." % [STAIR_STEPS, STAIR_STEPS - 1])
+	await get_tree().create_timer(1.4).timeout
+	G.transitioning = false
+	Loader.card = "%d steps.\n%d too many." % [STAIR_STEPS, STAIR_STEPS - 1]
 	Loader.goto_level("hillchurch")
+
+const STAIR_STEPS := 300
