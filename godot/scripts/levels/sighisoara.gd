@@ -330,7 +330,15 @@ func on_enter() -> void:
 	_add_glows()
 	_add_smoke()
 	_add_life()
-	for o in OCCLUDERS:   # cut out ahead of time by tools/sig_city_occluders.py.txt
+	var all_occ: Array = OCCLUDERS.duplicate()
+	# roofs over the far side of a street (tools/sig_city_grow_under_roofs.py.txt): the ground under them is walkable
+	var aj := FileAccess.get_file_as_string("res://sprites/Scenes/sig_city/occ/auto.json")
+	if aj != "":
+		for a in JSON.parse_string(aj):
+			var poly := PackedVector2Array()
+			for v in a.poly: poly.append(Vector2(v[0], v[1]))
+			all_occ.append({"id": a.id, "base": float(a.base), "poly": poly})
+	for o in all_occ:   # cut out ahead of time by tools/sig_city_occluders.py.txt
 		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id
 		if not ResourceLoader.exists(baked): continue
 		var poly := PackedVector2Array(o.poly)
@@ -510,8 +518,14 @@ func _process(dt: float) -> void:
 	if is_instance_valid(G.player):
 		var h: Vector2 = G.player.pos
 		var hx := h.x / SX; var hy := h.y / SY
-		for o in _occ:   # behind it: feet above where it stands, and inside its width
-			o.node.visible = hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0
+		var best = null   # behind it: feet above where it stands, and inside its width. One piece at a time (the
+		var best_a := 0.0   # largest that fits), so two never stack into a darker patch over the hunter
+		for o in _occ:
+			o.node.visible = false
+			if hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0:
+				var a: float = (o.x1 - o.x0) * (o.base - o.top)
+				if a > best_a: best_a = a; best = o
+		if best != null: best.node.visible = true
 	if not finale or not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	if not G.side_has("fin_arrive") and G.state == G.State.PLAY and not G.transitioning:

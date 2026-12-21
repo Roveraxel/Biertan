@@ -1,0 +1,55 @@
+# Grow the walkable ground under the roofs that hide a street (3/4 view: the roof of the house south of a street
+# covers the street's far side). Writes the grown mask and the auto walk-behind pieces for those roofs.
+import numpy as np, cv2, json, os
+im=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/src/nano_2720x1530.png'); h,w=im.shape[:2]; C=6
+hsv=cv2.cvtColor(im,cv2.COLOR_BGR2HSV).astype(np.float32); H,S,V=hsv[...,0]*2,hsv[...,1]/255,hsv[...,2]/255
+roof=(((H<28)|(H>340))&(S>0.35)&(V>0.18)).astype(np.uint8)
+roof=cv2.morphologyEx(roof,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+# not the tiled coping of the town wall or the wall towers' roofs: those are walls, not houses over a street
+roof[1290:]=0
+for cx,cy,r in [(2455,700,80),(2160,1245,85),(570,1255,85),(1900,60,90),(95,500,80),(95,940,80),(2620,420,80)]: cv2.circle(roof,(cx,cy),r,0,-1)
+cells=cv2.imread('/tmp/cw/base_mask.png',0)>127
+walk=cv2.resize(cells.astype(np.uint8),(w,h),interpolation=cv2.INTER_NEAREST)
+grown=walk.copy()
+# downwards (south) through roof, up to 54 px; sideways up to 14 px
+for dy in range(1,55):
+  sh=np.zeros_like(grown); sh[dy:]=walk[:-dy] if dy<=54 else 0
+  # only continuous runs: grow step by step
+grown=walk.copy()
+for _ in range(54):
+  down=np.zeros_like(grown); down[1:]=grown[:-1]
+  grown=grown|(down&roof)
+cur=grown.copy()
+for _ in range(14):
+  l=np.zeros_like(cur); l[:,1:]=cur[:,:-1]; r=np.zeros_like(cur); r[:,:-1]=cur[:,1:]
+  cur=cur|((l|r)&roof)
+grown=cur
+added=(grown&(1-walk)).astype(np.uint8)
+# drop tiny scraps, keep pockets touching the old ground
+n,lab,st,_=cv2.connectedComponentsWithStats(added)
+keep=np.zeros_like(added)
+for i in range(1,n):
+  if st[i,4]>=150: keep[lab==i]=1
+new=walk|keep
+cell=(cv2.resize(new.astype(np.float32),(w//C,h//C),interpolation=cv2.INTER_AREA)>0.5)|cells
+cv2.imwrite('/home/claude/bg/sprites/Scenes/sig_city/walk_mask.png',(cell*255).astype(np.uint8))
+# walk-behind pieces: each pocket's roof, from its top to 70 px under it
+big=cv2.imread('/mnt/user-data/uploads/Biertan/local_play/esr/full_x4.png'); k=big.shape[1]/w
+os.makedirs('/home/claude/bg/sprites/Scenes/sig_city/occ',exist_ok=True)
+for f in os.listdir('/home/claude/bg/sprites/Scenes/sig_city/occ'):
+  if f.startswith('auto_'): os.remove('/home/claude/bg/sprites/Scenes/sig_city/occ/'+f)
+n,lab,st,_=cv2.connectedComponentsWithStats(keep)
+out=[]
+for i in range(1,n):
+  x,y,bw,bh,a=st[i]
+  x0=max(0,x-24); x1=min(w,x+bw+24); y0=max(0,y-30); y1=min(h,y+bh+70)
+  rm=roof[y0:y1,x0:x1]
+  if rm.sum()<200: continue
+  cut=cv2.cvtColor(big[int(y0*k):int(y1*k),int(x0*k):int(x1*k)],cv2.COLOR_BGR2BGRA)
+  a=cv2.resize(cv2.dilate(rm,np.ones((3,3),np.uint8))*255,(cut.shape[1],cut.shape[0]),interpolation=cv2.INTER_NEAREST)
+  cut[...,3]=a
+  pid='auto_%d'%len(out)
+  cv2.imwrite('/home/claude/bg/sprites/Scenes/sig_city/occ/%s.png'%pid,cut)
+  out.append({'id':pid,'base':float(y1),'poly':[[int(x0),int(y0)],[int(x1),int(y0)],[int(x1),int(y1)],[int(x0),int(y1)]]})
+json.dump(out,open('/home/claude/bg/sprites/Scenes/sig_city/occ/auto.json','w'))
+print('pockets',len(out),'cells added',int(cell.sum()-cells.sum()))
