@@ -7,6 +7,7 @@ class_name PaintedLevel
 extends Level
 
 var painting := ""
+var art := Rect2()   # painting px the picture covers; empty = all of it. A set one is true pixel art: shown unfiltered
 var mask := ""
 var PW := 2576.0
 var PH := 1449.0
@@ -117,19 +118,21 @@ func on_enter() -> void:
 	var tex := load(painting) as Texture2D
 	if tex == null: return
 	var q := MeshInstance3D.new()
-	var pm := PlaneMesh.new(); pm.size = Vector2(size.x * Fx.S, size.y * Fx.S)
+	var lies := art if art.has_area() else Rect2(0, 0, PW, PH)
+	var pm := PlaneMesh.new(); pm.size = Vector2(lies.size.x * SX * Fx.S, lies.size.y * SY * Fx.S)
 	q.mesh = pm
-	q.position = Fx.to3(size / 2.0, 0.002)
+	q.position = Fx.to3(pv(lies.get_center()), 0.002)
 	q.material_override = _flat(tex, false)
 	_mats.append(q.material_override)
 	add_child(q)
 	if OCC.is_empty(): return
-	var k := tex.get_width() / PW
+	var k := Vector2(tex.get_size()) / lies.size
 	var img := tex.get_image()
 	if img.is_compressed(): img.decompress()
 	for o in OCC:
-		var r := Rect2(o[0], o[1], o[2] - o[0], o[3] - o[1])
-		var cut := img.get_region(Rect2i(Vector2i(r.position * k), Vector2i(r.size * k)))
+		var ri := Rect2i(Vector2i(((Vector2(o[0], o[1]) - lies.position) * k).round()), Vector2i((Vector2(o[2] - o[0], o[3] - o[1]) * k).round()))
+		var r := Rect2(lies.position + Vector2(ri.position) / k, Vector2(ri.size) / k)   # whole pixels of the picture
+		var cut := img.get_region(ri)
 		var m := MeshInstance3D.new()
 		var cm := PlaneMesh.new(); cm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
 		m.mesh = cm
@@ -152,7 +155,7 @@ func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = t
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST if art.has_area() else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mat.texture_repeat = false
 	mat.disable_fog = true
 	mat.disable_receive_shadows = true

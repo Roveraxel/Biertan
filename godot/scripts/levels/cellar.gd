@@ -10,6 +10,8 @@ func build() -> void:
 	quest = SigQuest.new()
 	rng = NetRandom.new(1521)
 	paint_setup("res://sprites/Scenes/cellar/cellar1.png", "res://sprites/Scenes/cellar/walk1.png", 2576, 1449, 0.7)
+	art = Rect2(-169.0, -143.3, 2926.1, 1737.3)   # where the pixel-art picture lies, measured against the first painting (tools/cellar_pixel_art.md)
+	tint = Color(0.86, 0.85, 0.86)
 	OCC = [[490, 560, 550, 745], [725, 560, 785, 745]]   # the two stone pillars of the cold store
 	spawn = pp(235, 760)
 	spots["up"] = pp(65, 740); spots["down"] = pp(2420, 760); spots["out"] = spots["up"]

@@ -13,6 +13,8 @@ func build() -> void:
 	quest = SigQuest.new()
 	rng = NetRandom.new(1523)
 	paint_setup("res://sprites/Scenes/cellar/cellar3.png", "res://sprites/Scenes/cellar/walk3.png", 2576, 1449, 0.7)
+	art = Rect2(-198.3, -177.3, 2983.7, 1812.3)   # where the pixel-art picture lies, measured against the first painting (tools/cellar_pixel_art.md)
+	tint = Color(0.86, 0.85, 0.86)
 	OCC = [[1065, 480, 1145, 690], [1600, 480, 1680, 690], [1065, 870, 1145, 1060], [1600, 870, 1680, 1060]]
 	spawn = pp(360, 765)
 	spots["up"] = pp(255, 575); spots["boss"] = pp(1360, 640); spots["out"] = pp(2410, 360)

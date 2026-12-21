@@ -21,7 +21,7 @@ var cam_size := 792.0 * Fx.S          # the screen shows 792 map pixels of heigh
 ## Things the hunter can walk behind: outline in the painting and the line where it stands on the ground.
 const OCCLUDERS := [
 	{"id": "clock_tower", "base": 1425.0, "poly": [Vector2(1395, 800), Vector2(1420, 800), Vector2(1440, 960), Vector2(1520, 1080), Vector2(1520, 1425), Vector2(1300, 1425), Vector2(1300, 1080), Vector2(1370, 960)]},
-	{"id": "monastery", "base": 1372.0, "poly": [Vector2(1600, 940), Vector2(1640, 940), Vector2(1700, 1070), Vector2(2070, 1070), Vector2(2070, 1372), Vector2(1690, 1372)]},
+	{"id": "monastery", "base": 1230.0, "poly": [Vector2(1717, 1096), Vector2(1884, 1078), Vector2(1880, 1045), Vector2(1896, 950), Vector2(1906, 950), Vector2(1921, 1045), Vector2(1918, 1090), Vector2(2010, 1068), Vector2(2064, 1138), Vector2(2072, 1300), Vector2(1760, 1374), Vector2(1688, 1330), Vector2(1686, 1180)]},   # base: he is behind it only north of this; the lane by the wall runs in front
 	{"id": "stair_roof", "base": 775.0, "poly": [Vector2(585, 480), Vector2(650, 470), Vector2(820, 700), Vector2(810, 775), Vector2(740, 775), Vector2(575, 545)]},
 	{"id": "sq_tree", "base": 760.0, "poly": [Vector2(1620, 560), Vector2(1780, 560), Vector2(1800, 680), Vector2(1730, 760), Vector2(1660, 760), Vector2(1610, 680)]},
 	{"id": "church_tree", "base": 1240.0, "poly": [Vector2(1550, 1040), Vector2(1720, 1040), Vector2(1730, 1160), Vector2(1660, 1240), Vector2(1600, 1240), Vector2(1545, 1160)]},
@@ -92,7 +92,7 @@ const SMOKE_MOUTHS := [Vector2(62, 680), Vector2(128, 672)]
 ## Chimneys that smoke (painting points, where the chimney tops are).
 const CHIMNEYS := [Vector2(348, 948), Vector2(465, 938), Vector2(513, 943), Vector2(855, 930), Vector2(918, 940), Vector2(1022, 1250),
 	Vector2(1147, 1253), Vector2(1733, 186), Vector2(1860, 378), Vector2(1438, 350), Vector2(1988, 538), Vector2(2100, 638), Vector2(2490, 703)]
-const OCC_ALPHA := 0.42   # how much of a building stays when the hunter is behind it
+const OCC_ALPHA := 0.62   # how much of a building stays when the hunter is behind it
 const SPIRE := Vector2(1408, 830)   # the top of the Clock Tower's spire: pigeons circle it
 const FOLK := [Vector2(1580, 830), Vector2(1905, 819), Vector2(1250, 1230)]
 

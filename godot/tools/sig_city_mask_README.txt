@@ -7,3 +7,7 @@ Then rerun sig_city_occluders.py.txt with the 4x picture if OCCLUDERS changed, a
 
 5. By hand, last, on walk_mask.png itself (2026-12-21): the mouth of the north lane was too narrow for the hunter;
    fillPoly px (1565,592),(1588,548),(1606,520),(1628,540),(1622,592). Check with tests/walk_town.gd.
+6. 2026-12-22, also by hand on walk_mask.png: the south street and the lane round the Monastery Church opened (street between its
+   spire and the orange house, behind the chancel, along the town wall), its roof closed, the north-east lane, the cemetery and the
+   umbrella tables joined up. The PNG is the source of truth now: do not rebuild it from steps 1-4, edit it.
+   tests/walk_town.gd prints ground that is CUT OFF from the square (about 1% is left: specks behind props and on roofs).

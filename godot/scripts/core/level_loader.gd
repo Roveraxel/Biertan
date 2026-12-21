@@ -25,7 +25,8 @@ func goto_level(level_id: String, at = null) -> void:
 	G.transitioning = true
 	await Hud.fade_to(1.0, 0.35)
 	var from := G.current
-	if G.RECAP_AFTER.has(from) and G.side_has(G.RECAP_AFTER[from]) and not G.side_has("recap_" + from) and not G.instant:
+	var side_door: bool = level_id in ["hillchurch"] or level_id.ends_with("_church") or G.ROAD.get(level_id, level_id) == from   # a church, cellar or house of the same place: no recap yet
+	if not side_door and G.RECAP_AFTER.has(from) and G.side_has(G.RECAP_AFTER[from]) and not G.side_has("recap_" + from) and not G.instant:
 		G.side_add("recap_" + from)
 		await G.show_story("recap_" + from)   # the story so far, on the road between villages
 	var act := _act_card(level_id)

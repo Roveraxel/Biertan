@@ -145,9 +145,10 @@ func build() -> void:
 	add_torch(ALTAR, 420.0, Color(1, 0.65, 0.35), 0.8)
 	for sl in SLABS: add_decor(sl, "grating").visible = false   # the crypt slabs are painted; the markers stay for the dead to rise from
 	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
-	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
 	follower = add_prop("npc", "azorel", "Azorel", spawn + Vector2(50, 0), "E   Azorel", Color("d8d0c0"))
 	add_prop("task", "down", "The church door", Vector2(1182, 2067), "E   Go back out")
+	add_block(Rect2(1000, 2130, 360, 60), "hidden", 0.0)   # nothing beyond the door: he used to walk on into the dark
+	add_trigger(Rect2(1090, 2085, 190, 45), _go_out)   # walking into the doorway leads out, E does too
 	if not wedding_day():   # any other day: an empty church, a candle or two, nobody in it yet
 		subtitle = "The Saxon hall church"
 		phase = 5
@@ -381,11 +382,14 @@ func use(p: Prop) -> void:
 	match p.id:
 		"joimarita": G.start_dialogue("Joimărița", ["It is a waste of a good man, that box. (She is looking at the coffin as if it had been badly spun.)"] if phase == 0 else ["Thursday before Easter. Do not forget. I will come and look at your hands too."])
 		"bell": _ring()
-		"down":
-			if phase in [1, 2, 3]: Hud.toast("Not in the middle of a wedding.")
-			else:
-				Loader.card = "300 steps down.\nMuch better."
-				Loader.goto_level("sighisoara", load("res://scripts/levels/sighisoara.gd").church_spot())
+		"down": _go_out()
+
+func _go_out() -> void:
+	if phase in [1, 2, 3]:
+		Hud.toast("Not in the middle of a wedding.")
+		return
+	Loader.card = "300 steps down.\nMuch better."
+	Loader.goto_level("sighisoara", load("res://scripts/levels/sighisoara.gd").church_spot())
 
 ## The old bell rope by the tower door: the dead cannot stand its voice.
 func _ring() -> void:

@@ -13,7 +13,15 @@ func _keys(v: Vector2) -> void:
 	for a in [["move_left", -v.x], ["move_right", v.x], ["move_up", -v.y], ["move_down", v.y]]:
 		if a[1] > 0.05: Input.action_press(a[0], minf(1.0, a[1]))
 		else: Input.action_release(a[0])
+## The cells a hunter 16 units round covers.
+func _body(L) -> Array:
+	var out := [Vector2i.ZERO]
+	for i in 16:
+		var a := TAU * i / 16.0
+		out.append(Vector2i(roundi(cos(a) * 16.0 / L.SX / L.CELL), roundi(sin(a) * 16.0 / L.SY / L.CELL)))
+	return out
 func _grid(L) -> void:
+	var body := _body(L)
 	grid_for = L.painting
 	var img: Image = (load(L.mask) as Texture2D).get_image()
 	if img.is_compressed(): img.decompress()
@@ -24,7 +32,7 @@ func _grid(L) -> void:
 	for y in img.get_height():
 		for x in img.get_width():
 			var ok := true
-			for d in [Vector2i.ZERO, Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(3, 2), Vector2i(-3, 2), Vector2i(3, -2), Vector2i(-3, -2)]:
+			for d in body:
 				var q: Vector2i = Vector2i(x, y) + d
 				if q.x < 0 or q.y < 0 or q.x >= img.get_width() or q.y >= img.get_height() or img.get_pixelv(q).r < 0.5: ok = false
 			if not ok: grid.set_point_solid(Vector2i(x, y))

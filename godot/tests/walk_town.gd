@@ -9,8 +9,21 @@ func _run() -> void:
 	Loader.enter("sighisoara")
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player
+	for c in L.get_children():
+		if c is Area3D: c.monitoring = false   # stay in town
 	var W := {"mask": L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}
-	_grid(W); _flood(_cell(W, p.pos))
+	_grid(W)
+	var before := {}   # every cell a hunter fits on, joined up or not
+	for y in grid.region.size.y:
+		for x in grid.region.size.x:
+			if not grid.is_point_solid(Vector2i(x, y)): before[Vector2i(x, y)] = true
+	_flood(_cell(W, p.pos))
+	var cut := 0
+	for c in before:
+		if grid.is_point_solid(c):
+			cut += 1
+			if cut % 12 == 1: print("CUT OFF near px %d,%d" % [c.x * W.CELL, c.y * W.CELL])
+	print("ground: %d cells, %d of them cut off" % [before.size(), cut])
 	var goals := []
 	for n in get_nodes_in_group("interact"): goals.append([n.id if "id" in n else str(n), n.pos])
 	for k in L.spots:
