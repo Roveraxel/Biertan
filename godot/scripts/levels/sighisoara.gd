@@ -32,6 +32,7 @@ const OCCLUDERS := [
 	{"id": "west_gate", "base": 1458.0, "poly": [Vector2(1170, 1305), Vector2(1235, 1262), Vector2(1325, 1262), Vector2(1330, 1458), Vector2(1180, 1458)]},
 	{"id": "north_row", "base": 645.0, "poly": [Vector2(1600, 470), Vector2(1700, 428), Vector2(1860, 470), Vector2(1870, 645), Vector2(1600, 645)]},
 	{"id": "north_west_row", "base": 705.0, "poly": [Vector2(1280, 430), Vector2(1350, 440), Vector2(1560, 480), Vector2(1610, 600), Vector2(1580, 705), Vector2(1280, 705)]},
+	{"id": "north_lane_row", "base": 500.0, "poly": [Vector2(1150, 330), Vector2(1330, 340), Vector2(1330, 500), Vector2(1150, 500)]},
 	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
 ]
 
