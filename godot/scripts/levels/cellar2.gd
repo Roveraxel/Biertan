@@ -9,8 +9,7 @@ func build() -> void:
 	quest = SigQuest.new()
 	rng = NetRandom.new(1522)
 	paint_setup("res://sprites/Scenes/cellar/cellar2.png", "res://sprites/Scenes/cellar/walk2.png", 2576, 1449, 0.7)
-	art = Rect2(-224.2, -132.1, 2994.1, 1782.1)   # where the pixel-art picture lies, measured against the first painting (tools/cellar_pixel_art.md)
-	tint = Color(0.86, 0.85, 0.86)
+	tint = Color(0.8, 0.8, 0.82)   # the grading brightens it; a cellar is dimmer than the square
 	spawn = pp(230, 800)
 	spots["up"] = pp(165, 715); spots["down"] = pp(2215, 810); spots["out"] = spots["up"]
 	add_torch(pp(170, 640), 251.0, Color(0.85, 0.82, 0.92), 1.2)   # grey light down the hole

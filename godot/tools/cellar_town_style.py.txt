@@ -1,0 +1,37 @@
+# Cellar pictures in the manner of the Sighișoara painting: black outlines, stepped shading, the town's pixel size on screen.
+# run from godot/:  python3 tools/cellar_town_style.py.txt     src/c{1,2,3}.png -> cellar{1,2,3}.png (4 px per art pixel)
+import cv2, numpy as np
+S='sprites/Scenes/cellar/'
+AW=1144          # art pixels across: 2576*0.7/1144 = 1.58 map units each, as in the town (1.6)
+GAIN={1:1.12,2:1.18,3:0.95}
+SAT={1:1.22,2:1.0,3:1.08}
+def style(i, im):
+    # airbrushed gradients to flat patches
+    f=cv2.pyrMeanShiftFiltering(im,5,13)
+    lab=cv2.cvtColor(f,cv2.COLOR_BGR2LAB).astype(np.float32)
+    L0=cv2.cvtColor(im,cv2.COLOR_BGR2LAB)[...,0]
+    # ink: thin dark lines of the drawing, pulled to black and a little fatter; big outlines stronger than hairlines
+    k=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+    bh=cv2.morphologyEx(L0,cv2.MORPH_BLACKHAT,k(13)).astype(np.float32)
+    ink=np.clip((bh-13)/26,0,1)*np.clip((92-L0.astype(np.float32))/36,0,1)   # only lines already dark: not the bars of light, not shading on the hams
+    ink=cv2.dilate(ink,k(3))
+    L=lab[...,0]/255
+    L=np.clip(L*GAIN[i],0,1); L=np.clip(L+0.16*(L-0.42)*(L>0.12),0,1)   # contrast
+    L=L*(1-0.72*ink)
+    lab[...,0]=L*255; lab[...,1:]=(lab[...,1:]-128)*SAT[i]+128
+    o=cv2.cvtColor(np.clip(lab,0,255).astype(np.uint8),cv2.COLOR_LAB2BGR)
+    H=round(AW*im.shape[0]/im.shape[1])
+    s=cv2.resize(o,(AW,H),interpolation=cv2.INTER_AREA)
+    s=cv2.addWeighted(s,1.55,cv2.GaussianBlur(s,(0,0),1.0),-0.55,0)
+    # stepped shading: one palette of 72 colours
+    q=cv2.cvtColor(s,cv2.COLOR_BGR2LAB).reshape(-1,3).astype(np.float32)
+    cv2.setRNGSeed(1521); pick=q[np.random.default_rng(1521).choice(len(q),60000)]
+    _,_,c=cv2.kmeans(pick,72,None,(3,40,0.3),2,cv2.KMEANS_PP_CENTERS)
+    d=np.stack([((q-v)**2).sum(1) for v in c],1).argmin(1)
+    s=cv2.cvtColor(np.clip(c[d],0,255).astype(np.uint8).reshape(H,AW,3),cv2.COLOR_LAB2BGR)
+    # the town's tiles are pixel art enlarged 4x with softened steps
+    b=cv2.resize(s,None,fx=4,fy=4,interpolation=cv2.INTER_NEAREST)
+    return cv2.GaussianBlur(b,(0,0),1.3)
+if __name__=='__main__':
+    for i in (1,2,3):
+        o=style(i,cv2.imread(S+'src/c%d.png'%i)); cv2.imwrite(S+'cellar%d.png'%i,o); print(i,o.shape)

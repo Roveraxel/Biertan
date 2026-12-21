@@ -268,7 +268,7 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Falling on any cellar floor: he wakes in the Butchers' Tower yard at the cellar door (Alex's choice; `G.CELLARS`, `sighisoara.yard_spot()`). The floors refill.
 
 ## 2026-12-22
-- Cellar pictures are true pixel art now (619x349 and about 470x264, 48 colours, nearest filter): `tools/cellar_pixel_art.md`. PaintedLevel.art = where the picture lies.
+- Cellar pictures: painted in the manner of the town (black outlines, stepped shading, same pixel size on screen): `tools/cellar_town_style.py.txt`. A chunky pixel-art version was tried and dropped for not matching the town (`tools/cellar_pixel_art.md`).
 - Sighișoara streets: whole ground is one piece (see step 6 in `tools/sig_city_mask_README.txt`). The earlier "99 places reached" was wrong: the test snapped goals to the nearest reachable cell; it now reports ground that is cut off. OCC_ALPHA 0.62.
 - Church on the Hill: walking into the doorway leads out (there was nothing behind the door, he walked off the map).
 - Recap story card only when the hunter leaves the place for another village, not for its church, cellar or house (`level_loader.gd` side_door).
