@@ -85,6 +85,7 @@ const SMOKE_MOUTHS := [Vector2(62, 680), Vector2(128, 672)]
 ## Chimneys that smoke (painting points, where the chimney tops are).
 const CHIMNEYS := [Vector2(348, 948), Vector2(465, 938), Vector2(513, 943), Vector2(855, 930), Vector2(918, 940), Vector2(1022, 1250),
 	Vector2(1147, 1253), Vector2(1733, 186), Vector2(1860, 378), Vector2(1438, 350), Vector2(1988, 538), Vector2(2100, 638), Vector2(2490, 703)]
+const OCC_ALPHA := 0.42   # how much of a building stays when the hunter is behind it
 const SPIRE := Vector2(1408, 830)   # the top of the Clock Tower's spire: pigeons circle it
 const FOLK := [Vector2(1580, 830), Vector2(1839, 801), Vector2(1250, 1230)]
 
@@ -459,7 +460,7 @@ func _light_painting() -> void:
 	_lit = lum
 	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
 	for pm in _paint_mats: pm.albedo_color = t
-	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, 0.62)
+	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, OCC_ALPHA)
 	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
 	for m in _glows:
 		m.visible = glow > 0.01
@@ -478,7 +479,7 @@ func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.no_depth_test = true
 		mat.render_priority = 20
-		mat.albedo_color = Color(1, 1, 1, 0.62)
+		mat.albedo_color = Color(1, 1, 1, OCC_ALPHA)
 	return mat
 
 ## The camera keeps the picture filling the screen: it never shows past its edges.
