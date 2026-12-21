@@ -66,9 +66,9 @@ const AT := {
 	"keys": Vector2(1203, 900), "crow": Vector2(1600, 1010), "dracul": Vector2(1233, 1222), "vlad": Vector2(1378, 1490),
 	"travel": Vector2(1378, 1430),
 	# the butchers' quarter at the Butchers' Tower, in the north-west
-	"thomas_tower": Vector2(290, 822), "wife": Vector2(225, 820), "hearth": Vector2(250, 783), "mihai": Vector2(225, 957),
-	"flour": Vector2(175, 820), "grating": Vector2(150, 842), "hook": Vector2(310, 790), "smoke": Vector2(200, 848),
-	"cellar": Vector2(140, 783), "sign": Vector2(180, 783), "crate": Vector2(125, 818),
+	"thomas_tower": Vector2(305, 830), "wife": Vector2(278, 800), "hearth": Vector2(248, 780), "mihai": Vector2(225, 957),
+	"flour": Vector2(205, 822), "grating": Vector2(162, 798), "hook": Vector2(192, 780), "smoke": Vector2(232, 845),
+	"cellar": Vector2(140, 790), "sign": Vector2(160, 780), "crate": Vector2(130, 815),
 	# act III
 	"captain": Vector2(262, 850), "tower": Vector2(2547, 621), "bell": Vector2(1470, 1010), "priest": Vector2(1450, 830),
 	"joimarita": Vector2(1875, 975), "baron": Vector2(1797, 861), "lorena": Vector2(1700, 985), "stair": Vector2(813, 777),
@@ -177,19 +177,21 @@ func _tutorial() -> void:
 	# the butchers' quarter by the tower
 	add_prop("npc", "butcherwife", "Frau Gertrud", P("wife"), "E   Speak with Frau Gertrud", Color("5a4a5a"))
 	add_prop("npc", "child", "Mihai", P("mihai"), "E   Speak with Mihai", Color("6a5a40"))
-	add_decor(P("hearth") + Vector2(0, -12), "hearth", 26.0)
+	# the hearth, the smoking hook, the cellar grating, the cellar door and the ox-head sign are painted into the map
 	add_prop("task", "hearth", "Hearth", P("hearth"), "E   Look at the hearth")
-	add_torch(P("hearth"), 160.0, Color(1, 0.55, 0.25), 0.6)
-	for c in [["flour", "flour"], ["grating", "grating"], ["hook", "hook_wall"]]:
-		add_decor(P(c[0]) + Vector2(0, -8), c[1])
-		add_prop("clue", c[0], "", P(c[0]), "E   Examine")
-	add_decor(P("smoke") + Vector2(0, -6), "grating").smoke = true   # the cellar breathes out through the yard
+	add_torch(pp(248, 735), 160.0, Color(1, 0.55, 0.25), 0.6)
+	add_decor(P("hearth") + Vector2(36, 4), "sig_lantern", 8.0)
+	add_decor(P("flour") + Vector2(0, -4), "sig_flour_prints")
+	for c in ["flour", "grating", "hook"]:
+		add_prop("clue", c, "", P(c), "E   Examine")
+	var breath := Node3D.new()   # the painted cellar grating breathes out into the yard
+	breath.position = Fx.to3(P("grating") + Vector2(0, -14), 0.01)
+	add_child(breath)
+	Atmosphere.smoke(breath)
 	add_prop("clue", "smoke", "", P("smoke"), "E   Examine")
 	add_prop("task", "cellar", "Cellar door", cellar_door, "E   Try the cellar door")
-	add_decor(P("sign") + Vector2(0, -10), "guild_sign")
-	add_prop("task", "sign", "Guild sign", P("sign") + Vector2(0, 14), "E   Look at the guild sign")
-	add_decor(P("crate") + Vector2(0, -14), "crate", 16.0)
-	add_decor(P("crate") + Vector2(-30, -6), "crate", 14.0)
+	add_prop("task", "sign", "Guild sign", P("sign"), "E   Look at the guild sign")
+	add_decor(P("crate") + Vector2(0, -10), "sig_salt_crate", 16.0)
 	add_prop("task", "crate", "Crate", P("crate"), "E   Look at the crate")
 	for i in FOLK.size():
 		var f := add_prop("npc", "folk_%d" % (i + 1), "", pp(FOLK[i].x, FOLK[i].y), "")

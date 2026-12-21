@@ -27,7 +27,7 @@ const SIZES := {
 	"music_stand": 0.7, "letters": 0.35, "ghost_lantern": 0.5, "church_door": 1.2,
 	"lye": 0.5, "ribbons": 1.3, "rose_bush": 0.9, "rose_bare": 0.9, "poppies": 0.5, "petals": 0.4,
 	"apples": 1.5, "plums": 0.5, "basket": 0.5, "shrine": 1.5, "grave_cross": 0.8, "open_grave": 1.0,
-	"washtub": 0.7, "linen": 0.5, "pears": 0.5, "candle": 0.3,
+	"sig_salt_crate": 0.8, "sig_flour_prints": 0.85, "sig_lantern": 0.45, "washtub": 0.7, "linen": 0.5, "pears": 0.5, "candle": 0.3,
 	"feast_table": 1.5, "chair": 0.6, "wet_steps": 1.1, "stubs": 0.7, "woodpile": 1.2, "bonfire": 1.6,
 	"coliva": 0.45, "colac": 0.45, "wine": 0.35, "candles2": 0.45, "clothesline": 1.3, "pot_steam": 0.8,
 	"oven": 1.4, "grave_mound": 1.0, "tuica": 0.4, "bench2": 0.9,
