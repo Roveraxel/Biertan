@@ -200,6 +200,13 @@ func use(p: Prop) -> void:
 				mark("sig_lever")
 				Audio.sfx("bell", -16.0, 0.6)
 				G.start_dialogue("Guild sign", ["You pull the ox's tongue. Somewhere inside the wall a counterweight drops, and the cellar door swings in on its own."], func(): mark("sig_open"))
+		"stash":
+			mark("sig_stash")
+			G.player.potions += 1
+			G.player.coins += 8
+			G.level.remove_prop(p)
+			G.start_dialogue("Stolen goods", ["Buttons, thimbles, a key to nobody knows what, a few coins and, wrapped in a rag, a little stoppered bottle of tincture. Somebody will miss it. You first."],
+				func(): Hud.toast("+1 tincture, +8 coins"))
 		"cellar":
 			if not has("sig_child"): G.start_dialogue("Cellar door", ["An iron-bound door under the tower, barred from the inside."])
 			elif not has("sig_crate"): G.start_dialogue("Cellar door", ["Barred from the inside. Mihai said they go in behind the crate."])

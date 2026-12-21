@@ -24,5 +24,7 @@ func build() -> void:
 				Vector2(1080, 370), Vector2(1350, 430), Vector2(960, 1200), Vector2(1290, 1120),   # the little chambers
 				Vector2(1640, 700), Vector2(1650, 900), Vector2(1850, 1080), Vector2(2060, 760), Vector2(2070, 950), Vector2(1800, 590)]:   # the cistern
 			spawn_enemy("spiridus", pv(p))
+	if not G.side_has("sig_stash"):   # what the band hoarded by the cistern: buttons, coins, keys, and a tincture
+		add_prop("task", "stash", "Stolen goods", pp(1230, 795), "E   Search the stolen goods")
 	add_trigger(pr(110, 690, 220, 760), func(): Loader.goto_level("cellar", PaintedLevel.spot(2300, 790, 0.7)))
 	add_trigger(pr(2195, 730, 2410, 890), func(): Loader.goto_level("cellar3"))
