@@ -202,6 +202,9 @@ func difficulty() -> Vector2:
 func road_village() -> String:
 	return ROAD.get(current, "")
 
+## Fallen under the Butchers' Tower, he wakes in its yard, at the cellar door.
+const CELLARS := ["cellar", "cellar2", "cellar3"]
+
 ## Where the hunter wakes after a fall.
 func home() -> String:
 	if road_village() != "": return road_village()
@@ -212,6 +215,7 @@ func home() -> String:
 	return "sighisoara"
 
 func home_name() -> String:
+	if current in CELLARS: return "the Butchers' yard"
 	return NAMES.get(home(), "Sighișoara")
 
 # ------------------------------------------------------------------ dialogue
@@ -373,7 +377,8 @@ func respawn() -> void:
 	state = State.PLAY
 	input_block = 1.0   # the E that raises him must not also use whatever lay beside him
 	dusk = 0.3
-	Loader.goto_level(home())
+	if current in CELLARS: Loader.goto_level("sighisoara", load("res://scripts/levels/sighisoara.gd").yard_spot())
+	else: Loader.goto_level(home())
 
 # ------------------------------------------------------------------ saving
 

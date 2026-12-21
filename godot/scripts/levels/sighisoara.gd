@@ -127,6 +127,9 @@ func build() -> void:
 
 func P(k: String) -> Vector2: return pp(AT[k].x, AT[k].y)
 
+## By the cellar door in the Butchers' Tower yard: up from the cellar, or waking after a fall in it.
+static func yard_spot() -> Vector2: return Vector2(AT["cellar"].x * SX, AT["cellar"].y * SX / sin(deg_to_rad(Fx.PITCH))) + Vector2(0, 60)
+
 ## Where the hunter stands when he comes back down from the church.
 static func church_spot() -> Vector2: return Vector2(700.0 * SX, 640.0 * SX / sin(deg_to_rad(Fx.PITCH)))
 

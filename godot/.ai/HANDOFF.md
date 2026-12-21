@@ -265,5 +265,5 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - PaintedLevel.chase_dir(): enemies go round corners (AStarGrid2D); other levels still run straight at the hunter.
 - Nobody is hurt during a dialogue (Player.hurt) and plain enemies wait. Exits entered on the rim during a dialogue fire afterwards. The E that raises the hunter no longer uses what lay beside him.
 - walk2.png widened (`tools/cellar2_widen.py.txt`), town mask: mouth of the north lane.
-- Falling in the cellar still sends him to the town square with all three floors refilled: open design question.
+- Falling on any cellar floor: he wakes in the Butchers' Tower yard at the cellar door (Alex's choice; `G.CELLARS`, `sighisoara.yard_spot()`). The floors refill.
 
