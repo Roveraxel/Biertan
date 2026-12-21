@@ -3,7 +3,8 @@ im=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/src/nano_2720x1530.png');
 P=lambda pts: np.array(pts,np.int32)
 f=np.load('user_green.npy').astype(np.uint8)
 f=cv2.morphologyEx(f,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
-ADD=[[(280,925),(820,922),(1060,895),(1060,955),(820,972),(280,975)],   # the street between the two west rows, behind the south row's roofs
+ADD=[[(1245,1240),(1292,1240),(1292,1458),(1245,1458)],   # the small gate west of the Clock Tower, through its gatehouse
+    [(280,925),(820,922),(1060,895),(1060,955),(820,972),(280,975)],   # the street between the two west rows, behind the south row's roofs
     [(1345,990),(1410,990),(1410,1530),(1345,1530)], [(1300,800),(1520,800),(1520,1245),(1300,1245)],   # behind the Clock Tower: ground hidden by its body and spire
      [(1250,1450),(1520,1450),(1520,1530),(1250,1530)],   # under the Clock Tower and the road down
      [(110,765),(335,765),(335,860),(110,860)], [(222,850),(268,850),(268,950),(222,950)],   # Butchers' yard and its wall door

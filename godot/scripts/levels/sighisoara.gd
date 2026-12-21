@@ -29,6 +29,7 @@ const OCCLUDERS := [
 	{"id": "south_tower", "base": 1300.0, "poly": [Vector2(548, 1166), Vector2(566, 1195), Vector2(646, 1285), Vector2(640, 1300), Vector2(500, 1300), Vector2(494, 1288), Vector2(532, 1195)]},
 	{"id": "east_tower", "base": 1272.0, "poly": [Vector2(2165, 1138), Vector2(2182, 1160), Vector2(2246, 1250), Vector2(2240, 1272), Vector2(2090, 1272), Vector2(2084, 1250), Vector2(2148, 1160)]},
 	{"id": "west_south_row", "base": 1195.0, "poly": [Vector2(240, 965), Vector2(280, 930), Vector2(430, 922), Vector2(600, 932), Vector2(690, 918), Vector2(760, 912), Vector2(990, 902), Vector2(1110, 898), Vector2(1280, 1000), Vector2(1280, 1195), Vector2(300, 1195), Vector2(240, 1110)]},
+	{"id": "west_gate", "base": 1458.0, "poly": [Vector2(1170, 1305), Vector2(1235, 1262), Vector2(1325, 1262), Vector2(1330, 1458), Vector2(1180, 1458)]},
 	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
 ]
 
