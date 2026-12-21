@@ -162,8 +162,10 @@ func _walls_from_mask() -> void:
 			if not cur.has(k):
 				var p: PackedStringArray = k.split(":")
 				var r0: int = prev[k]
-				add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
+				var b := add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
+				b.shape.free(); b.erase("shape")   # kept for the pathfinder and is_free(); MaskWalls is what stops feet
 		prev = cur
+	MaskWalls.lay(self, open, w, h, pp(CELL, CELL))
 
 # ------------------------------------------------------------------ act I: the bacon thieves
 

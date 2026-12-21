@@ -166,6 +166,10 @@ func _physics_process(dt: float) -> void:
 			_star_t = 0.0
 			Fx.text(pos, "* * *", Fx.AMBER, 34.0)
 		return
+	if G.state == G.State.DIALOGUE and not fleeing:   # they wait while someone is talking
+		vel = Vector2.ZERO
+		flash = maxf(0.0, flash - dt)
+		return
 	t += dt
 	flash = maxf(0.0, flash - dt)
 	atk_cd = maxf(0.0, atk_cd - dt)
@@ -194,7 +198,7 @@ func _physics_process(dt: float) -> void:
 				vel = Vector2.ZERO
 				if t > 0.8: state = "chase"
 			"chase":
-				var dir := to.normalized()
+				var dir: Vector2 = G.level.chase_dir(self)
 				face = dir
 				if kind in ["pricolici", "spiridus_cap"] and d < 200.0 and atk_cd <= 0.0:
 					state = "windup"; t = 0.0

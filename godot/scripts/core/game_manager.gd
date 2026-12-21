@@ -371,6 +371,7 @@ func respawn() -> void:
 	player.hp = player.max_hp
 	player.frozen = false
 	state = State.PLAY
+	input_block = 1.0   # the E that raises him must not also use whatever lay beside him
 	dusk = 0.3
 	Loader.goto_level(home())
 

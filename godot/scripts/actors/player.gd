@@ -245,7 +245,7 @@ func throw_salt() -> void:
 	Audio.sfx("salt", -3.0)
 
 func hurt(amount: float, dir: Vector2) -> void:
-	if inv_t > 0.0 or hp <= 0.0 or god: return
+	if inv_t > 0.0 or hp <= 0.0 or god or G.state == G.State.DIALOGUE: return   # nobody is struck down while he reads
 	hp -= amount
 	inv_t = 0.55
 	Fx.shake(clampf(amount * 0.012, 0.06, 0.2))

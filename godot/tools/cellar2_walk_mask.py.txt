@@ -21,3 +21,6 @@ n,lab,st,_=cv2.connectedComponentsWithStats(m); m=(lab==1+np.argmax(st[1:,4])).a
 cv2.imwrite('w2.png',m*255)
 ov=im.copy(); ov[m==1]=(0.55*ov[m==1]+0.45*np.array([0,255,0])).astype(np.uint8)
 cv2.imwrite('o2.png',ov)
+
+# 2026-12-21: afterwards the neck of the lower-left chamber was widened by hand in walk2.png:
+# fillPoly px (1040,1045),(1075,1045),(1085,1110),(1040,1160),(1005,1150),(1035,1125),(1046,1100)

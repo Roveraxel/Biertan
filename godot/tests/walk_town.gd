@@ -1,0 +1,42 @@
+## godot --headless --fixed-fps 60 -s tests/walk_town.gd   — walks Sighișoara on foot, with the movement keys, to every
+## prop, exit and named spot, and prints the ones he cannot get to. The story bot jumps from place to place; this one does not.
+extends "res://tests/fight.gd"
+func _run() -> void:
+	G = root.get_node("G"); Loader = root.get_node("Loader")
+	G.instant = true
+	await process_frame
+	G.state = G.State.PLAY
+	Loader.enter("sighisoara")
+	for i in 5: await physics_frame
+	var L = G.level; var p = G.player
+	var W := {"mask": L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}
+	_grid(W); _flood(_cell(W, p.pos))
+	var goals := []
+	for n in get_nodes_in_group("interact"): goals.append([n.id if "id" in n else str(n), n.pos])
+	for k in L.spots:
+		if L.spots[k] is Vector2: goals.append(["spot " + k, L.spots[k]])
+	# and a scatter over every street
+	var i0 := 0
+	for y in range(4, grid.region.size.y, 14):
+		for x in range(4, grid.region.size.x, 14):
+			if not grid.is_point_solid(Vector2i(x, y)): goals.append(["street", Vector2((x + 0.5) * W.CELL * W.SX, (y + 0.5) * W.CELL * W.SY)]); i0 += 1
+	var bad := 0
+	for g in goals:
+		var to := _cell(W, g[1]); var still := 0; var last := Vector2.ZERO; var ok := false
+		for f in 6000:
+			await physics_frame
+			if G.current != "sighisoara": print("left town on the way to ", g); quit(); return
+			if G.state == G.State.DIALOGUE: G.advance_dialogue(); continue
+			var path := grid.get_point_path(_cell(W, p.pos), to)
+			if path.size() <= 3: ok = true; break
+			var q: Vector2 = path[mini(3, path.size() - 1)]
+			_keys((Vector2((q.x + 0.5) * W.CELL * W.SX, (q.y + 0.5) * W.CELL * W.SY) - p.pos).normalized())
+			still = still + 1 if p.pos.distance_to(last) < 0.3 else 0
+			last = p.pos
+			if still > 90: break
+		if not ok:
+			bad += 1
+			print("CANNOT REACH %s px %d,%d: stopped at px %d,%d" % [g[0], g[1].x / W.SX, g[1].y / W.SY, p.pos.x / W.SX, p.pos.y / W.SY])
+			p.pos = L.spawn
+	print("WALK: %d places, %d not reached" % [goals.size(), bad])
+	quit()

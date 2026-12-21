@@ -18,6 +18,8 @@ var cam_size := 900.0 * Fx.S
 var OCC: Array = []
 var tint := Color.WHITE
 var _occ: Array = []
+var _nav := AStarGrid2D.new()   # floor cells a creature's body fits on
+var _way: Dictionary = {}       # enemy id -> [when to look again, next point or null for straight on]
 var _mats: Array = []
 
 func pp(x: float, y: float) -> Vector2: return Vector2(x * SX, y * SY)
@@ -64,8 +66,52 @@ func paint_setup(pic: String, walk: String, w: float, h: float, sx: float) -> vo
 			if not cur.has(k):
 				var p: PackedStringArray = k.split(":")
 				var r0: int = prev[k]
-				add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
+				var b := add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
+				b.shape.free(); b.erase("shape")   # kept for the pathfinder and is_free(); MaskWalls is what stops feet
 		prev = cur
+	_nav.region = Rect2i(0, 0, mw, mh)
+	_nav.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_nav.update()
+	for y in mh:
+		for x in mw:
+			for d in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+				var q: Vector2i = Vector2i(x, y) + d
+				if q.x < 0 or q.y < 0 or q.x >= mw or q.y >= mh or open[q.y * mw + q.x] == 0:
+					_nav.set_point_solid(Vector2i(x, y)); break
+	MaskWalls.lay(self, open, mw, mh, pp(CELL, CELL))
+
+func _nav_cell(p: Vector2) -> Vector2i:
+	var c := Vector2i(int(p.x / SX / CELL), int(p.y / SY / CELL))
+	for r in 6:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r: continue
+				var q := c + Vector2i(dx, dy)
+				if _nav.region.has_point(q) and not _nav.is_point_solid(q): return q
+	return Vector2i(-1, -1)
+
+func _nav_clear(a: Vector2i, b: Vector2i) -> bool:
+	var n := maxi(1, maxi(absi(a.x - b.x), absi(a.y - b.y)))
+	for i in n + 1:
+		if _nav.is_point_solid(Vector2i(Vector2(a).lerp(Vector2(b), i / float(n)).round())): return false
+	return true
+
+## Straight at the hunter when nothing is between them, otherwise along the floor round the corners.
+func chase_dir(e: Enemy) -> Vector2:
+	var straight: Vector2 = (G.player.pos - e.pos).normalized()
+	var w: Array = _way.get(e.get_instance_id(), [0.0, null])
+	var now := Engine.get_physics_frames() / 60.0
+	if now >= w[0]:
+		w = [now + randf_range(0.2, 0.35), null]
+		var a := _nav_cell(e.pos); var b := _nav_cell(G.player.pos)
+		if a.x >= 0 and b.x >= 0 and not _nav_clear(a, b):
+			var path := _nav.get_id_path(a, b)
+			var at := mini(path.size() - 1, 12)
+			while at > 1 and not _nav_clear(a, path[at]): at -= 1
+			if at > 0: w[1] = pp((path[at].x + 0.5) * CELL, (path[at].y + 0.5) * CELL)
+		_way[e.get_instance_id()] = w
+	if w[1] == null or e.pos.distance_to(w[1]) < 6.0: return straight
+	return ((w[1] as Vector2) - e.pos).normalized()
 
 func on_enter() -> void:
 	var tex := load(painting) as Texture2D

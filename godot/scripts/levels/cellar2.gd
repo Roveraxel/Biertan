@@ -22,7 +22,7 @@ func build() -> void:
 		for p in [Vector2(660, 770), Vector2(580, 900), Vector2(720, 840)]: spawn_enemy("spiridus", pv(p)).aggro = 160.0   # the wine cellar: lookouts
 		for p in [Vector2(1020, 640), Vector2(990, 850), Vector2(1150, 560), Vector2(1020, 980), Vector2(1260, 790), Vector2(1360, 620),   # the tunnels
 				Vector2(1080, 370), Vector2(1350, 430), Vector2(960, 1200), Vector2(1290, 1120),   # the little chambers
-				Vector2(1640, 700), Vector2(1650, 900), Vector2(1850, 1080), Vector2(2060, 760), Vector2(2070, 950), Vector2(1800, 590)]:   # the cistern
+				Vector2(1640, 700), Vector2(1650, 900), Vector2(1850, 1115), Vector2(2060, 760), Vector2(2090, 960), Vector2(2080, 830)]:   # the cistern
 			spawn_enemy("spiridus", pv(p))
 	if not G.side_has("sig_stash"):   # what the band hoarded by the cistern: buttons, coins, keys, and a tincture
 		add_prop("task", "stash", "Stolen goods", pp(1230, 795), "E   Search the stolen goods")

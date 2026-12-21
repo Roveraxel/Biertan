@@ -509,6 +509,9 @@ func add_trigger(r: Rect2, on_enter_cb: Callable) -> Area3D:
 	exits.append(r.get_center())
 	return a
 
+## Which way a creature should run to get at the hunter. Open country: straight at him. Painted floors know the way round corners.
+func chase_dir(e: Enemy) -> Vector2: return (G.player.pos - e.pos).normalized()
+
 func add_brazier(at: Vector2, lit := true) -> Brazier:
 	var b := Brazier.new()
 	add_child(b)
@@ -545,6 +548,7 @@ func _process(_dt: float) -> void:
 		_pending_triggers.clear()
 		for pt in due:
 			if (pt[0] as Rect2).has_point(G.player.pos): (pt[1] as Callable).call_deferred()
+			elif (pt[0] as Rect2).grow(G.player.radius + 6.0).has_point(G.player.pos): _pending_triggers.append(pt)   # still on the rim: his body has entered, so it will not fire again by itself
 	var t := Time.get_ticks_msec() / 1000.0
 	for l in Fx.lights:
 		if l.has_meta("flicker"):

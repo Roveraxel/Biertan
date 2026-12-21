@@ -1,0 +1,17 @@
+# Last step for sprites/Scenes/cellar/walk2.png: the tunnels were pinched to the width of the hunter. Grows the floor by
+# 2 cells wherever the picture is still lit earth (not the black outline or the void), in the tunnels and at both ends.
+import cv2, numpy as np
+f='sprites/Scenes/cellar/walk2.png'
+m=(cv2.imread(f,0)>127).astype(np.uint8); h,w=m.shape
+im=cv2.imread('sprites/Scenes/cellar/src/c2.png')
+v=cv2.resize(cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2HSV)[...,2],(0,0),3),(w,h),interpolation=cv2.INTER_AREA)
+g=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+zone=np.zeros_like(m); zone[:,860//6:1600//6]=1; zone[:,2120//6:2270//6]=1; zone[:,330//6:480//6]=1
+new=((g==1)&(v>62)&(zone==1))|(m==1)
+new=cv2.morphologyEx(new.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+cv2.imwrite(f,new*255)
+# no walking on the cistern: its upper rim and lower edge
+m=cv2.imread(f,0)
+for P in ([(1700,570),(1990,570),(2000,625),(1690,625)],[(1700,1030),(2000,1030),(1940,1068),(1850,1076),(1770,1066)]):
+    cv2.fillPoly(m,[np.round(np.array(P)/6).astype(np.int32)],0)
+cv2.imwrite(f,m)
