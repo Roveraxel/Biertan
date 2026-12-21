@@ -96,7 +96,7 @@ const STORIES := {
 }
 
 const ROAD := {
-	"stana": "stana", "sighisoara": "sighisoara", "cellar": "sighisoara", "viscri": "viscri", "crypt": "viscri",
+	"stana": "stana", "sighisoara": "sighisoara", "cellar": "sighisoara", "cellar2": "sighisoara", "cellar3": "sighisoara", "viscri": "viscri", "crypt": "viscri",
 	"crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz", "sapartoc": "sapartoc",
 	"apold": "apold", "cris": "cris", "crisforest": "cris", "malancrav": "malancrav", "malcrypt": "malancrav",
 	"richisvillage": "richisvillage", "richisforest": "richisvillage", "ieleridge": "richisvillage",

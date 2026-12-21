@@ -2,7 +2,7 @@
 ## runs LayoutCheck on it and prints one line per issue plus a summary. Exit code = number of levels with issues.
 extends SceneTree
 
-const ALL := ["stana", "hillchurch", "forest", "road_stretch", "sighisoara", "cellar", "viscri", "viscri_church", "crit", "crit_church",
+const ALL := ["stana", "hillchurch", "forest", "road_stretch", "sighisoara", "cellar", "cellar2", "cellar3", "viscri", "viscri_church", "crit", "crit_church",
 	"critforest", "saschiz", "saschiz_church", "uriasi", "sapartoc", "apold", "apold_church", "cris", "crisforest", "malancrav",
 	"malcrypt", "richisvillage", "richisforest", "ieleridge", "vineyard", "gorge", "tunnel", "crypt", "draculhouse",
 	"biertanfort", "sacristy"]

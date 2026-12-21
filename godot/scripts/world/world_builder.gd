@@ -139,7 +139,7 @@ static func apply_darkness(level: Level) -> void:
 		moon_col = Color(0.82, 0.76, 0.68); moon_e = 0.7; shadow = 0.6
 		sky = Color(0.36, 0.33, 0.3); eq = Color(0.3, 0.27, 0.24); gnd = Color(0.11, 0.1, 0.09)
 		fog_d = 0.035; fog_c = Color(0.025, 0.018, 0.014)
-		if level.id == "cellar":   # the smoke-cellar is lit enough to read: warm stone, amber glow
+		if level.id in ["cellar", "cellar2", "cellar3"]:   # the smoke-cellar is lit enough to read: warm stone, amber glow
 			moon_e = 1.5; sky = Color(0.68, 0.62, 0.55); eq = Color(0.57, 0.51, 0.44); gnd = Color(0.24, 0.2, 0.17); fog_d = 0.022   # brighter, still a cellar: Game_changes #3
 		elif level.id == "tunnel":   # underground passage: moody, but walls and enemies still read
 			moon_e = 1.05; sky = Color(0.46, 0.44, 0.44); eq = Color(0.38, 0.36, 0.36); gnd = Color(0.18, 0.17, 0.16); fog_d = 0.024
@@ -276,7 +276,7 @@ static func _decals() -> void:
 ## Romanian families lived at the edges of the Saxon villages: the outer houses get the Romanian build.
 static func _prep_houses() -> void:
 	romanian_from = INF
-	if L.id in ["sighisoara", "cellar", "crypt", "malcrypt", "tunnel", "sacristy", "stana"]: return
+	if L.id in ["sighisoara", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "tunnel", "sacristy", "stana"]: return
 	var c := Vector2.ZERO; var n := 0
 	for b in L.blocks:
 		if b.style in ["church", "tower", "model"]:

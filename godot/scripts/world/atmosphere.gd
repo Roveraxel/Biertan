@@ -4,7 +4,7 @@
 class_name Atmosphere
 extends Node3D
 
-const UNDER := ["caves", "cellar", "crypt", "malcrypt", "gorge", "church", "sacristy"]
+const UNDER := ["caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "gorge", "church", "sacristy"]
 const WOODS := ["forest", "stana", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hollow", "hills", "arena"]
 const LEAFY := ["forest", "stana", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hollow"]
 

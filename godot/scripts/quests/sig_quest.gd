@@ -28,8 +28,10 @@ func _to(id: String, label: String) -> Array:
 	return [G.level.spots[id], label] if G.level.spots.has(id) else []
 
 func target() -> Array:
-	if G.current == "cellar":
-		return [Vector2(2560, 600), "The bacon thieves"] if not has("sig_cellar") else [Vector2(115, 600), "Stairs up"]
+	if G.current in ["cellar", "cellar2", "cellar3"]:
+		var s: Dictionary = G.level.spots
+		if has("sig_cellar"): return [s["out"], "The way out"]
+		return [s["boss"], "The bacon thieves"] if s.has("boss") else [s["down"], "Further down"]
 	if G.current != "sighisoara": return []
 	if not has("sig_notice"): return _to("notice", "Notice board")
 	if not has("sig_job"): return _to("butcher", "Meister Thomas")

@@ -5,7 +5,7 @@ extends Node
 const MUSIC := {
 	"music_hub": ["hub", "richis", "mosna", "sighisoara", "viscri", "crit", "saschiz", "sapartoc", "apold", "cris", "malancrav", "richisvillage"],
 	"music_forest": ["forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "walls", "biertanfort", "hillchurch"],
-	"music_boss": ["arena"], "music_hills": ["hills"], "music_cave": ["caves", "cellar", "crypt", "malcrypt", "tunnel"],
+	"music_boss": ["arena"], "music_hills": ["hills"], "music_cave": ["caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "tunnel"],
 	"music_muma": ["hollow"], "music_vineyard": ["vineyard"], "music_balaur": ["gorge"],
 	"music_biertan": ["biertan"], "music_vlad": ["church", "sacristy"],
 }

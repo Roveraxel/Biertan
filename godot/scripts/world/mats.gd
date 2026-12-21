@@ -17,7 +17,7 @@ static func px() -> bool:
 	return G.current in VILLAGES
 
 ## Underground rooms: vaulted brick cellars and crypts, and the salt-mine caves and tunnels.
-const BRICK_LEVELS := ["cellar", "crypt", "malcrypt"]
+const BRICK_LEVELS := ["cellar", "cellar2", "cellar3", "crypt", "malcrypt"]
 const SALT_LEVELS := ["tunnel", "caves"]
 
 static func under_wall(id: String) -> Material:

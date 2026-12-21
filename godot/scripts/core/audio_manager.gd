@@ -3,8 +3,8 @@
 extends Node
 
 const FADE := 1.6
-const STONE := ["hub", "richis", "mosna", "biertan", "sighisoara", "viscri", "crit", "saschiz", "sapartoc", "apold", "cris", "malancrav", "richisvillage", "caves", "cellar", "crypt", "malcrypt", "tunnel", "gorge", "church", "sacristy", "biertanfort"]
-const UNDER := ["caves", "cellar", "crypt", "malcrypt", "gorge", "tunnel"]
+const STONE := ["hub", "richis", "mosna", "biertan", "sighisoara", "viscri", "crit", "saschiz", "sapartoc", "apold", "cris", "malancrav", "richisvillage", "caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "tunnel", "gorge", "church", "sacristy", "biertanfort"]
+const UNDER := ["caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "gorge", "tunnel"]
 
 var _clips := {}
 var _takes := {}

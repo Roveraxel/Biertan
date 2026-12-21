@@ -38,6 +38,7 @@ const OCCLUDERS := [
 
 static var dracul_door := Vector2.ZERO   # the door of Casa Vlad Dracul; draculhouse puts the hunter back here
 static var cellar_door := Vector2.ZERO   # the cellar under the Butchers' Tower; the cellar puts him back here
+static var crate_hole := Vector2.ZERO   # where the spiriduși's stair from the deepest cellar comes out, behind the salt crate
 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
@@ -113,6 +114,7 @@ func build() -> void:
 	_walls_from_mask()
 	add_block(Rect2(pp(100, 765), pp(30, 22)), "hidden", 0.0)   # the painted salt crate by the Butchers' Tower
 	cellar_door = P("cellar")
+	crate_hole = P("crate") + Vector2(40, 50)
 	dracul_door = P("dracul")
 	spots["church"] = pp(700, 640)
 	spots["shop"] = pp(1725, 975)   # Meister Georg the cutler, at the striped stall painted in the square
