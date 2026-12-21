@@ -12,7 +12,7 @@ const SLABS: Array[Vector2] = [Vector2(400, 1140), Vector2(880, 1250), Vector2(1
 const WAVE_TIME := [0.0, 34.0, 40.0]
 const SAY := Color(1, 0.88, 0.6)
 
-var phase := 0               # 0 before, 1-2 waves, 3 the sexton, 4 judgement done
+var phase := 0               # 0 before, 1-2 waves, 3 the sexton, 4 judgement done, 5 an ordinary day (no wedding)
 var wave_t := 0.0
 var courage := 100.0         # the wedding holds as long as the guests do
 var foes: Array[Enemy] = []
@@ -39,6 +39,10 @@ func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float
 	n.rotation.y = yaw
 	n.scale = Vector3.ONE * sc
 	add_child(n)
+
+## The wedding of the dead is set only once the last night is over and all three things are ready (or it is done).
+static func wedding_day() -> bool:
+	return G.side_has("fin_done") or (FinQuest.on() and FinQuest.prep() == FinQuest.PREP.size())
 
 func build() -> void:
 	title = "THE CHURCH ON THE HILL"
@@ -77,6 +81,12 @@ func build() -> void:
 	add_torch(BELL_AT, 260.0, Color(1, 0.7, 0.4), 0.5)
 	add_decor(BELL_AT + Vector2(0, -40), "bell_rope")
 	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
+	follower = add_prop("npc", "azorel", "Azorel", spawn + Vector2(50, 0), "E   Azorel", Color("d8d0c0"))
+	add_prop("task", "down", "The church door", Vector2(1200, 1660), "E   Go back out")
+	if not wedding_day():   # any other day: an empty church, a candle or two, nobody in it yet
+		subtitle = "The Saxon hall church"
+		phase = 5
+		return
 	# the wedding
 	add_decor(ALTAR + Vector2(0, 120), "long_feast", 50.0)
 	add_decor(ALTAR + Vector2(-150, -40), "coffin" if ResourceLoader.exists("res://sprites/Props/coffin.png") else "sarcophagus")
@@ -90,8 +100,6 @@ func build() -> void:
 	for it in guests: allies[it[0]] = add_prop("npc", it[0], it[1], ALTAR + it[2], "E   Talk")
 	add_decor(ALTAR + Vector2(80, -30), "joimarita", 20.0)
 	add_prop("task", "joimarita", "Joimărița", ALTAR + Vector2(80, 30), "E   Speak with Joimărița")
-	follower = add_prop("npc", "azorel", "Azorel", spawn + Vector2(50, 0), "E   Azorel", Color("d8d0c0"))
-	add_prop("task", "down", "The church door", Vector2(1200, 1660), "E   Go back out")
 	add_trigger(WEDDING_AREA, _cold_feet)   # reaching the wedding party starts the ceremony
 	spots["altar"] = ALTAR + Vector2(0, 60)
 	if has("fin_done"): phase = 4
@@ -105,6 +113,7 @@ func line() -> String:
 		0: return "The church on the hill. Everybody is here. Even the weather."
 		1, 2: return "The sexton has opened the crypt. Keep them off the wedding! (The guests' courage: %d%%  ·  %d s)" % [ceili(courage), ceili(maxf(0.0, WAVE_TIME[phase] - wave_t))]
 		3: return "The sexton. Soft hands, good boots, and nowhere left to run."
+	if phase == 5: return "The church on the hill. Empty, cold, and smelling of candles."
 	return "The bells of Sighișoara."
 
 func _process(dt: float) -> void:
@@ -112,7 +121,7 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	bell_cd = maxf(0.0, bell_cd - dt)
-	if is_instance_valid(follower) and phase in [0, 4]:
+	if is_instance_valid(follower) and phase in [0, 4, 5]:
 		var to := pl.pos + Vector2(50, 20) - follower.pos
 		if to.length() > 60.0: follower.pos += to.limit_length(200.0 * dt)
 	if not phase in [1, 2, 3] or G.state != G.State.PLAY: return

@@ -3,13 +3,14 @@ im=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/src/nano_2720x1530.png');
 P=lambda pts: np.array(pts,np.int32)
 f=np.load('user_green.npy').astype(np.uint8)
 f=cv2.morphologyEx(f,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
-ADD=[[(1345,990),(1410,990),(1410,1530),(1345,1530)], [(1300,800),(1520,800),(1520,1245),(1300,1245)],   # behind the Clock Tower: ground hidden by its body and spire
+ADD=[[(280,925),(820,922),(1060,895),(1060,955),(820,972),(280,975)],   # the street between the two west rows, behind the south row's roofs
+    [(1345,990),(1410,990),(1410,1530),(1345,1530)], [(1300,800),(1520,800),(1520,1245),(1300,1245)],   # behind the Clock Tower: ground hidden by its body and spire
      [(1250,1450),(1520,1450),(1520,1530),(1250,1530)],   # under the Clock Tower and the road down
      [(110,765),(335,765),(335,860),(110,860)], [(222,850),(268,850),(268,950),(222,950)],   # Butchers' yard and its wall door
      [(2440,600),(2600,600),(2600,665),(2440,665)]]
 LINES=[([(880,935),(850,840),(805,770)],60), ([(805,770),(720,670),(640,560),(612,505)],40),   # the steps and the covered Scholars' Stair
        ([(1910,250),(1910,330)],50),
-       ([(440,1255),(640,1245)],50), ([(2100,1200),(2280,1180)],50), ([(1885,300),(1830,325),(1790,390),(1770,460)],30), ([(880,925),(1010,925)],45), ([(600,470),(615,525)],40), ([(700,440),(780,380),(830,300)],40)]
+       ([(440,1255),(640,1245)],50), ([(2100,1200),(2280,1180)],50), ([(1885,300),(1830,325),(1790,390),(1770,460)],30), ([(600,470),(615,525)],40), ([(700,440),(780,380),(830,300)],40)]
 add=np.zeros((h,w),np.uint8)
 for p in ADD: cv2.fillPoly(add,[P(p)],1)
 for l,wd in LINES: cv2.polylines(add,[P(l)],False,1,wd)
@@ -42,4 +43,4 @@ cv2.imwrite('walk_mask.png',cell*255)
 B=cv2.resize(cell,(w,h),interpolation=cv2.INTER_NEAREST)
 ov=im.copy(); ov[B==1]=(0.55*ov[B==1]+0.45*np.array([0,210,0])).astype(np.uint8)
 cv2.imwrite('ov3_small.png',cv2.resize(ov,(1360,765),interpolation=cv2.INTER_AREA))
-# 2026-12-21: the committed mask is the union of the earlier mask and this script's output (keeps the north-gate bridge).
+# committed mask = this output plus the earlier mask's north-gate lane (x>1700, y<500)
