@@ -30,6 +30,7 @@ const OCCLUDERS := [
 	{"id": "east_tower", "base": 1272.0, "poly": [Vector2(2165, 1138), Vector2(2182, 1160), Vector2(2246, 1250), Vector2(2240, 1272), Vector2(2090, 1272), Vector2(2084, 1250), Vector2(2148, 1160)]},
 	{"id": "west_south_row", "base": 1195.0, "poly": [Vector2(240, 965), Vector2(280, 930), Vector2(430, 922), Vector2(600, 932), Vector2(690, 918), Vector2(760, 912), Vector2(990, 902), Vector2(1110, 898), Vector2(1280, 1000), Vector2(1280, 1195), Vector2(300, 1195), Vector2(240, 1110)]},
 	{"id": "west_gate", "base": 1458.0, "poly": [Vector2(1170, 1305), Vector2(1235, 1262), Vector2(1325, 1262), Vector2(1330, 1458), Vector2(1180, 1458)]},
+	{"id": "north_row", "base": 645.0, "poly": [Vector2(1600, 470), Vector2(1700, 428), Vector2(1860, 470), Vector2(1870, 645), Vector2(1600, 645)]},
 	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
 ]
 
@@ -45,6 +46,7 @@ var _glows: Array = []   # StandardMaterial3D of each lantern glow
 var _lit := -1.0
 var _birds: Array = []   # [node, kind, phase, speed]: pigeons round the spire, and a flock now and then
 var _flock_t := 6.0
+var _crow: Node3D   # the crow on its post by the Clock Tower, until shooed
 var _bell_t := 40.0
 var _caw_t := 12.0
 
@@ -89,7 +91,7 @@ const CHIMNEYS := [Vector2(348, 948), Vector2(465, 938), Vector2(513, 943), Vect
 	Vector2(1147, 1253), Vector2(1733, 186), Vector2(1860, 378), Vector2(1438, 350), Vector2(1988, 538), Vector2(2100, 638), Vector2(2490, 703)]
 const OCC_ALPHA := 0.42   # how much of a building stays when the hunter is behind it
 const SPIRE := Vector2(1408, 830)   # the top of the Clock Tower's spire: pigeons circle it
-const FOLK := [Vector2(1580, 830), Vector2(1839, 801), Vector2(1250, 1230)]
+const FOLK := [Vector2(1580, 830), Vector2(1905, 819), Vector2(1250, 1230)]
 
 func build() -> void:
 	title = "SIGHIȘOARA"
@@ -110,7 +112,7 @@ func build() -> void:
 	cellar_door = P("cellar")
 	dracul_door = P("dracul")
 	spots["church"] = pp(700, 640)
-	spots["shop"] = pp(1730, 950)   # Meister Georg the cutler, at the striped stall painted in the square
+	spots["shop"] = pp(1725, 975)   # Meister Georg the cutler, at the striped stall painted in the square
 	spots["shop_painted"] = true
 	if not finale:   # the church on the hill is open from the start; in the last act the stair waits for the wedding
 		add_trigger(Rect2(pp(590, 495), pp(50, 18)), to_church)
@@ -163,12 +165,13 @@ func _walls_from_mask() -> void:
 func _tutorial() -> void:
 	add_prop("npc", "azorel", "Azorel", P("azorel"), "E   Speak to Azorel", Color("d8d0c0"))
 	add_decor(P("notice") + Vector2(0, -16), "town_notice", 20.0)
-	add_prop("task", "notice", "Notice board", P("notice"), "E   Read the notice board")
+	add_block(Rect2(P("notice") + Vector2(-44, -34), Vector2(88, 26)), "hidden", 0.0)   # the board's legs and frame are solid
+	add_prop("task", "notice", "Notice board", P("notice") + Vector2(0, 30), "E   Read the notice board")
 	if not G.side_has("sig_keys"):
 		add_decor(P("keys"), "crate", 18.0)
 		add_prop("task", "watch_keys", "Watchman's chest", P("keys") + Vector2(0, 28), "E   Pick up dropped keys & open chest")
 	if not G.side_has("sig_crow"):
-		add_decor(P("crow"), "crow", 10.0)
+		_crow = add_decor(P("crow"), "crow", 10.0)
 		add_prop("task", "clock_crow", "Clock Tower crow", P("crow") + Vector2(0, 24), "E   Shoo the crow")
 	add_prop("npc", "vlad", "Vlad Laurențiu · Merchant", P("vlad"), "E   Speak with Vlad Laurențiu", Color("4a5a6a"))
 	add_prop("troita", "travel", "The Clock Tower gate", P("travel"), "E   Set out from the Clock Tower gate")
@@ -197,7 +200,7 @@ func _tutorial() -> void:
 	add_decor(P("crate") + Vector2(0, -10), "sig_salt_crate", 16.0)
 	add_prop("task", "crate", "Crate", P("crate"), "E   Look at the crate")
 	for i in FOLK.size():
-		var f := add_prop("npc", "folk_%d" % (i + 1), "", pp(FOLK[i].x, FOLK[i].y), "")
+		var f := add_prop("npc", "folk_%d" % [1, 2, 4][i], "", pp(FOLK[i].x, FOLK[i].y), "")   # not folk_3: Hans looks too much like Meister Thomas
 		f.remove_from_group("interact")
 
 ## After giving the job Meister Thomas walks with the hunter to the Butchers' Tower and waits at Gertrud's door.
@@ -342,6 +345,14 @@ func on_enter() -> void:
 		m.visible = false
 		add_child(m)
 		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
+
+## Shooed: the crow takes off over the Clock Tower and is gone.
+func crow_flies() -> void:
+	if not is_instance_valid(_crow): return
+	var tw := create_tween()
+	tw.tween_property(_crow, "position", _crow.position + Vector3(2.5, 3.0, -6.0), 1.6).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_crow, "scale", Vector3(0.6, 0.6, 0.6), 1.6)
+	tw.tween_callback(_crow.queue_free)
 
 ## The town breathing: chimney smoke, pigeons round the Clock Tower spire, a flock crossing now and then.
 func _add_life() -> void:

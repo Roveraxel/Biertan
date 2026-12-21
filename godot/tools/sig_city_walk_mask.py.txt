@@ -3,7 +3,9 @@ im=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/src/nano_2720x1530.png');
 P=lambda pts: np.array(pts,np.int32)
 f=np.load('user_green.npy').astype(np.uint8)
 f=cv2.morphologyEx(f,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
-ADD=[[(1245,1240),(1292,1240),(1292,1458),(1245,1458)],   # the small gate west of the Clock Tower, through its gatehouse
+ADD=[[(1690,1336),(2060,1318),(2078,1352),(1690,1394)],   # the lane between the Monastery Church and the wall
+    [(1930,1045),(1995,1045),(2115,1165),(2115,1235),(2050,1235),(1930,1110)],   # the street behind the church to the east ring
+    [(1245,1240),(1292,1240),(1292,1458),(1245,1458)],   # the small gate west of the Clock Tower, through its gatehouse
     [(280,925),(820,922),(1060,895),(1060,955),(820,972),(280,975)],   # the street between the two west rows, behind the south row's roofs
     [(1345,990),(1410,990),(1410,1530),(1345,1530)], [(1300,800),(1520,800),(1520,1245),(1300,1245)],   # behind the Clock Tower: ground hidden by its body and spire
      [(1250,1450),(1520,1450),(1520,1530),(1250,1530)],   # under the Clock Tower and the road down
@@ -15,9 +17,18 @@ LINES=[([(880,935),(850,840),(805,770)],60), ([(805,770),(720,670),(640,560),(61
 add=np.zeros((h,w),np.uint8)
 for p in ADD: cv2.fillPoly(add,[P(p)],1)
 for l,wd in LINES: cv2.polylines(add,[P(l)],False,1,wd)
+for cx,cy,rx,ry in [(1640,1130,95,100),(1695,690,80,65)]: cv2.ellipse(add,(cx,cy),(rx,ry),0,0,360,1,-1)   # under the two big trees' canopies
+for l,wd in [([(1570,640),(1575,560),(1620,520),(1700,482),(1752,450),(1800,395),(1842,348),(1885,290),(1915,250)],40),   # the lane north from the square, behind the orange row, to the north gate
+            ]:
+  cv2.polylines(add,[P(l)],False,1,wd)
 f=f|add
 no=np.zeros((h,w),np.uint8)
 for p in [[(1300,1250),(1345,1250),(1345,1430),(1300,1430)],[(1410,1250),(1520,1250),(1520,1430),(1410,1430)]]: cv2.fillPoly(no,[P(p)],1)
+PROPS=[(1300,893,22),(1520,895,20),(1548,912,16),(1338,772,14),(1735,930,18),(1712,935,14),(1800,720,34),(1740,772,36),(1843,790,36),
+       (1845,862,36),(1858,948,36),(1660,790,24),(1940,770,22),(1908,936,14),(1945,940,14),(1630,1225,30),(1700,745,28)]
+POLYS_NO=[[(1120,815),(1245,815),(1245,880),(1120,880)],[(1672,835),(1765,835),(1765,915),(1672,915)],[(1908,845),(1995,845),(1995,925),(1908,925)]]
+for p in POLYS_NO: cv2.fillPoly(no,[P(p)],1)
+for x,y,r in PROPS: cv2.circle(no,(x,y),r,1,-1)
 for x,y,r in [(1700,745,28),(1630,1225,30),(1730,885,40),(1950,880,40),(1340,862,36),(1680,905,24)]: cv2.circle(no,(x,y),r,1,-1)
 f=f&(1-no)
 C=6; gw,gh=w//C,h//C

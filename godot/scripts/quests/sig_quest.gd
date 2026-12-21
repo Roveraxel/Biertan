@@ -228,6 +228,7 @@ func use(p: Prop) -> void:
 				G.player.coins += 15
 				Audio.sfx("crow", -4.0)
 				G.level.remove_prop(p)
+				if G.level.has_method("crow_flies"): G.level.crow_flies()
 				G.start_dialogue("Clock Tower crow", [
 					"(You clap your hands; the black crow hops onto the parapet and drops a glinting silver coin from its beak.)",
 					"(Every hour the wooden figurines of the Clock Tower turn above the gate—and the crows still steal whatever shines. +15 coins.)",
