@@ -1,0 +1,35 @@
+# Casa Vlad Dracul: finish like the cellar's, walk mask, cut-outs. from godot/. Coordinates: px of the 2336x1752 picture.
+import cv2, numpy as np, json, os
+D='sprites/Scenes/draculhouse/'; im=cv2.imread(D+'src/d.png'); H,W=im.shape[:2]; AW=1168
+k=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+f=cv2.pyrMeanShiftFiltering(im,5,11); lab=cv2.cvtColor(f,cv2.COLOR_BGR2LAB).astype(np.float32); L0=cv2.cvtColor(im,cv2.COLOR_BGR2LAB)[...,0]
+bh=cv2.morphologyEx(L0,cv2.MORPH_BLACKHAT,k(13)).astype(np.float32)
+ink=cv2.dilate(np.clip((bh-13)/26,0,1)*np.clip((85-L0.astype(np.float32))/36,0,1),k(3))
+lab[...,0]=np.clip(lab[...,0]*1.12,0,255)*(1-0.6*ink); lab[...,1:]=(lab[...,1:]-128)*1.08+128
+o=cv2.cvtColor(np.clip(lab,0,255).astype(np.uint8),cv2.COLOR_LAB2BGR)
+s=cv2.resize(o,(AW,AW*H//W),interpolation=cv2.INTER_AREA); s=cv2.addWeighted(s,1.5,cv2.GaussianBlur(s,(0,0),1.0),-0.5,0)
+q=cv2.cvtColor(s,cv2.COLOR_BGR2LAB).reshape(-1,3).astype(np.float32); cv2.setRNGSeed(1431)
+_,_,c=cv2.kmeans(q[np.random.default_rng(1).choice(len(q),60000)],84,None,(3,40,.3),2,cv2.KMEANS_PP_CENTERS)
+d=np.concatenate([((ch[:,None]-c[None])**2).sum(2).argmin(1) for ch in np.array_split(q,60)])
+s=cv2.cvtColor(np.clip(c[d],0,255).astype(np.uint8).reshape(s.shape),cv2.COLOR_LAB2BGR)
+dark=(cv2.resize(cv2.GaussianBlur(L0,(0,0),4),(AW,s.shape[0]),interpolation=cv2.INTER_AREA)<34).astype(np.uint8); n,l,_,_=cv2.connectedComponentsWithStats(dark)   # outside the house: one flat dark
+for i in range(1,n):
+    e=l==i
+    if e[0].any() or e[-1].any(): s[e]=(18,15,16)
+big=cv2.GaussianBlur(cv2.resize(s,None,fx=4,fy=4,interpolation=cv2.INTER_NEAREST),(0,0),1.3); cv2.imwrite(D+'house.png',big)
+m=np.zeros((H,W),np.uint8)
+for r in [(145,722,622,1105),(638,508,1692,1105),(1716,765,2188,1105),(590,832,660,935),(1670,832,1740,935),(1098,1000,1242,1240),(932,1210,1400,1512)]: cv2.rectangle(m,r[:2],r[2:],255,-1)
+for r in [(280,850,490,945),(225,935,345,1040),(140,890,202,1100),(450,1030,625,1110),(530,700,602,768),(975,705,1370,893),(880,765,975,843),(1370,762,1440,832),(1492,480,1668,578),
+ (1735,620,1882,768),(1882,650,1992,790),(1995,600,2192,772),(1868,915,2068,1005),(1716,1035,1872,1110),(2110,1040,2192,1110),(1092,1386,1248,1520),(638,1050,1062,1110),(1278,1050,1692,1110),(1062,1000,1097,1206),(1243,1000,1278,1206)]: cv2.rectangle(m,r[:2],r[2:],0,-1)
+m[1050:1106,650:1062]=255; m[1050:1106,1278:1690]=255
+cv2.imwrite(D+'walk.png',(cv2.resize(m.astype(np.float32),(390,292),interpolation=cv2.INTER_AREA)>127).astype(np.uint8)*255)
+OCC=dict(arch=(1130,[(1062,1210),(1062,1060),(1085,1010),(1130,985),(1168,980),(1206,985),(1252,1010),(1277,1060),(1277,1210),(1243,1210),(1243,1070),(1225,1035),(1168,1018),(1112,1035),(1097,1070),(1097,1210)]),
+ table=(718,[(995,640),(1320,640),(1335,692),(1368,696),(1372,735),(1402,712),(1440,722),(1440,835),(1375,835),(1362,872),(1325,905),(1020,905),(975,872),(955,842),(880,842),(872,740),(885,668),(915,655),(952,745),(975,692),(1000,692)]),
+ desk=(850,[(275,745),(330,745),(335,800),(420,760),(450,762),(495,795),(490,950),(285,950)]), ktable=(925,[(1865,868),(2015,840),(2045,845),(2068,870),(2068,1005),(1870,1005)]))
+K=big.shape[1]/W; os.makedirs(D+'occ',exist_ok=True); out=[]
+for n,(b,p) in OCC.items():
+    p=np.array(p,float); X0,Y0=np.floor(p.min(0)*K).astype(int); X1,Y1=np.ceil(p.max(0)*K).astype(int)
+    c=cv2.cvtColor(big[Y0:Y1,X0:X1],cv2.COLOR_BGR2BGRA); a=np.zeros(c.shape[:2],np.uint8); cv2.fillPoly(a,[np.round(p*K-[X0,Y0]).astype(np.int32)],255); c[...,3]=a
+    cv2.imwrite(D+'occ/%s.png'%n,c); out.append([n,b,X0/K,Y0/K,X1/K,Y1/K])
+json.dump(out,open(D+'occ/occ.json','w'))
+w=cv2.resize(cv2.imread(D+'walk.png',0),(W,H),interpolation=cv2.INTER_NEAREST)>0; v=cv2.resize(big,(W,H),interpolation=cv2.INTER_AREA); v[w]=(.65*v[w]+.35*np.array([0,255,0])).astype(np.uint8); cv2.imwrite('/tmp/cel/dm.png',cv2.resize(v[150:1620,60:2280],None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA))

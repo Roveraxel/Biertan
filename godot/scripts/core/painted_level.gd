@@ -18,6 +18,12 @@ var painted := true
 var cam_size := 900.0 * Fx.S
 var OCC: Array = []
 var tint := Color.WHITE
+var occ_dir := ""        # folder with cut-outs baked ahead of time: occ.json [[id, base, x0, y0, x1, y1]] and <id>.png
+var occ_alpha := 0.42
+var by_hour := false     # the picture darkens with the level's ambient light (dusk, night); indoors `tint` is set once
+var smokes: Array = []   # chimneys: [Vector2 px, thickness 0..1]
+var glows: Array = []    # windows and fires: [Vector2 px, radius px]; they show only once the light goes (by_hour)
+var _glow_nodes: Array = []
 var _occ: Array = []
 var _nav := AStarGrid2D.new()   # floor cells a creature's body fits on
 var _way: Dictionary = {}       # enemy id -> [when to look again, next point or null for straight on]
@@ -125,6 +131,10 @@ func on_enter() -> void:
 	q.material_override = _flat(tex, false)
 	_mats.append(q.material_override)
 	add_child(q)
+	_add_smoke(); _add_glows()
+	if occ_dir != "":
+		for o in JSON.parse_string(FileAccess.get_file_as_string(occ_dir + "occ.json")):
+			_cut_out(load(occ_dir + str(o[0]) + ".png"), Rect2(o[2], o[3], o[4] - o[2], o[5] - o[3]), float(o[1]))
 	if OCC.is_empty(): return
 	var k := Vector2(tex.get_size()) / lies.size
 	var img := tex.get_image()
@@ -133,23 +143,75 @@ func on_enter() -> void:
 		var ri := Rect2i(Vector2i(((Vector2(o[0], o[1]) - lies.position) * k).round()), Vector2i((Vector2(o[2] - o[0], o[3] - o[1]) * k).round()))
 		var r := Rect2(lies.position + Vector2(ri.position) / k, Vector2(ri.size) / k)   # whole pixels of the picture
 		var cut := img.get_region(ri)
+		_cut_out(ImageTexture.create_from_image(cut), r, float(o[3]))
+
+func _add_smoke() -> void:
+	for sm in smokes:
+		var n := Node3D.new()
+		n.position = Fx.to3(pv(sm[0]), 0.01)
+		add_child(n)
+		var p := Atmosphere.smoke(n)
+		p.direction = Vector3(0.45, 0, -1); p.spread = 10.0
+		p.gravity = Vector3(0.12, 0, -0.06)
+		p.amount = 16
+		p.scale_amount_min = 1.3; p.scale_amount_max = 2.2
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+		g.colors = PackedColorArray([Color(0.6, 0.59, 0.57, 0), Color(0.55, 0.54, 0.53, 0.6 * sm[1]), Color(0.5, 0.5, 0.52, 0)])
+		p.color_ramp = g
+
+func _add_glows() -> void:
+	if glows.is_empty(): return
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64; gt.height = 64
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.colors = PackedColorArray([Color(1, 0.78, 0.45, 1), Color(1, 0.6, 0.3, 0.45), Color(1, 0.5, 0.2, 0)])
+	gt.gradient = g
+	for gl in glows:
 		var m := MeshInstance3D.new()
-		var cm := PlaneMesh.new(); cm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
-		m.mesh = cm
-		m.position = Fx.to3(pp(r.get_center().x, r.get_center().y), 0.004)
-		m.material_override = _flat(ImageTexture.create_from_image(cut), true)
+		var pm := PlaneMesh.new(); pm.size = Vector2(gl[1] * 2.0 * SX * Fx.S, gl[1] * 2.0 * SY * Fx.S)
+		m.mesh = pm
+		m.position = Fx.to3(pv(gl[0]), 0.003)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = gt
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.disable_fog = true
+		m.material_override = mat
 		m.visible = false
 		add_child(m)
-		_occ.append({"base": float(o[3]), "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
+		_glow_nodes.append(m)
+
+func _cut_out(tex: Texture2D, r: Rect2, base: float) -> void:
+	var m := MeshInstance3D.new()
+	var cm := PlaneMesh.new(); cm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
+	m.mesh = cm
+	m.position = Fx.to3(pv(r.get_center()), 0.004)
+	m.material_override = _flat(tex, true)
+	m.visible = false
+	add_child(m)
+	_occ.append({"base": base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
 
 func _process(dt: float) -> void:
 	super(dt)
+	if by_hour:
+		var a := ambient()
+		var lum := a.r * 0.3 + a.g * 0.59 + a.b * 0.11
+		tint = Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
+		var gl := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
+		for m in _glow_nodes:
+			m.visible = gl > 0.01
+			m.material_override.albedo_color = Color(1, 1, 1, gl * 0.85)
 	for pm in _mats: pm.albedo_color = tint
 	if not is_instance_valid(G.player): return
 	var hx: float = G.player.pos.x / SX; var hy: float = G.player.pos.y / SY
 	for o in _occ:
 		o.node.visible = hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0
-		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, 0.42)
+		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, occ_alpha)
 
 func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()

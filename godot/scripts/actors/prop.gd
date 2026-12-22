@@ -15,7 +15,7 @@ const FIGURES := {
 	"vyw1": ["npc_sofia", 1.2], "vyw2": ["npc_katharina", 1.2], "vyw3": ["npc_ileana", 1.2], "market3": ["npc_andreas", 1.25],
 	"azorel": ["npc_azorel", 1.1], "distiller": ["npc_vasile", 1.25], "millwife": ["npc_katharina", 1.2],
 	"hamkeeper": ["npc_veta", 1.15], "storeman": ["npc_konrad", 1.25], "fortkid": ["npc_child", 0.95],
-	"vsmith": ["npc_horia", 1.3], "child": ["npc_child", 1.0], "matei": ["npc_matei", 1.05],
+	"vsmith": ["npc_hannes", 1.3], "child": ["npc_child", 1.0], "matei": ["npc_matei", 1.05],
 	"kid1": ["npc_child", 0.95], "kid2": ["npc_ioana", 0.95], "kid3": ["npc_child", 0.95],
 	"ilinca": ["npc_ilinca", 1.2], "ana": ["npc_ana_ghost", 1.2], "dumitru": ["npc_dumitru", 1.25],
 	"granny": ["npc_veta", 1.15], "baker": ["npc_anna", 1.2], "costache": ["npc_costache", 1.25],

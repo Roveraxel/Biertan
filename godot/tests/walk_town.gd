@@ -1,4 +1,4 @@
-## godot --headless --fixed-fps 60 -s tests/walk_town.gd   — walks Sighișoara on foot, with the movement keys, to every
+## godot --headless --fixed-fps 60 -s tests/walk_town.gd -- [level]   — walks Sighișoara (or viscri, draculhouse, ...) on foot, with the movement keys, to every
 ## prop, exit and named spot, and prints the ones he cannot get to. The story bot jumps from place to place; this one does not.
 extends "res://tests/fight.gd"
 func _run() -> void:
@@ -6,12 +6,13 @@ func _run() -> void:
 	G.instant = true
 	await process_frame
 	G.state = G.State.PLAY
-	Loader.enter("sighisoara")
+	var where := "sighisoara" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	Loader.enter(where)
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player
 	for c in L.get_children():
 		if c is Area3D: c.monitoring = false   # stay in town
-	var W := {"mask": L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}
+	var W := {"mask": L.mask if "mask" in L else L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}
 	_grid(W)
 	var before := {}   # every cell a hunter fits on, joined up or not
 	for y in grid.region.size.y:
@@ -38,7 +39,7 @@ func _run() -> void:
 		var to := _cell(W, g[1]); var still := 0; var last := Vector2.ZERO; var ok := false
 		for f in 6000:
 			await physics_frame
-			if G.current != "sighisoara": print("left town on the way to ", g); quit(); return
+			if G.current != where: print("left town on the way to ", g); quit(); return
 			if G.state == G.State.DIALOGUE: G.advance_dialogue(); continue
 			var path := grid.get_point_path(_cell(W, p.pos), to)
 			if path.size() <= 3: ok = true; break

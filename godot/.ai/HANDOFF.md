@@ -273,3 +273,11 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Church on the Hill: walking into the doorway leads out (there was nothing behind the door, he walked off the map).
 - Recap story card only when the hunter leaves the place for another village, not for its church, cellar or house (`level_loader.gd` side_door).
 
+## 2026-12-22: Viscri and Casa Vlad Dracul are painted maps
+- `viscri.gd` (PaintedLevel, 2576x1449 px, SX 1.6 as in Sighișoara): picture finished by `tools/viscri_town_style.py.txt`, walk mask and cut-outs by `tools/viscri_mask_and_cutouts.py.txt` (polygons in px; pockets he cannot reach are closed). The generated village is in `tools/old_levels/`. `draculhouse.gd` (2336x1752 px, SX 0.6): `tools/draculhouse_art.py.txt`.
+- PaintedLevel: `occ_dir` (baked cut-outs + occ.json, listed in export include_filter), `by_hour` (picture follows ambient light), `smokes`, `glows`.
+- No mist on painted maps: at alpha 0.035 it showed as pale squares. Viscri has falling leaves, the house dust.
+- Export leaves out sig_town, the 2x sig_city.png fallback, old sig_* pictures and sketches: pck 83-84 MB (limit 100).
+- `tests/walk_town.gd -- viscri|draculhouse` walks any painted level. Viscri 274 places, house 91, all reached. STORY PASS.
+- Still to paint: Viscri crypt and church inside, then Criț and the other villages.
+

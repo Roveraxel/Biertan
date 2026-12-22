@@ -4,9 +4,9 @@
 class_name Atmosphere
 extends Node3D
 
-const UNDER := ["caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "gorge", "church", "sacristy"]
+const UNDER := ["draculhouse", "hillchurch", "caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "gorge", "church", "sacristy"]
 const WOODS := ["forest", "stana", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hollow", "hills", "arena"]
-const LEAFY := ["forest", "stana", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hollow"]
+const LEAFY := ["forest", "stana", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hollow", "viscri"]
 
 static var _soft: Texture2D
 static var _leaf: Texture2D
@@ -80,7 +80,7 @@ static func build(level: Node3D, level_id: String) -> Atmosphere:
 	level.add_child(a)
 	var under := level_id in UNDER
 	var village := Mats.is_village(level_id) or level_id in ["walls", "biertanfort"]
-	if not under:
+	if not under and level.get("painted") != true:   # on a painted map the faint mist showed as pale squares
 		# mist lying on the ground like a sheet
 		var n := 80 if level_id in WOODS else 50
 		var m := _system(n, 12.0, 4.0, 8.0, _soft, false)
