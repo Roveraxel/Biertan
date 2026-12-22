@@ -359,7 +359,7 @@ func on_enter() -> void:
 		m.material_override = _flat(load(baked), true)
 		m.visible = false
 		add_child(m)
-		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
+		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m, "rect": Rect2(ri), "shade": true})
 
 ## Shooed: the crow takes off over the Clock Tower and is gone.
 func crow_flies() -> void:
@@ -488,7 +488,7 @@ func _light_painting() -> void:
 	_lit = lum
 	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
 	for pm in _paint_mats: pm.albedo_color = t
-	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, OCC_ALPHA)
+	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, Behind.alpha())
 	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
 	for m in _glows:
 		m.visible = glow > 0.01

@@ -19,7 +19,7 @@ var cam_size := 900.0 * Fx.S
 var OCC: Array = []
 var tint := Color.WHITE
 var occ_dir := ""        # folder with cut-outs baked ahead of time: occ.json [[id, base, x0, y0, x1, y1]] and <id>.png
-var occ_alpha := 0.42
+var occ_alpha := 0.42   # plain rectangles only (OCC); baked cut-outs go by Behind.alpha()
 var by_hour := false     # the picture darkens with the level's ambient light (dusk, night); indoors `tint` is set once
 var smokes: Array = []   # chimneys: [Vector2 px, thickness 0..1]
 var glows: Array = []    # windows and fires: [Vector2 px, radius px]; they show only once the light goes (by_hour)
@@ -194,7 +194,7 @@ func _cut_out(tex: Texture2D, r: Rect2, base: float) -> void:
 	m.material_override = _flat(tex, true)
 	m.visible = false
 	add_child(m)
-	_occ.append({"base": base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
+	_occ.append({"base": base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m, "rect": r, "shade": occ_dir != ""})
 
 func _process(dt: float) -> void:
 	super(dt)
@@ -211,7 +211,7 @@ func _process(dt: float) -> void:
 	var hx: float = G.player.pos.x / SX; var hy: float = G.player.pos.y / SY
 	for o in _occ:
 		o.node.visible = hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0
-		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, occ_alpha)
+		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, Behind.alpha() if occ_dir != "" else occ_alpha)
 
 func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()

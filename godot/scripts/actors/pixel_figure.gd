@@ -26,6 +26,7 @@ var tint_mul := Color.WHITE
 var lit := true             # takes the light of nearby fires
 var board: Node3D
 var sprite: Sprite3D
+var _behind := 0.0   # 0..1: how far he has gone behind a painted building, eased
 var shadow: MeshInstance3D
 var _stills := {}
 var _clips := {}
@@ -294,6 +295,9 @@ func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 	var c := Color(_tint.r * tint_mul.r, _tint.g * tint_mul.g, _tint.b * tint_mul.b, alpha * tint_mul.a)
 	if hurt > 0.0: c = c.lerp(Color(1, 0.25, 0.2, c.a), hurt * 0.75)
 	c = Color(c.r * _fade, c.g * _fade * 0.9, c.b * _fade * 0.9, c.a)
+	if is_instance_valid(G.level):
+		_behind = move_toward(_behind, Behind.cover(G.level, Vector2(global_position.x, global_position.z) / Fx.S, height), dt * 5.0)
+		if _behind > 0.0: c = c.lerp(Color(Behind.DARK, c.a), minf(1.0, _behind * 1.25))
 	sprite.modulate = c
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD if c.a >= 0.99 else SpriteBase3D.ALPHA_CUT_DISABLED
 

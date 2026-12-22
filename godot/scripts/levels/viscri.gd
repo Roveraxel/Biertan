@@ -36,7 +36,6 @@ func build() -> void:
 	paint_setup("res://sprites/Scenes/viscri/viscri.png", "res://sprites/Scenes/viscri/walk.png", 2576, 1449, 1.6)
 	cam_size = 792.0 * Fx.S
 	occ_dir = "res://sprites/Scenes/viscri/occ/"
-	occ_alpha = 0.62
 	by_hour = true
 	ground = Color("4a5a34")
 	smokes = [[Vector2(495, 836), 0.9], [Vector2(1313, 788), 1.0], [Vector2(1455, 770), 0.8], [Vector2(2022, 646), 0.9], [Vector2(478, 1352), 0.7], [Vector2(919, 1312), 0.8], [Vector2(1364, 1270), 0.7]]

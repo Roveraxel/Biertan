@@ -20,7 +20,6 @@ func build() -> void:
 	paint_setup("res://sprites/Scenes/draculhouse/house.png", "res://sprites/Scenes/draculhouse/walk.png", 2336, 1752, 0.6)
 	cam_size = 760.0 * Fx.S
 	occ_dir = "res://sprites/Scenes/draculhouse/occ/"
-	occ_alpha = 0.6
 	tint = Color(0.88, 0.87, 0.88)
 	ground = Color("141112")
 	spawn = pp(1168, 1270)

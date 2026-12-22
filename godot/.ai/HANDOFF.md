@@ -281,3 +281,4 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - `tests/walk_town.gd -- viscri|draculhouse` walks any painted level. Viscri 274 places, house 91, all reached. STORY PASS.
 - Still to paint: Viscri crypt and church inside, then Criț and the other villages.
 
+- Behind a painted building a figure turns to a dark shadow (`scripts/core/behind.gd`, used by PixelFigure): cover is sampled against the baked cut-outs in `_occ` (entries with `shade` and `rect`); the cut-out is 93% solid over his legs and 50% when he is wholly behind. Works for the hunter, Azorel, villagers and enemies in Viscri, the Dracul house and Sighișoara.
