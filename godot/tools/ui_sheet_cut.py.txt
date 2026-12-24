@@ -1,0 +1,61 @@
+# Cuts the blank book, the blank scroll and the little map drawings out of .ai/reference/ui_design_system.png -> sprites/UI. from godot/
+import cv2,numpy as np
+S=cv2.imread('.ai/reference/ui_design_system.png'); K=4
+def up(im,n=40):
+    b=cv2.resize(im,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC); q=cv2.cvtColor(b,cv2.COLOR_BGR2LAB).reshape(-1,3).astype(np.float32); cv2.setRNGSeed(1)
+    _,_,c=cv2.kmeans(q[np.random.default_rng(1).choice(len(q),min(60000,len(q)))],n,None,(3,30,.4),2,cv2.KMEANS_PP_CENTERS)
+    d=np.concatenate([((ch[:,None]-c[None])**2).sum(2).argmin(1) for ch in np.array_split(q,60)])
+    o=cv2.cvtColor(np.clip(c[d],0,255).astype(np.uint8).reshape(b.shape),cv2.COLOR_LAB2BGR); return cv2.medianBlur(o,5)
+def alpha(im,tol):   # what is joined to the border and looks like it is outside
+    c=im.astype(int); bg=np.median(np.concatenate([c[0],c[-1]]),0); near=(np.abs(c-bg).max(2)<tol).astype(np.uint8)
+    n,l=cv2.connectedComponents(near,connectivity=4); e=(set(l[0])|set(l[-1])|set(l[:,0])|set(l[:,-1]))-{0}
+    a=np.where(np.isin(l,list(e)),0,255).astype(np.uint8); n,l,st,_=cv2.connectedComponentsWithStats((a>0).astype(np.uint8))
+    return np.where(l==1+st[1:,4].argmax(),255,0).astype(np.uint8)
+def save(n,im,a): cv2.imwrite(f'sprites/UI/{n}.png',np.dstack([up(im),cv2.resize(a,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC)]))
+def fill(im,x0,y0,x1,y1,keep=None):
+    r=im[y0:y1,x0:x1]; v=r.reshape(-1,3); L=v.astype(int).sum(1); page=np.median(v[L>np.percentile(L,45)],0)
+    m=np.ones(r.shape[:2],bool) if keep is None else ~keep[y0:y1,x0:x1]; r[m]=page
+b=S[270:535,65:455].copy(); a=alpha(b,20)          # the book
+seal=b[42:88,42:77].copy()
+R=b.astype(int); red=((R[...,2]-R[...,1])>60); red=cv2.dilate(red.astype(np.uint8),np.ones((5,5)))>0
+fill(b,40,42,172,200); fill(b,226,44,346,90,red); fill(b,232,98,346,198,red)
+save('book',b,a)
+m=S[258:560,550:975].copy(); a=alpha(m,20)         # the scroll
+bits={'tree':(144,55,162,83),'village':(62,113,104,156),'church':(212,68,258,124),'house':(177,104,200,128),'compass':(325,54,370,102),'pin':(262,88,302,138)}
+cut={k:m[y0:y1,x0:x1].copy() for k,(x0,y0,x1,y1) in bits.items()}
+fill(m,52,46,376,252); save('scroll',m,a)
+for k,v in cut.items():
+    a=alpha(v,26 if k!='compass' else 34); h,w=a.shape
+    if k=='church':   # the town wall behind it goes
+        z=np.zeros_like(a); cv2.fillPoly(z,[np.array([(2,20),(8,0),(13,0),(17,20),(18,26),(31,15),(35,15),(40,33),(40,48),(20,56),(2,52)],np.int32)],255); a=cv2.min(a,z)
+    if k=='pin':      # only the wax
+        c=v.astype(int); r=((c[...,2]-c[...,1])>45).astype(np.uint8); n,l,st,_=cv2.connectedComponentsWithStats(r); a=cv2.dilate(np.where(l==1+st[1:,4].argmax(),255,0).astype(np.uint8),np.ones((3,3)))
+        ct,_=cv2.findContours(a,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); cv2.drawContours(a,ct,-1,255,-1)
+    save('map_'+k,v,a)
+save('seal',seal,alpha(seal,26))
+
+# --- the painted places as ink on the scroll, and the town at dusk for the title
+import os,sys
+D='sprites/Scenes/'; T=D+'sig_city/tiles/sig_city_'
+half=lambda f:cv2.resize(cv2.imread(f),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
+town=np.vstack([np.hstack([half(T+a+'.png') for a in r]) for r in (('tl','tr'),('bl','br'))])
+P=np.array([126,171,201],np.float32)
+def ink(name,im,w=1120):
+    im=cv2.resize(im,(w,round(im.shape[0]*w/im.shape[1])),interpolation=cv2.INTER_AREA); lab=cv2.cvtColor(im,cv2.COLOR_BGR2LAB).astype(np.float32)
+    L=cv2.createCLAHE(2.0,(6,6)).apply(lab[...,0].astype(np.uint8)).astype(np.float32)/255; L=np.clip((L-.12)/.62,0,1)**.75
+    dark=np.array([20,38,58],np.float32); o=dark+(P-dark)*L[...,None]
+    red=np.clip((lab[...,1]-142)/22,0,1)[...,None]; o=o*(1-.45*red)+np.array([44,58,138],np.float32)*(.35+.65*L[...,None])*.45*red
+    g=np.clip((124-lab[...,1])/12,0,1)[...,None]; o=o*(1-.22*g)+np.array([70,96,92],np.float32)*(.4+.6*L[...,None])*.22*g
+    h,ww=o.shape[:2]; n=cv2.resize(np.random.default_rng(3).random((h//14,ww//14)).astype(np.float32),(ww,h),interpolation=cv2.INTER_CUBIC)
+    y,x=np.mgrid[0:h,0:ww]; e=np.minimum(np.minimum(x,ww-1-x),np.minimum(y,h-1-y))/44.0; a=np.clip((e-n*.9)*3,0,1)*255
+    cv2.imwrite(f'sprites/UI/place_{name}.png',np.dstack([np.clip(o,0,255),a]).astype(np.uint8))
+ink('sighisoara',town)
+for n,f in (('viscri','viscri/viscri.png'),('draculhouse','draculhouse/house.png'),('hillchurch','hillchurch/hillchurch.png'),('cellar','cellar/cellar1.png'),('cellar2','cellar/cellar2.png'),('cellar3','cellar/cellar3.png')): ink(n,cv2.imread(D+f))
+c=cv2.resize(town[330:2790,1000:5373],(1920,1080),interpolation=cv2.INTER_AREA).astype(np.float32)/255   # the square, the clock tower, the east walls
+lum=c.mean(2,keepdims=True); n=(c*.55+lum*.45)*np.array([.62,.36,.27],np.float32)*1.15
+glow=np.zeros(c.shape[:2],np.float32)
+for x,y,r in ((1233,1215,90),(2547,615,90),(1470,1005,80),(1378,1440,100),(1340,870,90),(1730,890,90),(1950,885,90),(1650,930,130),(1700,1335,90),(1910,285,80),(700,1228,90),(1000,1218,90),(2330,860,90),(2250,1060,90),(805,770,70),(1560,600,90),(1180,900,80)):
+    X=int((x*2-1000)*1920/4373); Y=int((y*2-330)*1080/2460)
+    if -200<X<2100 and -200<Y<1300: cv2.circle(glow,(X,Y),int(r*.55),1.0,-1)
+glow=cv2.GaussianBlur(glow,(0,0),34)[...,None]; o=n+c*np.array([.30,.62,1.05],np.float32)*glow*1.25
+cv2.imwrite('sprites/UI/title_town.jpg',np.clip(o*255,0,255).astype(np.uint8),[1,90])

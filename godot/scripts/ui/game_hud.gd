@@ -70,6 +70,7 @@ var _hud_empty: Texture2D
 var _hud_red: Texture2D
 var _paper: Texture2D
 var _face_hunter: Texture2D
+var _title_pic: Texture2D
 var _faces := {}
 var toasts: Array = []        # [text, seconds left]
 var banner_text := ""
@@ -482,93 +483,69 @@ func draw() -> void:
 			if is_instance_valid(G.player): _draw_hud(G.player)
 	for p in pages: p.draw()
 
+## The painted town at dusk, drifting slowly, behind the title and the bestiary.
+func backdrop(dim := 0.0) -> void:
+	var W := cv.size.x; var H := cv.size.y
+	if _title_pic == null: _title_pic = load("res://sprites/UI/title_town.jpg")
+	var z := 1.06 + 0.02 * sin(t * 0.09)
+	var off := Vector2(sin(t * 0.06) * 0.018 * W, cos(t * 0.05) * 0.012 * H)
+	image(_title_pic, Rect2(Vector2(W, H) * (1.0 - z) * 0.5 + off, Vector2(W, H) * z), true, Color(1.0 - dim, 1.0 - dim, 1.0 - dim))
+
 func _draw_title() -> void:
-	var sz := cv.size; var W := sz.x; var H := sz.y; var s := W / 1440.0
-	var oy := (H - 810.0 * s) / 2.0   # letterbox when the window is taller than 16:9
+	var W := cv.size.x; var H := cv.size.y; var s := minf(W / 1440.0, H / 810.0)
+	var oy := (H - 810.0 * s) / 2.0
 	box(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.03))
-	var D := func(x: float, y: float, w: float, h: float) -> Rect2: return Rect2(x * s, oy + y * s, w * s, h * s)
-	# the photo fills the whole window (cropped) with a slow breathing drift
-	var tp := photo("title_biertan")
-	var pa := tp.get_size().x / tp.get_size().y if tp else 16.0 / 9.0
-	var drift := 1.018 + 0.015 * sin(t * 0.14)
-	var cam_r := Rect2((1.0 - drift) * 0.5 * W, (1.0 - drift) * 0.5 * H, W * drift, H * drift)
-	if tp: image(tp, cam_r, true, Color(0.95, 0.92, 0.96))
-	# where the cropped photo actually lands, so the moon and lit windows stay on the photo in any window shape
-	var tw := cam_r.size.x if W / H > pa else cam_r.size.y * pa
-	var th := tw / pa; var tx := cam_r.position.x + (cam_r.size.x - tw) / 2.0; var ty := cam_r.position.y + (cam_r.size.y - th) / 2.0; var ps := tw / 1440.0
-	var PV := func(x: float, y: float) -> Vector2: return Vector2(tx + x * ps, ty + y * ps)
-	# warm dusk rim behind the fortified church towers
-	soft(PV.call(1030, 520), 420 * ps, 260 * ps, Color(AMBER.r, AMBER.g * 0.55, BLOOD.b * 0.4, 0.14))
-	# luminous harvest/blood moon behind thin night clouds
-	var mc: Vector2 = PV.call(1150, 150)
-	soft(mc, 260 * ps, 260 * ps, Color(0.75, 0.35, 0.28, 0.18))
-	var mr := 50.0 * ps
-	cv.draw_texture_rect(_moon, Rect2(mc.x - mr, mc.y - mr, mr * 2.0, mr * 2.0), false)
-	# faint, diffused candlelight inside the tall nave lancet windows (no hard rectangles)
-	var flp := 0.14 + 0.04 * sin(t * 3.2)
-	for wp in [Vector2(778, 650), Vector2(832, 650)]:
-		soft(PV.call(wp.x, wp.y), 14 * ps, 28 * ps, Color(AMBER.r, AMBER.g * 0.8, AMBER.b * 0.5, flp))
-	# drifting mist
-	for m in 2:
-		var my := 520.0 if m == 0 else 600.0
-		var mx := 720.0 + sin(t * (0.16 if m == 0 else 0.12) + (0.0 if m == 0 else 1.7)) * 80.0
-		soft(PV.call(mx, my + 120.0), 820.0 * ps, 140.0 * ps, Color(0.59, 0.63, 0.69, 0.10))
-	# rising ember motes across the valley
-	for e in 14:
+	backdrop()
+	for e in 14:   # sparks from the chimneys
 		var seed_e := float(e) * 1.731
 		var phase := fmod(t * (0.045 + 0.015 * sin(seed_e * 3.1)) + seed_e * 0.29, 1.0)
 		var ex := fmod(seed_e * 0.37, 1.0) * W + sin(t * 0.9 + seed_e * 5.0) * 28.0 * s
-		var ey := H * (1.05 - phase * 1.1)
 		var ea := sin(phase * PI) * (0.35 + 0.25 * sin(t * 3.5 + seed_e))
-		var ec := AMBER if e % 3 != 0 else BLOOD.lightened(0.2)
-		soft(Vector2(ex, ey), 7.0 * s, 7.0 * s, Color(ec.r, ec.g, ec.b, ea * 0.45))
-		disc(Vector2(ex, ey), (1.6 if e % 2 == 0 else 1.1) * s, Color(ec.r, ec.g, ec.b, ea))
-	# atmospheric left & bottom vignette for readable typography
-	cv.draw_texture_rect(_grad, Rect2(0, 0, 820 * s, H), false)
-	box(Rect2(0, H - 90 * s, W, 90 * s), Color(0.02, 0.02, 0.03, 0.42))
-	txt(D.call(96, 224, 900, 30), "Anno MDXXI · Siebenbürgen", 20 * s, AMBER.lerp(MUTED, 0.45))
-	txt(D.call(88, 222, 1000, 150), "Biertan", 122 * s, TEXT)
-	txt(D.call(96, 394, 900, 40), "A Hunter’s Ballad of Transylvania", 28 * s, MUTED)
-	# hairline rule + crimson diamond ornament above the menu
-	var rule_y := oy + 442.0 * s
-	box(Rect2(96 * s, rule_y, 380 * s, maxf(1.0, 1.5 * s)), Color(AMBER.r, AMBER.g, AMBER.b, 0.32))
-	var oc := Vector2(96 * s, rule_y + 0.5 * s); var od := 4.5 * s
-	cv.draw_colored_polygon(PackedVector2Array([oc + Vector2(0, -od), oc + Vector2(od, 0), oc + Vector2(0, od), oc + Vector2(-od, 0)]), BLOOD)
+		disc(Vector2(ex, H * (1.05 - phase * 1.1)), (1.8 if e % 2 == 0 else 1.2) * s, Color(AMBER.r, AMBER.g, AMBER.b, ea))
+	var pr := Rect2(72 * s, oy + 70 * s, 500 * s, 670 * s)
+	box(Rect2(pr.position + Vector2(8, 10) * s, pr.size), Color(0, 0, 0, 0.4))
+	parchment(pr, 1.1 * s)
+	var x := pr.position.x + 62 * s; var w := pr.size.x - 124 * s
+	ink(Rect2(x, pr.position.y + 58 * s, w, 130 * s), "Biertan", 118 * s, WAX, gothic, UC)
+	ink(Rect2(x, pr.position.y + 194 * s, w, 34 * s), "A Hunter’s Ballad of Transylvania", 23 * s, INKED, font, UC)
+	ink(Rect2(x, pr.position.y + 224 * s, w, 30 * s), "Anno 1521", 19 * s, INK_SOFT, font, UC)
+	var oc := Vector2(pr.get_center().x, pr.position.y + 270 * s)
+	box(Rect2(x + 20 * s, oc.y - s, w - 40 * s, 2 * s), Color(WAX.r, WAX.g, WAX.b, 0.45))
+	for d: float in [-22.0, 0.0, 22.0]:
+		var q := oc + Vector2(d * s, 0); var od := (9.0 if d == 0.0 else 5.0) * s
+		cv.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -od), q + Vector2(od, 0), q + Vector2(0, od), q + Vector2(-od, 0)]), WAX)
 	_menu_rects.clear()
 	for i in ITEMS.size():
-		var r: Rect2 = D.call(88, 466 + i * 58, 460, 50)
+		var r := Rect2(x, pr.position.y + (296 + i * 60) * s, w, 54 * s)
 		_menu_rects.append(r)
 		var enabled := has_save if i == 1 else true
 		var sel := i == menu_idx
-		var col := TEXT if sel else MUTED
-		if not enabled: col.a = 0.45
 		if sel:
-			box(Rect2(r.position.x, r.position.y + 4 * s, r.size.x, r.size.y - 8 * s), Color(BLOOD.r * 0.42, BLOOD.g * 0.15, BLOOD.b * 0.15, 0.32))
-			box(Rect2(r.position.x, r.position.y + 4 * s, 3.0 * s, r.size.y - 8 * s), BLOOD)
-			var c := Vector2(r.position.x + 20 * s, r.position.y + r.size.y / 2.0)
-			var d := 7.8 * s
-			cv.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]), BLOOD)
-		txt(Rect2(r.position.x + (42 + (6.0 if sel else 0.0)) * s, r.position.y + 5 * s, r.size.x, r.size.y), ITEMS[i], 32 * s, col)
-	txt(D.call(96, 770, 900, 26), "Salt for the dead. Silver for what walks.", 18 * s, MUTED.darkened(0.3))
-	txt(D.call(644, 772, 700, 24), "WASD move · Mouse attack · Space dodge · E interact · Q tincture · T quest arrow", 15 * s, MUTED.darkened(0.35), UR)
-	if msg_t > 0.0: txt(D.call(96, 738, 900, 28), msg, 20 * s, Color(AMBER.r, AMBER.g, AMBER.b, minf(1.0, msg_t)))
+			box(r, Color(WAX.r, WAX.g, WAX.b, 0.13))
+			_seal_at(Vector2(r.position.x + 24 * s, r.get_center().y), 15 * s)
+		ink(Rect2(r.position.x + 58 * s, r.position.y, w, r.size.y), ITEMS[i], 32 * s, WAX if sel else (INKED if enabled else Color(INK_SOFT, 0.55)), bold if sel else font, ML)
+	if msg_t > 0.0: ink(Rect2(x, pr.end.y - 66 * s, w, 28 * s), msg, 18 * s, WAX, font, UC)
+	txt(Rect2(0, H - 38 * s, W - 26 * s, 24 * s), "WASD move · Mouse attack · Space dodge · E interact · Q tincture · T quest arrow", 15 * s, Color("d8c79c"), UR)
 	if chapter_open:
-		box(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.03, 0.78))
-		var pw := 640.0 * s; var ph := 560.0 * s
-		var px := (W - pw) * 0.5; var py := (H - ph) * 0.5
-		box(Rect2(px, py, pw, ph), Color(0.08, 0.07, 0.06, 0.96))
-		frame(Rect2(px, py, pw, ph), Color(AMBER.r, AMBER.g, AMBER.b, 0.45), maxf(1.5, 2.0 * s))
-		txt(Rect2(px + 28 * s, py + 20 * s, pw - 56 * s, 34 * s), "CHAPTER SELECT", 26 * s, AMBER)
-		txt(Rect2(px + 28 * s, py + 52 * s, pw - 56 * s, 20 * s), "Choose where to begin your hunt (Esc to close)", 14 * s, MUTED)
+		box(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.03, 0.6))
+		var n := G.CHAPTERS.size()
+		var rh := minf(36.0, 560.0 / n)
+		var ph := (170.0 + n * rh) * s; var pw := 700.0 * s
+		var cp := Rect2((W - pw) * 0.5, (H - ph) * 0.5, pw, ph)
+		parchment(cp, s)
+		ink(Rect2(cp.position.x + 58 * s, cp.position.y + 46 * s, pw, 44 * s), "Choose a chapter", 36 * s, WAX, gothic)
 		_chapter_rects.clear()
-		for i in G.CHAPTERS.size():
-			var cr := Rect2(px + 28 * s, py + (84.0 + i * 36.0) * s, pw - 56 * s, 32.0 * s)
+		for i in n:
+			var cr := Rect2(cp.position.x + 54 * s, cp.position.y + (104.0 + i * rh) * s, pw - 108 * s, (rh - 2.0) * s)
 			_chapter_rects.append(cr)
 			var csel := i == chapter_idx
-			if csel:
-				box(cr, Color(BLOOD.r * 0.45, BLOOD.g * 0.16, BLOOD.b * 0.16, 0.45))
-				box(Rect2(cr.position.x, cr.position.y, 3.0 * s, cr.size.y), BLOOD)
-			txt(Rect2(cr.position.x + 14 * s, cr.position.y + 4 * s, cr.size.x - 20 * s, cr.size.y), G.CHAPTERS[i].name, 19 * s, TEXT if csel else MUTED)
+			if csel: box(cr, Color(WAX.r, WAX.g, WAX.b, 0.14))
+			ink(Rect2(cr.position.x + 14 * s, cr.position.y, cr.size.x, cr.size.y), G.CHAPTERS[i].name, minf(21.0, rh * 0.62) * s, WAX if csel else INKED, bold if csel else font, ML)
+
+## A blob of red wax with the B pressed into it.
+func _seal_at(c: Vector2, r: float) -> void:
+	disc(c, r * 1.12, Color("2a0808")); disc(c, r, Color("6b1515")); disc(c, r * 0.78, WAX); disc(c - Vector2(2, 2) * r / 16.0, r * 0.62, Color("a62c28"))
+	ink(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), "B", r * 1.3, Color("f0d9b0"), gothic, MC)
 
 func _draw_hud(p: Player) -> void:
 	var W := cv.size.x; var H := cv.size.y; var k := H / 720.0
@@ -621,8 +598,7 @@ func _draw_hud(p: Player) -> void:
 		var qr := Rect2(32 * k, 122 * k, _w(font, ql, 19 * k) + 50 * k, 32 * k)
 		slip(qr, k)
 		var sc := Vector2(qr.position.x + 5 * k, qr.get_center().y)
-		disc(sc, 18 * k, Color("2a0808")); disc(sc, 16 * k, Color("6b1515")); disc(sc, 12.5 * k, WAX); disc(sc - Vector2(2, 2) * k, 10 * k, Color("a62c28"))
-		ink(Rect2(sc.x - 16 * k, sc.y - 16 * k, 32 * k, 32 * k), "B", 21 * k, Color("f0d9b0"), gothic, MC)
+		_seal_at(sc, 16 * k)
 		ink(Rect2(qr.position.x + 34 * k, qr.position.y, qr.size.x, qr.size.y), ql, 19 * k, INKED, font, ML)
 	if show_pointer and G.state == G.State.PLAY:
 		var tg := Quests.target()

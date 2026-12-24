@@ -18,7 +18,7 @@ const QUESTS := [   # title, started flag, done flag, token, token flag
 	["The Morning After", "ml_job", "ml_done", "the church tower key", "token_tower_key"],
 	["The Brothers and the Iele", "rc_job", "rc_done", "a ring of dried flowers", "token_flower_ring"],
 	["The Locked Door", "bt_arrive", "bt_done", "", ""]]
-const INK := Color("3a2616"); const SOFT := Color("5a4028"); const RED := Color("7a160e")
+const INK := Color("2b1b12"); const SOFT := Color("5a4028"); const RED := Color("7a160e")
 const BELOW := [1, 5, 7, 8, 9]   # villages labelled under their dot
 
 var sel := 0
@@ -30,6 +30,7 @@ var best_idx := 0
 var best_scroll := 0.0
 var entries: Array = []
 var _s := 1.0; var _o := Vector2.ZERO
+var _icons := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,7 +58,7 @@ func open(travel: bool) -> void:
 ## The village he is standing in, sketched: streets, houses, the church, who is where.
 func open_local() -> void:
 	if G.state != G.State.PLAY or not is_instance_valid(G.level): return
-	if G.level.blocks.size() < 6:   # a forest or a cellar: the road map instead
+	if G.level.blocks.size() < 6 and _place() == null:   # a forest: the road map instead
 		open(false)
 		return
 	local = true; journal = false; at_troita = false
@@ -71,6 +72,44 @@ func open_journal() -> void:
 func open_bestiary() -> void:
 	best_idx = 0
 	G.state = G.State.BESTIARY
+
+## The painted places have their own ink drawing (tools/ui_sheet_cut.py.txt).
+func _place() -> Texture2D:
+	var p := "res://sprites/UI/place_%s.png" % G.current
+	return _keep(p) if ResourceLoader.exists(p) else null
+
+## The creature as it walks in the game, enlarged without blur.
+const FIGURE := {"wolf_idle": "wolf", "wolf_run": "pricolici", "shade_a": "shade", "iele_a": "iele", "moroi_awake": "moroi", "strigoi_stand": "strigoi",
+	"boss_idle": "varcolac", "muma_idle": "npc_muma", "bear_stand": "snare_bear", "vlad_idle": "vampire"}
+func _figure(img: String) -> Texture2D:
+	if img == "": return null
+	var key := "fig:" + img
+	if not _icons.has(key):
+		_icons[key] = null
+		var n: String = FIGURE.get(img, img)
+		var beast := n in ["wolf", "pricolici", "varcolac", "snare_bear"]
+		for p: String in ["res://sprites/Pixel/%s/rotation_%s.png" % [n, "south-west" if beast else "south"], "res://sprites/%s.png" % img]:
+			if not ResourceLoader.exists(p): continue
+			var im: Image = (load(p) as Texture2D).get_image()
+			if im.is_compressed(): im.decompress()
+			im.clear_mipmaps(); im.convert(Image.FORMAT_RGBA8)
+			var u := im.get_used_rect()
+			if u.size.x > 0: im = im.get_region(u)
+			if im.get_height() < 160: im.resize(im.get_width() * 6, im.get_height() * 6, Image.INTERPOLATE_NEAREST)
+			_icons[key] = ImageTexture.create_from_image(im)
+			break
+	return _icons[key]
+
+## A picture drawn by hand must be held on to, or it is gone before the frame is shown.
+func _keep(p: String) -> Texture2D:
+	if not _icons.has(p): _icons[p] = load(p)
+	return _icons[p]
+
+func _icon(n: String, at: Vector2, h: float, a := 1.0, foot := true) -> void:
+	if not _icons.has(n): _icons[n] = load("res://sprites/UI/%s.png" % n)
+	var tex: Texture2D = _icons[n]
+	var w := h * tex.get_width() / tex.get_height()
+	Hud.cv.draw_texture_rect(tex, Rect2(at.x - w / 2.0, at.y - (h if foot else h / 2.0), w, h), false, Color(1, 1, 1, a))
 
 static func reached(i: int) -> bool: return G.side_has("seen_" + ROUTE[i][1])
 
@@ -136,9 +175,10 @@ func D(x: float, y: float, w: float, h: float) -> Rect2:
 	return Rect2(_o.x + x * _s, _o.y + y * _s, w * _s, h * _s)
 
 ## Ink on parchment: no outline.
-func ink(r: Rect2, s: String, size: float, c: Color, anchor := 0, wrap := false) -> void:
+func ink(r: Rect2, s: String, size: float, c: Color, anchor := 0, wrap := false, f: Font = null) -> void:
 	if s == "": return
-	var fs := maxi(6, roundi(size)); var f: Font = Hud.font
+	if f == null: f = Hud.font
+	var fs := maxi(6, roundi(size * 1.12))
 	var al: HorizontalAlignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][anchor % 3]
 	var y := r.position.y + f.get_ascent(fs)
 	if anchor >= 3: y = r.position.y + (r.size.y - f.get_height(fs)) / 2.0 + f.get_ascent(fs)
@@ -154,50 +194,69 @@ func draw() -> void:
 		_bestiary(sz)
 		return
 	var s := _s
-	Hud.box(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6))
-	var sheet := D(150, 60, 980, 600)
-	Hud.box(Rect2(sheet.position + Vector2(8, 10) * s, sheet.size), Color(0, 0, 0, 0.5))
-	Hud.box(sheet, Color("c9b286"))
-	Hud.box(D(162, 72, 956, 576), Color("d6c298"))
-	for i in 9: Hud.disc(sheet.position + Vector2(90 + i * 107, 90 + (i * 53) % 420) * s, (60 + (i * 37) % 50) * s, Color(0.55, 0.42, 0.25, 0.07))
-	Hud.frame(D(170, 80, 940, 560), Color("6a4a2a"), 2.0 * s)
-	if local: _local()
-	elif journal: _journal()
-	else: _map()
-	if Hud.msg_t > 0.0: ink(D(190, 574, 900, 22), Hud.msg, 15 * s, RED, 1)
+	Hud.box(Rect2(Vector2.ZERO, sz), Color(0.03, 0.02, 0.02, 0.72))
+	if journal: _journal()
+	else:
+		_scroll()
+		if local: _local()
+		else: _map()
+	if Hud.msg_t > 0.0:
+		var w: float = Hud._w(Hud.font, Hud.msg, 19 * s) + 40 * s
+		var mr := Rect2(sz.x / 2.0 - w / 2.0, D(0, 612, 0, 0).position.y, w, 34 * s)
+		Hud.slip(mr, s); ink(mr, Hud.msg, 17 * s, RED, 4)
+
+## The scroll: its rollers keep their shape, the sheet between them stretches. Writing area: x 168-1112, y 112-574.
+func _scroll() -> void:
+	if not _icons.has("scroll"): _icons["scroll"] = load("res://sprites/UI/scroll.png")
+	var tex: Texture2D = _icons["scroll"]
+	var k := 672.0 / 1208.0; var x0 := 50.0; var w := 1180.0; var l := 220.0; var r := 200.0
+	Hud.cv.draw_texture_rect_region(tex, D(x0, 6, l * k, 672), Rect2(0, 0, l, 1208))
+	Hud.cv.draw_texture_rect_region(tex, D(x0 + l * k - 0.5, 6, w - (l + r) * k + 1.0, 672), Rect2(l, 0, 1700 - l - r, 1208))
+	Hud.cv.draw_texture_rect_region(tex, D(x0 + w - r * k, 6, r * k, 672), Rect2(1700 - r, 0, r, 1208))
+
+func _hint(t: String) -> void: Hud.txt(D(0, 688, 1280, 24), t, 15 * _s, Color("d8c79c"), 1)
+
+func _head(t: String, sub: String) -> void:
+	ink(D(186, 112, 700, 40), t, 34 * _s, RED, 0, false, Hud.gothic)
+	ink(D(188, 152, 700, 20), sub, 14 * _s, SOFT)
 
 func _pt(i: int) -> Vector2:
 	var kx := cos(deg_to_rad(46.15))
-	var sc := minf(860.0 / ((25.13 - 24.45) * kx), 420.0 / (46.24 - 46.04))
-	return _o + Vector2(210.0 + (ROUTE[i][3] - 24.45) * kx * sc, 180.0 + (46.24 - ROUTE[i][2]) * sc) * _s
+	return _o + Vector2(232.0 + (ROUTE[i][3] - 24.45) * kx * 1800.0, 196.0 + (46.24 - ROUTE[i][2]) * 1800.0) * _s
 
 func _map() -> void:
 	var s := _s
-	ink(D(190, 92, 600, 34), "The road to Biertan", 26 * s, INK)
-	ink(D(190, 124, 600, 20), "drawn for you by Lorena · Terra Saxonum, along the Via Transilvanica", 13 * s, SOFT)
+	_head("The road to Biertan", "drawn by Lorena")
+	for i in 90:   # woods, thickest where there is no road
+		var h := hash(i * 7919)
+		var q := D(180 + h % 920, 190 + (h / 1000) % 380, 0, 0).position
+		var near := INF
+		for v in ROUTE.size():
+			near = minf(near, q.distance_to(_pt(v)))
+			if v > 0: near = minf(near, q.distance_to(Geometry2D.get_closest_point_to_segment(q, _pt(v - 1), _pt(v))) + 26 * s)
+		if near > 66.0 * s: _icon("map_tree", q, (24.0 + h % 9) * s, 0.8)
 	for i in ROUTE.size() - 1:   # the road, dotted, from village to village
 		var a := _pt(i); var b := _pt(i + 1)
-		var n := maxi(2, roundi(a.distance_to(b) / (9.0 * s)))
+		var n := maxi(2, roundi(a.distance_to(b) / (8.0 * s)))
 		var walked: bool = reached(i + 1) or (reached(i) and ROUTE[i + 1][1] == G.current)
-		for k in range(0, n, 2): Hud.disc(a.lerp(b, (k + 0.5) / n), 1.8 * s, INK if walked else Color(0.35, 0.24, 0.14, 0.45))
+		for k in range(0, n, 2):
+			var u := (k + 0.5) / n
+			Hud.disc(a.lerp(b, u) + (b - a).orthogonal().normalized() * sin(u * PI) * 14.0 * s, 2.4 * s, RED if walked else Color(0.3, 0.2, 0.12, 0.6))
 	for i in ROUTE.size():
 		var p := _pt(i)
-		var here: bool = ROUTE[i][1] == G.current; var chosen: bool = i == sel
-		if chosen: Hud.disc(p, 15.0 * s, Color(0.7, 0.15, 0.1, 0.35))
-		Hud.disc(p, 8.0 * s, INK)
-		Hud.disc(p, 6.0 * s, Color("8a2a1a") if reached(i) else Color("d6c298"))
-		if ROUTE[i][0] == "Biertan": ink(Rect2(p.x - 14 * s, p.y - 34 * s, 28 * s, 24 * s), "†", 20 * s, INK, 4)
-		var below := i in BELOW
-		ink(Rect2(p.x - 90 * s, p.y + (10.0 if below else -30.0) * s, 180 * s, 20 * s), ROUTE[i][0], (17 if chosen else 15) * s, RED if chosen else INK, 4)
-		if here: ink(Rect2(p.x - 90 * s, p.y + (28.0 if below else -48.0) * s, 180 * s, 18 * s), "you are here", 12 * s, RED, 4)
-	var cp := D(1040, 150, 0, 0).position   # the compass
-	ink(Rect2(cp.x - 20 * s, cp.y - 34 * s, 40 * s, 20 * s), "N", 16 * s, INK, 4)
-	Hud.box(Rect2(cp.x - s, cp.y - 14 * s, 2 * s, 28 * s), INK)
-	Hud.box(Rect2(cp.x - 14 * s, cp.y - s, 28 * s, 2 * s), INK)
+		var chosen: bool = i == sel; var last: bool = ROUTE[i][0] == "Biertan"
+		_icon("map_church" if last else "map_village", p + Vector2(0, 16) * s, (58.0 if last else 44.0) * s, 1.0 if reached(i) or last else 0.55)
+		var nr := Rect2(p.x - 90 * s, p.y + 17 * s, 180 * s, 24 * s)
+		if chosen:
+			var w: float = Hud._w(Hud.bold, ROUTE[i][0], 19 * s) + 22 * s
+			Hud.slip(Rect2(p.x - w / 2.0, nr.position.y - s, w, 27 * s), s)
+		ink(nr, ROUTE[i][0], 17 * s, RED if chosen else INK, 4, false, Hud.bold)
+		if ROUTE[i][1] == G.current: _icon("map_pin", p + Vector2(0, -20 + sin(Hud.t * 3.0) * 3.0) * s, 40 * s)
+	_icon("map_compass", D(1064, 164, 0, 0).position, 74 * s, 0.9, false)
 	var d: Array = ROUTE[sel]
-	var what: String = "You are here." if d[1] == G.current else ("You have not been there yet." if not reached(sel) else ("Enter: take the road there." if at_troita else "Stand at a troiță to travel there."))
-	ink(D(190, 600, 700, 24), "%s. %s" % [d[0], what], 16 * s, INK)
-	ink(D(800, 600, 300, 24), "A D  choose   ·   Tab  journal   ·   M  close", 13 * s, SOFT, 2)
+	var what: String = "You are here." if d[1] == G.current else ("You haven't been there." if not reached(sel) else ("Enter: go there." if at_troita else "You can travel from a troiță."))
+	ink(D(188, 546, 700, 26), "%s. %s" % [d[0], what], 18 * s, INK)
+	_hint("A D  choose   ·   Tab  journal   ·   M  close")
 
 ## [word, colour] for how a village's job stands.
 func _status(i: int) -> Array:
@@ -207,76 +266,79 @@ func _status(i: int) -> Array:
 	if reached(i): return ["not started", INK]
 	return ["—", Color("6a553a")]
 
+## A point of the book, in px of the design sheet's drawing.
+func _bk(x: float, y: float, w := 0.0, h := 0.0) -> Rect2:
+	var k := 672.0 / 265.0
+	return D(640.0 - 195.0 * k + x * k, 6 + y * k, w * k, h * k)
+
 func _journal() -> void:
 	var s := _s
-	ink(D(190, 92, 600, 34), "Journal", 26 * s, INK)
-	ink(D(190, 124, 600, 20), "what each village asked of you, and what it gave you to carry to Biertan", 13 * s, SOFT)
+	if not _icons.has("book"): _icons["book"] = load("res://sprites/UI/book.png")
+	Hud.cv.draw_texture_rect(_icons["book"], _bk(0, 0, 390, 265), false)
 	for i in ROUTE.size():   # the left page: the villages, in the order of the road
-		var y := 160.0 + i * 40.0
+		var r := _bk(44, 43.5 + i * 15.6, 124, 14.5)
 		var chosen := i == sel
-		if chosen: Hud.box(D(186, y - 4, 400, 34), Color(0.55, 0.2, 0.1, 0.12))
-		var st := _status(i)
-		ink(D(198, y, 240, 26), ROUTE[i][0], (18 if chosen else 16) * s, RED if chosen else INK, 3)
-		if ROUTE[i][1] == G.current: ink(D(330, y, 120, 26), "you are here", 12 * s, RED, 3)
-		ink(D(420, y, 150, 26), st[0], 14 * s, st[1], 5)
-		if QUESTS[i][4] != "" and G.side_has(QUESTS[i][4]): Hud.disc(D(580, y + 13, 0, 0).position, 4.5 * s, Color("b07a20"))
-	Hud.box(D(618, 160, 2, 400), Color(0.35, 0.24, 0.14, 0.35))
+		var st: String = _status(i)[0]
+		if chosen: Hud.box(r, Color(0.55, 0.16, 0.12, 0.13))
+		var c := Vector2(r.position.x + 18 * s, r.get_center().y)
+		if st == "done": _icon("seal", c + Vector2(0, 1) * s, 40 * s, 1.0, false)
+		elif st == "unfinished": Hud.cv.draw_arc(c, 9 * s, 0, TAU, 24, RED, 2.5 * s, true)
+		elif st == "not started": Hud.cv.draw_arc(c, 9 * s, 0, TAU, 24, SOFT, 1.5 * s, true)
+		ink(Rect2(r.position.x + 42 * s, r.position.y, 200 * s, r.size.y), ROUTE[i][0], 20 * s, RED if chosen else (INK if st != "—" else Color(SOFT, 0.65)), 3, false, Hud.bold if chosen else Hud.font)
+		if ROUTE[i][1] == G.current: _icon("map_pin", Vector2(r.end.x - 16 * s, r.end.y - 5 * s), 28 * s)
 	var r: Array = ROUTE[sel]; var q: Array = QUESTS[sel]   # the right page: the chosen village
-	ink(D(650, 160, 440, 34), r[0], 24 * s, INK)
-	var body := "You have not been there yet."
+	ink(_bk(233, 41, 116, 16), r[0], 32 * s, RED, 0, false, Hud.gothic)
+	var body := "You haven't been there."
 	if reached(sel) or G.side_has(q[1]):
-		ink(D(650, 198, 440, 26), q[0], 18 * s, RED)
+		ink(_bk(233, 58, 114, 30), q[0], 21 * s, INK, 0, true, Hud.bold)
 		var st: String = _status(sel)[0]
 		if st == "done": body = "Done."
 		elif st == "not started": body = "Somebody here needs help. Ask around."
 		elif r[1] == G.current and Quests.objective() != "": body = Quests.objective()
-		else: body = "Unfinished. Go back to %s to see it through." % r[0]
-	ink(D(650, 236, 440, 90), body, 15 * s, INK, 0, true)
-	if q[3] != "":
-		var got := G.side_has(q[4])
-		ink(D(650, 330, 440, 22), "Token: " + q[3] if got else "Token: —", 15 * s, Color("7a5210") if got else SOFT)
+		else: body = "Not finished. Go back to %s." % r[0]
+	ink(_bk(240, 104, 106, 60), body, 19 * s, INK, 0, true)
+	if q[3] != "" and G.side_has(q[4]): ink(_bk(244, 158, 102, 30), "You carry: " + q[3], 17 * s, Color("7a5210"), 0, true)
 	var have := 0; var all := 0
 	for e in QUESTS:
 		if e[4] != "":
 			all += 1
 			if G.side_has(e[4]): have += 1
-	ink(D(190, 600, 600, 24), "Tokens for the door of Biertan: %d of %d so far." % [have, all], 16 * s, INK)
-	ink(D(800, 600, 300, 24), "W S  choose   ·   Tab  map   ·   L  close", 13 * s, SOFT, 2)
+	ink(_bk(240, 188, 108, 12), "%d of %d tokens for Biertan" % [have, all], 15 * s, SOFT, 4)
+	_hint("W S  choose   ·   Tab  map   ·   L  close")
 
 func _bestiary(sz: Vector2) -> void:
-	var s := _s; var A: Color = Hud.AMBER; var T: Color = Hud.TEXT; var M: Color = Hud.MUTED
-	Hud.box(Rect2(Vector2.ZERO, sz), Color("0a0a10"))
+	var s := _s
+	Hud.backdrop(0.45)
 	var target := clampf(best_idx * 30.0 - 260.0, 0.0, maxf(0.0, entries.size() * 30.0 - 560.0))
 	best_scroll = lerpf(best_scroll, target, 0.2)
-	Hud.txt(D(60, 38, 400, 44), "BESTIARY", 36 * s, T)
-	Hud.txt(D(60, 82, 400, 20), "of the road to Biertan", 15 * s, M)
+	Hud.parchment(D(36, 24, 372, 652), 0.9 * s)
+	ink(D(74, 54, 300, 44), "Bestiary", 36 * s, RED, 0, false, Hud.gothic)
 	for i in entries.size():
 		var y := 120.0 + i * 30.0 - best_scroll
-		if y < 100.0 or y + 28.0 > 700.0: continue
+		if y < 104.0 or y + 28.0 > 640.0: continue
 		var chosen := i == best_idx
-		if chosen: Hud.box(D(60, y, 330, 28), Color(Hud.BLOOD.r, Hud.BLOOD.g, Hud.BLOOD.b, 0.35))
-		Hud.txt(D(72, y + 4, 240, 22), entries[i].name, 16 * s, T if chosen else M)
-		Hud.txt(D(290, y + 7, 92, 20), entries[i].kind, 11 * s, Color(A.r, A.g, A.b, 0.6), 2)
+		if chosen: Hud.box(D(66, y, 312, 28), Color(0.55, 0.16, 0.12, 0.14))
+		ink(D(76, y, 220, 28), entries[i].name, 17 * s, RED if chosen else INK, 3, false, Hud.bold if chosen else Hud.font)
+		ink(D(272, y, 100, 28), entries[i].kind, 13 * s, SOFT, 5)
 	var cur: Dictionary = entries[best_idx]
-	var panel := D(430, 100, 800, 590)
-	Hud.box(panel, Color(0.05, 0.05, 0.08))
-	Hud.frame(panel, Color(A.r, A.g, A.b, 0.3), 2.0 * s)
-	if cur.img != "" and ResourceLoader.exists("res://sprites/%s.png" % cur.img):
-		var tex: Texture2D = load("res://sprites/%s.png" % cur.img)
-		var kk := minf(220.0 / tex.get_width(), 200.0 / tex.get_height())
-		Hud.cv.draw_texture_rect(tex, D(460, 130, tex.get_width() * kk, tex.get_height() * kk), false)
+	Hud.parchment(D(424, 24, 820, 652), 1.0 * s)
+	var pic := D(470, 72, 230, 230)
+	Hud.box(pic, Color("15100c")); Hud.box(pic.grow(-2 * s), Hud.IRON); Hud.box(pic.grow(-6 * s), Color("2e2119"))
+	var tex := _figure(cur.img)
+	if tex != null:
+		var kk := minf(206.0 / tex.get_width(), 206.0 / tex.get_height())
+		Hud.cv.draw_texture_rect(tex, D(585 - tex.get_width() * kk / 2.0, 187 - tex.get_height() * kk / 2.0, tex.get_width() * kk, tex.get_height() * kk), false)
 	if cur.kind == "Trail":   # a Via Transilvanica milestone
-		Hud.box(D(520, 150, 70, 150), Color("8d877a"))
-		Hud.box(D(520, 290, 70, 12), Color("5d584f"))
-		Hud.txt(D(520, 186, 70, 34), "VT", 30 * s, Color("2a3a6a"), 4)
-		Hud.box(D(535, 229, 40, 3), Color("c9a24a"))
-	Hud.txt(D(700, 124, 520, 40), cur.name, 30 * s, T)
-	Hud.txt(D(700, 172, 520, 24), cur.ro, 17 * s, A)
-	Hud.txt(D(700, 206, 520, 18), cur.kind.to_upper(), 12 * s, M)
-	Hud.txt(D(460, 350, 740, 240), cur.lore, 17 * s, T, 0, true)
-	Hud.box(D(460, 600, 740, 1), Color(A.r, A.g, A.b, 0.25))
-	Hud.txt(D(460, 610, 640, 70), cur.tip, 15 * s, Color(A.r, A.g, A.b, 0.9), 0, true)
-	Hud.txt(D(60, 694, 400, 20), "W S  choose   ·   Esc  back", 12 * s, M)
+		Hud.box(D(550, 120, 70, 150), Color("8d877a"))
+		Hud.txt(D(550, 156, 70, 34), "VT", 30 * s, Color("2a3a6a"), 4)
+		Hud.box(D(565, 199, 40, 3), Color("c9a24a"))
+	ink(D(726, 78, 470, 50), cur.name, 38 * s, RED, 0, false, Hud.gothic)
+	ink(D(728, 130, 470, 28), cur.ro, 20 * s, INK, 0, false, Hud.bold)
+	ink(D(728, 160, 470, 24), cur.kind, 16 * s, SOFT)
+	ink(D(470, 326, 730, 220), cur.lore, 19 * s, INK, 0, true)
+	Hud.box(D(470, 552, 730, 2), Color(0.55, 0.16, 0.12, 0.35))
+	ink(D(470, 564, 730, 70), cur.tip, 17 * s, RED, 0, true)
+	_hint("W S  choose   ·   Esc  back")
 
 # ------------------------------------------------------------------ the village sheet
 
@@ -295,9 +357,44 @@ func _corners(b: Dictionary) -> PackedVector2Array:
 func _local() -> void:
 	var s := _s
 	var L: Level = G.level
-	ink(D(190, 92, 600, 34), L.title.capitalize() if L.title == L.title.to_upper() else L.title, 26 * s, INK)
-	ink(D(190, 124, 700, 20), L.subtitle, 13 * s, SOFT)
-	var area := D(190, 150, 900, 440)
+	_hint("Tab  road map   ·   L  journal   ·   M  close")
+	var pic := _place()
+	if pic != null: _painted(L, pic)
+	else: _sketched(L)
+
+## A painted place: its own picture in ink, a pin for the hunter, wax for whoever is waiting.
+func _painted(L: Level, pic: Texture2D) -> void:
+	var s := _s
+	var k := minf(944.0 / pic.get_width(), 466.0 / pic.get_height())
+	var r := D(640 - pic.get_width() * k / 2.0, 344 - pic.get_height() * k / 2.0, pic.get_width() * k, pic.get_height() * k)
+	Hud.cv.draw_texture_rect(pic, r, false)
+	var at := func(p: Vector2) -> Vector2: return r.position + r.size * (p / L.size)
+	for p in L.props:
+		if not is_instance_valid(p) or p.id == "azorel": continue
+		var q: Vector2 = at.call(p.pos)
+		if not r.has_point(q) or not Events.marker_for(p.id): continue
+		Hud.disc(q, 8 * s, Color("2a0808")); Hud.disc(q, 6.5 * s, Color("a62c28")); Hud.disc(q - Vector2(1.5, 1.5) * s, 3 * s, Color("c9514a"))
+		var nm: String = Hud._name_of(p.display)
+		if nm != "": _tag(q + Vector2(0, 12) * s, nm)
+	var tg: Array = Quests.target()
+	if not tg.is_empty() and G.level.size.x > 0.0:
+		var q: Vector2 = at.call(tg[0])
+		if r.has_point(q): Hud.cv.draw_arc(q, (13.0 + sin(Hud.t * 4.0) * 2.0) * s, 0, TAU, 28, RED, 2.5 * s, true)
+	if is_instance_valid(G.player): _icon("map_pin", (at.call(G.player.pos) as Vector2) + Vector2(0, sin(Hud.t * 3.0) * 2.0 - 2.0) * s, 46 * s)
+	var title: String = L.title.capitalize() if L.title == L.title.to_upper() else L.title
+	var w: float = Hud._w(Hud.gothic, title, 30 * s) + 44 * s
+	var tr := Rect2(_o.x + 640 * s - w / 2.0, D(0, 92, 0, 0).position.y, w, 42 * s)
+	Hud.slip(tr, s); ink(tr, title, 26 * s, RED, 4, false, Hud.gothic)
+
+func _tag(at: Vector2, t: String) -> void:
+	var w: float = Hud._w(Hud.font, t, 15 * _s) + 14 * _s
+	Hud.slip(Rect2(at.x - w / 2.0, at.y, w, 22 * _s), _s * 0.6)
+	ink(Rect2(at.x - w / 2.0, at.y, w, 22 * _s), t, 13.4 * _s, INK, 4)
+
+func _sketched(L: Level) -> void:
+	var s := _s
+	_head(L.title.capitalize() if L.title == L.title.to_upper() else L.title, L.subtitle)
+	var area := D(190, 180, 900, 384)
 	var view := Rect2(Vector2.ZERO, L.size)
 	# frame the built part of the place, not the woods round it
 	var lo := Vector2(INF, INF); var hi := -lo
@@ -339,7 +436,7 @@ func _local() -> void:
 			ly = clampf(ly, area.position.y + 2.0, area.end.y - h - 2.0)
 			box = Rect2(lx, ly, w, h)
 		used_rects.append(box)
-		ink(Rect2(lx - 10.0 * s, ly, w + 20.0 * s, h + 1.0 * s), text, 11 * s, col, 1)
+		ink(Rect2(lx - 10.0 * s, ly, w + 20.0 * s, h + 1.0 * s), text, 13 * s, col, 1)
 	for p in L.props:
 		if not is_instance_valid(p) or not area.has_point(_lp(p.pos)): continue
 		var q := _lp(p.pos)
@@ -348,18 +445,13 @@ func _local() -> void:
 			Hud.box(Rect2(q.x - 1.5 * s, q.y - 7 * s, 3 * s, 14 * s), INK); Hud.box(Rect2(q.x - 5 * s, q.y - 3 * s, 10 * s, 3 * s), INK)
 		elif p.kind == "npc" and p.display != "":
 			Hud.disc(q, 4.0 * s, RED if marked else Color("2e4a5a"))
-			place_label.call(q.x, q.y, p.display.get_slice(" · ", 0), RED if marked else SOFT)
+			if marked: place_label.call(q.x, q.y, p.display.get_slice(" · ", 0), RED)
 		elif marked:
 			Hud.disc(q, 5.0 * s, RED)
 			if p.display != "": place_label.call(q.x, q.y, p.display, RED)
 	if is_instance_valid(G.player):
 		var pp := _lp(G.player.pos).clamp(area.position + Vector2(6, 6), area.end - Vector2(6, 6))
-		Hud.disc(pp, (7.0 + sin(t * 5.0) * 1.5) * s, Color(0.75, 0.12, 0.08, 0.35))
-		Hud.disc(pp, 4.5 * s, RED)
-		var yx := clampf(pp.x - 60 * s, area.position.x, area.end.x - 120 * s)
-		var yy := clampf(pp.y - 24 * s, area.position.y + 2, area.end.y - 18 * s)
-		ink(Rect2(yx, yy, 120 * s, 16 * s), "you", 12 * s, RED, 1)
-	ink(D(800, 600, 300, 24), "Tab  road map   ·   L  journal   ·   M  close", 13 * s, SOFT, 2)
+		_icon("map_pin", pp + Vector2(0, sin(t * 3.0) * 2.0) * s, 42 * s)
 
 ## A road or wall on the sheet, drawn only inside the sheet's frame.
 func _clipped_line(pts: Array, area: Rect2, col: Color, w: float) -> void:
