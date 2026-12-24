@@ -7,7 +7,7 @@ extends RefCounted
 const MAX_WHET := 6
 const MAX_LINING := 5
 const STALLS := {
-	"sighisoara": {"keeper": "Meister Georg, cutler", "figure": "npc_radu", "hello": "Blades from the Cutlers' Tower, tinctures from the apothecary next door. Coin first, hunter.", "special": "salt", "line": "Salt from the Praid mines, blessed at the Church on the Hill. Three pinches for ten."},
+	"sighisoara": {"keeper": "Meister Georg, cutler", "figure": "npc_radu", "hello": "Look, don't touch.", "special": "salt", "line": "Salt's from Praid. Three pinches, ten coins."},
 	"viscri": {"keeper": "Konrad, peddler", "figure": "npc_toader", "hello": "I go village to village with what people forget they need.", "special": "garlic", "line": "A wreath of garlic. A strigoi's teeth slide off it. Forty coins."},
 	"crit": {"keeper": "Veta, herb seller", "figure": "npc_veta", "hello": "Herbs from the hill, cut before sunrise. That is the only way they work.", "special": "salt", "line": "Salt, three pinches for ten. Throw it where they walk."},
 	"saschiz": {"keeper": "Michael, potter", "figure": "npc_petru", "hello": "Blue Saschiz pots, and whatever else fits on the cart.", "special": "salt", "line": "Salt, three pinches for ten."},
@@ -47,17 +47,29 @@ static func open(village: String, again := false) -> void:
 	elif s.special == "wormwood" and not p.wormwood:
 		opts.append("Wormwood sprig  (40 coins)"); acts.append(Events.buy_wormwood)
 		if not again: lines.append(s.line)
+	if village == "sighisoara":
+		opts.append("(Talk)"); acts.append(Shop._georg)
 	opts.append("That's all, thanks" if again else "Nothing today")
 	lines.append("You have %d coins." % p.coins)
 	G.start_choice(s.keeper, lines, opts, func(i: int):
 		if i >= 0 and i < acts.size():
 			acts[i].call()
+			if G.state == G.State.DIALOGUE: return   # he chose to talk
 			Audio.sfx("coin", -4.0)
 			# stay at the stall: the menu comes back until he says that's all
 			G.get_tree().create_timer(0.05).timeout.connect(func(): if G.state == G.State.PLAY: Shop.open(village, true)))
 
 static func _pay(cost: int) -> bool:
 	return Events.pay(cost, "You need %d coins. Jobs and the creatures you put down pay." % cost)
+
+static func _georg() -> void:
+	Talk.open("georg", "Meister Georg, cutler", ["Talking's free."], func() -> Array:
+		var t: Array = [
+			["knife", "What do you think of my knife?", ["Who sharpened that?", "> I did.", "On what?", "> A stone.", "It shows."]],
+			["trade", "Good business?", ["People buy knives when they're scared. So, yes."]]]
+		if Talk.asked("georg", "trade"): t.append(["scared", "Scared of what?", ["They don't say. They want silver on it, and then they ask what silver costs."]])
+		if G.side_has("sig_job") and not G.side_has("sig_deal"): t.append(["thomas", "Is Thomas good for the money?", ["He pays. He hates it, but he pays."]])
+		return t)
 
 static func _salt() -> void:
 	if not _pay(10): return

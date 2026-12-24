@@ -97,6 +97,7 @@ var _soft: Texture2D
 var _moon: Texture2D
 var _grad: Texture2D
 var _menu_rects: Array[Rect2] = []
+var _choice_rects: Array[Rect2] = []
 
 func _ready() -> void:
 	layer = 10
@@ -269,9 +270,20 @@ func _input(ev: InputEvent) -> void:
 				if _menu_rects[i].has_point(ev.position):
 					menu_idx = i
 					activate(i)
+		elif G.state == G.State.DIALOGUE and Engine.get_process_frames() > G.dlg_frame:
+			if not G.choosing_now(): G.advance_dialogue()
+			else:
+				for i in _choice_rects.size():
+					if _choice_rects[i].has_point(ev.position): G.dlg_sel = i; G.advance_dialogue(); break
+			return
 		elif G.state == G.State.STORY and G.story_t > 1.5: G.close_story()
 		elif G.state == G.State.ENDING and G.ending_t > 4.0: G.leave_ending()
 		for p in pages: p.click(ev.position)
+		return
+	if ev is InputEventMouseMotion and G.state == G.State.DIALOGUE:
+		if G.choosing_now():
+			for i in mini(_choice_rects.size(), G.dlg_choices.size()):
+				if _choice_rects[i].has_point(ev.position): G.dlg_sel = i
 		return
 	if ev is InputEventMouseMotion and G.state == G.State.TITLE:
 		if chapter_open:
@@ -707,8 +719,10 @@ func _draw_dialogue(W: float, H: float, k: float) -> void:
 	ink(Rect2(x, y + 36 * k, tw, 110 * k), line, 21 * k if line.length() > 170 else 23 * k, INK_SOFT if act else INKED, font, UL, true)
 	if G.choosing_now():
 		var n: int = G.dlg_choices.size()
+		_choice_rects.clear()
 		for i in n:
 			var cr := Rect2(r.position.x + 40 * k, r.position.y - (n - i) * 37 * k - 4 * k, r.size.x - 80 * k, 33 * k)
+			_choice_rects.append(cr)
 			slip(cr, k, 1.0 if i == G.dlg_sel else 0.86)
 			if i == G.dlg_sel: cv.draw_colored_polygon(PackedVector2Array([cr.position + Vector2(12, 9) * k, cr.position + Vector2(12, 24) * k, cr.position + Vector2(23, 16.5) * k]), WAX)
 			ink(Rect2(cr.position.x + 32 * k, cr.position.y, cr.size.x - 40 * k, cr.size.y), G.dlg_choices[i], 20 * k, WAX if i == G.dlg_sel else INKED, font, ML)

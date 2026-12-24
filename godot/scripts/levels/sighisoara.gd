@@ -207,8 +207,7 @@ func _tutorial() -> void:
 	add_prop("task", "sign", "Guild sign", P("sign"), "E   Look at the guild sign")
 	add_prop("task", "crate", "Crate", P("crate"), "E   Look at the crate")
 	for i in FOLK.size():
-		var f := add_prop("npc", "folk_%d" % [1, 2, 4][i], "", pp(FOLK[i].x, FOLK[i].y), "")   # not folk_3: Hans looks too much like Meister Thomas
-		f.remove_from_group("interact")
+		add_prop("npc", "folk_%d" % [1, 2, 4][i], ["Lukas, night watch", "Katharina", "Rozalia"][i], pp(FOLK[i].x, FOLK[i].y), "E   Speak with " + ["the watchman", "the egg woman", "the woman at the gate"][i])   # not folk_3: Hans looks too much like Meister Thomas
 
 ## After giving the job Meister Thomas walks with the hunter to the Butchers' Tower and waits at Gertrud's door.
 func butcher_to_tower() -> void:

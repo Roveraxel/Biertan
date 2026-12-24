@@ -115,7 +115,7 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 
 ## 17. How people talk (decided 2026-12-24, reference: Gothic)
 - The hunter speaks. A line that starts with `"> "` is his; a line in brackets is what happens. He is tired, dry and brief; nobody is impressed by him.
-- Where somebody has something to explain, the player asks: `G.start_choice` with short questions, asked ones drop off the list (see `_thomas_asks` in sig_quest.gd).
+- Where somebody has something to explain, the player asks: `Talk.open` (scripts/quests/talk.gd). Everybody with a name gets 3-6 questions; about one talk per place has a choice that changes something later (pay, a gift, what somebody says); answers open new questions.
 - One thought per line, usually under 15 words. People answer the question, dodge it, or ask one back. They do not explain what both already know.
 - Everybody wants something and talks about that. Thomas: money. Gertrud: clean floors. Mihai: to be believed. The captain: food. Vlad: company.
 - Out: lists of three, a clever closing line on every page, proverbs, comparisons in stage directions, everybody being equally witty, quest summaries spoken aloud. A joke comes from what somebody does.
