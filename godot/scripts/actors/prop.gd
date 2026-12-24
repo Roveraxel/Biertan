@@ -174,7 +174,8 @@ func _setup_npc() -> void:
 		board.part("circle", Vector2(0, 16), Vector2(24, 30), col)
 		board.part("circle", Vector2(0, 32), Vector2(14, 14), Color("d9b48f"), 1)
 	label = _label(display, 2.45, 30, Color("e8e0cc"))
-	mark = _label("!", 2.95, 52, Fx.AMBER)
+	label.visible = fig == null   # a name shows on the tag when you stand next to somebody
+	mark = _label("!", 2.05, 52, Color("c23b35"))
 	mark.visible = false
 
 func _label(s: String, h: float, font_px: int, c: Color) -> Label3D:
@@ -302,7 +303,7 @@ func _process(dt: float) -> void:
 		fig.tick("move", _vel, look, dt)
 		if mark:
 			mark.visible = Events.marker_for(id)
-			mark.position.y = 2.95 + sin(t * 4.0) * 0.04
+			mark.position.y = 2.05 + sin(t * 4.0) * 0.04
 	match kind:
 		"sack", "ewe": board.visible = not used
 		"cross":

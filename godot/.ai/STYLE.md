@@ -108,7 +108,17 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 - **Colour:** muted; strong colour only on facades, cloth and fire.
 - **Finish:** no mean-shift or blur on a finished picture. It took a third of the lines out of Viscri.
 - **Gate:** run `tools/style_check.py.txt` on every new picture BEFORE building a level on it. Then compare a crop beside the town at the same game scale by eye.
-- **UI:** parchment, iron corners, dark wood, from `reference/ui_design_system.png` (section 14 overrides the black and amber panels in section 9). Not built yet.
+- **UI:** parchment, iron corners, dark wood, from `reference/ui_design_system.png` (section 14 overrides the black and amber panels in section 9). Built, see section 17.
 - **The gate only measures drawing.** The rejected cellar passes it (edges 15.4) and still reads as AI: four neat boxes in a row, the same crate and sack in each, mirrored ham racks. Judge the design by eye: would a mason have built this room, and who works in it?
 - Pictures from the town are the style reference for prompts; never use an earlier generated level as the reference, the drift adds up.
 - This file is append-and-edit only. Sections 1-14 were lost on 2026-11-20 when section 15 overwrote the file; restored 2026-12-24.
+
+## 17. How people talk (decided 2026-12-24, reference: Gothic)
+- The hunter speaks. A line that starts with `"> "` is his; a line in brackets is what happens. He is tired, dry and brief; nobody is impressed by him.
+- Where somebody has something to explain, the player asks: `G.start_choice` with short questions, asked ones drop off the list (see `_thomas_asks` in sig_quest.gd).
+- One thought per line, usually under 15 words. People answer the question, dodge it, or ask one back. They do not explain what both already know.
+- Everybody wants something and talks about that. Thomas: money. Gertrud: clean floors. Mihai: to be believed. The captain: food. Vlad: company.
+- Out: lists of three, a clever closing line on every page, proverbs, comparisons in stage directions, everybody being equally witty, quest summaries spoken aloud. A joke comes from what somebody does.
+- Read it aloud. If it could be printed on a mug, cut it.
+- Done: Sighișoara act I. Every other place still has the old voice.
+- UI (section 14) is built: `game_hud.gd` (`parchment`, `slip`, `_draw_dialogue`, `_draw_prompt`), pieces in `sprites/UI/`, fonts Grenze and Grenze Gotisch (OFL).

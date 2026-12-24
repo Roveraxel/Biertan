@@ -9,10 +9,10 @@ extends RefCounted
 const CLUES := ["flour", "grating", "hook", "smoke"]
 const CLUE_TITLE := {"flour": "Footprints", "grating": "Cellar grating", "hook": "Empty hook", "smoke": "Smoke"}
 const CLUE_TEXT := {
-	"flour": ["Flour spilled across the butcher's yard, and in it bare footprints, smaller than a child's, with long toes.", "They lead toward the tower, and come back heavier: the heels sink deep."],
-	"grating": ["A cellar grating by the tower. The candle in the window above leans toward it, though there is no wind.", "Air is moving down there. Somewhere below, there is another way in."],
-	"hook": ["An iron smoking-hook, empty. Flies circle where a ham hung this morning.", "The hook is too high for a child, and the ladder is still chained."],
-	"smoke": ["Smoke from the tower's vents sinks down into the yard instead of rising, as if something below is drawing it in.", "Someone has opened a way between the cellar and the street."],
+	"flour": ["(Somebody spilled flour here and walked through it. Bare feet. Smaller than a child's.)", "(Going in, light. Coming out, the heels are deep. They were carrying.)"],
+	"grating": ["(A grating down into the cellar. Cold air on your hand.)", "> There's another way in down there."],
+	"hook": ["(An empty hook. The grease on it is still soft.)", "> Too high for a child. And the ladder's chained up."],
+	"smoke": ["(The smoke from the vents runs down the wall and in under the tower.)", "> Something's open down there that shouldn't be."],
 }
 
 static func has(f: String) -> bool: return G.side_has(f)
@@ -88,85 +88,113 @@ func pending(p: Prop) -> bool:
 func talk(id: String) -> bool:
 	match id:
 		"azorel":
-			G.start_dialogue("Azorel", ["Azorel's tail thumps the cobbles. He knows a cart when he smells one."] if has("sig_deal")
-				else ["(Azorel sniffs the guild-hall door, sneezes, and sits on your foot. Wherever this is going, he is coming.)"], func(): mark("sig_azorel"))
+			G.start_dialogue("Azorel", ["(He has already seen the cart.)"] if has("sig_deal")
+				else ["(He sniffs the guild-hall door, sneezes and sits down on your foot.)"], func(): mark("sig_azorel"))
 		"butcher":
 			var who := "Meister Thomas, guild master"
-			if not has("sig_job"):
-				G.start_dialogue(who, [
-					"You came about the notice? A shepherd with a knife on his belt. Good.",
-					"Bacon keeps vanishing from the guild's storage under the Butchers' Tower. A side here, a sausage there, every night.",
-					"Nobody has seen anything. The watch says rats. Rats do not untie a ham from its hook.",
-					"Look around the tower first. Find out who it is and how they get in, and the guild pays.",
-					"I'll walk down with you and wait at Gertrud's door. My legs are too old for this hill twice.",
-				] if has("sig_notice") else ["Meat? The stall opens at dawn. If it is work you want, read the notice on the Clock Tower gate first."], func():
-					if has("sig_notice"):
-						mark("sig_job")
-						if (is_instance_valid(G.level) and G.level.has_method("butcher_to_tower")): G.level.butcher_to_tower()
-						Hud.toast("New quest: The Stolen Bacon.  L: journal"))
+			if not has("sig_notice"): G.start_dialogue(who, ["Closed.", "> I'm looking for work.", "Then read the board. By the Clock Tower."])
+			elif not has("sig_job"): _thomas_asks(who, ["You're here about the notice.", "You smell of sheep."], ["What's missing?", "Who have you asked?", "What does it pay?", "I'll take a look."])
 			elif has("sig_cellar") and not has("sig_deal"):
 				G.start_dialogue(who, [
-					"Spiriduși? Little house spirits, in my storage? And they were only hungry?",
-					"Hm. My grandmother left a bowl by the hearth for them every night, and her sausages never went bad.",
-					"Very well. The guild and the innkeeper will leave food out for them each night. In return they carry our goods between the market cellars and the tower before dawn. Tell your little friends.",
-					"Here is your pay. And listen: the villages around the town are in trouble, worse than missing bacon. They are asking for people with sharp eyes.",
-					"Viscri, then. My girl Lorena just moved there. I'll start with her village.",
-					"Vlad Laurențiu, the merchant, is taking his cart that way. Ask him in the lower town.",
-					"(Something tugs at your trouser leg. The spiriduș captain, hat in hand, holds up a bent tin button with great ceremony.)",
-					"\"For when you come back.\" (You have no idea what it is for. You put it in your pocket.)",
+					"Well?",
+					"> Spiriduși. About twenty of them.",
+					"In my cellar.",
+					"> They were hungry.",
+					"My grandmother used to put a bowl of milk by the hearth at night. I thought it was for the cat.",
+					"> Leave food out for them. They'll haul your stock up from the market before dawn.",
+					"For scraps?",
+					"> For bacon.",
+					"The ends. They get the ends.",
+					"Twenty-five, as agreed. Count it if you like. If you want more work, Viscri is asking for someone. Trouble with dogs, I think. I didn't read it all.",
+					"> Lorena's in Viscri.",
+					"Who's Lorena?",
+					"> How do I get there?",
+					"Vlad Laurențiu, in the lower town. He has a cart. He talks.",
+					"(Somebody pulls at your trousers. It is the captain. He gives you a bent tin button and waits until you put it in your pocket.)",
 				], func():
 					mark("sig_deal"); mark("token_tin_button")
 					G.player.coins += 25
 					Audio.sfx("coin", -4.0)
 					Hud.toast("+25 coins.  Quest complete: The Stolen Bacon.  Token: a bent tin button"))
-			elif clues_found() < CLUES.size(): G.start_dialogue(who, ["The Butchers' Tower is on the west wall. Look before you dig."])
-			else: G.start_dialogue(who, ["Gertrud feeds every child on this hill. If anyone has heard something, it is her."])
+			elif clues_found() < CLUES.size(): G.start_dialogue(who, ["Still here? West wall. The tower that smells of smoke."])
+			else: G.start_dialogue(who, ["Ask Gertrud. She knows everybody's business."])
 		"butcherwife":
 			if clues_found() == CLUES.size() and not has("sig_wife"):
 				G.start_dialogue("Frau Gertrud", [
-					"Footprints in my flour? Smaller than a child's? I saw nothing, and neither did anyone else.",
-					"Except little Mihai. He keeps saying 'little men, mother Gertrud, little men by the tower.' I thought he wanted a sausage.",
-					"He is out by the woodpile behind my kitchen. Be gentle; he is frightened of the watch.",
+					"Wipe your feet.",
+					"> There are footprints in your flour.",
+					"Children. I chase them out of there every day.",
+					"> Smaller than that.",
+					"How much smaller?",
+					"(You show her.)",
+					"Mihai said something about little men. I gave him a sausage and sent him outside.",
+					"He's by the woodpile. Don't shout at him, the watch already did.",
 				], func(): mark("sig_wife"))
 			else:
-				G.start_dialogue("Frau Gertrud", ["Find out what is happening at that tower before there is no bacon left for Christmas." if has("sig_job") else "If it is work you want, the guild master is at the stall on the square."])
+				G.start_dialogue("Frau Gertrud", ["Thomas hired you? Get paid first." if has("sig_job") else "Work? Ask Thomas. He's at the stall."])
 		"child":
 			if has("sig_wife") and not has("sig_child"):
 				G.start_dialogue("Mihai", [
-					"I am not lying. Little men, this big, with beards and red caps, carrying a ham like a coffin.",
-					"They go in at the bottom of the Butchers' Tower, behind the big crate.",
-					"It is dark inside. Frau Gertrud keeps her hearth going all day; you can light a lantern there.",
-					"And the cellar door has a secret. The guild sign over it, the ox. Pull its tongue.",
+					"I already told them.",
+					"> Tell me.",
+					"Little men. With red caps. Four of them had a ham and one was just shouting.",
+					"> Where did they go?",
+					"Behind the big crate. There's a hole.",
+					"You need a light. Frau Gertrud lets me light mine from her hearth. She doesn't know.",
+					"And you have to pull the ox's tongue, on the sign, or the door won't open. I can't reach it.",
 				], func():
 					mark("sig_child")
-					Hud.toast("Mihai showed you the way: the crate, a lantern, the guild sign."))
+					Hud.toast("Move the crate, light a lantern, pull the ox's tongue."))
 			else:
-				G.start_dialogue("Mihai", ["Are you going down there? Bring me back a red cap."] if has("sig_wife") else ["...", "(He stares at your knife and says nothing.)"])
+				G.start_dialogue("Mihai", ["Can you get me one of the caps?"] if has("sig_wife") else ["(He looks at your knife and doesn't answer.)"])
 		"captain":
 			if not has("sig_cellar"):
 				G.start_dialogue("Spiriduș-căpitan", [
-					"(The captain sits up, sees you standing over him, and squeaks. He drags the rest of his band into a row by their beards.)",
-					"All together now!",
-					"SORRY, SORRY, WE WON'T TOUCH IT AGAIN. WE WERE JUST VERY HUNGRY.",
-					"(The smallest one steps out of the row and holds up your hat, brushing the soot off it.) And sorry about the hat.",
-					"You put your hat back on. It smells of bacon now.",
+					"(The captain opens one eye, sees you, and starts pushing the others into a line.)",
+					"SORRY! SORRY! WE WERE HUNGRY!",
+					"> How long have you been down here?",
+					"Since nobody puts the bowls out.",
+					"> My hat.",
+					"(Nobody moves. Then the smallest one takes it off.)",
+					"> I'll talk to the butcher.",
 				], func():
 					mark("sig_cellar"); mark("sig_hat_back")
-					Hud.toast("Hat recovered. Tell Meister Thomas what you found."))
+					Hud.toast("Hat recovered. Go back to Meister Thomas."))
 			else:
-				G.start_dialogue("Spiriduș-căpitan", ["Food every night and honest work! The best deal a spiriduș ever had." if has("sig_deal") else "Will they feed us, big man? Ask them. Please."])
+				G.start_dialogue("Spiriduș-căpitan", ["He gives us the ends. The ends are good." if has("sig_deal") else "Did you ask him? Ask him again."])
 		"vlad":
 			if not has("sig_deal"):
-				G.start_dialogue("Vlad Laurențiu, merchant", ["Cloth, salt and needles, friend, all the way to the villages. Not today, though. Today I wait for my wheel to be mended."])
+				G.start_dialogue("Vlad Laurențiu, merchant", ["Wheel's off. Come back later. Unless you know about wheels?", "> No.", "Nobody does. That's what's wrong with this town."])
 			else:
 				G.start_dialogue("Vlad Laurențiu, merchant", [
-					"Viscri? I go past it. Climb up, and bring the big dog; he can guard the salt.",
-					"(Azorel is up on the sacks before you are, sitting on the salt as if he had bought it.)",
+					"> I need to get to Viscri.",
+					"I go past it. Get on. You can sit on the cloth. Not on the salt.",
+					"> The dog comes too.",
+					"That's a dog?",
+					"(Azorel is already lying on the salt.)",
 				], func():
 					mark("sig_left")
 					Loader.goto_level("viscri"))
 		_: return false
 	return true
+
+## Thomas answers what the hunter asks, in any order; a question asked is gone from the list. The last one takes the job.
+func _thomas_asks(who: String, lines: Array, left: Array) -> void:
+	G.start_choice(who, lines, left, func(i: int):
+		var q: String = left[i]
+		var rest := left.duplicate(); rest.remove_at(i)
+		var said := ["> " + q]
+		match q:
+			"What's missing?": said += ["Eleven hams. From the store under the Butchers' Tower. And the door is barred now, from the inside.", "> From the inside?", "That's what I said."]
+			"Who have you asked?": said += ["The watch. They told me it's rats.", "> Rats don't bar doors.", "I pay those men."]
+			"What does it pay?": said += ["Twenty-five.", "> Now?", "After."]
+			_:
+				G.start_dialogue(who, said + ["Start outside, by the tower. They get in somewhere.", "I'll walk down with you. Gertrud will want to know who you are."], func():
+					mark("sig_job")
+					if is_instance_valid(G.level) and G.level.has_method("butcher_to_tower"): G.level.butcher_to_tower()
+					Hud.toast("New quest: The Stolen Bacon.  L: journal"))
+				return
+		_thomas_asks(who, said, rest))
 
 func use(p: Prop) -> void:
 	if p.kind == "clue":
@@ -178,47 +206,47 @@ func use(p: Prop) -> void:
 	match p.id:
 		"notice":
 			G.start_dialogue("Notice board", [
-				"BRAVE PEOPLE WANTED FOR WORK. Good pay. Ask at the butchers' stall on the citadel square.",
-				"Beneath it, in another hand: 'bring your own lantern'.",
+				"WANTED: a man who is not afraid of cellars. Good pay. Ask at the butchers' stall on the square.",
+				"(Under it, in another hand: ask him what he means by good.)",
 			], func(): mark("sig_notice"))
 		"crate":
-			if not has("sig_child"): G.start_dialogue("Crate", ["A heavy crate of salt pushed hard against the foot of the tower."])
+			if not has("sig_child"): G.start_dialogue("Crate", ["(A crate of salt, pushed up against the tower.)"])
 			elif not has("sig_crate"):
 				mark("sig_crate")
 				Audio.sfx("blip", -4.0, 0.6)
-				G.start_dialogue("Crate", ["You put your shoulder to it and shove. Behind it, low in the wall, a hole no taller than your knee, with a smear of lard on its sill."])
+				G.start_dialogue("Crate", ["(You push it aside. There is a hole in the wall, about as high as your knee. The edge is greasy.)"])
 		"hearth":
-			if not has("sig_crate"): G.start_dialogue("Hearth", ["Gertrud's hearth. Something smoked and salty hangs in the chimney."])
+			if not has("sig_crate"): G.start_dialogue("Hearth", ["(Gertrud's hearth. She keeps it going all day.)"])
 			elif not has("sig_flame"):
 				mark("sig_flame")
 				G.player.torch = true
 				Audio.sfx("blip", -4.0, 1.2)
-				G.start_dialogue("Hearth", ["You light the lantern from Gertrud's hearth. It will do."])
+				G.start_dialogue("Hearth", ["(You light the lantern.)"])
 		"sign":
-			if not has("sig_flame"): G.start_dialogue("Guild sign", ["An ox's head carved in oak over the cellar door, its tongue lolling out. The butchers' guild of Schäßburg."])
+			if not has("sig_flame"): G.start_dialogue("Guild sign", ["(The butchers' guild of Schäßburg. An ox with its tongue out.)"])
 			elif not has("sig_lever"):
 				mark("sig_lever")
 				Audio.sfx("bell", -16.0, 0.6)
-				G.start_dialogue("Guild sign", ["You pull the ox's tongue. Somewhere inside the wall a counterweight drops, and the cellar door swings in on its own."], func(): mark("sig_open"))
+				G.start_dialogue("Guild sign", ["(You pull the tongue. Something heavy drops inside the wall, and the cellar door opens.)"], func(): mark("sig_open"))
 		"stash":
 			mark("sig_stash")
 			G.player.potions += 1
 			G.player.coins += 8
 			G.level.remove_prop(p)
-			G.start_dialogue("Stolen goods", ["Buttons, thimbles, a key to nobody knows what, a few coins and, wrapped in a rag, a little stoppered bottle of tincture. Somebody will miss it. You first."],
+			G.start_dialogue("Stolen goods", ["(Buttons, thimbles, a key, a few coins. Under them a bottle of tincture, still sealed.)"],
 				func(): Hud.toast("+1 tincture, +8 coins"))
 		"cellar":
-			if not has("sig_child"): G.start_dialogue("Cellar door", ["An iron-bound door under the tower, barred from the inside."])
-			elif not has("sig_crate"): G.start_dialogue("Cellar door", ["Barred from the inside. Mihai said they go in behind the crate."])
-			elif not has("sig_flame"): G.start_dialogue("Cellar door", ["Through the hole behind the crate you see nothing at all. You need a light."])
-			elif not has("sig_open"): G.start_dialogue("Cellar door", ["Still barred. Mihai said the guild sign hides the secret."])
-			elif has("sig_cellar"): G.start_dialogue("Cellar", ["Quiet down there now, apart from the drip of fat and somebody small snoring."])
+			if not has("sig_child"): G.start_dialogue("Cellar door", ["(Barred from the inside.)"])
+			elif not has("sig_crate"): G.start_dialogue("Cellar door", ["(Barred. Mihai said they use a hole behind the crate.)"])
+			elif not has("sig_flame"): G.start_dialogue("Cellar door", ["> Can't see a thing. I need a light."])
+			elif not has("sig_open"): G.start_dialogue("Cellar door", ["(Still barred. Mihai said to pull the ox's tongue.)"])
+			elif has("sig_cellar"): G.start_dialogue("Cellar", ["(Somebody is snoring down there.)"])
 			else: Loader.goto_level("cellar")
 		"portrait":
 			mark("sig_portrait")
 			G.start_dialogue("Casa Vlad Dracul", [
-				"The house where, they say, Vlad Dracul lived when the town was his. A portrait hangs in the dark hall.",
-				"Someone has scratched out the face with a knife, again and again, until the board shows through. The scratches are fresh.",
+				"(They say Vlad Dracul lived here. There is a portrait in the hall.)",
+				"(Somebody has scratched the face out with a knife. The shavings are still on the floor.)",
 			])
 		"watch_keys":
 			if not has("sig_keys"):
@@ -228,8 +256,8 @@ func use(p: Prop) -> void:
 				Audio.sfx("coin", -4.0)
 				G.level.remove_prop(p)
 				G.start_dialogue("Watchman's chest", [
-					"(A brass key ring lies beside the guild crate—the night watchman's spare keys.)",
-					"(Inside you find 12 coins and a fresh tincture left for the patrol. +12 coins, +1 tincture.)",
+					"(The watchman's spare keys.)",
+					"(Twelve coins and a tincture. The watch has done nothing to earn either.)",
 				])
 		"clock_crow":
 			if not has("sig_crow"):
@@ -239,6 +267,6 @@ func use(p: Prop) -> void:
 				G.level.remove_prop(p)
 				if G.level.has_method("crow_flies"): G.level.crow_flies()
 				G.start_dialogue("Clock Tower crow", [
-					"(You clap your hands; the black crow hops onto the parapet and drops a glinting silver coin from its beak.)",
-					"(Every hour the wooden figurines of the Clock Tower turn above the gate—and the crows still steal whatever shines. +15 coins.)",
+					"(You clap your hands. The crow drops what it was holding and leaves.)",
+					"(Fifteen coins. It had been saving.)",
 				])

@@ -59,6 +59,18 @@ class Canvas extends Control:
 
 var cv: Canvas
 var font: Font
+var bold: Font
+var gothic: Font              # names, titles, the wax seal
+const INKED := Color("2b1b12")
+const INK_SOFT := Color("7a5a3c")
+const PAPER := Color("e2d4af")
+const WAX := Color("8e211f")
+const IRON := Color("6d6c68")
+var _hud_empty: Texture2D
+var _hud_red: Texture2D
+var _paper: Texture2D
+var _face_hunter: Texture2D
+var _faces := {}
 var toasts: Array = []        # [text, seconds left]
 var banner_text := ""
 var banner_sub := ""
@@ -89,9 +101,17 @@ var _menu_rects: Array[Rect2] = []
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	font = ThemeDB.fallback_font
+	font = load("res://fonts/Grenze-Regular.ttf")
+	bold = load("res://fonts/Grenze-SemiBold.ttf")
+	gothic = load("res://fonts/GrenzeGotisch-SemiBold.ttf")
+	for f: FontFile in [font, bold, gothic]: f.fallbacks = [ThemeDB.fallback_font]
+	_hud_empty = load("res://sprites/UI/hud_empty.png")
+	_hud_red = load("res://sprites/UI/hud_red.png")
+	_paper = load("res://sprites/UI/parchment.png")
+	_face_hunter = load("res://sprites/UI/face_hunter.png")
 	cv = Canvas.new()
 	cv.hud = self
+	cv.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	cv.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cv)
@@ -107,7 +127,8 @@ func _ready() -> void:
 	_loading.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_loading.add_theme_font_size_override("font_size", 26)
+	_loading.add_theme_font_override("font", font)
+	_loading.add_theme_font_size_override("font_size", 28)
 	_loading.add_theme_color_override("font_color", Color(0.85, 0.74, 0.5))
 	_loading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loading.visible = false
@@ -323,7 +344,7 @@ func activate(i: int) -> void:
 ## Text with a dark outline inside a rect.
 func txt(r: Rect2, s: String, size: float, c: Color, anchor := UL, wrap := false) -> void:
 	if s == "" or c.a <= 0.0: return
-	var fs := maxi(6, roundi(size))
+	var fs := maxi(6, roundi(size * 1.12))   # Grenze runs small and narrow
 	var h_align: HorizontalAlignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][anchor % 3]
 	var asc := font.get_ascent(fs)
 	var y := r.position.y + asc
@@ -337,6 +358,64 @@ func txt(r: Rect2, s: String, size: float, c: Color, anchor := UL, wrap := false
 	else:
 		cv.draw_string_outline(font, at, s, h_align, r.size.x, fs, o, oc)
 		cv.draw_string(font, at, s, h_align, r.size.x, fs, c)
+
+## Ink on parchment: no outline.
+func ink(r: Rect2, s: String, size: float, c: Color, f: Font, anchor := UL, wrap := false) -> void:
+	var fs := maxi(6, roundi(size))
+	var al: HorizontalAlignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][anchor % 3]
+	var y := r.position.y + f.get_ascent(fs)
+	if anchor >= 3: y += (r.size.y - f.get_height(fs)) / 2.0
+	if wrap: cv.draw_multiline_string(f, Vector2(r.position.x, y), s, al, r.size.x, fs, -1, c)
+	else: cv.draw_string(f, Vector2(r.position.x, y), s, al, r.size.x, fs, c)
+
+func _w(f: Font, s: String, size: float) -> float: return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(size)).x
+
+## A slip of parchment for short notes.
+func slip(r: Rect2, k: float, a := 1.0) -> void:
+	box(Rect2(r.position + Vector2(2, 3) * k, r.size), Color(0, 0, 0, 0.45 * a))
+	box(r, Color(INKED.r * 0.6, INKED.g * 0.6, INKED.b * 0.6, a))
+	box(r.grow(-2.0 * k), Color(0.776, 0.682, 0.522, a))
+	box(r.grow(-4.0 * k), Color(PAPER.r, PAPER.g, PAPER.b, a))
+
+## The framed parchment: corners as drawn, edges repeated so the embroidery keeps its size.
+func parchment(r: Rect2, s: float) -> void:
+	var ts := _paper.get_size(); var m := 36.0; var e := m * s
+	var mid := ts - Vector2(m, m) * 2.0
+	cv.draw_texture_rect_region(_paper, Rect2(r.position + Vector2(e, e), r.size - Vector2(e, e) * 2.0), Rect2(m, m, mid.x, mid.y))
+	for hor: bool in [true, false]:
+		var span := (r.size.x if hor else r.size.y) - e * 2.0
+		var part := mid.x if hor else mid.y
+		var n := maxi(1, roundi(span / (part * s)))
+		for i in n:
+			var d := span / n
+			for far: bool in [false, true]:
+				if hor: cv.draw_texture_rect_region(_paper, Rect2(r.position.x + e + i * d, r.end.y - e if far else r.position.y, d + 0.5, e), Rect2(m, ts.y - m if far else 0.0, part, m))
+				else: cv.draw_texture_rect_region(_paper, Rect2(r.end.x - e if far else r.position.x, r.position.y + e + i * d, e, d + 0.5), Rect2(ts.x - m if far else 0.0, m, m, part))
+	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		cv.draw_texture_rect_region(_paper, Rect2(r.position + (r.size - Vector2(e, e)) * c, Vector2(e, e)), Rect2((ts - Vector2(m, m)) * c, Vector2(m, m)))
+
+static func _name_of(s: String) -> String: return s.split(",")[0].split("·")[0].strip_edges()
+
+## The speaker's head, cut from the figure standing in the level; null for things and places.
+func _face(who: String) -> Texture2D:
+	if who == "": return _face_hunter
+	for n in get_tree().get_nodes_in_group("interact"):
+		if not (n is Prop) or n.kind != "npc" or n.fig == null or _name_of(n.display) != _name_of(who): continue
+		var key: String = n.fig.fig_name
+		if _faces.has(key): return _faces[key]
+		var path := "res://sprites/Pixel/%s/rotation_%s.png" % [key, "south-east" if n.id == "azorel" else "south"]
+		if not ResourceLoader.exists(path): return null
+		var img: Image = (load(path) as Texture2D).get_image()
+		if img.is_compressed(): img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var u := img.get_used_rect()
+		var side := maxi(20, roundi(u.size.y * 0.42)) if u.size.y > u.size.x * 1.1 and n.id != "azorel" else maxi(u.size.x, u.size.y) + 2
+		var cut := Image.create(side, side, false, Image.FORMAT_RGBA8)
+		cut.blit_rect(img, Rect2i(u.get_center().x - side / 2, u.position.y - 2, side, side), Vector2i.ZERO)
+		cut.resize(side * 6, side * 6, Image.INTERPOLATE_NEAREST)
+		_faces[key] = ImageTexture.create_from_image(cut)
+		return _faces[key]
+	return null
 
 func box(r: Rect2, c: Color) -> void:
 	cv.draw_rect(r, c)
@@ -355,7 +434,7 @@ func bar(r: Rect2, frac: float, col: Color, k: float) -> void:
 	box(r.grow(g), Color(0, 0, 0, 0.75))
 	box(r, Color(0.12, 0.1, 0.1, 0.9))
 	box(Rect2(r.position, Vector2(r.size.x * clampf(frac, 0.0, 1.0), r.size.y)), col)
-	frame(r.grow(g), Color(AMBER.r * 0.55, AMBER.g * 0.55, AMBER.b * 0.55, 1.0), 1.5 * k)
+	frame(r.grow(g), IRON, 1.5 * k)
 
 func photo(photo_id: String) -> Texture2D:
 	if not photos.has(photo_id): photos[photo_id] = Mats.tex("res://photos/%s.jpg" % photo_id)
@@ -436,7 +515,7 @@ func _draw_title() -> void:
 	cv.draw_texture_rect(_grad, Rect2(0, 0, 820 * s, H), false)
 	box(Rect2(0, H - 90 * s, W, 90 * s), Color(0.02, 0.02, 0.03, 0.42))
 	txt(D.call(96, 224, 900, 30), "Anno MDXXI · Siebenbürgen", 20 * s, AMBER.lerp(MUTED, 0.45))
-	txt(D.call(88, 248, 1000, 150), "Biertan", 132 * s, TEXT)
+	txt(D.call(88, 222, 1000, 150), "Biertan", 122 * s, TEXT)
 	txt(D.call(96, 394, 900, 40), "A Hunter’s Ballad of Transylvania", 28 * s, MUTED)
 	# hairline rule + crimson diamond ornament above the menu
 	var rule_y := oy + 442.0 * s
@@ -488,10 +567,14 @@ func _draw_hud(p: Player) -> void:
 		var mk := (p.madness - p.max_hp) / p.max_hp
 		box(full, Color(0.3, 0.1, 0.4, maxf(0.0, 0.12 * mk + 0.05 * mk * sin(t * 5.0))))
 	if p.vamp_t > 0.0: box(full, Color(0.4, 0, 0.05, 0.12))
-	bar(R.call(24, 24, 250, 18), p.hp / p.max_hp, Color("b3372f"), k)
-	txt(R.call(30, 24, 250, 18), "HEALTH  %d / %d" % [int(p.hp), int(p.max_hp)], 13 * k, TEXT, ML)
-	var sub: Rect2 = R.call(24, 56, 250, 8)
-	var sub_label: Rect2 = R.call(284, 52, 400, 16)
+	var hs := 0.72 * k
+	var ho := Vector2(12, 9) * k
+	var hz := _hud_empty.get_size()
+	cv.draw_texture_rect(_hud_empty, Rect2(ho, hz * hs), false)
+	var hw := 139.0 + 286.0 * clampf(p.hp / p.max_hp, 0.0, 1.0)
+	cv.draw_texture_rect_region(_hud_red, Rect2(ho, Vector2(hw, hz.y) * hs), Rect2(0, 0, hw, hz.y))
+	var sub: Rect2 = R.call(122, 85, 170, 6)
+	var sub_label: Rect2 = R.call(300, 80, 400, 16)
 	if G.current in ["forest", "hills", "vineyard"]:
 		bar(sub, G.dusk, Color("5a6aa8").lerp(Color("e8a94a"), 1.0 - G.dusk), k)
 		txt(sub_label, "DUSK" if G.dusk < 0.85 else ("NIGHT FALLS" if G.dusk < 1.0 else "MIDNIGHT"), 12 * k, TEXT if G.dusk < 0.85 else BLOOD, ML)
@@ -506,24 +589,38 @@ func _draw_hud(p: Player) -> void:
 		else:
 			bar(sub, p.blood / 5.0, Color("8a0a14"), k)
 			txt(sub_label, "BLOOD CURSE", 12 * k, Color("d07070"), ML)
-	elif Mats.is_village(G.current):
-		txt(R.call(24, 53, 300, 16), "SAFE HAVEN", 12 * k, AMBER, ML)
-	if p.haste_t > 0.0: txt(R.call(284, 24, 200, 18), "SWIFT %ds" % int(p.haste_t), 12 * k, Color(0.7, 0.9, 0.6), ML)
-	var inv := "Coins %d      Tinctures %d  (Q)" % [p.coins, p.potions]
-	if p.salt_unlocked: inv += "      Salt %d  (R)" % p.salt
-	txt(R.call(24, 76, 800, 20), inv, 14 * k, AMBER)
-	# the current objective, readable: a larger line on a dark strip
+	var iy := 97.0 if G.current in ["forest", "hills", "vineyard", "hollow", "church"] else 86.0
+	var ix := 126.0
+	for it: Array in [["coin", p.coins], ["tincture", p.potions]] + ([["salt", p.salt]] if p.salt_unlocked else []):
+		var ic: Vector2 = Vector2(ix + 6, iy + 9) * k
+		match it[0]:
+			"coin":
+				disc(ic, 7.5 * k, INKED); disc(ic, 5.5 * k, Color("d9a441"))
+			"tincture":
+				box(Rect2(ic + Vector2(-3, -9) * k, Vector2(6, 6) * k), INKED); disc(ic + Vector2(0, 1) * k, 7.0 * k, INKED); disc(ic + Vector2(0, 1) * k, 5.0 * k, Color("a5344c"))
+			"salt":
+				box(Rect2(ic - Vector2(7, 6) * k, Vector2(14, 13) * k), INKED); box(Rect2(ic - Vector2(5, 4) * k, Vector2(10, 9) * k), TEXT)
+		txt(R.call(ix + 19, iy, 80, 18), str(it[1]), 16 * k, Color("f1e3bf"), ML)
+		ix += 32.0 + 9.0 * str(it[1]).length() + 14.0
+	if p.haste_t > 0.0: txt(R.call(ix, iy, 200, 18), "Swift %ds" % int(p.haste_t), 14 * k, Color(0.7, 0.9, 0.6), ML)
+	# the job in hand: a slip of parchment under a wax seal
 	var ql := _short_objective(Quests.objective())
 	if ql != "":
-		var qw := font.get_string_size(ql, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(18 * k)).x + 28.0 * k
-		box(Rect2(14 * k, 96 * k, qw, 30 * k), Color(0.02, 0.02, 0.03, 0.62))
-		box(Rect2(14 * k, 96 * k, 3 * k, 30 * k), Color(AMBER.r, AMBER.g, AMBER.b, 0.9))
-		txt(R.call(26, 100, 1200, 24), ql, 18 * k, TEXT)
+		var qr := Rect2(32 * k, 122 * k, _w(font, ql, 19 * k) + 50 * k, 32 * k)
+		slip(qr, k)
+		var sc := Vector2(qr.position.x + 5 * k, qr.get_center().y)
+		disc(sc, 18 * k, Color("2a0808")); disc(sc, 16 * k, Color("6b1515")); disc(sc, 12.5 * k, WAX); disc(sc - Vector2(2, 2) * k, 10 * k, Color("a62c28"))
+		ink(Rect2(sc.x - 16 * k, sc.y - 16 * k, 32 * k, 32 * k), "B", 21 * k, Color("f0d9b0"), gothic, MC)
+		ink(Rect2(qr.position.x + 34 * k, qr.position.y, qr.size.x, qr.size.y), ql, 19 * k, INKED, font, ML)
 	if show_pointer and G.state == G.State.PLAY:
 		var tg := Quests.target()
 		if not tg.is_empty(): _draw_pointer(p, tg[0], tg[1], k)
 	for i in toasts.size():
-		txt(Rect2(W - 784 * k, (28 + i * 26) * k, 760 * k, 24 * k), toasts[i][0], 15 * k, Color(TEXT.r, TEXT.g, TEXT.b, minf(1.0, toasts[i][1])), UR)
+		var ta := minf(1.0, toasts[i][1])
+		var tw := _w(font, toasts[i][0], 17 * k) + 26 * k
+		var tr := Rect2(W - tw - 18 * k, (18 + i * 36) * k, tw, 30 * k)
+		slip(tr, k, ta)
+		ink(tr, toasts[i][0], 17 * k, Color(INKED.r, INKED.g, INKED.b, ta), font, MC)
 	if banner_t > 0.0:
 		var a := minf(1.0, banner_t) * minf(1.0, (3.6 - banner_t) * 3.0)
 		txt(Rect2(0, 112 * k, W, 50 * k), banner_text, 44 * k, Color(TEXT.r, TEXT.g, TEXT.b, a), MC)
@@ -539,35 +636,20 @@ func _draw_hud(p: Player) -> void:
 		if hint != "": txt(Rect2(0, 82 * k, W, 22 * k), hint, 14 * k, AMBER, MC)
 	if G.state == G.State.PLAY:
 		var near := Interact.nearest(p.pos)
-		if near: txt(Rect2(0, H - 92 * k, W, 30 * k), near.prompt_text(), 20 * k, AMBER, MC)
-	if G.state == G.State.DIALOGUE and G.dlg_idx < G.dlg_lines.size():
-		var r := Rect2(150 * k, H - 210 * k, W - 300 * k, 170 * k)
-		box(r, Color(0.03, 0.03, 0.05, 0.92))
-		frame(r, Color(AMBER.r * 0.7, AMBER.g * 0.7, AMBER.b * 0.7, 1.0), 2.0 * k)
-		txt(Rect2(r.position.x + 24 * k, r.position.y + 14 * k, r.size.x - 48 * k, 26 * k), G.dlg_speaker, 20 * k, AMBER)
-		txt(Rect2(r.position.x + 24 * k, r.position.y + 48 * k, r.size.x - 48 * k, r.size.y - 70 * k), G.dlg_lines[G.dlg_idx], 19 * k, TEXT, UL, true)
-		if G.choosing_now():
-			var n := G.dlg_choices.size()
-			for i in n:
-				var cr := Rect2(r.position.x + 24 * k, r.position.y - (n - i) * 30 * k - 8 * k, r.size.x - 48 * k, 28 * k)
-				box(cr, Color(0.04, 0.04, 0.06, 0.92 if i == G.dlg_sel else 0.75))
-				if i == G.dlg_sel: frame(cr, AMBER, 1.5 * k)
-				txt(Rect2(cr.position.x + 12 * k, cr.position.y + 4 * k, cr.size.x - 24 * k, 22 * k), "%d.  %s" % [i + 1, G.dlg_choices[i]], 17 * k, AMBER if i == G.dlg_sel else TEXT)
-			txt(Rect2(r.end.x - 324 * k, r.end.y - 28 * k, 300 * k, 20 * k), "↑ ↓ choose   E / Enter  answer", 14 * k, MUTED, MR)
-		else:
-			txt(Rect2(r.end.x - 224 * k, r.end.y - 28 * k, 200 * k, 20 * k), "%d/%d   E / Enter  >" % [G.dlg_idx + 1, G.dlg_lines.size()], 14 * k, MUTED, MR)
+		if near and not (near is Prop and near.id == "azorel"): _draw_prompt(near, k)   # he is always at your heel: E still works, no tag
+	if G.state == G.State.DIALOGUE and G.dlg_idx < G.dlg_lines.size(): _draw_dialogue(W, H, k)
 	if G.state == G.State.DEAD:
 		box(full, Color(0.1, 0, 0, 0.6))
-		txt(Rect2(0, H / 2.0 - 50 * k, W, 64 * k), "YOU HAVE FALLEN", 56 * k, BLOOD, MC)
+		txt(Rect2(0, H / 2.0 - 50 * k, W, 64 * k), "You have fallen", 56 * k, BLOOD, MC)
 		txt(Rect2(0, H / 2.0 + 20 * k, W, 30 * k), "Press E to rise again in " + G.home_name(), 20 * k, MUTED, MC)
-	if play_time < 25.0 and G.state != G.State.DEAD:
+	if play_time < 25.0 and G.state == G.State.PLAY:
 		var ha := clampf(25.0 - play_time, 0.0, 1.0)
 		box(Rect2(14 * k, H - 44 * k, 660 * k, 26 * k), Color(0.03, 0.03, 0.05, 0.65 * ha))
 		txt(Rect2(24 * k, H - 40 * k, W, 20 * k), "WASD move · Mouse aim + click attack · Space dodge · E interact · Q tincture · L journal · M map", 14 * k, Color(TEXT.r, TEXT.g, TEXT.b, 0.85 * ha))
 
 ## The quest pointer: an arrow beside the hunter turning toward where the job sends him next, with the
 ## place's name and how far it is. T turns it off for players who would rather find their way.
-func _draw_pointer(p: Player, at: Vector2, label: String, k: float) -> void:
+func _draw_pointer(p: Player, at: Vector2, _label_text: String, k: float) -> void:
 	var d := at - p.pos
 	var metres := d.length() * Fx.S
 	if metres < 2.5 or Fx.cam == null: return
@@ -577,10 +659,62 @@ func _draw_pointer(p: Player, at: Vector2, label: String, k: float) -> void:
 	var dir := (_road_aim(p.pos, at) - p.pos).normalized()
 	var pos := c + dir * 92.0 * k
 	var side := dir.orthogonal()
-	for o in [[Vector2(1.5, 1.5) * k, Color(0, 0, 0, 0.6)], [Vector2.ZERO, AMBER]]:
+	for o in [[Vector2(1.5, 2.5) * k, Color(0.08, 0.03, 0.02, 0.9)], [Vector2.ZERO, Color("a62c28")]]:
 		var q: Vector2 = pos + o[0]
 		cv.draw_colored_polygon(PackedVector2Array([q + dir * 13.0 * k, q - dir * 13.0 * k + side * 11.0 * k, q - dir * 13.0 * k - side * 11.0 * k]), o[1])
-	txt(Rect2(pos.x - 160 * k, pos.y + (18.0 if dir.y > 0.3 else -38.0) * k, 320 * k, 20 * k), "%s · %d m" % [label, roundi(metres)], 13 * k, AMBER, MC)
+
+## A small wooden tag over whatever E would act on.
+func _draw_prompt(near: Node, k: float) -> void:
+	var s: String = near.prompt_text()
+	if s == "": return
+	var key := s.begins_with("E  ")
+	if key: s = s.substr(1).strip_edges()
+	var at := Vector2(cv.size.x / 2.0, cv.size.y - 90.0 * k)
+	var tall := 1.75 if near is Prop and near.kind == "npc" else 1.2
+	if Fx.cam != null and not Fx.cam.is_position_behind(Fx.to3(near.pos, tall)): at = Fx.cam.unproject_position(Fx.to3(near.pos, tall))
+	var w := _w(font, s, 18 * k) + (50.0 if key else 24.0) * k
+	var r := Rect2(clampf(at.x - w / 2.0, 8 * k, cv.size.x - w - 8 * k), clampf(at.y - 34 * k, 170 * k, cv.size.y - 60 * k), w, 32 * k)
+	box(Rect2(r.position + Vector2(2, 3) * k, r.size), Color(0, 0, 0, 0.45))
+	box(r, Color("150d08")); box(r.grow(-2 * k), Color("6e4a30")); box(r.grow(-4 * k), Color("4a3020"))
+	var x := r.position.x + 12 * k
+	if key:
+		var kr := Rect2(r.position.x + 8 * k, r.position.y + 6 * k, 22 * k, 20 * k)
+		box(kr, Color("150d08")); box(Rect2(kr.position + Vector2(2, 2) * k, kr.size - Vector2(4, 6) * k), PAPER)
+		ink(Rect2(kr.position - Vector2(0, 1) * k, kr.size), "E", 15 * k, INKED, bold, MC)
+		x = kr.end.x + 9 * k
+	ink(Rect2(x, r.position.y, w, r.size.y), s, 18 * k, Color("f1e3bf"), font, ML)
+
+## The framed parchment. A line that starts with "> " is the hunter speaking; a line in brackets is what happens.
+func _draw_dialogue(W: float, H: float, k: float) -> void:
+	var line: String = G.dlg_lines[G.dlg_idx]
+	var who: String = G.dlg_speaker
+	var mine := line.begins_with("> ")
+	if mine: line = line.substr(2)
+	var act := line.begins_with("(") and line.ends_with(")") and line.count("(") == 1
+	if act: line = line.substr(1, line.length() - 2)
+	var face := _face("" if mine else who)
+	var r := Rect2(W / 2.0 - 390 * k, H - 226 * k, 780 * k, 206 * k)
+	parchment(r, 0.95 * k)
+	var x := r.position.x + 44 * k
+	var y := r.position.y + 36 * k
+	if face != null:
+		var fr := Rect2(x, r.get_center().y - 62 * k, 124 * k, 124 * k)
+		box(fr, Color("15100c")); box(fr.grow(-2 * k), IRON); box(fr.grow(-6 * k), Color("15100c")); box(fr.grow(-8 * k), Color("2e2119"))
+		cv.draw_texture_rect(face, fr.grow(-8 * k), false)
+		x += 144 * k
+	var tw := r.end.x - x - 48 * k
+	ink(Rect2(x, y - 4 * k, tw, 34 * k), "The hunter" if mine else _name_of(who), 29 * k, WAX, gothic)
+	ink(Rect2(x, y + 36 * k, tw, 110 * k), line, 21 * k if line.length() > 170 else 23 * k, INK_SOFT if act else INKED, font, UL, true)
+	if G.choosing_now():
+		var n: int = G.dlg_choices.size()
+		for i in n:
+			var cr := Rect2(r.position.x + 40 * k, r.position.y - (n - i) * 37 * k - 4 * k, r.size.x - 80 * k, 33 * k)
+			slip(cr, k, 1.0 if i == G.dlg_sel else 0.86)
+			if i == G.dlg_sel: cv.draw_colored_polygon(PackedVector2Array([cr.position + Vector2(12, 9) * k, cr.position + Vector2(12, 24) * k, cr.position + Vector2(23, 16.5) * k]), WAX)
+			ink(Rect2(cr.position.x + 32 * k, cr.position.y, cr.size.x - 40 * k, cr.size.y), G.dlg_choices[i], 20 * k, WAX if i == G.dlg_sel else INKED, font, ML)
+	else:
+		var c := Vector2(r.end.x - 52 * k, r.end.y - 42 * k + sin(t * 4.0) * 2.0 * k)
+		cv.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -5) * k, c + Vector2(9, -5) * k, c + Vector2(0, 6) * k]), WAX)
 
 ## Where the arrow should point: straight at the goal, unless the hunter stands on a road that also passes near
 ## the goal; then a spot a little way along that road toward it, so the arrow follows the bends.

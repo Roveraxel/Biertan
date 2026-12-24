@@ -13,6 +13,7 @@ static func nearest(at: Vector2) -> Node:
 	for n in all:
 		if not n.is_visible_in_tree() or not n.can_interact(): continue
 		var d: float = at.distance_to(n.pos)
+		if n is Prop and n.id == "azorel" and d < REACH: d = REACH - 1.0   # the dog is always underfoot: anybody else comes first
 		if d < bd:
 			bd = d; best = n
 	if best:

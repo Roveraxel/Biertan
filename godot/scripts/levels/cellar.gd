@@ -62,7 +62,7 @@ func _hat_theft() -> void:
 	th.walk([pl.pos + Vector2(420, -40), pp(1250, 790), pp(1800, 790)], 190.0, func(): remove_prop(th))
 	await get_tree().create_timer(2.2).timeout   # watch him run off with it before anyone talks
 	pl.frozen = false
-	G.start_dialogue("Hey!", ["Something small and quick dropped from a smoking-hook, snatched the hat off your head and is gone between the hams, giggling.", "Your hat. Your good hat."],
+	G.start_dialogue("Hey!", ["(Something drops off a hook, takes the hat off your head and runs.)", "> That's my hat."],
 		func(): Hud.toast("Get your hat back."))
 
 func _leave() -> void:
