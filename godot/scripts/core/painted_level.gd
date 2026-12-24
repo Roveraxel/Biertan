@@ -209,9 +209,10 @@ func _process(dt: float) -> void:
 	for pm in _mats: pm.albedo_color = tint
 	if not is_instance_valid(G.player): return
 	var hx: float = G.player.pos.x / SX; var hy: float = G.player.pos.y / SY
+	var oa := Behind.alpha(self) if occ_dir != "" else occ_alpha
 	for o in _occ:
 		o.node.visible = hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0
-		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, Behind.alpha() if occ_dir != "" else occ_alpha)
+		o.node.material_override.albedo_color = Color(tint.r, tint.g, tint.b, oa)
 
 func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()

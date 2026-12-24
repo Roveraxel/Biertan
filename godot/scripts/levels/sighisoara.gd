@@ -487,7 +487,7 @@ func _light_painting() -> void:
 	_lit = lum
 	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
 	for pm in _paint_mats: pm.albedo_color = t
-	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, Behind.alpha())
+	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, o.node.material_override.albedo_color.a)
 	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
 	for m in _glows:
 		m.visible = glow > 0.01
@@ -531,7 +531,9 @@ func _process(dt: float) -> void:
 			if hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0:
 				var a: float = (o.x1 - o.x0) * (o.base - o.top)
 				if a > best_a: best_a = a; best = o
-		if best != null: best.node.visible = true
+		if best != null:
+			best.node.visible = true
+			best.node.material_override.albedo_color.a = Behind.alpha()   # every frame: it follows how far behind he is
 	if not finale or not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	if not G.side_has("fin_arrive") and G.state == G.State.PLAY and not G.transitioning:

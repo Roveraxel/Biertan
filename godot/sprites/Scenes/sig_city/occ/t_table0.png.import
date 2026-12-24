@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cugcmb0q3pll4"
-path="res://.godot/imported/auto_25.png-bdd70c05c9bb9d045dac9a5afeac39b3.ctex"
+uid="uid://dxsmw06x7n86b"
+path="res://.godot/imported/t_table0.png-ae51b65d04997e86fa5ab0259a0e4de1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Scenes/sig_city/occ/auto_25.png"
-dest_files=["res://.godot/imported/auto_25.png-bdd70c05c9bb9d045dac9a5afeac39b3.ctex"]
+source_file="res://sprites/Scenes/sig_city/occ/t_table0.png"
+dest_files=["res://.godot/imported/t_table0.png-ae51b65d04997e86fa5ab0259a0e4de1.ctex"]
 
 [params]
 

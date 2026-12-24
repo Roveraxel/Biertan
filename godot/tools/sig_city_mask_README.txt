@@ -11,3 +11,6 @@ Then rerun sig_city_occluders.py.txt with the 4x picture if OCCLUDERS changed, a
    spire and the orange house, behind the chancel, along the town wall), its roof closed, the north-east lane, the cemetery and the
    umbrella tables joined up. The PNG is the source of truth now: do not rebuild it from steps 1-4, edit it.
    tests/walk_town.gd prints ground that is CUT OFF from the square (about 1% is left: specks behind props and on roofs).
+7. 2026-12-24: sig_city_mask_fix_2026-12-24.py.txt, written against the mask of step 6: every solid sits on the FOOT of its object
+   (tables, stalls, trees, graves), no posts behind roofs, sheds, wall tops and closed yards solid. The PNG stays the source of truth;
+   do not run the script again on its own result. Walk test: 143 places, 0 not reached.

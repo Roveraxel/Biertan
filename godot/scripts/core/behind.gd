@@ -32,6 +32,16 @@ static func cover(L: Object, pos: Vector2, tall: float) -> float:
 	return most
 
 ## How solid the building is over him: legs passing behind a ridge vanish, a hunter wholly behind shows as a shadow.
-static func alpha() -> float:
+## Where several cut-outs lie over him they share it, or together they would hide him completely.
+static func alpha(L: Object = null) -> float:
 	var f = G.player.fig if is_instance_valid(G.player) else null
-	return lerpf(0.93, 0.5, clampf(f._behind * 1.2, 0.0, 1.0)) if f else 0.6
+	if f == null: return 0.6
+	var a := lerpf(0.93, 0.5, clampf(f._behind * 1.2, 0.0, 1.0))
+	if L == null: return a
+	var list = L.get("_occ"); var sx = L.get("SX"); var sy = L.get("SY")
+	if list == null or sx == null or sy == null: return a
+	var at := Vector2(G.player.pos.x / float(sx), G.player.pos.y / float(sy) - 18.0)
+	var n := 0
+	for o in list:
+		if o.node.visible and o.has("rect") and (o.rect as Rect2).has_point(at): n += 1
+	return a if n < 2 else 1.0 - pow(1.0 - a, 1.0 / n)

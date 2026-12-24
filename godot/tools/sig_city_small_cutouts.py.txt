@@ -1,0 +1,30 @@
+# Cut-outs of the small things in Sighișoara the hunter walks behind: umbrellas with their tables, stalls, gravestones.
+# Writes occ/t_*.png and replaces the old roof-growth cut-outs on the square in occ/auto.json. from godot/
+import cv2,numpy as np,json,os,shutil
+D='sprites/Scenes/sig_city/'; T=D+'tiles/sig_city_'
+P=np.vstack([np.hstack([cv2.imread(T+a+'.png') for a in r]) for r in (('tl','tr'),('bl','br'))])   # 4x painting px
+out=[]
+def bake(i,base,mask,x0,y0,x1,y1):
+    c=P[y0*4:y1*4,x0*4:x1*4]; a=cv2.GaussianBlur(mask,(5,5),0)
+    cv2.imwrite(D+f'occ/{i}.png',np.dstack([c,a])); imp=D+f'occ/{i}.png.import'
+    s=open(D+'occ/auto_0.png.import').read(); 
+    open(imp,'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://%socc/%s.png"\n\n[params]\n'%(D,i)+s.split('[params]\n')[1])
+    out.append({"id":i,"base":base,"poly":[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]})
+def things(i,base,polys=(),ell=()):
+    xs=[p[0] for q in polys for p in q]+[v for e in ell for v in (e[0]-e[2],e[0]+e[2])]; ys=[p[1] for q in polys for p in q]+[v for e in ell for v in (e[1]-e[3],e[1]+e[3])]
+    x0,y0,x1,y1=int(min(xs))-2,int(min(ys))-2,int(max(xs))+3,int(max(ys))+3; m=np.zeros(((y1-y0)*4,(x1-x0)*4),np.uint8)
+    for q in polys: cv2.fillPoly(m,[np.array([((x-x0)*4,(y-y0)*4) for x,y in q],np.int32)],255)
+    for x,y,a,b in ell: cv2.ellipse(m,(int((x-x0)*4),int((y-y0)*4)),(int(a*4),int(b*4)),0,0,360,255,-1)
+    bake(i,base,m,x0,y0,x1,y1)
+for n,(cx,cy,tx,ty) in enumerate(((1810,713,1811,744),(1779,767,1780,801),(1864,767,1862,799),(1855,857,1855,891),(1865,934,1866,967))):
+    things(f't_table{n}',ty+5,[[(cx-32,cy+2),(cx-18,cy-10),(cx,cy-16),(cx+18,cy-10),(cx+33,cy+2),(cx+22,cy+10),(cx+8,cy+14),(cx-8,cy+14),(cx-22,cy+9)],[(tx-1.5,cy+10),(tx+2,cy+10),(tx+2,ty),(tx-1.5,ty)]],[(tx,ty,20,11)])
+things('t_stall_georg',922,[[(1681,864),(1706,839),(1774,859),(1773,873),(1764,896),(1764,930),(1690,914),(1690,888),(1682,874)],[(1636,886),(1672,882),(1677,896),(1676,914),(1640,914)]])
+things('t_stall_white',914,[[(1914,872),(1949,837),(1990,854),(1988,888),(1986,900),(1960,922),(1922,908),(1938,893)],[(1914,872),(1919,872),(1919,910),(1914,910)]])
+things('t_stall_dark',888,[[(1307,853),(1326,829),(1387,839),(1386,880),(1368,892),(1310,882)]])
+G=((794,208,8,32),(830,196,8,26),(899,254,8,30),(926,266,9,36),(860,263,7,22),(880,285,7,26),(972,268,9,38),(932,296,8,24),(960,306,8,28),(904,366,7,30),(290,316,8,20),(217,344,7,30),(242,354,11,26),(190,364,6,24),(159,384,4,22))
+for n,(x,y,w,h) in enumerate(G): things(f't_grave{n}',y+1,[[(x-w,y),(x-w,y-h+4),(x-w+4,y-h),(x+w-4,y-h),(x+w,y-h+4),(x+w,y)]])
+a=json.load(open(D+'occ/auto.json')); gone={f'auto_{i}' for i in (18,19,25,26,30)}
+for i in gone:
+    for e in ('.png','.png.import'):
+        if os.path.exists(D+f'occ/{i}{e}'): os.remove(D+f'occ/{i}{e}')
+a=[o for o in a if o['id'] not in gone and not o['id'].startswith('t_')]+out; json.dump(a,open(D+'occ/auto.json','w')); print(len(a),'cut-outs')
