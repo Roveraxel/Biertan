@@ -1,0 +1,32 @@
+# Woodcut engraving from the game's own pictures: three inks only (paper shows through, black, crimson).
+# Clean contour, parallel hatching for shade, flat red. No stipple. from godot/: import via exec, see tools/print_assets.py.txt
+import cv2,numpy as np
+INK=(24,22,26); RED=(30,28,150)
+def drop(m,n):   # specks smaller than n px go
+    k,l,s,_=cv2.connectedComponentsWithStats(m.astype(np.uint8),connectivity=8); keep=s[:,4]>=n; keep[0]=False; return keep[l]
+def fill(m,n):
+    k,l,s,_=cv2.connectedComponentsWithStats((~m).astype(np.uint8),connectivity=4); small=s[:,4]<n; small[0]=False; return m|small[l]
+def hatch(shape,p,ang):
+    y,x=np.mgrid[0:shape[0],0:shape[1]].astype(np.float32); a=np.deg2rad(ang); d=(x*np.sin(a)+y*np.cos(a)); return np.abs((d/p)%1-.5)*2      # 0 at the middle of a line, 1 between lines
+def png(path,ink,red,soft=.6):
+    k=cv2.GaussianBlur(ink.astype(np.float32),(0,0),soft); r=cv2.GaussianBlur(red.astype(np.float32),(0,0),soft)*(1-k); A=k+r
+    c=(np.array(INK,np.float32)*k[...,None]+np.array(RED,np.float32)*r[...,None])/np.maximum(A,1e-3)[...,None]; cv2.imwrite(path,np.dstack([c,A*255]).clip(0,255).astype(np.uint8))
+def town(im,W,line=1.0,p=7,shade=78,red=True,speck=26):
+    H=round(im.shape[0]*W/im.shape[1]); im=cv2.resize(im,(W,H),interpolation=cv2.INTER_AREA if im.shape[1]>W else cv2.INTER_CUBIC)
+    s=cv2.bilateralFilter(im,7,28,5); g=cv2.cvtColor(s,cv2.COLOR_BGR2GRAY).astype(np.float32); bg=cv2.GaussianBlur(g,(0,0),W/300)
+    ink=drop((bg*.80-g)>9/line,speck*3); solid=drop(cv2.GaussianBlur(g,(0,0),2)<30,60)
+    tone=cv2.GaussianBlur(cv2.medianBlur(g.astype(np.uint8),9).astype(np.float32),(0,0),4)
+    t=np.clip((shade-tone)/(shade-26),0,1); h=drop((hatch(g.shape,p,38)<t*.62)&(t>.12),speck)
+    lab=cv2.cvtColor(cv2.medianBlur(im,15),cv2.COLOR_BGR2LAB); hsv=cv2.cvtColor(cv2.medianBlur(im,15),cv2.COLOR_BGR2HSV)
+    r=((lab[...,1]>146)&(hsv[...,1]>85)&((hsv[...,0]<11)|(hsv[...,0]>172))).astype(np.uint8)
+    r=cv2.morphologyEx(cv2.morphologyEx(r,cv2.MORPH_CLOSE,np.ones((21,21))),cv2.MORPH_OPEN,np.ones((11,11)))>0; r=fill(drop(r,500),900); r=cv2.GaussianBlur(r.astype(np.float32),(0,0),2)>.5
+    return ink|solid|(h&~r),(r if red else r&False)
+def figure(im,H=640,p=9,cloth=False):   # a pixel sprite with alpha -> engraving
+    y,x=np.where(im[...,3]>40); im=im[y.min():y.max()+1,x.min():x.max()+1]; im=cv2.copyMakeBorder(im,2,2,2,2,cv2.BORDER_CONSTANT); f=H/im.shape[0]; sz=(round(im.shape[1]*f),H)
+    a=(im[...,3]>40).astype(np.float32); c=im[...,:3].astype(np.float32)*a[...,None]+255*(1-a[...,None])
+    up=lambda z:cv2.GaussianBlur(cv2.resize(z,sz,interpolation=cv2.INTER_CUBIC),(0,0),f*.42)
+    A=up(a)>.5; C=up(c); g=C.mean(2); v=g[A]; lo,hi=np.percentile(v,[6,94]); t=1-np.clip((g-lo)/(hi-lo),0,1)
+    blk=fill(drop((t>.80)&A,90),60); mid=(hatch(g.shape,p,38)<np.clip((t-.34)/.46,0,1)*.80+.12)&(t>.34)&A&~blk; mid=drop(mid,30)
+    ed=A&~(cv2.erode(A.astype(np.uint8),np.ones((5,5)))>0); red=drop((C[...,2]-C[...,1]>58)&(C[...,2]-C[...,0]>50)&A,220)&~blk
+    if not cloth: red=red&False      # skin is paper, only dyed cloth takes the red block
+    return blk|ed|(mid&~red)|(red&mid&(t>.6)),red

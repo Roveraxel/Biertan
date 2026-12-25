@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_vineri.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 6
+title = "Saint Friday"
+folk_name = "Sfânta Vineri"
+met_flag = "seen_critforest"
+said = "No washing on Friday, no spinning, no bread in the oven. She comes to the door as an old woman and looks at your hands."
+learned = "She asks for little. Give it before she has to ask again."
+engraving = ExtResource("2")
+source = "sprites/Pixel/npc_sfanta_vineri/rotation_south.png"

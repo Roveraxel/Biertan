@@ -287,3 +287,5 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Still to paint: Viscri crypt and church inside, then Criț and the other villages.
 
 - Behind a painted building a figure turns to a dark shadow (`scripts/core/behind.gd`, used by PixelFigure): cover is sampled against the baked cut-outs in `_occ` (entries with `shade` and `rect`); the cut-out is 93% solid over his legs and 50% when he is wholly behind. Works for the hunter, Azorel, villagers and enemies in Viscri, the Dracul house and Sighișoara.
+
+- 2026-12-25 (Claude): The whole interface is now a printed page (STYLE 18): title, chapters, HUD, dialogue, prompts, loading, road map, town maps, journal, bestiary, story cards, ending. `sprites/UI/print/`, `scripts/ui/print_page.gd`, fonts BiertanTextura/BiertanText. Bestiary is 16 `.tres` resources; the red "what helps" line appears after meeting the thing (`met_*` set in enemy.gd, or `seen_*`). STORY PASS. Not deployed. Next: Sighișoara square (STYLE 19) when the owner's pictures come; engine fixes listed there.

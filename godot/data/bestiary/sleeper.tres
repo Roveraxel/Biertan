@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_sleeper.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 2
+title = "Sleepers"
+folk_name = "Adormiții"
+met_flag = "met_thrall"
+said = "They get up at night with their eyes open and walk west. In the morning they are tired, and there is earth on their feet."
+learned = "They are neighbours. Break the bell and they lie down."
+engraving = ExtResource("2")
+source = "sprites/Pixel/thrall/rotation_south.png"

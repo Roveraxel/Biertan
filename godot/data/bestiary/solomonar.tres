@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_solomonar.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 12
+title = "Solomonar"
+folk_name = "Solomonarul"
+met_flag = "seen_gorge"
+said = "Seven years in a school under the ground, and then he leads the hail. He begs from door to door in good clothes made to look bad. Give him bread. Do not ask why."
+learned = "He remembers who shared and who did not."
+engraving = ExtResource("2")
+source = "sprites/Pixel/npc_hermit/rotation_south.png"

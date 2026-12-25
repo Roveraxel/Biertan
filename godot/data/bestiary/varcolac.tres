@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_varcolac.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 15
+title = "Vârcolac"
+folk_name = "Vârcolacul"
+met_flag = "seen_arena"
+said = "A woman spins at night without a candle, and he climbs up the thread and bites the moon. When it goes red, beat the pans."
+learned = "It hates fire and it eats fire. Let it eat until it is heavy."
+engraving = ExtResource("2")
+source = "sprites/Pixel/varcolac/rotation_south-west.png"

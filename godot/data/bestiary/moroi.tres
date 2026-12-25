@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_moroi.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 4
+title = "Moroi"
+folk_name = "Moroiul"
+met_flag = "met_moroi"
+said = "A child nobody baptised, grown up in the ground."
+learned = "It lies still until you are close. Throw the salt first, then go near."
+engraving = ExtResource("2")
+source = "sprites/Pixel/moroi/rotation_south.png"

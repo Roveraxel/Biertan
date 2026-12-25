@@ -1,0 +1,58 @@
+# Everything the printed interface is made of -> sprites/UI/print. from godot/: python3 tools/print_assets.py.txt
+exec(open('tools/engrave.py.txt').read())
+O='sprites/UI/print/'; D='sprites/Scenes/'; rg=np.random.default_rng(5)
+noise=lambda h,w,s:cv2.resize(rg.random((max(2,h//s),max(2,w//s))).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)-.5
+# paper: laid lines, a few fibres, uneven tone. Tiles are never seen: it is stretched over one sheet.
+h,w=900,1400; p=noise(h,w,90)*9+noise(h,w,18)*4+rg.normal(0,1.4,(h,w)).astype(np.float32); p[::5]-=1.2; p[:,::97]-=1.7; f=np.zeros((h,w),np.float32)
+for _ in range(460):
+    x,y,a,l=rg.integers(0,w),rg.integers(0,h),rg.random()*6.3,rg.integers(4,16); cv2.line(f,(int(x),int(y)),(int(x+l*np.cos(a)),int(y+l*np.sin(a))),1,1,cv2.LINE_AA)
+cv2.imwrite(O+'paper.jpg',np.clip(np.array([204,226,237],np.float32)+(p-f*7)[...,None]*np.array([1.25,1,.9],np.float32),0,255).astype(np.uint8),[1,94])
+half=lambda n:cv2.resize(cv2.imread(D+'sig_city/tiles/sig_city_'+n+'.png'),(2720,1530),interpolation=cv2.INTER_AREA)
+T=np.vstack([np.hstack([half('tl'),half('tr')]),np.hstack([half('bl'),half('br')])])
+i,r=town(T,2720); H,W=i.shape; q=lambda x,y:((x-330)/1180*W,(y-70)/1180*W)
+pts=[(520,96),(505,70),(560,62),(640,84),(700,66),(770,100),(900,112),(1135,100),(1150,60),(1190,60),(1200,108),(1300,128),(1420,190),(1530,300),(1530,760),(1240,760),(1080,700),(1012,724),(940,730),(845,714),(604,718),(552,716),(545,702),(440,630),(398,585),(378,540),(392,470),(395,335),(440,262),(478,215),(486,110)]
+m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array([q(*a) for a in pts],np.int32)],1); png(O+'title_town.png',drop(i&(m>0),40),drop(r&(m>0),300))
+i,r=town(T,1600,p=6); M=cv2.resize(m,(i.shape[1],i.shape[0]),interpolation=cv2.INTER_NEAREST)>0; png(O+'place_sighisoara.png',drop(i&M,40),drop(r&M,120)); 
+for n,fn in (('viscri','viscri/viscri.png'),('draculhouse','draculhouse/house.png'),('hillchurch','hillchurch/hillchurch.png'),('cellar','cellar/cellar1.png'),('cellar2','cellar/cellar2.png'),('cellar3','cellar/cellar3.png')):
+    im=cv2.imread(D+fn); dark=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(0,0),im.shape[1]/110); i,r=town(im,1600,p=6,shade=62 if n in('viscri','hillchurch') else 46)
+    if n=='viscri': r[:int(r.shape[0]*.2),int(r.shape[1]*.5):]=0; r[:,int(r.shape[1]*.955):]=0; r[:int(r.shape[0]*.36),:int(r.shape[1]*.17)]=0   # autumn trees are no roofs
+    if n not in('viscri',):   # the rock round a cellar stays blank paper
+        o=cv2.resize((dark>(44 if 'cellar' in n else 21)).astype(np.uint8),(i.shape[1],i.shape[0])); o=cv2.dilate(o,np.ones((9,9)))>0; i&=o; r&=o
+    png(O+f'place_{n}.png',i,r)
+# the drawings on the road map: plain geometry, one light from the left
+def draw(name,S,fn):
+    k=4; z=np.zeros((S*k,S*k),np.uint8); red=z.copy(); P=lambda a:[np.array([(x*k,y*k) for x,y in a],np.int32)]
+    ol=lambda a,t=5:cv2.polylines(z,P(a),True,1,t*k//2,cv2.LINE_8); bl=lambda a:cv2.fillPoly(z,P(a),1); rd=lambda a:cv2.fillPoly(red,P(a),1); clear=lambda a:(cv2.fillPoly(z,P(a),0),cv2.fillPoly(red,P(a),0))
+    def sh(a,p=5,t=.42):
+        m=z*0; cv2.fillPoly(m,P(a),1); z[(m>0)&(hatch(z.shape,p*k,38)<t)]=1
+    fn(ol,bl,rd,sh,clear); png(O+name+'.png',cv2.resize(z,(S*2,S*2),interpolation=cv2.INTER_AREA)>0,cv2.resize(red,(S*2,S*2),interpolation=cv2.INTER_AREA)>0,.8)
+def fort(big):
+    def g(ol,bl,rd,sh,clear):
+        # tower
+        a=[(28,34),(50,34),(50,96),(28,96)]; b=[(24,36),(39,6),(54,36)]
+        nave=[(50,62),(92,62),(92,96),(50,96)]; roof=[(48,63),(58,40),(92,40),(99,63)]
+        clear(nave); sh(nave); ol(nave); rd(roof); ol(roof); clear(a); sh([(41,34),(50,34),(50,96),(41,96)]); ol(a); rd(b); ol(b)
+        for x in (60,72,84): bl([(x-2,74),(x,70),(x+2,74),(x+2,86),(x-2,86)])
+        bl([(37,46),(39,43),(41,46),(41,54),(37,54)]); bl([(38,-1),(40,-1),(40,8),(38,8)])
+        wall=[(8,88),(116,88),(116,110),(8,110)]; clear(wall); sh([(70,92),(116,92),(116,110),(70,110)]); ol(wall)
+        rd([(6,84),(118,84),(118,91),(6,91)]); ol([(6,84),(118,84),(118,91),(6,91)],4); bl([(56,110),(56,101),(61,97),(66,101),(66,110)])
+        for x in (20,34,82,96,108): bl([(x,98),(x+2,98),(x+2,104),(x,104)])
+        if big:
+            t=[(100,58),(114,58),(114,110),(100,110)]; clear(t); sh([(108,58),(114,58),(114,110),(108,110)]); ol(t); u=[(97,60),(107,38),(117,60)]; rd(u); ol(u)
+    return g
+def fir(ol,bl,rd,sh,clear):
+    for y,w in ((14,15),(34,22),(56,28)):
+        a=[(60,y),(60+w,y+34),(60-w,y+34)]; clear(a); sh([(60,y),(60+w,y+34),(60,y+34)],5,.6); ol(a)
+    bl([(57,90),(63,90),(63,106),(57,106)])
+draw('village',124,fort(False)); draw('biertan',124,fort(True)); draw('fir',120,fir)
+def rose(ol,bl,rd,sh,clear):
+    c=60
+    for a in range(0,360,45):
+        L=54 if a%90==0 else 30; u=np.array([np.sin(np.deg2rad(a)),-np.cos(np.deg2rad(a))]); v=np.array([-u[1],u[0]]); b=9 if a%90==0 else 6
+        l=[(c,c),tuple(c+u*L*.22+v*b),tuple(c+u*L)]; k=[(c,c),tuple(c+u*L*.22-v*b),tuple(c+u*L)]; (rd if a==0 else bl)(l); ol(l,3); ol(k,3)
+draw('rose',120,rose)
+import glob,re
+for t in glob.glob('data/bestiary/*.tres'):
+    s=open(t).read(); g=re.search(r'source = "([^"]+)"',s)
+    if not g: continue
+    im=cv2.imread(g[1],-1); i,r=figure(im,700,10,cloth='spiridus' in t or 'unwed' in t); png(O+'fig_'+t.split('/')[-1][:-5]+'.png',i,r)

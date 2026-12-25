@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_muma.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 8
+title = "Mother of the Forest"
+folk_name = "Muma Pădurii"
+met_flag = "seen_crisforest"
+said = "She takes the sleep out of children. You hear her crying in the wood when somebody cuts a tree that was not dead."
+learned = "She knows every oak by name. Speak about the trees and she listens."
+engraving = ExtResource("2")
+source = "sprites/Pixel/npc_muma/rotation_south.png"

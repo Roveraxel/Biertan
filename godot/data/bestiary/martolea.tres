@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_martolea.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 14
+title = "Marțolea"
+folk_name = "Marțolea"
+met_flag = "seen_vineyard"
+said = "Tuesday evening belongs to her. She calls at the window, and whatever answers has to work for her: the broom, the bucket, the woman."
+learned = "Turn every pot in the house upside down before she calls."
+engraving = ExtResource("2")
+source = "sprites/martolea.png"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_balaur.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 13
+title = "Balaur"
+folk_name = "Balaurul"
+met_flag = "seen_gorge"
+said = "A snake that no man has seen for seven years grows wings and feet. The Solomonar puts a bridle of birch bark on it and rides it over the fields."
+learned = "Stand by the tall stones when it throws lightning. It has to come down sooner or later."
+engraving = ExtResource("2")
+source = "sprites/balaur_storm.png"

@@ -122,3 +122,17 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 - Read it aloud. If it could be printed on a mug, cut it.
 - Done: Sighișoara act I. Every other place still has the old voice.
 - UI (section 14) is built: `game_hud.gd` (`parchment`, `slip`, `_draw_dialogue`, `_draw_prompt`), pieces in `sprites/UI/`, fonts Grenze and Grenze Gotisch (OFL).
+
+## 18. The printed interface and the owner's brief (2026-12-25). Overrides every older note on UI
+- Scope, in the owner's words: "nu trebuie sa faci tot jocul asa". The woodcut look is for the INTERFACE only: title, menus, dialogue, HUD, maps, journal, bestiary, story cards. The painted towns and pixel characters stay in colour.
+- Three inks: paper #ede2cc, ink #1a1618, crimson #961c1e. No gradients, no glow, no stipple. Hatching is parallel.
+- Everything is drawn through `scripts/ui/print_page.gd` (sheet, rules, lozenge, rubric, paragraph, block, measure). Engravings come from `tools/print_assets.py.txt` + `tools/engrave.py.txt`, output `sprites/UI/print/`.
+- Type: Biertan Textura (from Manufacturing Consent) for the title and for names, capitals in red. Biertan Text (from Almendra) for everything one reads. Both OFL, both with ș ț added.
+- Code: Godot 4 only, static typing, signal up / call down, data as `Resource` .tres (bestiary: `data/bestiary/*.tres`, class BestiaryEntry). No stubs. The old `G` autoload is to be taken apart step by step, not grown.
+- Writing: real Transylvanian and Saxon folklore, terse voices, subtext. No invented fantasy names, no stock phrases, no "not X but Y".
+- Quests: tracking, preparation, clues, knowledge from the bestiary. When a creative choice is the owner's, ask one short question.
+
+## 19. Rebuilding the square of Sighișoara (2026-12-25)
+- The owner finds the props, people and ground of the square unpolished. Buildings, walls, towers and trees stay.
+- Parasols and cafe tables go (1512). Rules: 2:1 isometric at 30 deg, man 64 px, 2 px outline #1a1410, three tones, sun from upper left, hard shadow to lower right, ground between 35 and 55 % lightness.
+- Full plan and prompts: `.ai/prompts/sighisoara_square.md`.

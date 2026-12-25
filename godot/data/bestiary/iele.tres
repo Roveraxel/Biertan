@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_iele.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 9
+title = "Iele"
+folk_name = "Ielele"
+met_flag = "seen_ieleridge"
+said = "Do not call them that. Say the Beautiful Ones. They dance above the grass and it stays burnt. The man who joins in comes home crooked, or without words."
+learned = "Seven dance, three are there. Steel finds them only while somebody plays the doina."
+engraving = ExtResource("2")
+source = "sprites/Pixel/iele/rotation_south.png"

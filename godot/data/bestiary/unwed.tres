@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_unwed.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 11
+title = "The Unwed Dead"
+folk_name = "Nelumitul"
+met_flag = "seen_biertanfort"
+said = "Whoever dies unmarried is buried with a wedding: a fir tree, a ring, music. If nobody pays for it, he goes looking for one himself."
+learned = "A church bell holds him. Nothing I own kills him."
+engraving = ExtResource("2")
+source = "sprites/Pixel/vampire/rotation_south.png"

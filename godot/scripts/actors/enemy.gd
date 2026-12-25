@@ -520,6 +520,7 @@ func salt_hit(ring_pos: Vector2, dt: float) -> void:
 
 func hurt(amount: float, dir: Vector2) -> void:
 	if fainted: return
+	G.side_add("met_" + kind)   # the bestiary writes itself
 	if harmless: amount = 0.0
 	# the Spiriduș-căpitan's pot-lid: blows from the front clang off unless he is still recovering from his own swing
 	if kind == "spiridus_cap" and is_instance_valid(player) and state in ["chase", "idle"] and atk_cd <= 0.4 \

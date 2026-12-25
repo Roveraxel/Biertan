@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_spiridus.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 1
+title = "Spiriduș"
+folk_name = "Spiridușul"
+met_flag = "sig_cellar"
+said = "Hatched from an egg carried nine days under the arm. He sees to the house, and he eats first. Forget his bowl and he finds his own."
+learned = "They were hungry. That was all of it."
+engraving = ExtResource("2")
+source = "sprites/Pixel/spiridus_cap/rotation_south.png"

@@ -1,4 +1,5 @@
-Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze) Grenze-Italic[wght].ttf: Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
+BiertanTextura.ttf (modified and renamed): Copyright 2019 The Manufacturing Consent Project Authors (https://github.com/googlefonts/manufacturing-consent-font)
+BiertanText.ttf (modified and renamed): Copyright (c) 2011-2012, Ana Sanfelippo (anasanfe@gmail.com), with Reserved Font Name 'Almendra'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

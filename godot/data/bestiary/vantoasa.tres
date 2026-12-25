@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_vantoasa.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 10
+title = "Vântoase"
+folk_name = "Vântoasele"
+met_flag = "met_vantoasa"
+said = "The wind that turns on the spot in a dry field. Spit, step over it, and do not sit where it has been."
+learned = "They have no weight. They break when you reach them."
+engraving = ExtResource("2")
+source = "sprites/Pixel/vantoasa/rotation_south.png"

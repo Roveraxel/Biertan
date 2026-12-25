@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_giant.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 7
+title = "The Giant"
+folk_name = "Uriașul"
+met_flag = "seen_uriasi"
+said = "A giant's daughter once carried a ploughman home in her apron, oxen and all. Her father sent her back with him. Without him, he said, we have no bread."
+learned = "Something sits on his back. He is slow to turn round."
+engraving = ExtResource("2")
+source = "sprites/Pixel/uriasul/rotation_south.png"

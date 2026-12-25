@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_wolf.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+order = 0
+title = "Wolf"
+folk_name = "Lupul"
+met_flag = "met_wolf"
+said = "On Saint Andrew's night the wolves may talk, and whoever hears them does not live to repeat it. On wolf days women tie the scissors shut, so that the jaws stay shut too."
+learned = "They come from the sides. Go through them. The one you turn your back on is the one that bites."
+engraving = ExtResource("2")
+source = "sprites/Pixel/wolf/rotation_south-west.png"
