@@ -6,7 +6,7 @@ Bazat pe capturi făcute azi din joc. Referința pentru toate prompturile: `refe
 
 | Ce | Ce se vede | De ce rupe scena |
 |---|---|---|
-| **Umbrelele de terasă** | Patru parasoluri roșii și portocalii, cu mese rotunde pe un picior | Mobilier de cafenea din 2020 într-o piață din 1512. Sunt și cele mai saturate pete de pe ecran, deci ochiul merge la ele înaintea oricărui personaj. |
+| **Umbrelele de terasă** | Patru parasoluri roșii și portocalii, cu mese rotunde pe un picior | Mobilier de cafenea din 2020 într-o piață din 1521. Sunt și cele mai saturate pete de pe ecran, deci ochiul merge la ele înaintea oricărui personaj. |
 | **Mesele și scaunele** | Picioarele, umbra și spătarele sunt aceeași pată neagră | Fără planuri separate de lumină, forma se topește. Scaunele au înălțimi diferite între ele. |
 | **Tarabele** | Marfa e un amestec de puncte; copertina are dungi care tremură; taraba din stânga e aproape neagră | La mărimea asta încap 5–7 obiecte mari. Pictura încearcă 40 mici. |
 | **Personajele** | Pixeli clari, contur de 1 pixel, lumină albă, de sus | Pictura are contur gros de 4–5 pixeli și lumină caldă din stânga. Personajele par lipite peste ea. |
@@ -28,7 +28,7 @@ Clădirile, zidul, turnurile și copacii rămân. Ele țin scena.
 - **Lumină:** soare cald din stânga sus. Trei tonuri pe material: lumină, bază, umbră. Umbra cade spre dreapta jos, o formă cu margine tare, `#2a2433` la 45 %, lungă cât jumătate din obiect.
 - **Contrast:** solul stă între 35 % și 55 % luminozitate. Peste 75 % și sub 15 % sunt rezervate oamenilor și obiectelor cu care vorbești.
 - **Detaliu:** nimic mai mic de 3 px. Marfa se desenează ca 5–7 forme mari.
-- **Epocă:** 1512. Lemn, in, lână, fier, lut, răchită. Fără parasoluri, scaune cu spătar curbat, sticlă la terasă.
+- **Epocă:** 1521. Lemn, in, lână, fier, lut, răchită. Fără parasoluri, scaune cu spătar curbat, sticlă la terasă.
 
 **Paletă**
 
@@ -60,7 +60,7 @@ Output 16:9, highest resolution.
 ### B. Tarabe
 
 ```
-Asset sheet of 4 medieval Saxon market stalls, Transylvania, year 1512, in the drawing style of the attached picture.
+Asset sheet of 4 medieval Saxon market stalls, Transylvania, year 1521, in the drawing style of the attached picture.
 1. Butcher: plank table, linen awning, 3 hanging sausages, 1 ham, chopping block with cleaver.
 2. Potter: two shelves, 6 large clay jugs and bowls, no awning.
 3. Greengrocer: awning in undyed linen, 5 baskets: cabbages, onions, apples, turnips, beans.
@@ -74,7 +74,7 @@ Avoid: people, text, signs, blur, gradient, glow, tiny clutter, merged objects, 
 ### C. Mesele hanului (în locul teraselor cu umbrele)
 
 ```
-Asset sheet of outdoor furniture for a Transylvanian Saxon inn, year 1512, in the drawing style of the attached picture.
+Asset sheet of outdoor furniture for a Transylvanian Saxon inn, year 1521, in the drawing style of the attached picture.
 1. Long trestle table with 2 benches, 3 pewter mugs and 1 loaf on it.
 2. The same table and benches, empty, turned 90 degrees.
 3. Upright barrel used as a table, with 2 three-legged stools.
@@ -91,7 +91,7 @@ Avoid: parasols, umbrellas, round pedestal tables, chairs with backs, glass, tab
 Pentru PixelLab, 8 direcții, 64 px. Schimbă doar rândul al doilea.
 
 ```
-Full body townsman, Transylvanian Saxon, year 1512, standing, 2:1 isometric game sprite.
+Full body townsman, Transylvanian Saxon, year 1521, standing, 2:1 isometric game sprite.
 Butcher: broad, bald, grey moustache, bloodstained linen apron over a rust-brown tunic, sleeves rolled up.
 Readable silhouette, one strong colour area, head slightly large, eyes as two dark pixels, no other facial detail except beard or moustache.
 64 pixels tall, 2 pixel dark outline #1a1410, three tones per material, warm sunlight from the upper left, matte wool, linen and leather.
@@ -108,7 +108,7 @@ Rândul al doilea pentru ceilalți:
 ### E. Butoaie, lăzi, saci
 
 ```
-Asset sheet of 8 medieval street props, year 1512, in the drawing style of the attached picture: closed barrel, open barrel of apples, wooden crate, two stacked crates, tied grain sack, wicker basket of cabbages, stack of split logs, stone water trough.
+Asset sheet of 8 medieval street props, year 1521, in the drawing style of the attached picture: closed barrel, open barrel of apples, wooden crate, two stacked crates, tied grain sack, wicker basket of cabbages, stack of split logs, stone water trough.
 2:1 isometric camera, 30 degrees above the horizon, same scale for all, barrel height is half of a standing man.
 Pixel art, hard pixel edges, 2 pixel outline #1a1410, three tones per material, warm sunlight from the upper left.
 Flat pure magenta background #FF00FF, wide empty space between objects, no ground and no cast shadow.

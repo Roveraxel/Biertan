@@ -150,7 +150,7 @@ func toast(s: String) -> void:
 	if toasts.size() > 5: toasts.pop_front()
 
 func banner(s: String, sub := "") -> void:
-	banner_text = s; banner_sub = sub; banner_t = 3.6
+	banner_text = nice(s); banner_sub = sub; banner_t = 3.6
 
 ## Fade the whole screen to black (1) or back (0); await it.
 func fade_to(alpha: float, duration: float) -> void:

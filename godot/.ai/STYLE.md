@@ -134,5 +134,5 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 
 ## 19. Rebuilding the square of Sighișoara (2026-12-25)
 - The owner finds the props, people and ground of the square unpolished. Buildings, walls, towers and trees stay.
-- Parasols and cafe tables go (1512). Rules: 2:1 isometric at 30 deg, man 64 px, 2 px outline #1a1410, three tones, sun from upper left, hard shadow to lower right, ground between 35 and 55 % lightness.
+- Parasols and cafe tables go (the game is set in 1521). Rules: 2:1 isometric at 30 deg, man 64 px, 2 px outline #1a1410, three tones, sun from upper left, hard shadow to lower right, ground between 35 and 55 % lightness.
 - Full plan and prompts: `.ai/prompts/sighisoara_square.md`.
