@@ -119,7 +119,7 @@ var _hay: Decor
 func _intro() -> void:
 	G.player.frozen = true
 	# asleep in the hay with his hat over his face, until Azorel finds him
-	G.player.visible = false
+	hide_hunter = true
 	_hay = add_decor(G.player.pos + Vector2(0, 6), "hunter_hay")
 	Hud.set_black(1.0)
 	await get_tree().process_frame
@@ -166,7 +166,7 @@ func _process(dt: float) -> void:
 	var pp: Vector2 = G.player.pos
 	if step == 0:
 		G.player.frozen = true   # asleep until Azorel gets to him
-		if is_instance_valid(_hay): G.player.visible = false
+		if is_instance_valid(_hay): hide_hunter = true
 		zzz_t -= dt
 		if zzz_t <= 0.0 and G.state == G.State.PLAY:
 			zzz_t = 1.6
@@ -246,6 +246,7 @@ func _hints(dt: float) -> void:
 
 func _wake() -> void:
 	Audio.sfx("dodge", -10.0, 0.8)
+	hide_hunter = false
 	if is_instance_valid(_hay): remove_decor(_hay)   # up out of the hay, hat back on his head
 	add_decor(HILL + Vector2(-48, -14), "hay", 0.0)
 	G.player.visible = true

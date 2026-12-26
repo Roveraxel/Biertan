@@ -1,0 +1,108 @@
+# The village kit: what viscri.py was built with, made to serve every village. `import vkit; from vkit import *`, build, then finish().
+import lib; lib.CX,lib.CY=1288,725
+from lib import *; import sys,cv2,json
+import props; from props import *; from town import church
+g=np.random.default_rng(11); SPEC=dict(open=[],keep=[],bridge=[],forest=[],skip=[]); pts=[]
+V3=lambda x,y,z=0.:np.array([x,y,z],float); X3,Y3=V3(1,0),V3(0,1)
+@grp
+def gatewall(name,a,b,h,gate=None,ramp=0,kind=PLASTER,open_=False,gw=1.35,seed=5):
+    if gate and open_: SPEC['open'].append([name,a,b,gate,gw-.15,-.3,.9])
+    A,ex,ey,L=frame(a,b); m=Mesh('gw_wall' if not gate else 'gatewall'); t=Mesh('gw_cap'); hs=[]
+    if gate is not None: c=np.dot(W(*gate)-A,ex); OPEN_D[0]=.45; hs=[(c-gw,0.,c+gw,min(2.85,h-.25),'open' if open_ else 'gate',.7)]
+    face(m,A,ex,-ey,L,h,hs,kind,ramp,seed*31.); face(m,A+ex*L+ey*.45,-ex,ey,L,h,[(L-x1,z0,L-x0,z1,t_,r) for x0,z0,x1,z1,t_,r in hs] if open_ else [],kind,ramp,seed*17.); 
+    for u,dx,n in((0,-ey,-ex),(L,ey,ex)): m.poly([A+ex*u+Z*0,A+ex*u+ey*.45,A+ex*u+ey*.45+Z*h,A+ex*u+Z*h],kind,ramp)
+    c_=lambda u,v,z:A+ex*u+ey*v+Z*z; roofslab(t,[c_(-.1,-.32,h-.10),c_(L+.1,-.32,h-.10),c_(L+.1,.22,h+.42),c_(-.1,.22,h+.42)],TILES,int(g.choice([0,2,3])),seed*7.,.08); roofslab(t,[c_(L+.1,.76,h-.10),c_(-.1,.76,h-.10),c_(-.1,.22,h+.42),c_(L+.1,.22,h+.42)],TILES,0,seed*7.,.08); m.out(); t.out()
+def saxon(n,a,b,D,ramp,seed,h=4.0,**k): house(n,a,b,D,h,ramp,gable=True,jerkin=.36,win=2,seed=seed,shut=1.,over=.5,**k)
+def low(n,a,b,D,h,**k): house(n,a,b,D,h,chim=0,**k)
+@grp
+def keep(name,a,b,D,h,rh,gal=2.1,door=None,ramp=4,win=1,passage=False):   # a defence tower: white walls, a boarded fighting floor, a steep hood of tiles
+    SPEC['keep'].append(name)
+    if passage: SPEC['open'].append([name,a,b,((a[0]+b[0])/2,(a[1]+b[1])/2),1.2,-.4,D+.6])
+    A,ex,ey,L=frame(a,b); m=Mesh(name); t=Mesh(name+'_roof'); q=Mesh(name+'_parts')
+    for i,(o,dx,n,w) in enumerate(((A,ex,-ey,L),(A+ex*L,ey,ex,D),(A+ey*D,-ey,-ex,D),(A+ex*L+ey*D,-ex,ey,L))):
+        hs=[(w*.5-.2,h*k-.4,w*.5+.2,h*k+.5,'slit',0.) for k in((.45,.75) if h>6 else(.6,))] 
+        if passage and i in(0,3): OPEN_D[0]=D if i==0 else .3; hs=[(w/2-1.3,0.,w/2+1.3,3.3,'open',1.1),(w*.3-.2,h*.68,w*.3+.2,h*.68+.8,'slit',0.),(w*.7-.2,h*.68,w*.7+.2,h*.68+.8,'slit',0.)]
+        if door==i: hs=[(w/2-.6,0.,w/2+.6,2.2,'door',.4)]+hs[-1:]
+        face(m,o,dx,n,w,h,hs,PLASTER,ramp,i*117.+L*40)
+        o2=o-dx*.55+n*.55; w2=w+1.1; k=int(w2/.9)
+        for j in range(k+1): u=j*(w2-.14)/k; q.poly([o+dx*max(0,min(w,u-.55))+Z*(h-.9),o+dx*max(0,min(w,u-.41))+Z*(h-.9),o2+dx*(u+.14)+Z*h,o2+dx*u+Z*h],FLAT,21)
+        q.box(o2+Z*h,dx,n,Z,(0,-.5,0),(w2,.04,.14),FLAT,21); q.poly([o2+Z*(h+.14),o2+dx*w2+Z*(h+.14),o2+dx*w2+Z*(h+gal*.62),o2+Z*(h+gal*.62)],PLANKV,1); q.poly([o2+Z*(h+gal*.62)-n*.4,o2+dx*w2+Z*(h+gal*.62)-n*.4,o2+dx*w2+Z*(h+gal)-n*.4,o2+Z*(h+gal)-n*.4],FLAT,16); q.box(o2+Z*(h+gal*.6),dx,n,Z,(0,-.1,0),(w2,.05,.1),FLAT,21)
+        for j in range(k+1): u=j*(w2-.14)/k; q.box(o2+dx*u+Z*(h+gal*.62),dx,n,Z,(0,-.14,0),(.14,.0,gal*.38),FLAT,21)
+    c0=A+ex*L/2+ey*D/2; hx,hy=L/2+.95,D/2+.95; prof=[(1.,h+gal-.1),(.76,h+gal+rh*.18),(.42,h+gal+rh*.55),(.03,h+gal+rh)]; vv=0.
+    R=lambda k,v:[c0-ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k+ey*hy*k+Z*v,c0-ex*hx*k+ey*hy*k+Z*v]
+    for (k0,v0),(k1,v1) in zip(prof,prof[1:]):
+        r0,r1=R(k0,v0),R(k1,v1)
+        for i in range(4): a0,a1,b1,b0=r0[i],r0[(i+1)%4],r1[(i+1)%4],r1[i]; dx=(a1-a0)/np.linalg.norm(a1-a0); ux=max(abs(dx[0]),abs(dx[1])*SE)*P; md=(a0+a1)/2; H=(v1-v0)*P*CE; t.poly([a0,a1,b1,b0],TILES,2 if ramp else 0,[((p-md)@dx*ux+512,vv+(H if j>1 else 0)) for j,p in enumerate((a0,a1,b1,b0))]); t.cyl(r0[i],r1[i],.09,TILES,1,6)
+        vv+=(v1-v0)*P*CE
+    t.poly(R(1.,h+gal-.1)[::-1],WOOD,1); q.cyl(c0+Z*(h+gal+rh-.1),c0+Z*(h+gal+rh+1.),.05,METAL,1,5); q.lathe(c0+Z*(h+gal+rh+.35),[(0,0),(.16,.15),(0,.32)],METAL,0,6); m.out(); t.out(); q.out()
+@grp
+def ringwall(name,a,b,h=4.6,door=None,inner=False):
+    p,q=(a,b) if a[0]<b[0] else (b,a); A,ex,ey,L=frame(p,q); th=1.0; m=Mesh('wall'); t=Mesh('wall_roof'); x=Mesh('wall_parts'); k=max(1,int(L/2.6)); hs=[((j+.5)*L/k-.14,h-1.3,(j+.5)*L/k+.14,h-.7,'slit',0.) for j in range(k)]
+    if door: c=np.dot(W(*door)-A,ex); hs=[H for H in hs]+[(c-1.1,0.,c+1.1,2.6,'gate',.8)]
+    face(m,A,ex,-ey,L,h,hs,PLASTER,4,L*50); face(m,A+ex*L+ey*th,-ex,ey,L,h,[],PLASTER,4,L*70); x.box(A,ex,-ey,Z,(0,-.05,0),(L,.10,.5),RUBBLE,0)
+    if inner:
+        x.box(A,ex,-ey,Z,(0,-.05,h-2.),(L,1.0,h-1.86),FLAT,21)
+        for j in range(int(L/1.4)+1): u=min(L-.1,j*1.4); x.box(A,ex,-ey,Z,(u,.86,0),(u+.12,.98,h-1.0),FLAT,21)
+        x.box(A,ex,-ey,Z,(0,.88,h-1.1),(L,.96,h-1.0),FLAT,21)
+    c=lambda u,v,z:A+ex*u+ey*v+Z*z; o_=1.15 if inner else .45; roofslab(t,[c(-.1,-o_,h-.1-.5*(o_-.45)),c(L+.1,-o_,h-.1-.5*(o_-.45)),c(L+.1,th/2,h+.85),c(-.1,th/2,h+.85)],TILES,3,L*31); roofslab(t,[c(L+.1,th+.45,h-.1),c(-.1,th+.45,h-.1),c(-.1,th/2,h+.85),c(L+.1,th/2,h+.85)],TILES,0,L*37); ridge(t,c(-.1,th/2,h+.86),c(L+.1,th/2,h+.86),TILES,1); m.out(); t.out(); x.out()
+@grp
+def haystack(x,y,s=1.): m=Mesh('hay'); c=W(x,y); m.lathe(c,[(1.25*s,0),(1.42*s,.6*s),(1.25*s,1.5*s),(.75*s,2.4*s),(.14*s,3.0*s)],THATCH,0,11); m.cyl(c+Z*2.8*s,c+Z*3.7*s,.05,FLAT,21,5); m.out()
+@grp
+def sweep(x,y):
+    c=W(x,y); m=Mesh('well'); gg=np.random.default_rng(2)
+    for j in range(5):
+        for i in range(12): a=2*math.pi*(i+(j%2)*.5)/12; e=V3(-math.sin(a),math.cos(a)); n=V3(math.cos(a),math.sin(a)); m.box(c+n*.8,e,n,Z,(-.2,-.12,j*.18),(.2,.12,j*.18+.165),FLAT,int(gg.choice([5,6,20,7])))
+    m.lathe(c,[(0,.5),(.7,.5)],FLAT,1,12); m.out(); m=Mesh('sweep_pole'); p=c+V3(2.0,.5); top=p+Z*3.3; m.cyl(p,top,.12,FLAT,21,7); a=c+V3(-.1,0)+Z*4.9; b=p+V3(1.5,.1)+Z*2.1; m.cyl(a,b,.075,FLAT,22,6); m.box(b,X3,Y3,Z,(-.25,-.2,-.2),(.25,.2,.2),FLAT,6); m.cyl(a,c+Z*.95,.02,FLAT,24,4); m.cyl(c+Z*.6,c+Z*.95,.15,FLAT,8,8,.18); m.out()
+@grp
+def troita(x,y):
+    c=W(x,y); m=Mesh('troita'); m.box(c,X3,Y3,Z,(-.5,-.4,0),(.5,.4,.3),FLAT,6); m.box(c,X3,Y3,Z,(-.11,-.11,.3),(.11,.11,3.0),FLAT,21); m.box(c,X3,Y3,Z,(-.62,-.08,1.95),(.62,.08,2.15),FLAT,22); m.poly([c+V3(-.09,-.13,1.4),c+V3(.09,-.13,1.4),c+V3(.09,-.13,2.4),c+V3(-.09,-.13,2.4)],FLAT,18); m.out(); t=Mesh('troita_roof')
+    for s in(-1,1): q=[c+V3(s*1.0,-.45,2.55),c+V3(s*1.0,.45,2.55),c+V3(0,.45,3.35),c+V3(0,-.45,3.35)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.08)
+    t.out()
+@grp
+def bridge(a,b,w): 
+    SPEC['bridge'].append([a,b,w-.15])
+    A,B=W(*a),W(*b); L=np.linalg.norm(B-A); d=(B-A)/L; n=V3(-d[1],d[0]); m=Mesh('bridge'); k=int(L/.3)
+    for i in range(k): z=.35*math.sin(math.pi*(i+.5)/k); m.box(A+d*i*.3,d,n,Z,(0,-w,z+.02),(.27,w,z+.12),FLAT,int(g.choice([21,22,24])))
+    m.out(905); r=Mesh('rails')
+    for s in(-w,w):
+        for i in range(5): p=A+n*s+d*L*i/4+Z*.35*math.sin(math.pi*i/4); r.box(p,d,n,Z,(-.07,-.07,0),(.07,.07,1.1),FLAT,21)
+        for i in range(4): p0,p1=[A+n*s+d*L*j/4+Z*(.35*math.sin(math.pi*j/4)+1.0) for j in(i,i+1)]; r.cyl(p0,p1,.05,FLAT,22,5)
+    r.out()
+@grp
+def rock(x,y,s): m=Mesh('rock'); gg=np.random.default_rng(int(x)); [m.blob(W(x+gg.normal(0,6*s),y+gg.normal(0,2*s))+Z*.05,gg.uniform(.3,.6)*s,0,gg,ROCK,.8,7,.2) for _ in range(3)]; m.out()
+def spruce(x,y,s=1.):
+    if lib.GRP[0]: return
+    GRP[0]=f'spruce_{x:.0f}_{y:.0f}'; m=Mesh('spruce'); c=W(x,y); m.cyl(c,c+Z*1.2*s,.2*s,PLANKV,0,6)
+    for i in range(5): r=(1.7-.32*i)*s; z=(.8+1.05*i)*s; m.lathe(c,[(0,z),(r,z),(r*.55,z+.8*s),(.08,z+1.7*s)],LEAF,2,9,i*.7)
+    m.out(); GRP[0]=''
+
+def forest(polys,dens=78,mix=(.10,.08,.20,.12,.28,.22),ramps=(0,2,3,4,5,6),n=5000,sp=.17,big=1.,keep=None,solid=True):
+    """fills polygons with wood; keep(x,y) False leaves a place open"""
+    Q=[np.array(q,np.float32) for q in polys]
+    if solid: SPEC['forest']+=polys
+    X0,Y0=np.concatenate(Q).min(0); X1,Y1=np.concatenate(Q).max(0)
+    for _ in range(n):
+        x,y=g.uniform(X0,X1),g.uniform(Y0,Y1)
+        if max(cv2.pointPolygonTest(q,(float(x),float(y)),True) for q in Q)<0 or keep and not keep(x,y) or min([math.hypot(x-a,(y-b)*2) for a,b in pts] or [1e9])<dens: continue
+        pts.append((x,y)); r=g.random()
+        if r<sp: spruce(x,y,g.uniform(.95,1.35)*big)
+        elif r<.88: tree(x,y,g.uniform(.95,1.4)*big,int(g.choice(ramps,p=mix)))
+        else: bush(x,y,g.uniform(1.1,1.8),int(g.choice([3,4,5,6])))
+def beds(cls):
+    ys,xs=np.where(cls[::20,::22]==3); vg=Mesh('beds'); vg.smooth=True
+    for y,x in zip(ys*10,xs*11):
+        if g.random()<.8: vg.blob(W(x+g.uniform(-2,2),y+g.uniform(-1,1))+Z*.12,g.uniform(.2,.34),int(g.choice([0,2,2,1])),g,LEAF,.8,7,.12)
+    vg.out(903)
+@grp
+def cross(x,y,k=0,mound=True):   # a wooden cross with its little roof, over an earth mound
+    c=W(x,y); gg=np.random.default_rng(int(x*3+y)); m=Mesh('grave'); a=gg.uniform(-.12,.12); ex=np.array([math.cos(a),math.sin(a),0]); ey=np.array([-ex[1],ex[0],0]); up=Z+ex*gg.uniform(-.09,.09); h=gg.uniform(1.15,1.5); w=int(gg.choice([21,22,9]))
+    m.box(c,ex,ey,up,(-.06,-.05,0),(.06,.05,h),FLAT,w); m.box(c,ex,ey,up,(-.36,-.05,h*.62),(.36,.05,h*.62+.12),FLAT,w); m.out()
+    if k%3==0: t=Mesh('grave_roof'); [t.poly([c+up*(h+.16)+ey*v+ex*0 for v in(-.16,.16)]+[c+up*(h*.74)+ex*s*.42+ey*v for v in(.16,-.16)],FLAT,24) for s in(-1,1)]; t.out()
+    if mound: q=Mesh('mound'); q.smooth=True; q.lathe(c-ey*1.1,[(1.0,0),(.75,.14),(.3,.24),(0,.26)],21,0,10); q.out(904)
+def render(name,n=(3,4)):
+    q=Mesh('ground'); q.poly([W(-400,1900),W(3000,1900),W(3000,-400),W(-400,-400)],GROUND); q.out(900)
+    print('verts',NV[0],'objects',IDX[0]); json.dump(dict(low=LOW,mark=MARK,spec=SPEC),open(name+'_low.json','w'),default=float); cam,co=setup(None,None); sel=sys.argv[1:]
+    for r_ in range(n[0]):
+        for c_ in range(n[1]):
+            if sel and f'{r_}{c_}' not in sel: continue
+            shoot(cam,co,322+c_*644,241.5+r_*483,1296,974,f'/tmp/w/town/{name}_{r_}{c_}',12)

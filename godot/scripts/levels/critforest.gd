@@ -1,71 +1,46 @@
-## The forest above Criț: the old path past the wild roses, where a wolf pack lies up, to Sfânta Vineri's shrine.
-extends Level
-
-const TRAIL := [Vector2(160, 2600), Vector2(900, 2450), Vector2(1700, 2700), Vector2(2500, 2400), Vector2(3300, 2200), Vector2(4200, 2350),
-	Vector2(5000, 2650), Vector2(5800, 2500), Vector2(6600, 2300), Vector2(7300, 2450), Vector2(7900, 2500)]
-const CLEARING := Vector2(7950, 2500)
-const ROSES := Vector2(4300, 2200)
+## The forest above Criț: the old path over a brook, past the wild roses where a wolf pack lies up, to Sfânta Vineri's
+## shrine in its clearing. Built in Blender, tools/blender/town/critforest.py.
+extends ModelledVillage
 
 var pack: Array[Enemy] = []
+var shrine_at := Vector2.ZERO
 
 func build() -> void:
 	title = "THE FOREST ABOVE CRIȚ"
 	subtitle = "The old path to Sfânta Vineri"
-	size = Vector2(9000, 5000)
-	spawn = Vector2(320, 2580)
-	ground = Color("22281c")
-	tile = ""
 	quest = CritQuest.new()
 	rng = NetRandom.new(1271)
-	scatter(Rect2(Vector2.ZERO, size), 500, [Color("2e3422"), Color("262a1e"), Color("3a3022")])
-	add_path(TRAIL, 90.0)
-	# the wood: thick everywhere but the trail, the rose thicket and the clearing
-	var x := 80.0
-	while x < size.x - 60.0:
-		var y := 80.0
-		while y < size.y - 60.0:
-			var p := Vector2(x + (rng.f() - 0.5) * 120.0, y + (rng.f() - 0.5) * 120.0)
-			y += 150.0
-			if _trail_dist(p) < 170.0 or p.distance_to(CLEARING) < 620.0 or p.distance_to(ROSES) < 420.0: continue
-			if rng.f() < 0.25: continue
-			add_tree(p, rng.f() < 0.25)
-		x += 150.0
-	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
-	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
-	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
-	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
-	# the way back to the village
-	add_prop("task", "exit", "Back to Criț", Vector2(200, 2600), "")
-	add_trigger(Rect2(0, 2300, 60, 600), func():
-		Loader.goto_level("crit", CritQuest.forest_gate + Vector2(-200, 0) if CritQuest.forest_gate != Vector2.ZERO else null))
-	add_decor(Vector2(260, 2480), "ribbons")
-	add_decor(CLEARING + Vector2(-180, 140), "forest_offerings", 0.2)
-	add_decor(CLEARING + Vector2(190, -130), "hanging_charms", 0.2)
-	# wild roses, and the pack lying up among them
-	var picked := G.side_has("cr_roses")
-	for o in [Vector2(-160, -60), Vector2(120, -120), Vector2(200, 90), Vector2(-90, 130), Vector2(20, -10)]:
-		add_decor(ROSES + o, "rose_bare" if picked and o == Vector2(20, -10) else "rose_bush")
-	add_prop("task", "roses", "Wild roses", ROSES + Vector2(20, 30), "E   Cut wild roses")
-	if not picked:
-		for o in [Vector2(-330, -150), Vector2(320, -220), Vector2(360, 230), Vector2(-280, 260)]:
-			var w := spawn_enemy("wolf", ROSES + o)
-			w.aggro = 1.0
-			pack.append(w)
-		add_trigger(Rect2(ROSES.x - 300, ROSES.y - 260, 600, 520), _wake_pack)
-	# the clearing and the shrine
-	add_decor(CLEARING + Vector2(0, -40), "shrine")
-	add_decor(CLEARING + Vector2(-110, -20), "ribbons")
-	add_decor(CLEARING + Vector2(120, -30), "ribbons", 0.0, true)
-	add_decor(CLEARING + Vector2(30, 10), "candle")
-	if G.side_has("cr_shrine"): add_decor(CLEARING + Vector2(-30, 20), "basket")
-	add_prop("task", "shrine", "Sfânta Vineri's shrine", CLEARING + Vector2(0, 40), "E   Lay the offering at the shrine")
-	add_torch(CLEARING, 300.0, Color(1, 0.85, 0.6), 0.55)
-	add_torch(Vector2(4300, 2300), 260.0, Color(0.7, 0.75, 1), 0.25)
+	pace = 1.1; by_hour = true
+	cam_size = 820.0 * Fx.S
+	lay("critforest", 5152.0, 1932.0)
+	ground = Color("22281c")
+	spawn = at(120, 512)
+	add_prop("task", "exit", "Back to Criț", at(60, 516), "")
+	add_trigger(area(0, 400, 16, 640), func(): Loader.goto_level("crit", ModelledVillage.plan_spot(2495, 612)))
+	add_decor(at(150, 482), "ribbons")
+	add_decor(at(2150, 540), "forest_offerings", 0.2)
+	add_decor(at(2420, 430), "hanging_charms", 0.2)
+	_roses()
+	_shrine()
 
-func _trail_dist(p: Vector2) -> float:
-	var best := INF
-	for k in TRAIL.size() - 1: best = minf(best, dist_to_segment(p, TRAIL[k], TRAIL[k + 1]))
-	return best
+func _roses() -> void:   # and the pack lying up among them
+	var picked := G.side_has("cr_roses")
+	var r := at(1235, 392)
+	add_decor(r, "rose_bare" if picked else "rose_bush")
+	add_prop("task", "roses", "Wild roses", r + Vector2(0, 40), "E   Cut wild roses")
+	if picked: return
+	for o in [Vector2(1100, 455), Vector2(1370, 440), Vector2(1330, 500), Vector2(1130, 510)]:
+		var w := spawn_enemy("wolf", at(o.x, o.y))
+		w.aggro = 1.0
+		pack.append(w)
+	add_trigger(area(1120, 350, 1350, 475), _wake_pack)
+
+func _shrine() -> void:
+	shrine_at = at(2290, 462)
+	add_decor(shrine_at + Vector2(40, 30), "candle"); add_decor(shrine_at + Vector2(-34, 34), "candle")
+	if G.side_has("cr_shrine"): add_decor(shrine_at + Vector2(-60, 60), "basket")
+	add_prop("task", "shrine", "Sfânta Vineri's shrine", shrine_at + Vector2(0, 50), "E   Lay the offering at the shrine")
+	add_torch(shrine_at, 300.0, Color(1, 0.85, 0.6), 0.55)
 
 func _wake_pack() -> void:
 	var any := false
@@ -77,10 +52,10 @@ func _wake_pack() -> void:
 		Hud.toast("The undergrowth comes alive.")
 
 func offering() -> void:
-	add_decor(CLEARING + Vector2(-30, 20), "basket")
+	add_decor(shrine_at + Vector2(-60, 60), "basket")
 	# she stands in front of her shrine, beside the hunter, where the camera sees her
-	var at := CLEARING + Vector2(75, 25)
-	if is_instance_valid(G.player) and G.player.pos.x > CLEARING.x: at = CLEARING + Vector2(-75, 25)
+	var at := shrine_at + Vector2(95, 75)
+	if is_instance_valid(G.player) and G.player.pos.x > shrine_at.x: at = shrine_at + Vector2(-95, 75)
 	var vineri := add_prop("npc", "vineri", "Sfânta Vineri", at, "", Color("e8e0c8"))
 	vineri.facing = (G.player.pos - at).normalized() if is_instance_valid(G.player) else Vector2(0, 1)
 	var glow := add_torch(at + Vector2(0, -20), 360.0, Color(1, 0.95, 0.8), 1.1)

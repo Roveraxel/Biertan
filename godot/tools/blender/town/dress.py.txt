@@ -81,6 +81,7 @@ for _ in range(330):
 gx,gy=np.floor(mx*2+4000).astype(int)%1600,np.floor(my*2+4000).astype(int)%1200; dd=deco[gy,gx]; ea=np.where(dd[...,3:]>0,dd[...,:3],ea)
 bed=ramp('#4a3528','#5a4231')[(np.mod(np.floor(mx+my*2),9)<4).astype(int)]
 g=np.where((cl==0)[...,None],gr,np.where((cl==3)[...,None],bed,ea)); g=np.where((cl==2)[...,None],ea*.88,g)
+lw=n2(wx,wy,40)*.5+n2(wx,wy,9)*.5; lt=ramp('#4b3f2c','#58482f','#655236')[np.digitize(lw,[.42,.60])]; lh=cell(GX//4,GY//3,21); lt=np.where((lh>.965)[...,None],hb('#a5582c'),np.where((lh>.93)[...,None],hb('#a8813a'),np.where((lh<.03)[...,None],hb('#37301f'),lt))); ms=n2(wx+300,wy,70)>.66; lt=np.where(ms[...,None],gr*.86,lt); g=np.where(((cl==6)|(cl==7))[...,None],lt,g)
 wv=ramp('#2b4148','#37535a','#4a6a6d','#6c8786'); a=n2(wx*.45-wy*.12,wy*1.6,11)*.65+n2(wx*.6,wy*2.,5)*.35; g=np.where((cl==4)[...,None],wv[np.where(a>.74,3,np.where(a>.56,2,np.where(a>.36,1,0)))],g); g=np.where((cl==5)[...,None],hb('#4e3b2c')*np.where(n2(wx,wy,7)>.55,1.15,1.)[...,None],g); rt=(cl==1)&(np.abs(n2(wx*.35,wy*2.2,26)-.5)<.03); g=np.where((rt&(n2(wx,wy,60)>.5))[...,None],g*.86,g); col[gm]=g[gm]
 # --- light: which faces the sun reaches, how deep the corners are
 sun=np.array([-.80,-.45,.95]); sun/=np.linalg.norm(sun); ndl=(N*sun).sum(-1); amb=.7*.98; lit=(cv2.medianBlur(((LS>.9*.668*ndl)&(ndl>.05)).astype(np.uint8),3)>0) if not CAVE else np.ones(L.shape,bool); ao=cv2.medianBlur(np.clip(L/amb*100,0,255).astype(np.uint8),5)/100.

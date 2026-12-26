@@ -57,6 +57,7 @@ static func dress(level: Level) -> void:
 			var q := st + Vector2.from_angle(i * PI / 6.0) * 330.0
 			if level.is_free(q, 120.0) and q.distance_to(tr) > far:
 				far = q.distance_to(tr); at = q
+		at = level.spots.get("cart", at)   # a level that knows where the cart pulls up
 		level.add_decor(at + Vector2(0, -40), "horse_cart", 70.0)   # the căruță and its horse
 		var v := level.add_prop("npc", "road_vlad", "Vlad Laurențiu", at + Vector2(-55, 60), "E   Speak with Vlad")
 		var mg := level.add_prop("npc", "road_magda", "Magda", at + Vector2(55, 60), "E   Speak with Magda")

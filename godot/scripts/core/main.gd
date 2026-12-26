@@ -152,6 +152,7 @@ func _ready() -> void:
 	if start != "" and Loader.exists(start):
 		G.state = G.State.PLAY
 		Loader.direct_start = true
+		await ScenePacks.need(start)
 		Loader.enter(start, at)
 		Loader.direct_start = false
 		if bake != "":
@@ -224,7 +225,7 @@ func snap_camera() -> void:
 	_place_camera(0.0)
 
 func _process(dt: float) -> void:
-	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level) and not hide_player
+	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level) and not hide_player and not G.level.hide_hunter
 	_apply_yaw()
 	_place_camera(dt)
 

@@ -1,0 +1,84 @@
+# Crit (Deutsch-Kreuz): two streets of Saxon houses under the church hill, the brook with its mill, the still, the hay
+# meadow over the brook, and the old Orthodox graveyard with its wooden crosses. usage: python3 crit.py [00 01 ..|none]
+import vkit; from vkit import *
+CL=cv2.imread('crit_class.png',0); C1=CL[::2,::2]
+def saxon(n,a,b,D,ramp,seed,h=4.0,**k): house(n,a,b,D,h,ramp,gable=True,jerkin=k.pop('jerkin',.36),win=2,seed=seed,shut=1.,over=.5,**k)
+def low(n,a,b,D,h,**k): house(n,a,b,D,h,chim=0,**k)
+def wood(n,a,b,D,h,seed,roof=SHINGLE,**k): house(n,a,b,D,h,chim=0,wall=PLANKV,win=0,roof=roof,seed=seed,**k)
+# first street, north side. Floarea's is the green one with the yard
+saxon('floarea',(640,706),(754,701),10,0,31); gatewall('g1',(756,700),(820,698),2.9,(788,699),0,open_=True,seed=1); saxon('h2',(822,690),(928,686),10,2,32,h=4.4,jerkin=0.)
+wood('barn1',(652,560),(800,556),5.5,3.2,33,roof=THATCH,gate=.5)
+saxon('h3',(1640,706),(1756,701),10,4,34); gatewall('g2',(1758,700),(1850,697),2.9,(1802,699),4,seed=2); house('h4',(1852,699),(1966,693),7,3.6,1,win=3,seed=35,shut=1.,chim=1); gatewall('g3',(1968,691),(2058,687),2.9,(2010,689),1,open_=True,seed=3); saxon('h5',(2060,687),(2174,680),9.5,2,36)
+wood('barn2',(1690,545),(1838,538),6,3.4,37,gate=.5); wood('barn3',(1915,522),(2050,514),5.5,3.2,38,roof=THATCH,gate=.55)
+# second street
+saxon('k1',(700,1064),(816,1062),9.5,3,41); gatewall('g4',(818,1062),(904,1056),2.8,(860,1059),3,open_=True,seed=4); saxon('k2',(906,1052),(1012,1050),9.5,2,42,h=4.4,roof=SHINGLE); gatewall('g5',(1014,1052),(1108,1056),2.8,(1064,1057),2,seed=5); house('k3',(1110,1059),(1228,1057),7,3.5,1,win=3,seed=43,shut=1.,chim=1,hip=.3)
+saxon('k4',(1372,1064),(1484,1062),9.5,0,44,h=3.7); gatewall('g6',(1486,1061),(1578,1055),2.8,(1532,1054),4,open_=True,seed=6); saxon('k5',(1580,1053),(1696,1049),9.5,4,45,jerkin=0.); gatewall('g7',(1698,1049),(1788,1046),2.8,(1742,1047),2,seed=7); saxon('k6',(1790,1040),(1900,1035),10,2,46,h=4.5)
+saxon('k7',(2060,1036),(2176,1028),9.5,3,47); gatewall('g8',(2178,1028),(2268,1021),2.8,(2222,1024),3,open_=True,seed=8); house('k8',(2270,1024),(2392,1012),7,3.6,7,win=3,seed=48,shut=1.,chim=1)
+wood('shed1',(1500,905),(1580,904),4,2.5,49,gable=True,gate=.5); wood('shed2',(2470,985),(2560,972),4.5,2.7,50,roof=THATCH,gate=.5); wood('shed3',(1040,905),(1110,904),4,2.4,51,door=.5)
+# below: the road from Viscri between the last two yards
+saxon('s1',(2200,1402),(2318,1392),9,4,61); gatewall('g9',(2320,1392),(2400,1384),2.6,(2360,1388),4,seed=9); house('s2',(1842,1408),(1964,1402),7,3.5,3,win=3,seed=62,shut=1.,chim=1,roof=SHINGLE)
+# the mill on the brook: a white ground floor, boards above, the wheel in the water
+house('mill',(985,1330),(1125,1328),6.,4.6,4,win=2,door=.24,seed=63,chim=1,roof=SHINGLE)
+@grp
+def millwheel(x,y,r=1.75):
+    c=W(x,y)+Z*(r-.35); m=Mesh('wheel_mill'); N=16
+    for v in(-.45,.35):
+        for i in range(N): p=[c+V3(math.cos(t)*r,v,math.sin(t)*r) for t in(2*math.pi*i/N,2*math.pi*(i+1)/N)]; m.cyl(p[0],p[1],.07,FLAT,21,5)
+        for i in range(4): t=math.pi*i/4+.2; d=V3(math.cos(t)*r,0,math.sin(t)*r); m.cyl(c-d+V3(0,v),c+d+V3(0,v),.055,FLAT,22,5)
+    for i in range(N): t=2*math.pi*i/N; e=V3(math.cos(t),0,math.sin(t)); m.poly([c+e*(r-.28)+V3(0,-.45),c+e*(r+.10)+V3(0,-.45),c+e*(r+.10)+V3(0,.35),c+e*(r-.28)+V3(0,.35)],PLANKV,1)
+    m.cyl(c+V3(0,-.7),c+V3(0,.8),.14,FLAT,9,8); m.out()
+millwheel(1085,1343)
+# Nea Toma's still: an open lean-to, a copper cauldron over the fire, the worm barrel, plums
+low('still',(1402,1262),(1512,1259),3.4,2.5,wall=PLANKV,win=0,roof=SHINGLE,seed=64,front=[(.7,.0,4.9,2.1,'dark',0.)])
+GRP[0]='cauldron_'; m=Mesh('chopping'); c=W(1452,1282)
+for i in range(9): a=2*math.pi*i/9; m.box(c+V3(math.cos(a),math.sin(a))*.62,V3(-math.sin(a),math.cos(a)),V3(math.cos(a),math.sin(a)),Z,(-.2,-.14,0),(.2,.14,.34),FLAT,(5,6,7)[i%3])
+m.lathe(c,[(.45,.30),(.66,.55),(.68,.85),(.5,1.05),(.5,1.12),(.44,1.18),(.2,1.42),(.12,1.62),(0,1.66)],FLAT,14,14); m.lathe(c,[(.0,.05),(.42,.05),(.40,.30)],FLAT,52,9); m.cyl(c+Z*1.58,c+V3(1.5,.1,1.25),.06,FLAT,14,6); m.out(); GRP[0]=''
+barrel(1483,1282,1.15); barrel(1500,1290); haystack(850,930,.9); haystack(2215,930,.85); logs(1770,960,5,4); logs(1060,990,5,3); haystack(1845,590,.9); barrel(1530,985); logs(1392,1284,5,4); bench(1420,1306)
+# the church on its hill: a wide white hall, the bell tower free beside it, a low ring wall with two towers
+church('c_church',(1190,424),(1410,398),9,6.6,8.6,0.,TILES,(6.4,5.2,5.6,7.4),4)
+keep('bell',(1096,440),(1186,428),5.6,10.6,6.2,2.0,door=0); keep('k_sw',(1036,508),(1108,494),4,6.,4.2); keep('k_ne',(1492,250),(1556,240),3.8,5.6,3.6); keep('k_gate',(1262,614),(1350,606),4.4,6.6,4.6,passage=True)
+for i,(a,b) in enumerate((((1108,520),(1190,570)),((1190,570),(1262,596)),((1350,594),(1470,552)),((1470,552),(1566,466)),((1566,466),(1592,350)),((1592,350),(1552,262)),((1492,232),(1340,190)),((1340,190),(1160,214)),((1160,214),(1046,310)),((1046,310),(1034,470)))): ringwall(f'ring{i}',a,b,3.6)
+ZZ=props.ZH; props.ZH=0.
+for k,q in enumerate(((1128,470),(1160,488),(1400,470),(1436,486),(1452,452),(1480,474))): grave(*q,k)
+props.ZH=ZZ
+# Floarea's yard: the well under its roof, the wash
+well(520,756); bench(706,722)
+@grp
+def line(x0,y0,x1,y1,k):   # two posts and the linen of her dowry
+    a,b=W(x0,y0),W(x1,y1); m=Mesh('laundry'); gg=np.random.default_rng(4); d=(b-a)/np.linalg.norm(b-a); L_=np.linalg.norm(b-a)
+    for p in(a,b): m.cyl(p,p+Z*2.1,.06,FLAT,21,6)
+    m.out(); t=Mesh('hang'); u=.25
+    for i in range(12): p=[a+d*L_*j/12+Z*(1.98-.22*math.sin(math.pi*j/12)) for j in(i,i+1)]; t.cyl(p[0],p[1],.016,FLAT,24,3)
+    while u<L_-.8: w=gg.uniform(.55,1.0); h=gg.uniform(.7,1.2); z=1.96-.22*math.sin(math.pi*u/L_); n=5; [t.poly([a+d*(u+w*j/n)+Z*(z-h)+V3(0,.05*math.sin(j*2)),a+d*(u+w*(j+1)/n)+Z*(z-h)+V3(0,.05*math.sin(j*2+2)),a+d*(u+w*(j+1)/n)+Z*z,a+d*(u+w*j/n)+Z*z],FLAT,int(18 if i_ else 60)) for i_ in[gg.random()<.8] for j in range(n)]; u+=w+.12
+    t.out()
+line(556,686,628,682,0)
+@grp
+def tub(x,y,k=67): c=W(x,y); m=Mesh('barrel'); m.lathe(c,[(.42,0),(.52,.5)],PLANKV,1,11); m.lathe(c,[(.0,.42),(.47,.42)],FLAT,k,11); m.lathe(c,[(.5,.3),(.53,.34),(.52,.4)],FLAT,4,11); m.out()
+tub(560,770); tub(586,776,18); barrel(610,722)
+# apple and plum trees: her garden, the Kreuz orchard behind the houses, the still
+for q in((520,520,.75,7),(570,500,.8,3),(620,530,.72,7),(500,575,.7,5),(1560,1235,.75,5),(1600,1275,.8,7),(1370,1235,.75,3)): tree(*q[:3],q[3])
+for j in range(3):
+    for i in range(5): tree(1690+i*74+j*22,300+j*62,g.uniform(.68,.82),int(g.choice([7,3,5])))
+for q in((180,905,1.1),(268,880,1.),(300,985,1.15),(90,1020,1.),(1640,1330,.95)): haystack(*q)
+troita(598,1098); bench(560,1106)
+bridge((330,815),(450,806),1.9); bridge((405,1140),(560,1134),1.9)
+# the graveyard: rows of wooden crosses on the slope, a fence round it, open toward the street
+cem=np.array([(70,1225),(420,1220),(560,1330),(600,1400),(60,1436)],np.float32); n_=0
+for j in range(6):
+    for i in range(12):
+        x,y=95+i*42+(j%2)*18+g.uniform(-6,6),1255+j*33+g.uniform(-4,4)
+        if cv2.pointPolygonTest(cem,(x,y),True)<14 or C1[int(y),int(x)]!=1 or math.hypot(x-440,(y-1385)*1.6)<58 or min(math.hypot(x-a,(y-b)*1.5) for a,b in((240,1240),(238,1260),(285,1296),(330,1330),(385,1360)))<30: continue
+        cross(x,y,n_); n_+=1
+fence([(66,1222),(205,1212)],1.1); fence([(275,1210),(420,1214),(470,1250)],1.1); fence([(58,1240),(48,1440)],1.1)
+tree(105,1235,1.25,4); tree(505,1330,1.2,3); spruce(395,1240,1.1)
+# yards and gardens
+fence([(445,648),(572,641)]); fence([(440,660),(436,770)]); fence([(492,470),(646,456)]); fence([(596,876),(694,874)]); fence([(1126,852),(1264,850)]); fence([(1812,850),(1964,846)]); fence([(2285,822),(2424,812),(2460,890)]); fence([(2372,1172),(2548,1160)]); fence([(1172,1208),(1354,1204)],1.); fence([(1172,1212),(1186,1296)],1.)
+gwall([(1626,560),(1636,700)],1.5); gwall([(1230,1050),(1262,900)],1.3) if 0 else None; gwall([(2176,690),(2196,560)],1.4,False,0,STONE); gwall([(838,692),(842,560)],1.4,False,0,STONE) if 0 else None
+for q in((1250,1072),(1355,1072),(2040,1052),(1620,722),(945,712)): barrel(*q)
+logs(670,1080,6,4); logs(1930,1062,6,5); logs(1130,722,5,4) if 0 else None; bench(1165,1072); bench(1180,742); stall(1165,838,True); bench(1960,712); bench(1640,1066); logs(880,1346,5,3)
+sweep(2130,1130) if 0 else None; well(1345,832)
+for q in((560,1040,.95,6),(1250,905,.95,3),(1560,770,.0,3),(1420,720,1.05,5),(1080,700,1.,4),(1950,1240,1.15,3),(2440,1090,1.1,5),(780,1180,1.1,6),(1230,1170,.0,5),(1700,1190,1.05,4),(300,700,1.2,3),(180,640,1.1,5),(560,300,1.2,6),(700,360,1.15,3),(760,180,1.2,5),(1700,1330,1.1,6),(2480,1330,1.2,3),(2130,1300,.0,3),(1810,1230,.9,5),(1020,150,1.,4)): tree(*q) if q[2] else None
+for q in((470,430,1.3),(350,560,1.3),(340,930,1.),(520,960,1.4),(460,1060,1.1),(560,1270,1.2),(700,1310,1.3),(1210,1400,1.4),(1360,1410,1.3),(1590,1440,1.4),(1590,640,1.2),(1010,650,.9),(1580,1200,1.),(2230,560,1.4),(2500,480,1.3),(980,880,1.1),(2420,1390,1.5),(1160,650,1.1),(1440,640,1.),(1780,1420,1.3)): bush(*q,int(g.choice([3,4,5,6,2])))
+for q in((345,770,1.),(500,1190,.9),(660,1265,.9),(900,1370,.8),(1330,1380,1.),(2380,620,1.),(1000,480,.9),(760,420,1.)): rock(*q)
+forest([[(-60,-60),(420,-60),(360,120),(330,300),(200,420),(120,560),(-60,640)],[(560,-60),(820,-60),(800,60),(620,130),(540,40)],[(980,-60),(1660,-60),(1600,90),(1300,110),(1040,80)],[(1660,-60),(2660,-60),(2660,440),(2520,420),(2360,470),(2240,400),(2130,250),(1900,215),(1700,200)],[(2480,700),(2660,640),(2660,960),(2560,930),(2500,820)],[(-60,1440),(-60,1190),(20,1190),(30,1440)]])
+beds(CL); SPEC['skip']+=['barn1','barn2','barn3','shed1','shed2','shed3','still','mill']; render('crit')

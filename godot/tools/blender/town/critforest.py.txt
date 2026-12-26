@@ -1,0 +1,69 @@
+# The forest above Crit: the old path, a brook with a plank over it, the wild roses, Sfanta Vineri's shrine in its clearing.
+import vkit; from vkit import *
+CL=cv2.imread('critforest_class.png',0); C1=CL[::2,::2]; TR=np.load('critforest_trail.npy'); BR=np.load('critforest_brook.npy')
+def near(x,y): return np.hypot(TR[:,0]-x,(TR[:,1]-y)).min(), TR[np.abs(TR[:,0]-x).argmin(),1]
+def free(x,y):
+    d,ty=near(x,y); south=y>ty
+    if d<(150 if south else 62) and x<2320: return False
+    for cx,cy,rx,ry in((1235,400,190,105),(2290,480,225,130)):
+        if ((x-cx)/rx)**2+((y-cy)/(ry+(110 if y>cy else 0)))**2<1: return False
+    return np.hypot(BR[:,0]-x,(BR[:,1]-y)*1.3).min()>38
+A=[[(-60,-40),(2660,-40),(2660,1130),(-60,1130)]]
+forest(A,58,(.16,.10,.18,.12,.26,.18),(0,2,3,4,5,6),9000,.24,1.12,free,False)
+def far(x,y,r): return min([math.hypot(x-a,(y-b)*1.6) for a,b in pts] or [1e9])>r
+@grp
+def fern(x,y,k):
+    c=W(x,y); m=Mesh('hang'); gg=np.random.default_rng(k)
+    for i in range(9):
+        a=i*.7+gg.uniform(-.2,.2); d=V3(math.cos(a),math.sin(a)*.8); n=V3(-d[1],d[0]); p=[c+d*r*gg.uniform(.9,1.1)+Z*z for r,z in((.05,.05),(.35,.42),(.7,.45),(.95,.22))]
+        for (q0,q1),(w0,w1) in zip(zip(p,p[1:]),((.05,.13),(.13,.10),(.10,.01))): m.poly([q0-n*w0,q0+n*w0,q1+n*w1,q1-n*w1],LEAF,(2,0,3)[k%3])
+    m.out()
+@grp
+def fallen(x,y,L_,a,r=.34):
+    c=W(x,y); d=V3(math.cos(a),math.sin(a)); m=Mesh('logs'); m.cyl(c+Z*r*.8,c+d*L_+Z*r*.7,r,PLANKV,0,9,r*.7); e=c+Z*r*.8; n=V3(-d[1],d[0]); m.poly([e-d*.01+n*math.cos(t)*r*.95+Z*math.sin(t)*r*.95 for t in np.linspace(0,6.283,10)[:-1]][::-1],FLAT,15)
+    for u,s in((.4,.9),(.65,-.8)): m.cyl(c+d*L_*u+Z*r,c+d*(L_*u+.3)+n*s+Z*(r+.7),.08,PLANKV,0,5,.03)
+    m.out()
+@grp
+def stump(x,y,r=.42): c=W(x,y); m=Mesh('chopping'); m.cyl(c,c+Z*.55,r*1.15,PLANKV,0,10,r); m.lathe(c,[(0,.56),(r*.95,.56)],FLAT,15,10); m.lathe(c,[(0,.57),(r*.45,.57)],FLAT,24,9); [m.cyl(c+Z*.15,c+V3(math.cos(t),math.sin(t))*r*2,.10,PLANKV,0,5,.03) for t in(.4,2.1,3.9,5.3)]; m.out()
+for k in range(260):
+    x,y=g.uniform(0,2576),g.uniform(20,966); d,ty=near(x,y)
+    if d<26 or d>210 or C1[min(int(y),965),min(int(x),2575)] not in(6,7,0) or not far(x,y,24) or ((x-2290)/120)**2+((y-480)/60)**2<1 or ((x-1235)/150)**2+((y-410)/70)**2<1: continue
+    fern(round(x),round(y),k)
+for q in((180,600,3.6,.5),(1010,560,4.2,-.35),(1760,610,3.8,.3),(1560,420,3.2,.8),(2060,600,3.4,-.5),(560,430,3.,.2)): fallen(*q)
+for q in((395,470),(905,500),(1480,470),(1850,540),(2120,400),(640,610)): stump(*q)
+for q in((300,420,1.2),(880,380,1.),(1010,380,1.5),(1600,590,1.4),(1980,390,1.3),(860,560,1.),(700,560,1.1),(1380,620,1.2),(2470,560,1.4),(2130,590,1.2),(1340,320,1.3)): rock(*q)
+# a hedge of brush where the wood gets too thick to walk
+m_=(np.isin(C1,(7,))).astype(np.uint8); ct,_=cv2.findContours(1-m_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
+hedge=[]
+for c_ in ct:
+    for x,y in c_[:,0][::7]:
+        if 6<x<2570 and 8<y<960 and min([math.hypot(x-a,(y-b)*1.7) for a,b in hedge] or [1e9])>34 and np.hypot(BR[:,0]-x,BR[:,1]-y).min()>32: hedge.append((x,y)); bush(float(x)+g.uniform(-4,4),float(y)+g.uniform(-3,3),g.uniform(.8,1.25),int(g.choice([2,2,3,5,6])))
+# the wild roses: thorny bushes with hips
+@grp
+def rose(x,y,s,k):
+    c=W(x,y); m=Mesh('bush'); m.smooth=True; gg=np.random.default_rng(k)
+    for i in range(6): a=i*2.4; m.blob(c+V3(math.cos(a)*.6*s*(i>0),math.sin(a)*.5*s*(i>0),.5*s+(.4*s if i==0 else 0)),gg.uniform(.45,.65)*s,(2,0)[i%2],gg,LEAF,.9,9,.16)
+    m.out(); h=Mesh('hang')
+    for i in range(20): a=gg.uniform(3.3,6.1); e=gg.uniform(.1,1.2); h.blob(c+V3(math.cos(a)*1.0*s*math.cos(e*.8),math.sin(a)*.9*s*math.cos(e*.8),.45*s+math.sin(e)*.85*s),.075,0,gg,FLAT,1.,5,.0) if 0 else h.lathe(c+V3(math.cos(a)*1.05*s*math.cos(e*.8),math.sin(a)*.95*s*math.cos(e*.8),.4*s+math.sin(e)*.8*s),[(0,-.07),(.07,0),(0,.08)],FLAT,(19,19,18)[i%3],5)
+    m2=0; h.out()
+for i,(x,y,s) in enumerate(((1090,372,1.25),(1140,335,1.1),(1200,318,1.2),(1268,322,1.15),(1330,345,1.3),(1385,392,1.1),(1075,430,1.))): rose(x,y,s,i)
+# the brook and its planks
+bridge((748,484),(872,456),.95)
+# the shrine: an oak post under a shingle roof, an icon, ribbons; a ring of old stones
+@grp
+def shrine(x,y):
+    c=W(x,y); m=Mesh('troita'); m.box(c,X3,Y3,Z,(-1.0,-.75,0),(1.0,.75,.22),FLAT,6); m.box(c,X3,Y3,Z,(-.75,-.55,.22),(.75,.55,.42),FLAT,5)
+    for s in(-.55,.55): m.box(c,X3,Y3,Z,(s-.08,-.10,.42),(s+.08,.10,2.5),FLAT,21)
+    m.box(c,X3,Y3,Z,(-.55,-.04,1.0),(.55,.10,2.35),PLANKV,1); m.box(c,X3,Y3,Z,(-.62,-.16,.92),(.62,.12,1.02),FLAT,22)
+    m.poly([c+V3(u,-.055,z) for u,z in((-.33,1.1),(.33,1.1),(.33,1.9),(.2,2.12),(0,2.2),(-.2,2.12),(-.33,1.9))],FLAT,10); m.poly([c+V3(u,-.07,z) for u,z in((-.22,1.1),(.22,1.1),(.16,1.7),(-.16,1.7))],FLAT,19); m.poly([c+V3(.13*math.cos(t),-.075,1.8+.16*math.sin(t)) for t in np.linspace(0,6.283,10)[:-1]],FLAT,60); m.out(); t=Mesh('troita_roof')
+    for s in(-1,1): q=[c+V3(s*1.15,-.7,2.35),c+V3(s*1.15,.6,2.35),c+V3(0,.6,3.35),c+V3(0,-.7,3.35)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.09)
+    t.box(c,X3,Y3,Z,(-.04,-.06,3.3),(.04,.02,3.95),FLAT,21); t.box(c,X3,Y3,Z,(-.18,-.06,3.62),(.18,.02,3.7),FLAT,21); t.out()
+    h=Mesh('hang')
+    for i,u in enumerate((-.62,-.5,.52,.64)): h.poly([c+V3(u,-.2,2.3),c+V3(u+.07,-.2,2.3),c+V3(u+.10,-.24,1.5-i%2*.25),c+V3(u+.02,-.24,1.5-i%2*.25)],FLAT,19)
+    h.out()
+shrine(2290,448)
+GRP[0]='stones'; m=Mesh('stand')
+for i in range(11):
+    a=math.pi*(-.12+i*1.24/10); c=W(2290+150*math.cos(a),462-62*math.sin(a)); h=g.uniform(.7,1.5); w=g.uniform(.28,.45); m.prism([c+V3(u*w,v*w*.7) for u,v in((-1,-1),(1,-.8),(1,1),(-.8,1))],[c+V3(u*w*.6,v*w*.4,h+g.uniform(-.1,.1)) for u,v in((-1,-1),(1,-.8),(1,1),(-.8,1))],ROCK,0)
+m.out(); GRP[0]=''
+render('critforest',(2,4))

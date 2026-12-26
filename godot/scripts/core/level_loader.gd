@@ -47,6 +47,11 @@ func goto_level(level_id: String, at = null) -> void:
 	card = ""
 	await get_tree().process_frame   # let the old level go
 	await get_tree().process_frame   # and let the line reach the screen before the build blocks it
+	_from_p = 0.0
+	if not await ScenePacks.need(dest, func(k: float): _from_p = 0.7; Hud.load_progress(k * 0.7)):
+		Hud.toast("The road was washed out. Try again.")
+		if from != "" and exists(from) and await ScenePacks.need(from): dest = from; at = null
+		else: dest = "stana"; at = null
 	_gen += 1
 	var gen := _gen
 	_progress_ms = Time.get_ticks_msec()
@@ -61,6 +66,7 @@ func goto_level(level_id: String, at = null) -> void:
 ## A line for the next loading screen instead of the road card; cleared once used.
 var card := ""
 var _gen := 0
+var _from_p := 0.0   # how much of the bar the download took
 var _done_gen := 0
 var _progress_ms := 0
 
@@ -74,7 +80,7 @@ func _pretty(id: String) -> String:
 func _stage(p: float) -> void:
 	if G.side_has("test_slowload"): await get_tree().create_timer(2.5).timeout   # testing: hold each stage so the loading screen can be looked at
 	_progress_ms = Time.get_ticks_msec()
-	Hud.load_progress(p)
+	Hud.load_progress(_from_p + (1.0 - _from_p) * p)
 
 ## If a level's build errors out, the script stops half way and the screen would stay black on "On the road...".
 ## This notices, puts the hunter back where he came from and lets the game go on.
@@ -151,6 +157,7 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	_azorel_at_heel(level)
 	Hud.banner(level.title, level.subtitle)
 	Narration.arrive(level_id)
+	ScenePacks.ahead(level_id)
 
 ## Azorel goes everywhere with the hunter after the high pasture (unless a place walks him itself).
 ## Last pass before the world is drawn (audit 2026-12-17): no tree or grave on a road, no tree crowding a prop, no house inside another.

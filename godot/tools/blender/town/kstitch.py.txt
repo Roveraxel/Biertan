@@ -1,0 +1,8 @@
+import cv2,numpy as np,subprocess,sys; N=sys.argv[1]; NR=int(sys.argv[2]) if len(sys.argv)>2 else 3
+from concurrent.futures import ThreadPoolExecutor
+def one(rc): b=N+'_%d%d'%rc; q=subprocess.run(['python3','dress.py',b,b+'.png',N+'_class.png'],capture_output=True,text=True); print(q.stderr[-500:]) if q.returncode else None
+with ThreadPoolExecutor(2) as e: list(e.map(one,[(r,c) for r in range(NR) for c in range(4)]))
+o=np.zeros((966*NR,5152,3),np.uint8)
+for r in range(NR):
+    for c in range(4): o[r*966:(r+1)*966,c*1288:(c+1)*1288]=cv2.imread(f'{N}_{r}{c}.png')[4:970,4:1292]
+cv2.imwrite(N+'.png',o); cv2.imwrite(N+'_s.png',cv2.resize(o,None,fx=.38,fy=.38,interpolation=cv2.INTER_AREA))

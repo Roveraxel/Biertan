@@ -12,7 +12,7 @@ const AT := {
 	"spawn": Vector2(110, 1190), "azorel": Vector2(70, 1205), "west": Vector2(45, 1215),
 	"lorena": Vector2(1325, 1030), "lorenagate": Vector2(1388, 1012), "butcher": Vector2(930, 1045), "smith": Vector2(1512, 1008),
 	"goosewife": Vector2(1640, 800), "geese": Vector2(1610, 745), "pen": Vector2(1680, 690), "caretaker": Vector2(1040, 640),
-	"dog": Vector2(470, 1062), "scraps": Vector2(1545, 745), "barn": Vector2(1570, 565), "cryptdoor": Vector2(622, 543),
+	"dog": Vector2(470, 1062), "scraps": Vector2(1545, 745), "barn": Vector2(1570, 565), "hay": Vector2(1720, 494), "cryptdoor": Vector2(622, 543),
 	"greta": Vector2(1078, 232), "georg": Vector2(1095, 345), "children": Vector2(1010, 420), "church": Vector2(853, 408),
 	"troita": Vector2(1931, 1222), "peddler": Vector2(1962, 1290), "road": Vector2(1880, 1390), "lane": Vector2(1500, 1060),
 }
@@ -95,7 +95,7 @@ func _clues() -> void:
 	for i in TRAIL.size():
 		if not barking or i % 3 == 0: add_decor(at(TRAIL[i]), "scraps" if i % 2 == 0 else "bone")
 	add_prop("clue", "scraps", "Meat scraps", P("scraps"), "E   Look at the scraps")
-	add_prop("task", "barn", "Old barn", barn_at + Vector2(0, 20), "E   Watch the barn")
+	add_prop("task", "barn", "Haystack by the old barn", P("hay"), "E   Hide in the hay")   # the stack of the picture itself
 	add_prop("task", "cryptdoor", "Cellar door", P("cryptdoor"), "E   Open the cellar door")
 
 func _ways() -> void:
@@ -107,7 +107,7 @@ func _ways() -> void:
 func church_lane() -> Vector2: return P("lane")
 
 ## The bag behind the old barn (Road.BAGS is in the old survey's coordinates).
-func place(_p: Vector2) -> Vector2: return at(Vector2(1690, 520))
+func place(_p: Vector2) -> Vector2: return at(Vector2(1640, 548))
 
 func _process(dt: float) -> void:
 	super(dt)
@@ -125,17 +125,29 @@ func watch_barn(done: Callable) -> void:
 	watching = true
 	var pl: Player = G.player
 	pl.frozen = true
-	pl.visible = false   # he is down in the hay: only his eyes show
-	var peep := add_decor(barn_at + Vector2(0, 18), "haystack_plain", 0.0)
+	# he goes into the haystack of the picture: straw flies, then only his eyes show
+	var hay := P("hay")
+	pl.pos = hay
+	pl.facing = Vector2(0, -1)
+	Audio.sfx("step_grass", -2.0, 0.7); Audio.sfx("dodge", -10.0, 0.8)
+	_straw(hay)
+	await get_tree().create_timer(0.35).timeout
+	hide_hunter = true
+	var peep := add_decor(hay + Vector2(0, -24), "hay_peep")
+	peep.position.y = 0.72
+	var at_hay := prop_by_id("barn")
+	at_hay.remove_from_group("interact")
 	# the village is asleep behind its shutters: nobody is out to see the sexton, or to talk to the hunter
 	var away: Array = []
 	for p in props:
 		if is_instance_valid(p) and p.kind == "npc" and p.visible:
 			p.visible = false; p.remove_from_group("interact"); away.append(p)
-	pl.pos = barn_at + Vector2(0, 10)
 	var old_dusk := G.dusk
-	G.dusk = 0.85
-	WorldBuilder.apply_darkness(self)
+	for k in 12:   # the light goes while he lies there
+		G.dusk = lerpf(old_dusk, 0.68, (k + 1) / 12.0)
+		WorldBuilder.apply_darkness(self)
+		await get_tree().create_timer(0.16).timeout
+	await get_tree().create_timer(0.8).timeout
 	var start := at(Vector2(1640, 1010))
 	var s := add_prop("npc", "watchsexton", "", start, "", Color("3a3430"))
 	s.remove_from_group("interact")
@@ -162,12 +174,27 @@ func watch_barn(done: Callable) -> void:
 	for p in away:
 		if is_instance_valid(p): p.visible = true; p.add_to_group("interact")
 	if is_instance_valid(peep): peep.queue_free()
-	pl.visible = true
+	hide_hunter = false
+	_straw(hay)
+	if is_instance_valid(at_hay): at_hay.add_to_group("interact")
 	watching = false
 	G.dusk = old_dusk
 	WorldBuilder.apply_darkness(self)
 	pl.frozen = false
 	done.call()
+
+## Straw thrown up where he dives in.
+func _straw(p: Vector2) -> void:
+	var c := CPUParticles3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(0.14, 0.03)
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color("c2a054"); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m; c.mesh = q
+	c.one_shot = true; c.explosiveness = 0.9; c.amount = 22; c.lifetime = 0.8
+	c.direction = Vector3(0, 1, 0.4); c.spread = 55.0; c.initial_velocity_min = 1.6; c.initial_velocity_max = 3.2; c.gravity = Vector3(0, -7, 0)
+	c.angle_max = 180.0
+	c.position = Fx.to3(p, 0.5)
+	add_child(c); c.emitting = true
+	c.finished.connect(c.queue_free)
 
 func _walk_to(p: Prop, goal: Vector2, speed: float) -> void:
 	var path := find_path(p.pos, goal, 9.0, p, 1200.0)

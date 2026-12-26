@@ -321,3 +321,9 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Viscri (`viscri.gd`): `vis_ground.py` (vclass.png: 0 grass 1 earth 3 bed 4 water 5 bank) -> `viscri.py` (12 sheets) -> `vstitch.py` -> `vexport.py`. 5152x2898, K 1.025. Places in the script are plan points, `at()` doubles them. Houses: gable to the street with half-hipped roof (`jerkin=`), arched gates between, ring wall with five towers.
 - Under the churchyard (`crypt.gd`, now a PaintedLevel): `crypt.py` -> `dress.py --cave` -> `cexport.py`. Sexton's store with two coffins, bell chamber with barred niches and a ring of candles, barber surgeon's room, Matei's cell, tunnel. New things to look at: coffin, slab, tally (VisQuest.use). `viscri.gd.crypt_spot()` is where he comes up, whatever level the game was loaded in.
 - STORY PASS; walk tests 0 unreachable (Matei's own body aside). NOT deployed.
+
+## 27 Dec: the village kit, Criț and its forest, the pictures in packs of their own
+- `tools/blender/town/vkit.py`: everything viscri.py was built with, for any village (saxon houses, gates, keeps, ring walls, crosses, haystacks, `forest()`, `render(name)`). A village = `<name>_ground.py` (class map; 6 leaf litter, 7 litter too thick to walk) + `<name>.py`, then `kstitch.py <name> [rows]`, `kexport.py <name> x,y [rows]`, `tools/import_scene.sh <name>`.
+- Game side: `ModelledVillage` (scripts/core/modelled_village.gd): `lay(name)`, `at(x, y)` in plan points, `area()`, `lit()`, `smoking()`, `arrive_flag`. `crit.gd` and `critforest.gd` use it.
+- PACKS: the big pictures are no longer in index.pck (GitHub refuses files over 100 MB). `ScenePacks` fetches `scene_<name>.pck` the first time and one place ahead. A new modelled place must be added to `ScenePacks.OF/HOLDS/AHEAD` and to `exclude_filter`. Always build with `tools/export_web.sh`.
+- Viscri: he hides in the modelled haystack by the barn (`hide_hunter`, `hay_peep`), no second haystack appears.

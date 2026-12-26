@@ -7,12 +7,14 @@ func _run() -> void:
 	await process_frame
 	G.state = G.State.PLAY
 	var where := "sighisoara" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
-	G.side_add("sig_cellar"); G.side_add("vis_crypt")   # no spiriduși in the cellars: they would stop him
+	G.side_add("sig_cellar"); G.side_add("vis_crypt"); G.side_add("cr_roses")   # no spiriduși in the cellars: they would stop him
 	Loader.enter(where)
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player
 	for c in L.get_children():
 		if c is Area3D: c.monitoring = false   # stay in town
+	for q in L.props:
+		if q.kind == "npc": q.set_solid(false)   # a player walks round people; this walker only knows the ground
 	var W := {"mask": L.mask if "mask" in L else L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}
 	_grid(W)
 	var before := {}   # every cell a hunter fits on, joined up or not

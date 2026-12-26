@@ -1,0 +1,74 @@
+# A village built with vkit.py, from the model to the game: picture tiles, walk mask, cut-outs, chimneys. Same rules as export.py.
+import cv2,numpy as np,json,os,math,glob,sys
+N=sys.argv[1]; SPX,SPY=map(float,sys.argv[2].split(',')); NR=int(sys.argv[3]) if len(sys.argv)>3 else 3; OUT=f'/home/claude/bg/sprites/Scenes/{N}/'; os.makedirs(OUT,exist_ok=True); W,H=5152,966*NR; C=6; TW,TH=1288,966
+D=json.load(open(N+'_low.json')); LOW=D['low']; S=D['spec']; IDS={}
+I=np.zeros((H,W),np.int32)
+for r in range(NR):
+    for c in range(4):
+        nm={int(k):v for k,v in json.load(open(f'{N}_{r}{c}.json'))['names'].items()}; t=np.zeros(max(nm)+1,np.int32)
+        for k,v in nm.items(): g=v.split('|')[1]; g='smithy' if g=='forge' else g; IDS.setdefault(g,len(IDS)+1); t[k]=IDS[g]
+        I[r*TH:(r+1)*TH,c*TW:(c+1)*TW]=t[np.load(f'{N}_{r}{c}_i.npy')[4:4+TH,4:4+TW]]
+pic=cv2.imread(N+'.png'); T=lambda q:(np.array(q,float)*2).round().astype(np.int32); F=lambda p:np.array((p[0]/19.8,-p[1]/9.9)); G=lambda p:(p[0]*19.8,-p[1]*9.9)
+def cross(m,a,b,mid,hw,t0,t1,v):   # a passage through a wall that runs a-b
+    a,b=F(a),F(b); e=(b-a)/np.linalg.norm(b-a); n=np.array([-e[1],e[0]]); p=a+e*np.dot(F(mid)-a,e); cv2.fillConvexPoly(m,T([G(p+e*s*hw+n*t) for s,t in((-1,t0),(1,t0),(1,t1),(-1,t1))]),v)
+OPEN=S['open']; KEEP=S['keep']; SKIP=('mound','wheel_','beds','_roof','_cap','_parts','bridge','cartwheel','garden_cap','shop_hams','forge_glow')
+def foot(gn):
+    m=np.zeros((H,W),np.uint8)
+    for mesh,zm,polys in LOW[gn]:
+        pts=[p for q in polys for p in q]
+        if not pts or mesh.endswith(SKIP) or mesh in('tree','rails') : continue
+        if gn.startswith(('tree','spruce')): cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1); continue
+        if mesh in KEEP or mesh in('gw_wall','gatewall','wall','well','barrel','hay','logs','bench','grave','bush','anvil','chopping','rock') or mesh.endswith('_wall') and mesh!='garden_wall': cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1); continue
+        for q in polys: cv2.polylines(m,[T(q)],True,1,5)
+    for o in OPEN:
+        if o[0]==gn: cross(m,o[1],o[2],o[3],o[4],o[5],o[6],0)
+    return m
+sol=np.zeros((H,W),np.uint8); feet={}
+for gn in LOW: feet[gn]=foot(gn); sol|=feet[gn]
+# trees: only the trunk stops him
+for gn in LOW:
+    if gn.startswith(('tree','spruce')) and feet[gn].sum()==0:
+        pts=[p for mesh,z,q in LOW[gn] for r_ in q for p in r_]
+cl=cv2.resize(cv2.imread(N+'_class.png',0),(W,round(W*cv2.imread(N+'_class.png',0).shape[0]/cv2.imread(N+'_class.png',0).shape[1])),interpolation=0)[:H]; cl=np.vstack([cl,np.zeros((max(0,H-len(cl)),W),np.uint8)]); walk=np.ones((H,W),np.uint8)
+walk[(cl==4)|(cl==5)|(cl==3)|(cl==7)]=0
+for a,b,w in S['bridge']:
+    A,B=F(a),F(b); d=(B-A)/np.linalg.norm(B-A); n=np.array([-d[1],d[0]]); cv2.fillConvexPoly(walk,T([G(A-n*w),G(A+n*w),G(B+n*w),G(B-n*w)]),1)
+FOR=S['forest']
+for q in FOR: cv2.fillPoly(walk,[T(q)],0)
+walk&=1-sol
+for y in(0,H-14): walk[y:y+14]=0
+mh,mw=math.ceil(H/C),math.ceil(W/C); M=(cv2.resize(cv2.copyMakeBorder(walk*255,0,mh*C-H,0,mw*C-W,cv2.BORDER_CONSTANT,value=0),(mw,mh),interpolation=cv2.INTER_AREA)>153).astype(np.uint8)
+M=cv2.morphologyEx(M,cv2.MORPH_OPEN,np.ones((2,2),np.uint8)); k,lb=cv2.connectedComponents(M,connectivity=4); sp=lb[int(SPY*2)//C,int(SPX*2)//C]; assert sp>0
+st=[(int((lb==i).sum()),i) for i in range(1,k) if i!=sp]; print('ground cells',int((lb==sp).sum()),'left out:',[(n_,tuple(int(v*C/2) for v in np.argwhere(lb==i)[0][::-1])) for n_,i in sorted(st)[::-1][:14]])
+M=(lb==sp).astype(np.uint8); cv2.imwrite(OUT+'walk.png',M*255)
+os.makedirs(OUT+'occ',exist_ok=True); [os.remove(p) for p in glob.glob(OUT+'occ/*')]
+W1=cv2.resize(M,(mw*C,mh*C),interpolation=0)[:H,:W]; occ=[]; area=0
+for gn,i in sorted(IDS.items()):
+    if gn not in feet or gn.startswith(('rock','bridge','cross_')): continue
+    m=I==i
+    if m.sum()<60: continue
+    ys,xs=np.where(m); x0,x1=xs.min(),xs.max()+1; c=np.where(feet[gn].any(0))[0]
+    if len(c)==0:
+        pts=T([p for me,z,q in LOW[gn] for r_ in q for p in r_]) 
+        if not len(pts): continue
+        c=np.array([int(pts[:,0].mean())]); my=np.array([pts[:,1].max()])
+    else: my=np.array([np.where(feet[gn][:,x])[0].max() for x in c])
+    base=np.interp(np.arange(x0,x1),c,my); behind=W1[:,x0:x1]&(np.arange(H)[:,None]<base[None]-1).astype(np.uint8); y0,y1=ys.min(),min(H,ys.max()+80)
+    sub=np.zeros((H,x1-x0),np.uint8); sub[y0:y1]=cv2.dilate(behind[y0:y1],np.ones((64,30),np.uint8),anchor=(15,2)); hit=sub.astype(bool)&m[:,x0:x1]
+    if hit.sum()<40: continue
+    hy,hx=np.where(hit); X0,X1,Y0,Y1=max(x0+hx.min()-2,x0),x0+hx.max()+1,max(hy.min()-2,0),hy.max()+1
+    cut=np.dstack([pic[Y0:Y1,X0:X1],(m[Y0:Y1,X0:X1]*255).astype(np.uint8)]); cut[cut[...,3]==0]=0; cv2.imwrite(OUT+f'occ/{gn}.png',cut); area+=cut.size/4
+    bx=list(range(X0,X1,8))+[X1-1]; occ.append([gn,int(X0),int(Y0),int(X1),int(Y1),[int(base[v-x0]) for v in bx]])
+json.dump(occ,open(OUT+'occ/occ.json','w')); print('cut-outs',len(occ),'area',round(area/1e6,1),'Mpx')
+os.makedirs(OUT+'tiles',exist_ok=True)
+for n_,x,y in(('tl',0,0),('tr',1,0),('bl',0,1),('br',1,1)): cv2.imwrite(OUT+f'tiles/{N}_{n_}.png',pic[y*H//2:(y+1)*H//2,x*2576:(x+1)*2576])
+cv2.imwrite(OUT+N+'.png',cv2.resize(pic,(2576,H//2),interpolation=cv2.INTER_AREA))
+json.dump(dict(chimneys=[[round(v) for v in p] for p in D['mark'].get('chimneys',[])]),open(OUT+'occ/marks.json','w')); print(D['mark'].get('chimneys',[]))
+v=pic.copy(); v[W1>0]=(v[W1>0]*.55+np.array([200,120,0])*.45).astype(np.uint8); cv2.imwrite(N+'_v.png',cv2.resize(v,None,fx=.38,fy=.38,interpolation=cv2.INTER_AREA))
+
+os.makedirs(OUT+'src',exist_ok=True); open(OUT+'src/.gdignore','w').close(); o=np.zeros((H,W),np.uint8)
+for r in range(NR):
+    for c in range(4):
+        nm=json.load(open(f'{N}_{r}{c}.json'))['names']; k=[int(i) for i,v in nm.items() if (v.split('|')[0].endswith('_roof') or v.startswith('gw_cap')) and v.split('|')[1] not in S['skip'] and not v.startswith(('grave','troita'))]
+        o[r*TH:(r+1)*TH,c*TW:(c+1)*TW]=np.isin(np.load(f'{N}_{r}{c}_i.npy')[4:4+TH,4:4+TW],k)*255
+cv2.imwrite(OUT+'src/roofs.png',cv2.resize(o,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))

@@ -58,7 +58,7 @@ func target() -> Array:
 			if not has("vis_w_" + w) and spots.has(w) and pl.distance_to(spots[w]) < bd:
 				bd = pl.distance_to(spots[w]); best = [spots[w], WHO[w]]
 		return best
-	if not has("vis_key"): return _to("barn", "The old barn")
+	if not has("vis_key"): return _to("barn", "The haystack by the barn")
 	if not has("vis_crypt") or not has("vis_matei"): return _to("cryptdoor", "Churchyard cellar")
 	if not has("vis_done"): return _to("lorena", "Lorena")
 	return _to("road", "Road to Criț")
@@ -76,7 +76,7 @@ func objective() -> String:
 		return "Climb back up to the churchyard. Matei is right behind you."
 	if not has("vis_job"): return "Find Lorena in the village."
 	if not ready_to_watch(): return "Why are the dogs silent? Look around (%d/%d) and ask the villagers (%d/%d)." % [clues_found(), CLUES.size(), asked(), WITNESSES.size()]
-	if not has("vis_key"): return "Watch the old barn after dark."
+	if not has("vis_key"): return "Hide in the haystack by the old barn and watch after dark."
 	if not has("vis_crypt") or not has("vis_matei"): return "Open the cellar in the churchyard wall with the sexton's key."
 	if not has("vis_done"): return "Go back to Lorena."
 	return "Take the road south to Criț."
@@ -270,8 +270,8 @@ func use(p: Prop) -> void:
 	match p.id:
 		"barn":
 			if G.level.get("watching") == true: return
-			if not ready_to_watch(): G.start_dialogue("Old barn", ["An old barn on the church lane, its doors hanging. The hay inside is dry and deep."])
-			elif has("vis_key"): G.start_dialogue("Old barn", ["Your hollow is still pressed into the hay."])
+			if not ready_to_watch(): G.start_dialogue("Haystack", ["A haystack beside the old barn on the church lane. Dry, and deep enough for a man."])
+			elif has("vis_key"): G.start_dialogue("Haystack", ["Your hollow is still pressed into the hay."])
 			else:
 				var after := func():
 					G.start_dialogue("The old barn, after dark", [
