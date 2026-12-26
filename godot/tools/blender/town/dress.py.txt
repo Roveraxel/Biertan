@@ -51,8 +51,8 @@ rb=rubble(); put(9,rb); m=mk(9)&(R%8==0)&(R<8); s=smp(Tst,fu,Tst.shape[0]-1-fv)*
 wd=ramp('#3a2a22','#493529','#594232','#684e3a'); put(4,planks(wd,True)); put(14,planks(wd)); m=mk(14)&(R==1); col[m]=planks(ramp('#54402f','#624b37','#6f573f','#5a4533'),False,6)[m]
 sl=fv%4; put(13,np.where((sl==0)[...,None],hb('#3a1c1c'),np.where((sl==1)[...,None],hb('#8a5636'),hb('#6d3c28'))))
 br=(fv%6==0)|((fu+(fv//6%2)*5)%10==0); put(18,np.where(br[...,None],hb('#4a2a22'),ramp('#7a4433','#8a5039','#955c42')[(cell((fu+(fv//6%2)*5)//10,fv//6,6)*2.99).astype(int)]))
-LV=[ramp('#2f3d22','#405229','#566a33','#6e7f3f'),ramp('#33401f','#4a5a2a','#647236','#7f8544'),ramp('#2a3a26','#38502f','#4b6638','#5f7a42'),ramp('#54401e','#735a26','#8f7430','#a88c3f'),ramp('#4b3f22','#66562a','#7f6e33','#97853f')]
-for i in np.unique(R[mk(7)]) if mk(7).any() else []: m=mk(7)&(R==i); col[m]=leaves(LV[min(i,4)])[m]
+LV=[ramp('#2f3d22','#405229','#566a33','#6e7f3f'),ramp('#33401f','#4a5a2a','#647236','#7f8544'),ramp('#2a3a26','#38502f','#4b6638','#5f7a42'),ramp('#54401e','#735a26','#8f7430','#a88c3f'),ramp('#4b3f22','#66562a','#7f6e33','#97853f'),ramp('#4e2618','#73371f','#944a27','#b06134'),ramp('#573a1a','#7c5222','#9c6c2c','#b98a3c'),ramp('#5b5a4a','#73714f','#8a8658','#a19c68')]
+for i in np.unique(R[mk(7)]) if mk(7).any() else []: m=mk(7)&(R==i); col[m]=leaves(LV[min(i,7)])[m]
 for i in np.unique(R[mk(8)]) if mk(8).any() else []: col[mk(8)&(R==i)]=hb(FL[int(i)])
 mt=ramp('#474a49','#5f6260','#777a75','#92948b','#a9aa9e'); sn=N@(np.array([-.80,-.45,.95])/1.3219); q_=np.clip(np.digitize(sn+(n2(u,v,11)-.5)*.10,[.05,.34,.60,.86]),0,4); c_=mt[q_]; e_=np.mod(fu,16); c_=np.where((e_==0)[...,None],mt[0]*.62,np.where((e_==1)[...,None],np.minimum(c_*1.22,190),c_)); put(11,c_); m=mk(11)&(R==1); col[m]=mt[1]; m=mk(11)&(R==2); col[m]=mt[3]
 rk=ramp('#4c463f','#5d564c','#6e665a','#7f7668'); a=n2(u,v*.6,16)*.6+n2(u,v*.7,6)*.4; put(17,rk[np.where(a>.68,3,np.where(a>.5,2,np.where(a>.32,1,0)))])
@@ -80,7 +80,8 @@ for _ in range(330):
         if q[0]>0 and q[1]>0 and q[0]+q[2]<22 and q[1]+q[3]<22 and 3<q[4]<45: mm=lb==i; Tt=deco[Y0:Y0+22,X0:X0+22]; Tt[mm,:3]=s[yy:yy+22,xx:xx+22][mm]*np.array([.95,.9,.84]); Tt[mm,3]=1
 gx,gy=np.floor(mx*2+4000).astype(int)%1600,np.floor(my*2+4000).astype(int)%1200; dd=deco[gy,gx]; ea=np.where(dd[...,3:]>0,dd[...,:3],ea)
 bed=ramp('#4a3528','#5a4231')[(np.mod(np.floor(mx+my*2),9)<4).astype(int)]
-g=np.where((cl==0)[...,None],gr,np.where((cl==3)[...,None],bed,ea)); g=np.where((cl==2)[...,None],ea*.88,g); col[gm]=g[gm]
+g=np.where((cl==0)[...,None],gr,np.where((cl==3)[...,None],bed,ea)); g=np.where((cl==2)[...,None],ea*.88,g)
+wv=ramp('#2b4148','#37535a','#4a6a6d','#6c8786'); a=n2(wx*.45-wy*.12,wy*1.6,11)*.65+n2(wx*.6,wy*2.,5)*.35; g=np.where((cl==4)[...,None],wv[np.where(a>.74,3,np.where(a>.56,2,np.where(a>.36,1,0)))],g); g=np.where((cl==5)[...,None],hb('#4e3b2c')*np.where(n2(wx,wy,7)>.55,1.15,1.)[...,None],g); rt=(cl==1)&(np.abs(n2(wx*.35,wy*2.2,26)-.5)<.03); g=np.where((rt&(n2(wx,wy,60)>.5))[...,None],g*.86,g); col[gm]=g[gm]
 # --- light: which faces the sun reaches, how deep the corners are
 sun=np.array([-.80,-.45,.95]); sun/=np.linalg.norm(sun); ndl=(N*sun).sum(-1); amb=.7*.98; lit=(cv2.medianBlur(((LS>.9*.668*ndl)&(ndl>.05)).astype(np.uint8),3)>0) if not CAVE else np.ones(L.shape,bool); ao=cv2.medianBlur(np.clip(L/amb*100,0,255).astype(np.uint8),5)/100.
 TN=np.array([[.50,.43,.45],[.66,.59,.61],[.88,.85,.86],[1,1,1]],np.float32); step=np.where(lit,np.where(ndl>.30,3,2),np.where(ao<.42,0,1)); step=np.where((K==11)&lit,3,step); lf=(K==7)&np.char.not_equal('a','b'); 

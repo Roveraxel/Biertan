@@ -316,3 +316,8 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Butchers' cellar, three floors from scratch: `clib.py` (cut-open rooms, lamps), `cellar1..3.py`, `cexport.py`. Light in steps, `dress.py --cave`. Level scripts keep the numbers of the old drawings through `to_picture()`.
 - HUD in play is `scripts/ui/pixel_hud.gd`: small canvas of whole pixels (wood, iron, blood, Gothic letters without smoothing), portraits cut from the figures. Printed pages (title, map, journal, cards) stay PrintPage.
 - STORY PASS, walk tests 0 unreachable. NOT deployed.
+
+## 26 Dec, night: Viscri and its dungeon modelled too, IN THE GAME
+- Viscri (`viscri.gd`): `vis_ground.py` (vclass.png: 0 grass 1 earth 3 bed 4 water 5 bank) -> `viscri.py` (12 sheets) -> `vstitch.py` -> `vexport.py`. 5152x2898, K 1.025. Places in the script are plan points, `at()` doubles them. Houses: gable to the street with half-hipped roof (`jerkin=`), arched gates between, ring wall with five towers.
+- Under the churchyard (`crypt.gd`, now a PaintedLevel): `crypt.py` -> `dress.py --cave` -> `cexport.py`. Sexton's store with two coffins, bell chamber with barred niches and a ring of candles, barber surgeon's room, Matei's cell, tunnel. New things to look at: coffin, slab, tally (VisQuest.use). `viscri.gd.crypt_spot()` is where he comes up, whatever level the game was loaded in.
+- STORY PASS; walk tests 0 unreachable (Matei's own body aside). NOT deployed.

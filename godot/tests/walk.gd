@@ -26,11 +26,11 @@ func _run() -> void:
 	Loader.enter("crypt")
 	await process_frame
 	var m = G.level.prop_by_id("matei")
-	G.player.pos = Vector2(1400, 1150)
+	G.player.pos = G.level.pp(1300, 650)
 	var far := 0.0
 	for i in 600:
 		await process_frame
-		G.player.pos += Vector2(-1.5, -0.8)   # walk him back towards the stairs
+		G.player.pos += Vector2(-1.0, 0.0)   # walk him back towards the stairs
 		if i > 120: far = maxf(far, m.pos.distance_to(G.player.pos))
 	print("matei following ", m.following, " max gap after 4 s ", int(far))
 	quit()

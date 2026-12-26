@@ -288,6 +288,12 @@ func use(p: Prop) -> void:
 			if not has("vis_key"): G.start_dialogue("Cellar door", ["A low oak door in the churchyard wall, banded with iron and locked."])
 			elif has("vis_crypt") and has("vis_matei"): G.start_dialogue("Cellar door", ["Cold air breathes out of the dark. Nothing moves down there now."])
 			else: Loader.goto_level("crypt")
+		"coffin":
+			G.start_dialogue("Coffins", ["Two coffins, new boards. One is nailed shut and empty, by the sound of it.", "The open one is five spans long. It was measured for a boy."])
+		"slab":
+			G.start_dialogue("The barber surgeon's room", ["An oak table with three straps. The leather is worn smooth on the inside.", "A saw, tongs, two lancets. A basin under the edge, to catch what runs.", "A barber bleeds a man for the fever. Nobody in Viscri had the fever."])
+		"tally":
+			G.start_dialogue("Scratches", ["Eleven scratches in the plaster, five and five and one.", "The old ones have lime dust in them. Matei was not the first kept here."])
 		"chalk":
 			mark("vis_chalk")
 			G.start_dialogue("Chalk sign", ["A chalk arrow on the tunnel wall, pointing west, and a cross drawn upside down beside it.", "The tunnel was bricked up long ago. Someone has opened it again."])

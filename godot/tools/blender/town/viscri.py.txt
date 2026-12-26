@@ -1,0 +1,130 @@
+import lib; lib.CX,lib.CY=1288,725
+from lib import *; import sys,cv2
+import props; from props import *; from town import church
+g=np.random.default_rng(11); CL=cv2.imread('vclass.png',0); D0=W(0,0)
+@grp
+def gatewall(name,a,b,h,gate=None,ramp=0,kind=PLASTER,open_=False,gw=1.35,seed=5):
+    A,ex,ey,L=frame(a,b); m=Mesh('gw_wall' if not gate else 'gatewall'); t=Mesh('gw_cap'); hs=[]
+    if gate is not None: c=np.dot(W(*gate)-A,ex); OPEN_D[0]=.45; hs=[(c-gw,0.,c+gw,min(2.85,h-.25),'open' if open_ else 'gate',.7)]
+    face(m,A,ex,-ey,L,h,hs,kind,ramp,seed*31.); face(m,A+ex*L+ey*.45,-ex,ey,L,h,[(L-x1,z0,L-x0,z1,t_,r) for x0,z0,x1,z1,t_,r in hs] if open_ else [],kind,ramp,seed*17.); 
+    for u,dx,n in((0,-ey,-ex),(L,ey,ex)): m.poly([A+ex*u+Z*0,A+ex*u+ey*.45,A+ex*u+ey*.45+Z*h,A+ex*u+Z*h],kind,ramp)
+    c_=lambda u,v,z:A+ex*u+ey*v+Z*z; roofslab(t,[c_(-.1,-.32,h-.10),c_(L+.1,-.32,h-.10),c_(L+.1,.22,h+.42),c_(-.1,.22,h+.42)],TILES,int(g.choice([0,2,3])),seed*7.,.08); roofslab(t,[c_(L+.1,.76,h-.10),c_(-.1,.76,h-.10),c_(-.1,.22,h+.42),c_(L+.1,.22,h+.42)],TILES,0,seed*7.,.08); m.out(); t.out()
+def saxon(n,a,b,D,ramp,seed,h=4.0,**k): house(n,a,b,D,h,ramp,gable=True,jerkin=.36,win=2,seed=seed,shut=1.,over=.5,**k)
+def low(n,a,b,D,h,**k): house(n,a,b,D,h,chim=0,**k)
+# the upper row
+saxon('v_blue',(416,1030),(530,1030),10,3,1); gatewall('g1',(532,1027),(672,1015),2.9,(600,1021),3,seed=1); saxon('v_ochre',(674,1004),(786,1002),10,2,2); gatewall('g2',(788,1000),(866,997),3.0,(824,999),2,seed=2)
+low('barn1',(495,834),(645,834),5,3.2,ramp=6,win=2,gate=.5,roof=12,seed=3); house('butcher_shop',(872,1002),(1052,985),6,3.6,6,win=0,seed=4,front=[(1.2,.75,4.6,2.7,'dark',0.),(5.6,0.,6.8,2.2,'door',.3)],chim=1)
+saxon('lorena',(1220,988),(1343,984),10,3,5); gatewall('g3',(1345,982),(1434,978),3.0,(1390,980),3,open_=True,seed=3); house('smithy',(1436,975),(1556,966),7,3.6,0,wall=PLANKV,roof=SHINGLE,gable=True,win=0,seed=6,front=[(1.0,0.,5.0,2.7,'open',0.)] if 0 else [(1.0,.0,5.0,2.7,'dark',0.)],chim=1)
+low('barn2',(1262,800),(1430,796),6,3.4,ramp=0,wall=PLANKV,win=0,gate=.6,roof=SHINGLE,seed=7)
+saxon('v_yellow',(1764,872),(1874,862),9,2,8); gatewall('g4',(1876,860),(1948,836),2.9,(1911,848),2,seed=4); saxon('v_blue2',(1950,834),(2058,824),9.5,3,9); gatewall('g5',(2060,822),(2128,806),2.9,(2095,814),4,open_=True,seed=5); saxon('v_white',(2130,804),(2236,792),9.5,4,10); gatewall('g6',(2238,790),(2300,772),2.0,None,4,seed=6); gatewall('g7',(2302,771),(2392,752),2.4,(2346,762),4,seed=7); gatewall('g8',(2394,750),(2490,712),2.0,None,4,seed=8)
+low('shed1',(1830,588),(1895,575),3.5,2.6,wall=PLANKV,win=0,door=.6,roof=SHINGLE,seed=11); low('shed2',(1952,602),(2030,602),5,2.7,wall=PLANKV,win=0,gate=.5,gable=True,roof=SHINGLE,seed=12)
+low('oldbarn',(1466,574),(1628,520),7,3.4,wall=WOOD,win=0,gate=.58,roof=12,seed=13); low('goosehouse',(1690,652),(1772,652),3,2.0,wall=PLANKV,win=0,door=.35,roof=12,seed=14)
+# across the stream, their backs to us and to the frame
+for n,a,b,D,r,s in(('s1',(382,1512),(500,1512),9,5,21),('s2',(596,1512),(714,1510),9,2,22),('s3',(828,1500),(946,1500),9,3,23),('s4',(1268,1480),(1390,1480),9,0,24),('s5',(1500,1392),(1622,1386),8.5,4,25),('s6',(2008,1318),(2122,1318),8.5,4,26),('s7',(2190,1282),(2300,1272),8.5,3,27)): saxon(n,a,b,D,r,s,3.8)
+gatewall('g9',(2124,1262),(2188,1256),2.7,(2156,1259),3,open_=True,seed=9); gatewall('g10',(1392,1420),(1470,1416),2.6,(1432,1418),4,open_=True,seed=10); low('hut1',(1066,1470),(1160,1470),4,2.4,wall=PLANKV,win=0,door=.5,gable=True,roof=12,seed=28); low('hut2',(1712,1470),(1800,1452),4,2.4,wall=PLANKV,win=0,door=.5,roof=12,seed=29)
+# the white church in its ring of walls
+church('v_church',(770,404),(935,378),8.4,6.4,11.6,0.,TILES,(6.2,5.0,5.4,9.0),3)
+@grp
+def keep(name,a,b,D,h,rh,gal=2.1,door=None,ramp=4,win=1,passage=False):   # a defence tower: white walls, a boarded fighting floor, a steep hood of tiles
+    A,ex,ey,L=frame(a,b); m=Mesh(name); t=Mesh(name+'_roof'); q=Mesh(name+'_parts')
+    for i,(o,dx,n,w) in enumerate(((A,ex,-ey,L),(A+ex*L,ey,ex,D),(A+ey*D,-ey,-ex,D),(A+ex*L+ey*D,-ex,ey,L))):
+        hs=[(w*.5-.2,h*k-.4,w*.5+.2,h*k+.5,'slit',0.) for k in((.45,.75) if h>6 else(.6,))] 
+        if passage and i in(0,3): OPEN_D[0]=D if i==0 else .3; hs=[(w/2-1.3,0.,w/2+1.3,3.3,'open',1.1),(w*.3-.2,h*.68,w*.3+.2,h*.68+.8,'slit',0.),(w*.7-.2,h*.68,w*.7+.2,h*.68+.8,'slit',0.)]
+        if door==i: hs=[(w/2-.6,0.,w/2+.6,2.2,'door',.4)]+hs[-1:]
+        face(m,o,dx,n,w,h,hs,PLASTER,ramp,i*117.+L*40)
+        o2=o-dx*.55+n*.55; w2=w+1.1; k=int(w2/.9)
+        for j in range(k+1): u=j*(w2-.14)/k; q.poly([o+dx*max(0,min(w,u-.55))+Z*(h-.9),o+dx*max(0,min(w,u-.41))+Z*(h-.9),o2+dx*(u+.14)+Z*h,o2+dx*u+Z*h],FLAT,21)
+        q.box(o2+Z*h,dx,n,Z,(0,-.5,0),(w2,.04,.14),FLAT,21); q.poly([o2+Z*(h+.14),o2+dx*w2+Z*(h+.14),o2+dx*w2+Z*(h+gal*.62),o2+Z*(h+gal*.62)],PLANKV,1); q.poly([o2+Z*(h+gal*.62)-n*.4,o2+dx*w2+Z*(h+gal*.62)-n*.4,o2+dx*w2+Z*(h+gal)-n*.4,o2+Z*(h+gal)-n*.4],FLAT,16); q.box(o2+Z*(h+gal*.6),dx,n,Z,(0,-.1,0),(w2,.05,.1),FLAT,21)
+        for j in range(k+1): u=j*(w2-.14)/k; q.box(o2+dx*u+Z*(h+gal*.62),dx,n,Z,(0,-.14,0),(.14,.0,gal*.38),FLAT,21)
+    c0=A+ex*L/2+ey*D/2; hx,hy=L/2+.95,D/2+.95; prof=[(1.,h+gal-.1),(.76,h+gal+rh*.18),(.42,h+gal+rh*.55),(.03,h+gal+rh)]; vv=0.
+    R=lambda k,v:[c0-ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k+ey*hy*k+Z*v,c0-ex*hx*k+ey*hy*k+Z*v]
+    for (k0,v0),(k1,v1) in zip(prof,prof[1:]):
+        r0,r1=R(k0,v0),R(k1,v1)
+        for i in range(4): a0,a1,b1,b0=r0[i],r0[(i+1)%4],r1[(i+1)%4],r1[i]; dx=(a1-a0)/np.linalg.norm(a1-a0); ux=max(abs(dx[0]),abs(dx[1])*SE)*P; md=(a0+a1)/2; H=(v1-v0)*P*CE; t.poly([a0,a1,b1,b0],TILES,2 if ramp else 0,[((p-md)@dx*ux+512,vv+(H if j>1 else 0)) for j,p in enumerate((a0,a1,b1,b0))]); t.cyl(r0[i],r1[i],.09,TILES,1,6)
+        vv+=(v1-v0)*P*CE
+    t.poly(R(1.,h+gal-.1)[::-1],WOOD,1); q.cyl(c0+Z*(h+gal+rh-.1),c0+Z*(h+gal+rh+1.),.05,METAL,1,5); q.lathe(c0+Z*(h+gal+rh+.35),[(0,0),(.16,.15),(0,.32)],METAL,0,6); m.out(); t.out(); q.out()
+keep('bell',(660,424),(768,406),6.2,11.2,6.4,2.1,door=None); keep('k_sw',(512,494),(592,474),4.4,7.,4.4); keep('k_nw',(604,214),(662,206),3.6,5.6,3.2,door=0); keep('k_ne',(1050,218),(1112,208),4.0,5.4,3.2,door=0); keep('k_e',(1180,374),(1246,362),4.2,8.,4.8); keep('k_gate',(912,610),(1002,602),4.6,7.4,5.,passage=True)
+@grp
+def ringwall(name,a,b,h=4.6,door=None,inner=False):
+    p,q=(a,b) if a[0]<b[0] else (b,a); A,ex,ey,L=frame(p,q); th=1.0; m=Mesh('wall'); t=Mesh('wall_roof'); x=Mesh('wall_parts'); k=max(1,int(L/2.6)); hs=[((j+.5)*L/k-.14,h-1.3,(j+.5)*L/k+.14,h-.7,'slit',0.) for j in range(k)]
+    if door: c=np.dot(W(*door)-A,ex); hs=[H for H in hs]+[(c-1.1,0.,c+1.1,2.6,'gate',.8)]
+    face(m,A,ex,-ey,L,h,hs,PLASTER,4,L*50); face(m,A+ex*L+ey*th,-ex,ey,L,h,[],PLASTER,4,L*70); x.box(A,ex,-ey,Z,(0,-.05,0),(L,.10,.5),RUBBLE,0)
+    if inner:
+        x.box(A,ex,-ey,Z,(0,-.05,h-2.),(L,1.0,h-1.86),FLAT,21)
+        for j in range(int(L/1.4)+1): u=min(L-.1,j*1.4); x.box(A,ex,-ey,Z,(u,.86,0),(u+.12,.98,h-1.0),FLAT,21)
+        x.box(A,ex,-ey,Z,(0,.88,h-1.1),(L,.96,h-1.0),FLAT,21)
+    c=lambda u,v,z:A+ex*u+ey*v+Z*z; o_=1.15 if inner else .45; roofslab(t,[c(-.1,-o_,h-.1-.5*(o_-.45)),c(L+.1,-o_,h-.1-.5*(o_-.45)),c(L+.1,th/2,h+.85),c(-.1,th/2,h+.85)],TILES,3,L*31); roofslab(t,[c(L+.1,th+.45,h-.1),c(-.1,th+.45,h-.1),c(-.1,th/2,h+.85),c(L+.1,th/2,h+.85)],TILES,0,L*37); ridge(t,c(-.1,th/2,h+.86),c(L+.1,th/2,h+.86),TILES,1); m.out(); t.out(); x.out()
+RW=[((592,498),(690,566),(614,514),0),((690,566),(800,592),None,0),((800,592),(912,602),None,0),((1002,592),(1100,540),None,0),((1100,540),(1182,480),None,0),((1182,480),(1206,372),None,0),((1206,290),(1112,190),None,1),((1050,196),(850,146),None,1),((850,146),(662,190),None,1),((604,196),(510,290),None,1),((510,290),(530,410),None,1)]
+for i,(a,b,d,inn) in enumerate(RW): ringwall(f'ring{i}',a,b,4.4,d,bool(inn) and i in(6,7,8))
+for k,q in enumerate(((690,452),(722,478),(766,466),(796,494),(828,482),(850,505),(760,500))): lib_z=props.ZH; props.ZH=0.; grave(*q,k); props.ZH=lib_z
+# what stands about
+@grp
+def haystack(x,y,s=1.): m=Mesh('hay'); c=W(x,y); m.lathe(c,[(1.25*s,0),(1.42*s,.6*s),(1.25*s,1.5*s),(.75*s,2.4*s),(.14*s,3.0*s)],THATCH,0,11); m.cyl(c+Z*2.8*s,c+Z*3.7*s,.05,FLAT,21,5); m.out()
+for q in((425,812,1.),(935,800,1.),(1720,472,1.05),(1903,618,.95),(1705,1300,1.05),(2225,1372,1.)): haystack(*q)
+@grp
+def sweep(x,y):
+    c=W(x,y); m=Mesh('well'); gg=np.random.default_rng(2)
+    for j in range(5):
+        for i in range(12): a=2*math.pi*(i+(j%2)*.5)/12; e=V3(-math.sin(a),math.cos(a)); n=V3(math.cos(a),math.sin(a)); m.box(c+n*.8,e,n,Z,(-.2,-.12,j*.18),(.2,.12,j*.18+.165),FLAT,int(gg.choice([5,6,20,7])))
+    m.lathe(c,[(0,.5),(.7,.5)],FLAT,1,12); m.out(); m=Mesh('sweep_pole'); p=c+V3(2.0,.5); top=p+Z*3.3; m.cyl(p,top,.12,FLAT,21,7); a=c+V3(-.1,0)+Z*4.9; b=p+V3(1.5,.1)+Z*2.1; m.cyl(a,b,.075,FLAT,22,6); m.box(b,X3,Y3,Z,(-.25,-.2,-.2),(.25,.2,.2),FLAT,6); m.cyl(a,c+Z*.95,.02,FLAT,24,4); m.cyl(c+Z*.6,c+Z*.95,.15,FLAT,8,8,.18); m.out()
+V3=lambda x,y,z=0.:np.array([x,y,z],float); X3,Y3=V3(1,0),V3(0,1); sweep(1700,942)
+@grp
+def troita(x,y):
+    c=W(x,y); m=Mesh('troita'); m.box(c,X3,Y3,Z,(-.5,-.4,0),(.5,.4,.3),FLAT,6); m.box(c,X3,Y3,Z,(-.11,-.11,.3),(.11,.11,3.0),FLAT,21); m.box(c,X3,Y3,Z,(-.62,-.08,1.95),(.62,.08,2.15),FLAT,22); m.poly([c+V3(-.09,-.13,1.4),c+V3(.09,-.13,1.4),c+V3(.09,-.13,2.4),c+V3(-.09,-.13,2.4)],FLAT,18); m.out(); t=Mesh('troita_roof')
+    for s in(-1,1): q=[c+V3(s*1.0,-.45,2.55),c+V3(s*1.0,.45,2.55),c+V3(0,.45,3.35),c+V3(0,-.45,3.35)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.08)
+    t.out()
+troita(1931,1205)
+@grp
+def bridge(a,b,w): 
+    A,B=W(*a),W(*b); L=np.linalg.norm(B-A); d=(B-A)/L; n=V3(-d[1],d[0]); m=Mesh('bridge'); k=int(L/.3)
+    for i in range(k): z=.35*math.sin(math.pi*(i+.5)/k); m.box(A+d*i*.3,d,n,Z,(0,-w,z+.02),(.27,w,z+.12),FLAT,int(g.choice([21,22,24])))
+    m.out(905); r=Mesh('rails')
+    for s in(-w,w):
+        for i in range(5): p=A+n*s+d*L*i/4+Z*.35*math.sin(math.pi*i/4); r.box(p,d,n,Z,(-.07,-.07,0),(.07,.07,1.1),FLAT,21)
+        for i in range(4): p0,p1=[A+n*s+d*L*j/4+Z*(.35*math.sin(math.pi*j/4)+1.0) for j in(i,i+1)]; r.cyl(p0,p1,.05,FLAT,22,5)
+    r.out()
+bridge((1150,1222),(1150,1138),1.5); bridge((1795,1140),(1776,1064),2.2)
+fence([(4,684),(212,650)]); fence([(262,642),(476,606),(545,706)]); fence([(0,1112),(176,1072)]); fence([(264,1062),(414,1024)]); fence([(796,770),(972,766)],1.2); fence([(1604,652),(1650,742),(1664,766),(1762,748)],1.); fence([(1604,652),(1690,636)],1.); fence([(1820,590),(1880,690),(1944,680)]); fence([(2095,520),(2170,640)]); fence([(2320,498),(2480,690)]); fence([(2492,708),(2580,688)]); fence([(502,1392),(594,1386)]); fence([(716,1376),(826,1370)]); fence([(948,1352),(975,1350)]); fence([(1025,1350),(1200,1330),(1268,1310)]); fence([(1392,1300),(1498,1282)]) if 0 else None; fence([(1624,1262),(1750,1236),(1806,1400)]); fence([(2012,1322),(2050,1449)]); fence([(2302,1168),(2330,1164)]); fence([(2380,1150),(2520,1330)])
+gwall([(375,748),(500,748)],1.7,False,0,STONE); gwall([(650,764),(756,762)],1.7,False,0,STONE); gwall([(372,752),(414,1020)],1.6); gwall([(974,768),(1018,900)],1.4); gwall([(1140,740),(1258,712)],1.5,False,0,STONE); gwall([(1140,744),(1172,830),(1218,900)],1.3,False,0,STONE); gwall([(2080,524),(2318,486)],1.6,False,0,STONE); gwall([(1892,712),(1950,812)],1.2)
+for q in((1040,1000),(1062,1006),(1880,1010) if 0 else (1348,1010)): barrel(*q)
+logs(1440,560,7,5); logs(1185,880,5,3); logs(480,905,5,4); logs(2040,680,5,4); bench(1288,1002); bench(1850,884); bench(700,1022)
+GRP[0]='anvil'; m=Mesh('anvil'); c=W(1486,1000); m.cyl(c,c+Z*.55,.28,FLAT,22,9); m.box(c,X3,Y3,Z,(-.30,-.11,.55),(.34,.11,.75),FLAT,4); m.box(c,X3,Y3,Z,(.34,-.06,.64),(.55,.06,.75),FLAT,4); m.out(); GRP[0]=''
+GRP[0]='wheel'; m=Mesh('cartwheel'); c=W(1540,985)+Z*.62
+for i in range(14): a,b=[c+V3(math.cos(t)*.58,-.05,math.sin(t)*.58) for t in(2*math.pi*i/14,2*math.pi*(i+1)/14)]; m.cyl(a,b,.06,FLAT,21,5)
+for i in range(4): t=math.pi*i/4; m.cyl(c-V3(math.cos(t)*.56,.05,math.sin(t)*.56),c+V3(math.cos(t)*.56,-.05,math.sin(t)*.56),.035,FLAT,22,4)
+m.out(); GRP[0]=''
+GRP[0]='block'; m=Mesh('chopping'); c=W(1008,1014); m.cyl(c,c+Z*.7,.42,FLAT,22,10); m.box(c,X3,Y3,Z,(-.2,-.05,.72),(.12,.12,.75),FLAT,57); m.out(); GRP[0]=''
+GRP[0]='butcher_shop'; m=Mesh('shop_hams'); A,ex,ey,L=frame((872,1002),(1052,985))
+m.box(A-ey*.05,ex,-ey,Z,(1.1,0,.62),(4.7,.55,.75),FLAT,21); m.cyl(A+ex*1.3-ey*.18+Z*2.45,A+ex*4.5-ey*.18+Z*2.45,.04,FLAT,9,5)
+for i in range(6): p=A+ex*(1.6+i*.5)-ey*.2+Z*1.75; m.lathe(p,[(0,0),(.12,.05),(.16,.2),(.1,.42),(.03,.6)],FLAT,(53,62,12)[i%3],7)
+m.out(); GRP[0]=''; GRP[0]='forge'; m=Mesh('forge_glow'); A,ex,ey,L=frame((1436,975),(1556,966)); m.poly([A+ex*2.2+Z*.5+ey*.42,A+ex*3.8+Z*.5+ey*.42,A+ex*3.5+Z*1.3+ey*.42,A+ex*2.5+Z*1.3+ey*.42],FLAT,64); m.poly([A+ex*2.6+Z*.6+ey*.40,A+ex*3.4+Z*.6+ey*.40,A+ex*3.0+Z*1.15+ey*.40],FLAT,52); m.out(); GRP[0]=''
+@grp
+def rock(x,y,s): m=Mesh('rock'); gg=np.random.default_rng(int(x)); [m.blob(W(x+gg.normal(0,6*s),y+gg.normal(0,2*s))+Z*.05,gg.uniform(.3,.6)*s,0,gg,ROCK,.8,7,.2) for _ in range(3)]; m.out()
+for q in((250,960,1.2),(385,1098,1.),(430,310,1.),(270,378,1.),(690,1290,.8),(1230,530,1.),(1880,1035,.9),(255,1275,.7),(2470,570,.9),(1340,545,.8)): rock(*q)
+# trees: an avenue here, an orchard there, and the forest on both sides in its October colours
+def spruce(x,y,s=1.):
+    if lib.GRP[0]: return
+    GRP[0]=f'spruce_{x:.0f}_{y:.0f}'; m=Mesh('spruce'); c=W(x,y); m.cyl(c,c+Z*1.2*s,.2*s,PLANKV,0,6)
+    for i in range(5): r=(1.7-.32*i)*s; z=(.8+1.05*i)*s; m.lathe(c,[(0,z),(r,z),(r*.55,z+.8*s),(.08,z+1.7*s)],LEAF,2,9,i*.7)
+    m.out(); GRP[0]=''
+for q in((345,990,1.1,5),(525,1240,1.3,3),(350,555,.95,6),(68,870,.95,6),(700,765,1.,4),(1195,745,1.15,3),(1790,612,.95,5),(1330,262,1.1,3),(2098,1075,1.15,5),(2320,1180,1.1,6),(2385,1270,1.2,3),(2395,700,1.05,5),(130,485,1.,5)): tree(q[0],q[1],q[2],q[3])
+for q in((1520,180),(1598,140),(1682,98),(1586,240),(1664,198),(1870,340),(1966,298),(1940,400),(2042,346),(2014,464),(2110,415)): tree(*q,.72,7)
+for q in((140,1310,1.7),(395,1270,1.2),(966,1175,1.3),(1625,1085,1.1),(1665,1155,.9),(2360,930,1.6),(1035,575,1.1),(320,255,1.6),(505,95,1.1),(208,360,.9),(1300,480,1.1),(1010,150,.8),(745,392,.7),(660,1010,.7),(105,1115,1.1),(270,1430,1.7),(330,1440,1.3),(1510,1440,1.1),(560,712,1.),(2165,500,1.)): bush(*q[:3],int(g.choice([3,4,5,6,2])))
+pts=[]; NW=np.array([(-60,-60),(560,-60),(470,60),(400,170),(300,250),(230,330),(130,430),(-60,480)],np.float32); NW2=np.array([(-60,620),(100,600),(60,640),(-60,680)],np.float32); NE=np.array([(1720,-60),(2660,-60),(2660,640),(2520,600),(2440,520),(2360,440),(2230,400),(2160,330),(2080,240),(1980,190),(1840,180),(1730,60)],np.float32); SE=np.array([(2400,1500),(2480,1390),(2540,1290),(2660,1180),(2660,1600)],np.float32)
+for _ in range(5000):
+    x,y=g.uniform(-60,2640),g.uniform(-40,1560); d=max(cv2.pointPolygonTest(q,(float(x),float(y)),True) for q in(NW,NW2,NE,SE))
+    if d<0 or min([math.hypot(x-a,(y-b)*2) for a,b in pts] or [1e9])<78: continue
+    pts.append((x,y))
+    if g.random()<.17: spruce(x,y,g.uniform(.95,1.35))
+    elif g.random()<.86: tree(x,y,g.uniform(.95,1.4),int(g.choice([0,2,3,4,5,6],p=[.10,.08,.20,.12,.28,.22])))
+    else: bush(x,y,g.uniform(1.1,1.8),int(g.choice([3,4,5,6])))
+ys,xs=np.where(CL[::20,::22]==3); vg=Mesh('beds'); vg.smooth=True
+for y,x in zip(ys*10,xs*11): 
+    if g.random()<.8: vg.blob(W(x+g.uniform(-2,2),y+g.uniform(-1,1))+Z*.12,g.uniform(.2,.34),int(g.choice([0,2,2,1])),g,LEAF,.8,7,.12)
+vg.out(903); q=Mesh('ground'); q.poly([W(-400,1900),W(3000,1900),W(3000,-400),W(-400,-400)],GROUND); q.out(900)
+print('verts',NV[0],'objects',IDX[0]); json.dump(dict(low=LOW,mark=MARK),open('vlow.json','w'),default=float); cam,co=setup(None,None)
+sel=sys.argv[1:]
+for r_ in range(3):
+    for c_ in range(4):
+        if sel and f'{r_}{c_}' not in sel: continue
+        shoot(cam,co,322+c_*644,241.5+r_*483,1296,974,f'/tmp/w/town/vt_{r_}{c_}',12)
