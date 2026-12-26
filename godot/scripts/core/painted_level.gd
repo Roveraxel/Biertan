@@ -106,13 +106,16 @@ func _nav_clear(a: Vector2i, b: Vector2i) -> bool:
 	return true
 
 ## Straight at the hunter when nothing is between them, otherwise along the floor round the corners.
-func chase_dir(e: Enemy) -> Vector2:
-	var straight: Vector2 = (G.player.pos - e.pos).normalized()
+func chase_dir(e: Enemy) -> Vector2: return dir_to(e, G.player.pos)
+
+## The same for any goal: a cow on her way home.
+func dir_to(e: Enemy, goal: Vector2) -> Vector2:
+	var straight: Vector2 = (goal - e.pos).normalized()
 	var w: Array = _way.get(e.get_instance_id(), [0.0, null])
 	var now := Engine.get_physics_frames() / 60.0
 	if now >= w[0]:
 		w = [now + randf_range(0.2, 0.35), null]
-		var a := _nav_cell(e.pos); var b := _nav_cell(G.player.pos)
+		var a := _nav_cell(e.pos); var b := _nav_cell(goal)
 		if a.x >= 0 and b.x >= 0 and not _nav_clear(a, b):
 			var path := _nav.get_id_path(a, b)
 			var at := mini(path.size() - 1, 12)

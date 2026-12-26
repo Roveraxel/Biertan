@@ -182,7 +182,7 @@ func _process(dt: float) -> void:
 			var dest := gate_in if gate_open else gate_out + Vector2(-60, 0)
 			var g: Vector2 = _way_to(cp, dest)
 			if cp.distance_to(dest) < 40.0 and not gate_open: continue   # waits at the gate
-			var v := (g - cp).normalized() * 105.0
+			var v := dir_to(c, g) * 105.0
 			var away := cp - pp
 			if away.length() < 80.0: v += away.normalized() * 60.0
 			c.herd(v)
