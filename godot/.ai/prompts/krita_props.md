@@ -6,6 +6,18 @@ Two pictures are attached:
 
 Coordinates below are x,y in pixels, from the top left corner.
 
+## Most important: it must not look like AI slop
+It has to look like one person drew it slowly and knew what each part is for. These are the signs of slop. If you see one, redraw that part:
+- **Melted parts.** Legs, hooks or sausages that run into each other or into the shadow. Every part has its own closed shape and a clear gap or line next to it.
+- **Things that do not hold.** A hook that touches no rail, cloth that rests on nothing, a leg that misses the ground. Follow each part with your eye: it must be carried by another part.
+- **Detail as noise.** Specks, scratches, grain and random dots that fill space. Every mark has a cause you can name: knife, hand, rain, weight.
+- **Everything equally loud.** The three empty hooks and the ham are what the eye should find first. The awning and the legs stay quiet, with large plain areas.
+- **Too even.** Equal spacing, mirrored halves, identical planks, perfectly straight cloth. Vary widths and gaps by 1 to 3 px, on purpose.
+- **Too shiny.** White highlights, glow, soft shading, saturated red. Wood is dull, linen is dirty, iron is dark.
+- **Decoration.** Extra ropes, flowers, baskets, carved ornaments, cute patches. If the butcher does not need it for work, it is not there.
+
+When in doubt, draw fewer things and draw them larger.
+
 ## Canvas and pen
 - 160 x 176 px, transparent. Draw at real size, view at 600 %. Never scale the drawing.
 - Pixel brush, 1 px, hard. Every pixel is fully opaque or fully empty.
@@ -58,5 +70,8 @@ Coordinates below are x,y in pixels, from the top left corner.
 - No gradients, blur, noise, dithering, glow, highlights in white, or wood grain drawn as many thin lines.
 - Add nothing that is not listed: no baskets, signs, flowers, cloth on the table or extra goods.
 - After step 4 and again after step 9, look at it at 100 %. Table, legs, block, ham and the three empty hooks must be recognisable at a glance. If one is not, make it simpler and larger, and take something away next to it.
+
+## Before you show it
+Go through the list of slop signs once more, part by part. Name the weakest part of the drawing in one sentence, redraw it, and only then show me.
 
 Show me the stall after step 4, after step 9 and after step 10.
