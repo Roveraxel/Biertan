@@ -30,7 +30,7 @@ func build() -> void:
 	safe = [at(1190, 1170), at(1235, 1190), at(1345, 1175)]
 	spawn = at(1286, 1330)
 	for x in [1132.0, 1444.0]:   # torches by the two stones of the south gate
-		add_decor(at(x, 1112), "lantern", 12.0)
+		add_decor(at(x, 1112), "lantern")   # hard against the stone: nothing of its own to bump into
 		add_torch(at(x, 1112), 240.0, Color(1, 0.65, 0.35), 0.75)
 	exit_prop = add_prop("task", "exit", "Down to Saschiz", at(1286, 1405), "")
 	add_trigger(area(1130, 1425, 1450, 1449), func(): if G.side_has("sx_giant"): quest.use(exit_prop))
