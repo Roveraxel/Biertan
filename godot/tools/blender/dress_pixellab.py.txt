@@ -1,0 +1,106 @@
+# Dresses the Blender model in PixelLab textures: every pixel asks where it is on the house and takes one texel.
+import OpenEXR,numpy as np,cv2,json,math,sys
+TS=float(sys.argv[1]) if len(sys.argv)>1 else 1.; OUT=sys.argv[2] if len(sys.argv)>2 else 'dressed.png'
+ch={}
+for p in OpenEXR.File('out.exr').parts:
+    c=p.channels; k=p.name().split('.')[1]; ch[k]=np.stack([c[q].pixels for q in c],-1) if len(c)>1 else next(iter(c.values())).pixels
+g=lambda k:np.squeeze(ch[k]).astype(np.float32)
+C=g('Combined')[...,:3]; Z=g('Depth'); N=g('Normal'); I=np.rint(g('Object Index')).astype(int); D=g('Diffuse Color'); H,W=Z.shape
+srgb=lambda x:np.where(x<=.0031308,12.92*x,1.055*np.clip(x,1e-6,None)**(1/2.4)-.055)
+hexb=lambda s:np.array([int(s[i:i+2],16) for i in(5,3,1)],np.float32)
+ob=json.load(open('objs.json')); P=39.6; el,yaw=math.radians(30),math.radians(45)
+fw=np.array([-math.sin(yaw)*math.cos(el),math.cos(yaw)*math.cos(el),-math.sin(el)]); rt=np.array([math.cos(yaw),math.sin(yaw),0]); up=np.cross(rt,fw); t0=np.array([.2,1.3,5.0])
+X,Y=np.meshgrid(np.arange(W)+.5-W/2,H/2-np.arange(H)-.5); WP=t0+rt*(X/P)[...,None]+up*(Y/P)[...,None]+fw*(Z-70)[...,None]
+rg=np.random.default_rng(11); LT=rg.random((256,256))
+def n2(u,v,s):   # value noise
+    a=u/s+91.7; b=v/s+47.3; i=np.floor(a).astype(int); j=np.floor(b).astype(int); f=a-i; h=b-j; f=f*f*(3-2*f); h=h*h*(3-2*h); G=lambda x,y:LT[x%256,y%256]
+    return (G(i,j)*(1-f)+G(i+1,j)*f)*(1-h)+(G(i,j+1)*(1-f)+G(i+1,j+1)*f)*h
+# --- light: what is left when the colour is taken out, in four steps
+L=C.mean(-1)/np.clip(D.mean(-1),.004,None); L=cv2.medianBlur(np.clip(L,0,4).astype(np.float32),5); print('light',np.percentile(L,[5,25,50,75,95]))
+lit=np.percentile(L,92); q=L/lit; step=np.digitize(q,[.30,.52,.80]); TINT=np.array([[.50,.43,.45],[.64,.57,.59],[.86,.83,.84],[1,1,1]],np.float32)   # shadow leans to violet
+R=lambda n:cv2.imread(n)[...,:3]
+def half(t):   # the same tiles at half the size, the ink kept
+    h,w=t.shape[0]//2*2,t.shape[1]//2*2; b=t[:h,:w].reshape(h//2,2,w//2,2,3).transpose(0,2,1,3,4).reshape(h//2,w//2,4,3); s=b.sum(-1); o=np.sort(s,2); k=np.argsort(s,2); d=(s<150).sum(2)
+    pick=np.where(d>=3,k[...,0],k[...,3]); return np.take_along_axis(b,pick[...,None,None],2)[:,:,0]
+T_roof,T_st,T_wd,T_ea=[R(f'T_{n}.png') for n in('roof','stone','wood','earth')]
+def tiles(t,tw=10,th=9):   # PixelLab's tiles redrawn at the size of a real one: its colours, one clean line under each
+    H0,W0=t.shape[0]//16,t.shape[1]//16; out=np.zeros((H0*2*th,W0*tw,3),np.float32); r2=np.random.default_rng(5)
+    for j in range(H0*2):
+        for i in range(W0):
+            b=t[(j%H0)*16+3:(j%H0)*16+13,i*16+3:i*16+13].reshape(-1,3).astype(np.float32); l=b.sum(1); b=b[np.argsort(l)]; lo,mid,hi=b[18],b[55],b[92]; hi=mid*.55+hi*.45 if hi.sum()-mid.sum()>70 else hi
+            p=np.tile(mid,(th,tw,1)); p[:2]=lo*.86; p[2]=lo; p[:,0]=lo*.62; p[th-3:th-1,2:tw-2]=hi*1.10; ink=np.array([28,20,44],np.float32); p[th-1]=ink; p[th-2,[0,1,tw-1]]=ink; 
+            if r2.random()<.16: p[3:5,int(r2.integers(2,6)):int(r2.integers(6,9))]=lo
+            x0=i*tw+(tw//2 if j%2 else 0); out[j*th:(j+1)*th,(x0+np.arange(tw))%(W0*tw)]=p
+    return np.clip(out,0,255)
+T_roof=tiles(T_roof)
+T_st=half(T_st) if TS<1 else T_st
+def tex(t,u,v): return t[np.floor(v).astype(int)%t.shape[0],np.floor(u).astype(int)%t.shape[1]].astype(np.float32)
+snap=[hexb(c) for c in('#2e1420','#4a2a24','#623221','#845130','#b6724a','#5d5650','#7c7870','#a19988','#bab39d','#32313e','#6c6357','#8c8069','#1b1a22','#4f5a2f','#687542','#83472f')]; snap=np.array(snap)
+A=(np.clip(srgb(D),0,1)*255)[...,::-1].astype(np.float32); f=A.reshape(-1,3); best=np.empty(len(f),int)
+for s in range(0,len(f),200000): best[s:s+200000]=((f[s:s+200000,None]-snap[None])**2).sum(-1).argmin(1)
+col=snap[best].reshape(H,W,3).copy(); line=np.zeros((H,W),bool)
+HS={'green':(9.6,9.2,6.0,13.6,['#6f8a5e','#7d9a69','#8aa673'],(4.55,7.15)),'rose':(7.2,8.4,5.0,11.4,['#a0705f','#b2806b','#bf917a'],(2.6,3.75)),'ochre':(11.8,9.8,6.5,14.2,['#a27a3e','#b58b49','#c29b5a'],(6.7,9.9))}
+for nm,(L_,D_,h,r,ramp,ar) in HS.items():
+    M=np.array(ob[nm+'_wall']['m']); q3=(WP-M[:3,3])@M[:3,:3]; x,y,z=q3[...,0],q3[...,1],q3[...,2]; nl=N@M[:3,:3]; A0=math.atan2(M[1,0],M[0,0]); px=P*math.cos(yaw-A0); py=P*math.sin(yaw+A0) if 0 else P*math.cos(yaw+A0); pz=P*math.cos(el); ramp=np.array([hexb(c) for c in ramp]); of=dict(green=0,rose=170,ochre=330)[nm]
+    k=I==ob[nm+'_wall']['i']; side=np.abs(nl[...,0])>np.abs(nl[...,1]); u=np.where(side,y*py+77,x*px)+of; v=z*pz
+    a=n2(u,v,34)*.6+n2(u,v,13)*.4; tone=np.where(a>.60,2,np.where(a<.34,0,1)); tone=np.where(v<26+16*n2(u,v*0,17),0,tone)   # damp foot
+    c=ramp[tone]; 
+    cr=np.abs(n2(u*1.6,v*.55,19)-.5)<.011; cr&=(n2(u+400,v,40)>.80); c=np.where(cr[...,None],ramp[0]*.62,c)   # few hairline cracks
+    pit=LT[(np.floor(u).astype(int)*7)%256,(np.floor(v).astype(int)*13)%256]>.9985; c=np.where(pit[...,None],ramp[0]*.7,c)
+    # stone foot, and corners of dressed stone; the line where plaster stops follows the stones
+    top=22+9*np.floor(3*LT[(np.floor(u/17)).astype(int)%256,5]); foot=v<top; edge=(v>=top)&(v<top+1.2)
+    s=tex(T_st,u*(1),T_st.shape[0]-1-v); c=np.where(foot[...,None],s*1.02+np.array([4,6,8]),c); c=np.where(edge[...,None],ramp[0]*.5,c); col[k]=c[k]
+    k=I==ob[nm+'_roof']['i']; m=D_/2; e=.75; sl=math.atan2(r-h+.28,m+e); front=y<m; run=np.where(front,y+e,D_+e-y); per=P*math.sin(el)*math.sin(yaw)*math.cos(sl)+P*math.cos(el)*math.sin(sl); sg=dict(green=.16,rose=.20,ochre=.15)[nm]*np.sin(np.clip(x/L_,0,1)*math.pi)*(1-np.clip(np.abs(y-m)/m,0,1)*.75)*np.clip((z-h*.8)/(r-h*.8),0,1); dl=fw@M[:3,:3]; zz=z+sg-h+.20; tt=-(-(y+e)*math.sin(sl)+zz*math.cos(sl))/(-dl[1]*math.sin(sl)+dl[2]*math.cos(sl)); tt=np.where(front,tt,0); xr=x+tt*dl[0]; vr=((run+np.where(front,tt*dl[1],0))*math.cos(sl)+(zz+tt*dl[2])*math.sin(sl))*per
+    c=tex(T_roof,xr*px+of,T_roof.shape[0]-1-vr); ridge=(np.abs(y-m)<.24)&(z>r-.7); k&=~ridge; col[k]=c[k]
+    kk=(I==ob[nm+'_roof']['i'])&ridge; col[kk]=np.where((np.floor(x*px/10)%2==0)[...,None],hexb('#8a4a31'),hexb('#7d3f2b'))[kk]; line|=kk&(np.floor(x*px)%10==0)
+    if nm+'_gate' in ob:
+        k=(I==ob[nm+'_gate']['i']); c=tex(T_wd,(x-ar[0])*px*1.,300-v)*1.25+6; iron=best.reshape(H,W)==9; k2=k&~iron; col[k2]=c[k2]
+    k=(I==ob[nm+'_windows']['i']); b=best.reshape(H,W); sh=k&((b==2)|(b==3)|(b==1))&(z>2.4); sl_=np.floor(v).astype(int)%4; col[sh]=np.where((sl_==0)[...,None],hexb('#3a1c1c'),np.where((sl_==1)[...,None],hexb('#8a5636'),hexb('#6d3c28')))[sh]
+for nm,(L_,D_,h,r,ramp,ar) in HS.items():   # plaster is lit or in shade; its own bumps don't count
+    k0=(I==ob[nm+'_wall']['i'])
+    if nm+'_bay' in ob: k0|=I==ob[nm+'_bay']['i']
+    M=np.array(ob[nm+'_wall']['m']); nl=N@M[:3,:3]; fr=np.abs(nl[...,1])>.8; k=k0&fr; ref=np.percentile(q[k],80); b=cv2.medianBlur(q.astype(np.float32),5); step[k]=np.where(b[k]>ref*.70,3,1)
+    k=(I==ob[nm+'_roof']['i']); ref=np.percentile(q[k],75); b=cv2.medianBlur((q*100).clip(0,255).astype(np.uint8),9)/100.; step[k]=np.where(b[k]>ref*.6,3,1)
+    if nm+'_bay' in ob:
+        k=(I==ob[nm+'_bay']['i'])&(A.max(-1)>125); col[k]=hexb(ramp[2]); k=(I==ob[nm+'_bay']['i'])&~fr&(np.abs(nl[...,0])>.8); step[k]=1
+    if nm+'_dormer' in ob:
+        M=np.array(ob[nm+'_wall']['m']); q3=(WP-M[:3,3])@M[:3,:3]; k=I==ob[nm+'_dormer']['i']; top_=k&(N[...,2]>.6); y=q3[...,1]; x=q3[...,0]; a=np.floor(x*28).astype(int); b_=np.floor(y*24).astype(int); col[top_]=np.where(((b_%8==0)|((a+(b_//8%2)*5)%10==0))[...,None],hexb('#3d1c1a'),np.where((b_%8<3)[...,None],hexb('#8a4a31'),hexb('#74382a')))[top_]
+        w_=k&~top_; col[w_]=np.where((a%5==0)[...,None],hexb('#33191a'),hexb('#5c3324'))[w_]
+    if nm+'_chimney' in ob:
+        k=I==ob[nm+'_chimney']['i']; hx_=np.floor(WP[...,2]*P*math.cos(el)).astype(int); line|=k&(hx_%6==0)&(N[...,2]<.5); a=np.floor((WP[...,0]+WP[...,1])*28).astype(int); line|=k&(N[...,2]<.5)&((a+(hx_//6%2)*5)%10==0)
+# --- ground: trodden earth in patches, PixelLab's pebbles and straw strewn on it
+gu,gv=np.floor(X).astype(int)+W,np.floor(Y).astype(int)+H; earth=(I==900)&(np.abs(WP[...,2])<.12)&(D[...,1]<D[...,0]*.97)&(D[...,1]>D[...,2]*1.15); wx,wy=WP[...,0],WP[...,1]
+a=n2(wx*40,wy*40,150)*.55+n2(wx*40,wy*40,46)*.3+n2(wx*40,wy*40,14)*.15; er=np.array([hexb(c) for c in('#684e39','#75593f','#806448')]); ec=er[np.digitize(a,[.40,.60])]
+S=[]
+for n in('earth0','earth1'):
+    s=cv2.imread(f'tex/{n}.png')[3:-4,3:-4,:3]; b=s.reshape(-1,3); base=cv2.medianBlur(s,11).astype(int); d=np.abs(s.astype(int)-base).sum(-1)>42; S.append((s,d))
+deco=np.zeros((2*H+200,2*W+200,4),np.float32)
+for _ in range(900):
+    s,d=S[int(rg.integers(2))]; yy,xx=rg.integers(0,s.shape[0]-22),rg.integers(0,s.shape[1]-22); p=d[yy:yy+22,xx:xx+22].astype(np.uint8); nl_,lb,st,_c=cv2.connectedComponentsWithStats(p,connectivity=8)
+    Y0,X0=int(rg.integers(0,2*H)),int(rg.integers(0,2*W))
+    for i in range(1,nl_):
+        bx=st[i]
+        if bx[0]>0 and bx[1]>0 and bx[0]+bx[2]<22 and bx[1]+bx[3]<22 and 3<bx[4]<45: m=lb==i; T=deco[Y0:Y0+22,X0:X0+22]; T[m,:3]=s[yy:yy+22,xx:xx+22][m]*np.array([.95,.90,.84]); T[m,3]=1
+dd=deco[(2*H-gv)%deco.shape[0],gu]; ec=np.where(dd[...,3:]>0,dd[...,:3],ec); col[earth]=ec[earth]
+st_=I==901; c=col; sr=np.array([hexb(c_) for c_ in('#645d55','#7c7466','#8f8674')]); a=(best.reshape(H,W)); lum=A.mean(-1); c[st_]=sr[np.digitize(lum,[104,126])][st_]
+# --- light on, ink on
+o=col*TINT[step]; o[...,:]=np.clip(o,0,255)
+sil=np.zeros((H,W),bool); inn=line.copy(); gd=(I>=900); roofw=np.isin(I,[ob[n+s]['i'] for n in HS for s in('_roof','_wall')])
+for dy,dx in((0,1),(1,0),(0,-1),(-1,0)):
+    z2=np.roll(Z,(dy,dx),(0,1)); i2=np.roll(I,(dy,dx),(0,1)); g2=np.roll(gd,(dy,dx),(0,1)); dz=Z-z2; s2=np.roll(st_,(dy,dx),(0,1)); nd=(np.roll(N,(dy,dx),(0,1))*N).sum(-1)
+    sil|=(dz>.45)&(i2!=I)&~g2; inn|=(i2!=I)&~(gd&g2)&(dz>=0)&(dz<=.45); inn|=(i2==I)&~gd&~roofw&(dz>.09); sil|=(i2==I)&(dz>.8)&~gd; inn|=(i2!=I)&gd&~g2&(dz<0)&(dz>-.3)
+    inn|=(I==900)&s2&(np.abs(dz)<.4); inn|=roofw&(i2==I)&(nd<.35)&(np.abs(dz)<.3)&(dz>=0)&(Z>0)&~np.isin(I,[ob[n+'_roof']['i'] for n in HS])
+sil&=~(I==0) | True
+gl=st_&False
+o[inn]=o[inn]*.42; o[sil]=(8,4,6); o=o.astype(np.uint8); o[I==0]=(58,44,40)
+o[:,:2]=o[:,2:3]; o[:,-2:]=o[:,-3:-2]; np.save('Z.npy',Z); cv2.imwrite('dressed_bare.png',o)
+def put(n,x,y,d='south'):
+    s=cv2.imread(f'/home/claude/bg/sprites/Pixel/{n}/rotation_{d}.png',-1); a=s[...,3]>127; ys,xs=np.where(a); s=s[ys.min():ys.max()+1,xs.min():xs.max()+1]; a=s[...,3]>127; h,w=a.shape
+    p=np.array([x,y,0.])-t0; sx=int(W/2+p@rt*P); sy=int(H/2-p@up*P); dep=70+p@fw; m=np.zeros((H,W),np.uint8); e=np.array([x,y,0])+np.array([.75,.62,0])*1.0-t0; cv2.line(m,(sx,sy-2),(int(W/2+e@rt*P),int(H/2-e@up*P)),1,int(w*.4)); m&=(abs(Z-dep)<2.5).astype(np.uint8)&(step==3).astype(np.uint8); o[m>0]=(o[m>0]*TINT[1]).astype(np.uint8)
+    y0=sy-h+2; x0=sx-w//2
+    for j in range(h):
+        for i in range(w):
+            Y_,X_=y0+j,x0+i
+            if a[j,i] and 0<=Y_<H and 0<=X_<W and Z[Y_,X_]>dep-.6: o[Y_,X_]=s[j,i,:3]
+for a in(('hunter',-1.2,-8.8,'south'),('npc_azorel',-.2,-9.4,'south'),('npc_butcher',5.3,-3.3,'south'),('npc_ilinca',-4.6,-8.3,'south-east'),('npc_katharina',-8.6,-2.7,'south'),('npc_konrad',7.6,-5.2,'south-west')): put(*a)
+cv2.imwrite(OUT,o)

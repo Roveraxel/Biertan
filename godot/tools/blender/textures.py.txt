@@ -1,0 +1,46 @@
+import cv2,numpy as np
+rg=np.random.default_rng(4); R=lambda n:cv2.imread(f'tex/{n}.png')[...,:3]
+def quilt(srcs,H,W,b=40,o=12,k=5):
+    out=np.zeros((H+b,W+b,3),np.uint8); st=b-o; P=[]
+    for s in srcs:
+        s=s[2:-3,2:-3]
+        for y in range(0,s.shape[0]-b,2):
+            for x in range(0,s.shape[1]-b,2): P.append(s[y:y+b,x:x+b])
+    P=np.array(P); F=P.astype(np.float32)
+    for i,y in enumerate(range(0,H,st)):
+        for j,x in enumerate(range(0,W,st)):
+            e=np.zeros(len(P))
+            if i: e+=((F[:,:o]-out[y:y+o,x:x+b].astype(np.float32))**2).mean((1,2,3))
+            if j: e+=((F[:,:,:o]-out[y:y+b,x:x+o].astype(np.float32))**2).mean((1,2,3))
+            c=rg.integers(len(P)) if not(i or j) else rg.choice(np.argsort(e)[:k]); p=P[c]; m=np.ones((b,b),bool)
+            for ax,on in((0,i),(1,j)):   # cut along the path where both agree
+                if not on: continue
+                q=p if ax==1 else p.transpose(1,0,2); d=out[y:y+b,x:x+b]; d=d if ax==1 else d.transpose(1,0,2); E=((q[:,:o].astype(float)-d[:,:o])**2).sum(2); C=E.copy()
+                for r in range(1,b):
+                    for t in range(o): C[r,t]+=C[r-1,max(0,t-1):t+2].min()
+                t=int(C[-1].argmin()); mm=np.ones((b,b),bool)
+                for r in range(b-1,-1,-1):
+                    mm[r,:t]=False
+                    if r: lo=max(0,t-1); t=lo+int(C[r-1,lo:t+2].argmin())
+                m&=mm if ax==1 else mm.T
+            out[y:y+b,x:x+b][m]=p[m]
+    return out[:H,:W]
+def roof(H,W):
+    C,A,D=R('roof2'),R('roof0'),R('roof3'); out=np.zeros((H,W,3),np.uint8); g=rg.random((H//16+3,W//16+3)); g=cv2.GaussianBlur(g,(0,0),1.6); lo,hi=np.quantile(g,[.12,.90])
+    for j in range(H//16):
+        for i in range(-1,W//16+1):
+            off=8 if j%2 else 0; T=C if lo<g[j,i+1]<hi else (A if g[j,i+1]>=hi else D); T=C if T is D else T; r=int(rg.choice([1,3,5] if j%2 else [2,4,6])); c=int(rg.integers(1,6)); s=T[r*16:r*16+16,c*16+off:c*16+off+16]
+            if T is A: s=np.clip(s*np.array([.92,.88,.86]),0,255).astype(np.uint8)
+            x=i*16+off; a,b=max(0,x),min(W,x+16)
+            if b>a: out[j*16:j*16+16,a:b]=s[:,a-x:b-x]
+    return out
+def plaster(H,W):
+    S=[]
+    for n in('plaster2','plaster3'):   # take the cracks out, put a few back by hand
+        s=R(n); d=(cv2.cvtColor(s,cv2.COLOR_BGR2GRAY)<128).astype(np.uint8); d=cv2.dilate(d,np.ones((5,5))); c=cv2.inpaint(s,d,3,cv2.INPAINT_NS); pal=np.unique(s[d==0].reshape(-1,3),axis=0)[::1].astype(np.float32); f=c.reshape(-1,3).astype(np.float32); z=np.array([pal[((pal-v)**2).sum(1).argmin()] for v in f]).reshape(s.shape).astype(np.uint8); S.append(np.where(d[...,None]>0,z,s))
+    t=quilt(S,H,W,48,16); a=R('plaster3'); g=cv2.cvtColor(a,cv2.COLOR_BGR2GRAY)<150
+    for (y0,y1,x0,x1),n in(((2,40,60,100),2),((56,92,2,54),2),((14,40,28,50),5),((48,72,96,116),5)):
+        for _ in range(n):
+            y=int(rg.integers(0,H-(y1-y0))); x=int(rg.integers(0,W-(x1-x0))); p=t[y:y+y1-y0,x:x+x1-x0]; m=g[y0:y1,x0:x1]; p[m]=a[y0:y1,x0:x1][m]
+    return t
+cv2.imwrite('T_roof.png',roof(640,512)); cv2.imwrite('T_plaster.png',plaster(320,512)); cv2.imwrite('T_stone.png',quilt([R('stone2'),R('stone0')],128,512,44,14)); cv2.imwrite('T_wood.png',np.vstack([R('wood0')[4:124,4:124],R('wood0')[4:124,4:124][::-1]])); cv2.imwrite('T_earth.png',quilt([R('earth0'),R('earth1')],1100,1320,56,20))

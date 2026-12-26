@@ -297,3 +297,8 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - 2026-12-26 (Claude): The owner wants the props finished in KRITA. Workflow: PixelLab draft in the characters' style, split into layers as .ora (`tools/stall_layers.py.txt`), then repainted part by part in Krita by Antigravity and by him (`.ai/prompts/krita_props.md`). Never again a prompt that builds a prop from coordinates.
 
 - 2026-12-26 (Claude): 3D IS THE WAY for towns now. Blender runs here (`pip install --break-system-packages bpy==5.2.6 OpenEXR`, python 3.13). `tools/blender/sighisoara_corner.py.txt` builds three real Sighișoara houses, well and street from code (every tile and stone is geometry), renders orthographic 30 deg / yaw 45 deg at 39.6 px per metre = the size of the sprites; `pixel_pass.py.txt` makes flat tones, ink outlines, and sets the sprites in by depth. Nothing is in the game yet.
+
+## 26 Dec, later: Blender houses dressed in PixelLab textures
+- Houses made tidy (no fallen plaster, small sag, no missing tiles). `.ai/style/tex/` holds the PixelLab textures (made in the style of people160.png) and the two redrawn houses.
+- Order: tools/blender/sighisoara_corner.py.txt (render: colour, depth, normal, index, diffuse colour + objs.json), textures.py.txt (grows seamless sheets), dress_pixellab.py.txt (`dress.py .5 out.png`: one texel per screen pixel in house coordinates, light in four steps, ink lines, people by depth).
+- Not in the game yet; waiting for his verdict. The web viewer still shows the older model.
