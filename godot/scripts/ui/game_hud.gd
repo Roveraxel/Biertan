@@ -659,6 +659,7 @@ const ENDING := [
 	["", 18, 1], ["A wedding for the dead. Bread for the stranger. Every pot on its face on a Tuesday.", 22, 2], ["", 18, 1],
 	["Biertan, a hunter’s ballad of Transylvania", 16, 3],
 	["Maps © OpenStreetMap contributors (ODbL) · Textures: Poly Haven (CC0) · Sounds: Kenney (CC0)", 14, 4],
+	["Field recordings (CC BY, edited): ayamahambho, Benboncan, Bosk1, dobroide, Leandros.Ntounis,", 14, 4], ["plingativator, TheSoundcatcher, ultradust (freesound.org)", 14, 4],
 	["Music by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0", 14, 4],
 ]
 

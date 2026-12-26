@@ -1,0 +1,72 @@
+# The old way under the hills: the maze of tunnel.gd (same seed, dumped to tunnel_map.json), dug out of the earth. Map units in, metres out.
+from clib import *; W_,H_=6284,3016; Q=json.load(open('/tmp/w/town/tunnel_map.json')); g=np.random.default_rng(1415)
+def MU(x,y): return (x/1.025-W_/2)/39.6,(H_/2-y/1.3007)/19.8
+R_,L_=280.,140.
+def edge(k): return (k//2)*(R_+L_)+(L_ if k%2 else 0)
+M,ax,ay=ground_shape(W_/39.6,H_/19.8); ny,nx=M.shape
+def cell(x,y): a,b=MU(x,y); return int(round((a-ax)/G_)),int(round((b-ay)/G_))
+F_=np.zeros((ny,nx),np.float32); OP={tuple(q) for q in Q['open']}
+for tx,ty in OP:
+    x0,y0=edge(tx),edge(ty); w=R_ if tx%2 else L_; h=R_ if ty%2 else L_
+    if tx%2 and ty%2:   # a room: a lump of an oval, no two alike
+        a,b=cell(x0+w/2,y0+h/2); k=g.uniform(.94,1.12); rx=int(k*w*.52/1.025/39.6/G_); ry=int(g.uniform(.92,1.06)*h*.52/1.3007/19.8/G_); cv2.ellipse(F_,(a,b),(rx,ry),0,0,360,1.,-1); cv2.rectangle(F_,(a-int(rx*.72),b-int(ry*.72)),(a+int(rx*.72),b+int(ry*.72)),1.,-1)
+    else:   # a passage: narrower than the rooms, a little off the middle
+        s=g.uniform(.33,.44)*R_; o=g.uniform(-18,18)
+        if tx%2==0: p,q=cell(x0-60,y0+h/2+o-s),cell(x0+w+60,y0+h/2+o+s)
+        else: p,q=cell(x0+w/2+o-s,y0-60),cell(x0+w/2+o+s,y0+h+60)
+        cv2.rectangle(F_,(min(p[0],q[0]),min(p[1],q[1])),(max(p[0],q[0]),max(p[1],q[1])),1.,-1)
+F_=cv2.GaussianBlur(F_,(0,0),3.2); n=cv2.GaussianBlur(g.normal(0,1,(ny,nx)).astype(np.float32),(0,0),4.); n/=n.std(); M[:]=(F_+n*.055>.5).astype(np.uint8)
+M[:4]=0; M[-4:]=0; M[:,:4]=0; M[:,-4:]=0
+carved('earth',M,ax,ay,2.8,seed=9,rough=.4)
+way=[MU(*p) for p in Q['way']]; pits=[MU(*p) for p in Q['pits']]
+# pit props of the quarrymen where a passage leaves a room
+i=0
+for tx,ty in sorted(OP):
+    if tx%2==ty%2 or g.random()<.45: continue
+    x0,y0=edge(tx),edge(ty); w=R_ if tx%2 else L_; h=R_ if ty%2 else L_
+    if tx%2:
+        x,y=MU(x0+w/2,y0+h*.5); GRP[0]=f'prop{i}'; m=Mesh('hang')
+        for s in(-2.3,2.3): m.cyl(V(x+s,y),V(x+s*.96,y,2.25),.12,FLAT,21,7)
+        m.cyl(V(x-2.7,y,2.3),V(x+2.7,y,2.34),.13,FLAT,22,7); m.out(); GRP[0]=''; i+=1
+    else:
+        x,y=MU(x0+w/2,y0+18); GRP[0]=f'prop{i}'; m=Mesh('hang'); [m.cyl(V(x+s,y),V(x+s,y,2.1),.11,FLAT,21,7) for s in(-.9,.9)]; m.cyl(V(x-1.3,y,2.15),V(x+1.3,y,2.18),.12,FLAT,22,7); m.out(); GRP[0]=''; i+=1
+# the rotten floors: black, with the ends of the boards round them
+for k,(x,y) in enumerate(pits):
+    GRP[0]=f'pit{k}'; m=Mesh('trap'); gg=np.random.default_rng(k); ring=[(1.35*math.cos(t)*gg.uniform(.86,1.1),1.9*math.sin(t)*gg.uniform(.86,1.1)) for t in np.linspace(0,6.283,17)[:-1]]
+    m.poly([V(x+a,y+b,.02) for a,b in ring],FLAT,1)
+    for a,b in ring:
+        if gg.random()<.35: continue
+        e=V(a,b); e=e/np.linalg.norm(e); f=np.cross(Z,e); c=V(x+a,y+b,.03); m.box(c,e,f,Z,(-.5*gg.uniform(.3,1),-.13,0),(.45,.13,.05),FLAT,(8,9,21)[int(gg.integers(3))])
+    m.out(901); GRP[0]=''
+def heap(n,x,y,k=5):
+    GRP[0]=n; m=Mesh('rubble'); gg=np.random.default_rng(int(abs(x*31+y*7)))
+    for i in range(k): q=V(x+gg.normal(0,.35),y+gg.normal(0,.3),.05); a=gg.uniform(0,3.1); e=V(math.cos(a),math.sin(a))*.17; m.cyl(q-e,q+e,.03,FLAT,18,5); m.blob(q+e,.05,0,gg,FLAT,1.,5,.05); m.blob(q-e,.05,0,gg,FLAT,1.,5,.05)
+    q=V(x+.1,y-.1,.02); m.lathe(q,[(.07,0),(.10,.08),(.13,.16),(.10,.26),(0,.29)],FLAT,18,9); [m.poly([q+V(s-.035,-.128,.12),q+V(s+.035,-.128,.12),q+V(s+.03,-.13,.19),q+V(s-.03,-.13,.19)],FLAT,1) for s in(-.05,.05)]; m.out(905); GRP[0]=''
+used={tuple(np.round(p,1)) for p in pits+way}
+rooms=[(tx,ty) for tx,ty in sorted(OP) if tx%2 and ty%2]; k=0
+for tx,ty in rooms:
+    cx,cy=edge(tx)+R_/2,edge(ty)+R_/2; x,y=MU(cx,cy); r=g.random(); onway=tuple(np.round((x,y),1)) in used; u=2.3*(1 if g.random()<.5 else -1); v=3.1
+    if r<.16: heap(f'hp{k}',x+u,y+g.uniform(-2,2.6))
+    elif r<.36: rubble(f'rb{k}',x+u,y+g.uniform(-3,3),1.2,1.,9,k)
+    elif r<.48: barrel(f'ba{k}',x+u*1.05,y+v,1.); barrel(f'bb{k}',x+u*.72,y+v+.35,.9,1)
+    elif r<.58: crate(f'cr{k}',x+u,y+v,.9,.2); crate(f'cs{k}',x+u*.62,y+v+.3,.7,-.3)
+    elif r<.70: woodpile(f'wp{k}',x+u,y+v,4,3)
+    elif r<.80: cobweb(f'cw{k}',x-3.,y+4.9,2.2,1.1)
+    elif r<.88: sack(f'sk{k}',x+u,y+v); sack(f'sl{k}',x+u*.75,y+v+.3,.9)
+    k+=1
+# loose earth where the bags lie
+for i in Q['bags']:
+    x,y=way[i]; y-=40/1.3007/19.8; GRP[0]=f'loose{i}'; m=Mesh('heap'); gg=np.random.default_rng(i); [m.blob(V(x+gg.normal(0,.45),y+gg.normal(0,.35),.0),gg.uniform(.12,.26),0,gg,EARTH,.5,7,.15) for _ in range(16)]; m.out(904); GRP[0]=''
+def stair(n,x,y,up=1):   # cut steps going up into the north wall
+    GRP[0]=n; m=Mesh('steps')
+    for i in range(8): m.box(V(x,y+.42*i),X_,Y_,Z,(-1.1,0,0),(1.1,.46,.24*(i+1)),FLAT,5+i%3,top=FLAT)
+    m.out(); GRP[0]=''
+x,y=MU(Q['way'][-1][0]+15,Q['way'][-1][1]-80); stair('stup',x,y+.4); torch('tup',x-2.,way[-1][1]+5.0,1.9,260)
+x,y=MU(Q['way'][0][0]-105,Q['way'][0][1]-20); GRP[0]='ladder'; m=Mesh('hang')   # the way down from the forest: a ladder under a hole
+for s_ in(-.32,.32): m.cyl(V(x+s_,y),V(x+s_,y+.9,3.6),.06,FLAT,22,6)
+for i in range(8): m.cyl(V(x-.32,y+.1+i*.105,.42*(i+1)),V(x+.32,y+.1+i*.105,.42*(i+1)),.045,FLAT,24,5)
+m.out(); GRP[0]=''; rubble('undhole',x+.3,y-.6,1.,.6,9,3); lamp(x+.4,y-.6,4.,900,(.72,.84,1.),.3)
+for tx,ty in OP:
+    x,y=MU(edge(tx)+(R_ if tx%2 else L_)/2,edge(ty)+(R_ if ty%2 else L_)/2)
+    if (tx+ty)%2==0: lamp(x+g.uniform(-1,1),y+g.uniform(-1.5,1.5),3.3,620,(1.,.86,.70),.8)
+finish('tunnel',W_,H_,amb=.4,spp=20)

@@ -100,6 +100,7 @@ def face(m,o,ex,n,w,h,holes,kind,ramp,seed,base=None):
             for k_ in np.arange(u0+.12,u1-.05,.17): m.poly([pt(k_,z0,-.1),pt(k_+.05,z0,-.1),pt(k_+.05,z1,-.1),pt(k_,z1,-.1)],FLAT,4)
             m.poly([pt(u0,(z0+z1)/2,-.09),pt(u1,(z0+z1)/2,-.09),pt(u1,(z0+z1)/2+.05,-.09),pt(u0,(z0+z1)/2+.05,-.09)],FLAT,4)
         elif t in('win','lancet','slit','dark'): bk(FLAT,1)
+        if t=='win' and n[1]<-.5: MARK.setdefault('win',[]).append([*topx(pt((u0+u1)/2,(z0+z1)/2)),GRP[0]])
         if t=='win':
             fr=lambda a,b,c,e:m.poly([pt(a,b,-dp+.06),pt(c,b,-dp+.06),pt(c,e,-dp+.06),pt(a,e,-dp+.06)],FLAT,2); b_=.055
             fr(u0,z0,u0+b_,z1); fr(u1-b_,z0,u1,z1); fr(u0,z0,u1,z0+b_); fr(u0,z1-b_,u1,z1); c=(u0+u1)/2; fr(c-.03,z0,c+.03,z1); fr(u0,z0+(z1-z0)*.58,u1,z0+(z1-z0)*.58+.05)
@@ -163,6 +164,7 @@ def dormer(m,p,ex,ey,slope,seed):   # a plain louvre: planked cheeks, a dark hat
     for x,sg in((0,-1),(w,1)): m.poly([c(x,0,-.05),c(x,0,hh),c(x,back,hh+back*slope*.42),c(x,(hh)/slope,hh)],PLANKV,0)
     k=slope*.42; roofslab(m,[c(-.16,-.28,hh-.28*k+.05),c(w+.16,-.28,hh-.28*k+.05),c(w+.16,back*1.35,hh+back*1.35*k+.05),c(-.16,back*1.35,hh+back*1.35*k+.05)],TILES,0,seed,.09)
 def chimney(m,p,ex,ey,z0,z1):
+    MARK.setdefault('ch',[]).append([*topx(p+ex*.36+ey*.31+Z*(z1+.3)),GRP[0]])
     m.box(p,ex,ey,Z,(0,0,z0),(.72,.62,z1),BRICK,0); m.box(p,ex,ey,Z,(-.09,-.09,z1),(.81,.71,z1+.13),FLAT,6); m.box(p,ex,ey,Z,(.14,.14,z1+.13),(.58,.48,z1+.15),FLAT,1)
 @grp
 def house(name,a,b,D,h,ramp=0,r=None,gable=False,roof=TILES,wall=PLASTER,z=0.,win=None,gate=None,door=None,dorm=0,chim=1,bay=None,seed=0,shut=.8,front=None,sides=None,hip=0.,over=.55,arcade=0,ivy=None,left=None,right=None,jerkin=0.):

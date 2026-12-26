@@ -1,0 +1,8 @@
+import cv2,numpy as np
+U=lambda x,y:(x/2.05,y/2.60143); rg=np.random.default_rng(4)
+g=np.ones((970,1288),np.uint8); L=lambda k,t,*p:cv2.polylines(g,[np.array(p,np.int32)],False,k,t)
+for _ in range(60): cv2.ellipse(g,(int(rg.uniform(60,820)),int(rg.uniform(0,960))),(int(rg.uniform(20,80)),int(rg.uniform(8,26))),0,0,360,int(rg.choice([0,0,2,8])),-1)
+L(1,54,*[U(*p) for p in((900,2520),(900,2000),(1000,1500),(1100,900),(1000,-60))])
+P_=np.array([(50,96),(180,84),(330,92),(396,130),(404,250),(392,350),(300,386),(150,380),(50,372)],np.int32); cv2.polylines(g,[P_],True,5,26); cv2.fillPoly(g,[P_],4)
+g[:,846:]=6
+cv2.imwrite('gorge_class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))

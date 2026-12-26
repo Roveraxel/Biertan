@@ -1,0 +1,13 @@
+import cv2,numpy as np,math
+g=np.zeros((1936,1932),np.uint8); L=lambda k,t,*p:cv2.polylines(g,[np.array(p,np.int32)],False,k,t)
+C=(1950,1725); RX=(1575,1080,630); RY=(1350,900,480); K=1.5; U=lambda x,y:(x/2.05,y/2.60143)
+ring=lambda i,d:(C[0]+RX[i]*math.cos(math.radians(d)),C[1]+RY[i]*math.sin(math.radians(d)))
+def band(i,d,t=.5):
+    a=math.radians(d); x=RX[i+1]+(RX[i]-RX[i+1])*t if i<2 else 420+(RX[2]-420)*t; y=RY[i+1]+(RY[i]-RY[i+1])*t if i<2 else 220+(RY[2]-220)*t; return (C[0]+x*math.cos(a),C[1]+y*math.sin(a))
+rd=[(x*K,y*K) for x,y in((1300,3700),(1300,3000),(1300,2820),(800,2680),(650,2520),(1000,2400),(1650,2330),(1800,2240),(1500,2170),(1300,2150),(1300,2050))]
+rd+=[band(0,d) for d in(75,55,35,20)]+[ring(1,20)]+[band(1,d) for d in(0,-25,-50,-75,-90)]+[ring(2,270)]+[band(2,d) for d in(285,320,350,15,45,75,90)]
+L(1,54,*[U(*p) for p in rd])
+e=lambda k,i,t=-1:cv2.ellipse(g,tuple(int(v) for v in U(*C)),(int(RX[i]/2.05),int(RY[i]/2.60143)),0,0,360,k,t)
+L(1,44,U(1950,3300),U(1950,3000)); cv2.rectangle(g,(330,1540),(1080,1690),1,-1); L(1,60,(-20,1650),(300,1640),(700,1640),(1100,1650),(1500,1660),(1960,1640))
+e(2,2); tb=U(*band(1,62)); cv2.rectangle(g,(int(tb[0]-125),int(tb[1]-52)),(int(tb[0]+125),int(tb[1]+48)),2,-1)
+cv2.imwrite('biertanfort_class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))

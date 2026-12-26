@@ -1203,7 +1203,7 @@ static func _meadow() -> void:
 ## Salt-mine caves (Salina Turda): stalagmites and pale salt-crystal clusters standing along the walls, loose chips
 ## and pebbles on the floor.
 static func _cave_dressing() -> void:
-	if not L.id in Mats.SALT_LEVELS: return
+	if not L.id in Mats.SALT_LEVELS or L is PaintedLevel: return
 	var cell := 1.2
 	var map_m := L.size * S
 	var nx := int(map_m.x / cell) + 1; var nz := int(map_m.y / cell) + 1

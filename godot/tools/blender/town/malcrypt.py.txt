@@ -1,0 +1,33 @@
+# The crypt under the church of Malancrav: two rows of squat pillars, eight stone coffins, a stair up in the west, a stair down in the east.
+from clib import *; W_,H_=1800,640; dy=-2.6; g=np.random.default_rng(5); Yy=lambda y:y+dy
+def B(m,x,y,z,a,b,k): m.box(V(x,Yy(y),z),X_,Y_,Z,a,b,FLAT,k)
+X0,X1,Y0,Y1,H1=-21,21,-9,9,3.4
+floor('floor',[(X0,Yy(Y0)),(X1,Yy(Y0)),(X1,Yy(Y1)),(X0,Yy(Y1))])
+backwall('bw',X0-.7,X1+.7,Yy(Y1),H1,[(u,.0,u+2.6,2.4,'blind',1.1) for u in(4.6,11.6,18.9,26.2,33.2)],seed=3.); lowwall('fw',X0-.7,X1+.7,Yy(Y0)); sidewall('sw',X0-.7,Yy(Y0),Yy(Y1),.45); sidewall('se',X1,Yy(Y0),Yy(Y1),.45)
+for i in range(5):
+    x=-12.6+i*6.3; pillar(f'pn{i}',x,Yy(3.6),2.5,.5); pillar(f'ps{i}',x,Yy(-4.4),2.1,.5)
+def tomb(n,x,y,open_=False,k=5):
+    GRP[0]=n; m=Mesh('tomb'); B(m,x,y,0,(-1.35,-.62,0),(1.35,.62,.16),20); B(m,x,y,0,(-1.2,-.5,.16),(1.2,.5,.86),k)
+    for i in range(4): u=-1.05+i*.56; m.poly([V(x+u,Yy(y)-.505,.26),V(x+u+.42,Yy(y)-.505,.26),V(x+u+.42,Yy(y)-.505,.6),V(x+u+.21,Yy(y)-.505,.78),V(x+u,Yy(y)-.505,.6)],FLAT,0)
+    if open_: m.poly([V(x+a,Yy(y)+b,.87) for a,b in((-1.05,-.38),(1.05,-.38),(1.05,.38),(-1.05,.38))],FLAT,1); e=V(math.cos(.3),math.sin(.3)); f=np.cross(Z,e); m.box(V(x+.5,Yy(y)-.75,.02),e,f,Z,(-1.2,-.12,0),(1.2,.1,1.05),FLAT,7)
+    else: B(m,x,y,0,(-1.28,-.58,.86),(1.28,.58,1.0),7); B(m,x,y,0,(-.8,-.18,1.0),(.75,.18,1.12),20); m.blob(V(x-.95,Yy(y),1.1),.17,0,g,FLAT,.9,7,.05) if 0 else m.lathe(V(x-.92,Yy(y),1.0),[(.16,0),(.17,.1),(0,.24)],FLAT,20,8); B(m,x,y,0,(-.35,-.42,1.0),(-.2,.42,1.1),20)
+    m.out(); GRP[0]=''
+for i in range(4): x=-9.45+i*6.3; tomb(f'tn{i}',x,1.4,i==2,(5,6,5,7)[i]); tomb(f'ts{i}',x,-2.2,i==1,(6,5,7,5)[i])
+GRP[0]='steps'; m=Mesh('steps')
+for i in range(8): m.box(V(-18.2-.36*i,Yy(-2.0)),X_,Y_,Z,(-.36 if i<7 else -.42,0,0),(0,4.0,.2*(i+1)),FLAT,5+i%3,top=FLAT)
+m.out(); GRP[0]='pit'; m=Mesh('trap'); c=V(17.6,Yy(-1.8)); m.poly([c+V(a,b,.015) for a,b in((-1.6,0),(1.9,0),(1.9,3.6),(-1.6,3.6))],FLAT,1)
+for i in range(5): m.poly([c+V(-1.6+i*.42,.12,.02+.001*i),c+V(-1.6+i*.42+.34,.12,.02+.001*i),c+V(-1.6+i*.42+.34,3.48,.02+.001*i),c+V(-1.6+i*.42,3.48,.02+.001*i)],FLAT,(6,20,0,17,38)[i])
+m.out(); GRP[0]='curb'; m=Mesh('curb')
+for a,b in(((-1.7,-.3),(2.2,0)),((-1.7,3.6),(2.2,3.9)),((1.9,-.3),(2.2,3.9))): m.box(c,X_,Y_,Z,(*a,0),(*b,.4),FLAT,7)
+m.out(); GRP[0]=''
+def bones(n,x,y,k=5):
+    GRP[0]=n; m=Mesh('rubble'); gg=np.random.default_rng(int(abs(x*31+y*7)))
+    for i in range(k): q=V(x+gg.normal(0,.32),Yy(y)+gg.normal(0,.2),.05); a=gg.uniform(0,3.1); e=V(math.cos(a),math.sin(a))*.17; m.cyl(q-e,q+e,.03,FLAT,18,5); m.blob(q+e,.05,0,gg,FLAT,1.,5,.05); m.blob(q-e,.05,0,gg,FLAT,1.,5,.05)
+    q=V(x+.1,Yy(y)-.1,.02); m.lathe(q,[(.07,0),(.10,.08),(.13,.16),(.10,.26),(0,.29)],FLAT,18,9); [m.poly([q+V(s-.035,-.128,.12),q+V(s+.035,-.128,.12),q+V(s+.03,-.13,.19),q+V(s-.03,-.13,.19)],FLAT,1) for s in(-.05,.05)]; m.out(905); GRP[0]=''
+for i,(x,y) in enumerate(((-16,9.3),(-9,9.3),(-1.6,9.3),(5.6,9.3),(12.6,9.3),(-14,-7.6),(8.6,-7.4))): bones(f'b{i}',x,y)
+rubble('r1',2.,Yy(-7.4),2.,1.,10,2); rubble('r2',-19.,Yy(7.4),1.6,.8,8,4); cobweb('w1',-20.8,Yy(8.9),3.2,1.3); cobweb('w2',20.8,Yy(8.9),3.2,1.3,-1); barrel('bb',-15.6,Yy(7.8),1.); barrel('bc',-14.6,Yy(8.0),.9,1)
+torch('t0',-12.6,Yy(Y1)-.05,2.2,260); torch('t1',0.,Yy(Y1)-.05,2.2,300); torch('t2',12.6,Yy(Y1)-.05,2.2,260)
+for i,(x,y) in enumerate(((-9.4,-.4),(-3.1,-.4),(3.2,-.4),(9.5,-.4),(-12.6,-5.6),(6.3,-5.6))): candle(f'k{i}',x,Yy(y),0.,2,80)
+lamp(-19.5,Yy(0),3.2,260,(.70,.82,1.),.5); lamp(17.8,Yy(0.),1.2,170,(.45,.62,1.),.6)
+for x in(-13,-5,4,12): lamp(x,Yy(-5.4),3.4,280,(1,.78,.56),.7)
+json.dump(dict(dy=dy,W=W_,H=H_),open('malcrypt_dim.json','w')); finish('malcrypt',W_,H_)

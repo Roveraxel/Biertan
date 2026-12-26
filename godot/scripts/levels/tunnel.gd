@@ -185,10 +185,10 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("tn_arrive")
 			G.start_dialogue("Under the hills", [
-				"(Not one passage. Dozens: quarrymen, salt-thieves, people hiding from the Tatars, each cut their own, and they all look alike. Cold. No light at all. The smell of the bags.)",
-				"(The barking you have been hearing under your feet since Biertan is here, and it is small. A small pale dog, sitting in the middle of the passage, looking at you as if you were late.)",
-				"(Cățelul pământului. The earth dog, who keeps the ground the dead lie in. Your grandmother said: if you hear him bark under the earth, somebody is being warned. She never said he might wait for you.)",
-				"(There is a faint light about him, like a rotten stump. It is the only light down here. He gets up, walks ten paces, and looks back.)"])
+				"(It isn't a passage. It's all of them. Quarrymen, salt thieves, people hiding from the Tatars, everybody dug his own. You can't see your hand.)",
+				"(Something barks. You've been hearing that under your feet since Biertan. There's a small pale dog sitting in the way. He shines a little, like a rotten stump.)",
+				"(Cățelul pământului. He lives where the dead are. When he barks under a house, your grandmother packed a bag and went to her sister's.)",
+				"(Azorel looks at him. He looks at Azorel. Then he gets up, goes ten paces, and waits.)"])
 	if G.state != G.State.PLAY: return
 	var pl: Player = G.player
 	fell_t = maxf(0.0, fell_t - dt)
@@ -259,16 +259,16 @@ func use(p: Prop) -> void:
 	if p.id.begins_with("bag"):
 		var i := int(p.id.substr(3))
 		if waiting != "bag" or i != at_i:
-			G.start_dialogue("Loose earth", ["A patch of floor that has been dug and trodden down again. The dog is not interested in it yet, so neither are you."])
+			G.start_dialogue("Loose earth", ["(Somebody's dug here and trodden it down again. The dog walks past it. He'll have his reasons.)"])
 			return
 		dug += 1
 		G.side_add("tn_bag%d" % i)
 		remove_prop(p)
 		Audio.sfx("blip", -6.0, 0.6)
 		var lines: Array = [
-			["(You dig with your hands. A linen bag, tied with candle wick, a hand's depth down. Round it the floor is scored with small claw marks, years of them: he has dug at this himself, and never once touched it.)", "(Grave earth, stolen and buried in his ground, knotted with wick from a church candle. Nothing that belongs to the earth can lay a paw on that. It wants a pair of hands.)", "(So that is what you are for. He watches until you have it out, sneezes, and goes on.)"],
-			["(Another. Under it the earth is packed hard by feet: this passage has been walked every month for years, by one man, in good boots.)"],
-			["(The last. This one is fresh, the knot still stiff. And beside it in the dust, going east at a run: a narrow old-fashioned shoe, and dragging next to it, a woman's heel marks.)", "(Then the heel marks stop dragging. Then, a little further on, the shoe prints get a great deal less steady, as if somebody had bitten him.)"],
+			["(You dig with your hands. A linen bag, church wick round the neck. There are claw marks in the floor all round it. Old ones and new ones. Years of them. None of them goes closer than a hand.)", "(He can't touch it. It's grave earth, and it's got a church knot on it. You can.)", "(He sneezes on it when it's out.)"],
+			["(Another. The floor's trodden hard here. One man, good boots, every month.)", "> How long have you been barking about this?", "(He scratches.)"],
+			["(The last. The knot's new. There are shoe prints in the dust, going east, at a run. A gentleman's shoes. Next to them, a woman's heels, dragging.)", "(Then the heels stop dragging and there are two pairs of feet. Then there's a scuffle. Then the gentleman's going from one wall to the other and there's a drop of something every yard.)", "> That's my girl."],
 		][mini(dug - 1, 2)]
 		G.start_dialogue("A buried bag", lines, func():
 			waiting = ""
@@ -287,14 +287,14 @@ func use(p: Prop) -> void:
 		return
 	match p.id:
 		"dog":
-			G.start_dialogue("Cățelul pământului", ["(He is the colour of a root and about the size of a loaf. He lets you look. He does not let you pat him.)"] if dug == 0 else ["(The dead of Apold sat down to their supper this year because of you. Word of that goes down as well as up. He did not pick the first man with hands; he picked this one.)"])
+			G.start_dialogue("Cățelul pământului", ["(He's about the size of a loaf. You put your hand out. He looks at it until you take it away again.)"] if dug == 0 else (["(He sniffs your hand. Then he puts his nose in it and leaves it there. It's very cold.)", "(There was one plate more than there were people, in Apold. Somebody's told him.)"] if G.side_has("ap_plate") else ["(He sniffs your hand for a long time. They had their supper in Apold this year. Somebody's told him.)"]))
 		"back": Loader.goto_level("forest", Vector2(5950, 2030))
 		"up":
-			if at_i < way.size() or waiting != "": G.start_dialogue("Stairs up", ["He is still back there, barking. He has not barked at nothing yet."])
+			if at_i < way.size() or waiting != "": G.start_dialogue("Stairs up", ["(He's still back there, barking. He hasn't been wrong yet.)"])
 			else:
 				G.start_dialogue("Stairs up", [
-					"(Steps, cut in the rock, and at the top a slab you know from the other side: the cellars under Viscri's churchyard.)",
-					"(The dog sits down at the bottom step. This is as far as he goes; up there is not his. He barks once, not a warning this time.)",
+					"(Steps. There's a slab at the top. You've stood on it. That's Viscri.)",
+					"(The dog sits down on the bottom step. It isn't his up there.)", "> Is there somebody I should tell?", "(He barks once, quite quietly. It didn't sound like that when it was a warning.)",
 				], func():
 					G.side_add("tn_done")
 					Loader.goto_level("viscri", VisQuest.crypt_door + Vector2(0, 120) if VisQuest.crypt_door != Vector2.ZERO else null))

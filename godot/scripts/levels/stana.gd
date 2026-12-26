@@ -3,13 +3,14 @@
 ## then he drives the cows back into the stână before dark, closes the gate, and a wolf pack comes out of the
 ## spruce. Walking, the dash, E and the blade are learned here, one at a time. Next morning they go down to
 ## the valley, and the road starts in Sighișoara.
-extends Level
+## Built in Blender, tools/blender/town/stana.py: split rails, the shepherds' hut, spruce all round.
+extends ModelledVillage
 
-const HILL := Vector2(650, 620)
-const FOLD := Rect2(1900, 1050, 640, 440)
-const GATE := Vector2(1900, 1270)
+const HILL := Vector2(1070, 790)
+const FOLD := Rect2(2320, 1220, 640, 440)
+const GATE := Vector2(2320, 1440)
 const GATE_HALF := 95.0
-const WOLF_FROM := Vector2(2860, 420)
+const WOLF_FROM := Vector2(3240, 640)
 
 var step := 0            # 0 asleep, 1 herding, 2 wolves, 3 done
 var cows: Array[Enemy] = []
@@ -32,31 +33,13 @@ func build() -> void:
 	if G.side_has("test_morning"): get_tree().create_timer(6.0).timeout.connect(func(): _morning())   # testing: ?flags=test_morning plays the descent at once
 	title = "THE STÂNĂ"
 	subtitle = "High pasture above Sibiu, the last evening of summer"
-	size = Vector2(3000, 2200)
+	lay("stana", 3864.0, 1932.0)
+	by_hour = true; pace = 1.1
+	cam_size = 820.0 * Fx.S
 	spawn = HILL
 	ground = Color("1a2416")
 	rng = NetRandom.new(77)
-	scatter(Rect2(Vector2.ZERO, size), 700, [Color("222e1c"), Color("141c12")])
-	var road := [HILL + Vector2(60, -40), Vector2(1200, 900), Vector2(1650, 1220), GATE + Vector2(-30, 0)]
-	add_path(road, 70.0)
-	# spruce all round the high pasture, a few standing alone on the grass
-	var keep_out := FOLD.grow(180.0)
-	for i in 260:
-		var p := Vector2(rand(0.0, size.x), rand(0.0, size.y))
-		var edge := p.x < 260.0 or p.x > size.x - 260.0 or p.y < 230.0 or p.y > size.y - 230.0
-		if not edge and rand(0.0, 1.0) > 0.06: continue
-		if p.distance_to(HILL) < 280.0 or keep_out.has_point(p): continue
-		var on_road := false
-		for j in road.size() - 1:
-			if Geometry2D.get_closest_point_to_segment(p, road[j], road[j + 1]).distance_to(p) < 85.0:
-				on_road = true; break
-		if on_road: continue
-		add_tree(p, true)
-	_fence(false)
 	_fence(true)   # the gate starts shut: the hunter opens it himself
-	var hut := add_block(Rect2(FOLD.end.x - 205.0, FOLD.position.y + 24.0, 165.0, 102.0), "house", 36.0)   # the shepherds' coliba + strunga
-	hut.sprite = "h_stana"
-	hut.manual = true
 	add_brazier(Vector2(FOLD.end.x - 130.0, FOLD.position.y + 220.0))
 	if not G.side_has("stana_fire"): add_prop("task", "campfire_pack", "Shepherd's fire", Vector2(FOLD.end.x - 130.0, FOLD.position.y + 255.0), "E   Pack cheese & slănină")
 	add_decor(FOLD.position + Vector2(120, 80), "haystack_plain", 30.0)
@@ -65,11 +48,11 @@ func build() -> void:
 	add_decor(FOLD.position + Vector2(240, 145), "cheese_wheel", 10.0)
 	add_decor(FOLD.end + Vector2(-60, -60), "firewood", 20.0)
 	add_decor(HILL + Vector2(-70, 20), "stubs")
-	for c in [Vector2(1050, 480), Vector2(1450, 360), Vector2(480, 1320), Vector2(1100, 1520), Vector2(1550, 1820), Vector2(2350, 1880)]:
-		var cow := spawn_enemy("cow", c)
+	for c in [Vector2(1470, 650), Vector2(1870, 530), Vector2(900, 1490), Vector2(1520, 1690), Vector2(1970, 1990), Vector2(2770, 2010)]:
+		var cow := spawn_enemy("cow", free_spot(c))
 		cow.harmless = true   # nobody takes a blade to the cows he is paid to mind
 		cows.append(cow)
-	azorel = add_prop("npc", "azorel", "Azorel", Vector2(1350, 900), "", Color("d8d0c0"))
+	azorel = add_prop("npc", "azorel", "Azorel", Vector2(1770, 1070), "", Color("d8d0c0"))
 	if not G.side_has("stana_lamb"):
 		# a lamb strayed from the fold and is caught in a bramble patch below the hill
 		for o in [Vector2(-38, -14), Vector2(36, -18), Vector2(0, -30)]: add_decor(LAMB_AT + o, "rose_bare", 0.0, o.x > 0)   # all behind it: the lamb shows in front
@@ -82,7 +65,7 @@ var lamb: Decor
 var ewe: Decor
 var bleat_t := 0.0
 var lamb_heard := false
-const LAMB_AT := Vector2(560, 540)
+const LAMB_AT := Vector2(980, 710)
 
 ## Until it is freed, the ewe in the fold calls and the lamb in the brambles answers: the side quest tells itself.
 func _bleat(dt: float, pp: Vector2) -> void:
@@ -95,7 +78,7 @@ func _bleat(dt: float, pp: Vector2) -> void:
 		Fx.text(lamb.pos + Vector2(0, -30), "beee!", Color(1, 0.95, 0.85), 12.0)
 		if not lamb_heard:
 			lamb_heard = true
-			Hud.toast("A lamb is crying in the brambles below the hill. The ewe in the fold is calling for it.")
+			Hud.toast("There's a lamb crying in the brambles. The ewe can hear it as well.")
 
 ## The freed lamb runs home: it stands up and trots to the fold, then grazes inside it.
 func _lamb_home() -> void:
@@ -110,6 +93,7 @@ func _lamb_home() -> void:
 	tw.tween_property(lamb, "pos", home, 1.4)
 
 func on_enter() -> void:
+	super()
 	G.player.unarmed = true   # the knife stays in his belt for the cows
 	G.dusk = 0.36
 	WorldBuilder.apply_darkness(self)
@@ -128,30 +112,16 @@ func _intro() -> void:
 	await G.wait(1.2)
 	azorel_coming = true
 
-## Wattle fence round the fold; the gap on the hill side is the gate until it is shut.
-func _fence(shut: bool) -> void:
-	var side := func(a: Vector2, b: Vector2, west: bool):
-		var length := a.distance_to(b)
-		var vert := absf(a.x - b.x) < 1.0
-		var d := 0.0
-		while d <= length:
-			var q := a.lerp(b, d / length)
-			var in_gap := west and absf(q.y - GATE.y) < GATE_HALF
-			if in_gap == shut:
-				var dd := add_decor(q, "wattle_fence", 30.0, int(d / 44.0) % 2 == 0)
-				if vert: dd.rotation.y = PI / 2.0
-				if in_gap: _gap.append(dd)
-			d += 36.0
-	var tl := FOLD.position; var br := FOLD.end
-	if not shut:
-		side.call(tl, Vector2(br.x, tl.y), false)
-		side.call(Vector2(br.x, tl.y), br, false)
-		side.call(Vector2(tl.x, br.y), br, false)
-	side.call(tl, Vector2(tl.x, br.y), true)
+## The gate: two wattle hurdles across the gap in the rails, there while it is shut.
+func _fence(_shut: bool) -> void:
+	for y in range(-70, 71, 35):
+		var d := add_decor(GATE + Vector2(0, y), "wattle_fence", 30.0, y % 2 == 0)
+		d.rotation.y = PI / 2.0
+		_gap.append(d)
 
 func _clamp_in(a) -> void:
 	var p: Vector2 = a.pos
-	var c := p.clamp(Vector2(140, 140), size - Vector2(140, 140))
+	var c := p.clamp(Vector2(300, 260), size - Vector2(300, 260))
 	if c != p: a.pos = c
 
 func penned() -> int:
@@ -240,7 +210,7 @@ func _hints(dt: float) -> void:
 	if hint == 0 and hint_t > 1.5:
 		hint = 1; Hud.toast("WASD to move. Open the gate (E), then herd each cow inside.")
 	elif hint == 1 and hint_t > 14.0:
-		hint = 2; Hud.toast("SPACE to dash. The last ones have wandered far.")
+		hint = 2; Hud.toast("SPACE to dash. The last ones have gone a long way.")
 	if hint >= 1 and hint < 3 and penned() == cows.size():
 		hint = 3; Hud.toast("All in. Walk to the gate and press E to close it.")
 
@@ -251,9 +221,9 @@ func _wake() -> void:
 	add_decor(HILL + Vector2(-48, -14), "hay", 0.0)
 	G.player.visible = true
 	await G.say("Azorel", [
-		"(Something warm and wet across your face. You push the hat off your eyes: Azorel, licking you awake, very pleased with himself.)",
-		"(The sun is already behind the ridge. Down the slope the cows have wandered all over the pasture.)"])
-	await G.say("You", ["You're right, Azorel. Let's take them back to the stână. It's getting dark."])
+		"(Something wet. You push the hat off your face. It's Azorel. He's had cheese.)",
+		"(The sun's behind the ridge. You'd only shut your eyes. There were six cows here.)"])
+	await G.say("You", ["All right. All right. I'm up."])
 	G.player.frozen = false
 	step = 1; hint_t = 0.0; hint = 0
 
@@ -270,7 +240,7 @@ func _open_gate() -> void:
 
 func _close_gate() -> void:
 	if penned() < cows.size():
-		G.start_dialogue("Gate", ["Not yet: %d of %d cows are in. Azorel looks at you, then at the ones still out on the grass." % [penned(), cows.size()]])
+		G.start_dialogue("Gate", ["(%d of %d. Azorel looks at you. Then he looks at the ones that are still out.)" % [penned(), cows.size()]])
 		return
 	_fence(true)
 	gate.retire()
@@ -290,12 +260,12 @@ func _close_gate() -> void:
 	G.player.unarmed = false
 	Fx.text(G.player.pos + Vector2(0, -30), "*the knife comes out of his belt*", Color(0.85, 0.85, 0.9), 50.0)
 	Audio.sfx("swing", -4.0, 0.7)
-	Hud.banner("WOLVES", "You pull the knife from your belt. Click or J to strike, SPACE to dodge. Azorel goes for their throats.")
+	Hud.banner("WOLVES", "Click or J to strike, SPACE to dodge. Azorel's already gone.")
 
 func _morning() -> void:
 	await G.wait(1.5)
 	Audio.sfx("hunter_easy", -2.0)
-	await G.say("You", ["(The last wolf runs for the trees. Azorel trots back, tail high, and leans against your leg.)", "Good dog. Tomorrow we go down."])
+	await G.say("You", ["(The last one goes back into the trees. Azorel comes and leans on your leg until you have to put your foot out.)", "Good dog.", "That's the summer, then. We'll go down tomorrow."])
 	G.side_add("prologue_done")
 	await G.show_story("descent")
 	# The public demo (Vercel) ends here. The full game lives on GitHub Pages and local runs; ?full=1 opens it anywhere, ?demo=1 caps it anywhere.
@@ -312,7 +282,7 @@ func _morning() -> void:
 
 func talk(npc: String) -> bool:
 	if npc != "azorel": return false
-	G.start_dialogue("Azorel", ["(Azorel sits by the gate, ears up, watching the dark trees.)" if step >= 2 else "(Azorel looks at the cows, then at you, then at the cows. He has been doing this job longer than you.)"])
+	G.start_dialogue("Azorel", ["(He's sitting by the gate with his ears up.)" if step >= 2 else "(He looks at the cows. He looks at you. He'd do it himself, but then what would they pay you for?)"])
 	return true
 
 func use(p: Prop) -> void:
@@ -327,8 +297,8 @@ func use(p: Prop) -> void:
 		remove_prop(p)
 		_lamb_home()
 		G.start_dialogue("Lost lamb", [
-			"(Its wool is wound tight in the thorns. You part them with your hands, slowly, and it scrambles free.)",
-			"(It bolts for the fold with Azorel at its heels, straight to the ewe, and the calling stops. On the hut step the shepherds leave you their thanks: 10 coins and a tincture.)"
+			"(It's wound itself in. You take the thorns out one at a time. It bleats at you as if you'd put them there.)",
+			"(Then it's off, and Azorel after it. The calling stops. The baciu puts something on the step of the hut without looking at you: 10 coins, and a tincture.)"
 		])
 	elif p.id == "campfire_pack":
 		if G.side_has("stana_fire"): return
@@ -338,8 +308,8 @@ func use(p: Prop) -> void:
 		G.player.potions += 1
 		remove_prop(p)
 		G.start_dialogue("Shepherd's fire", [
-			"(You wrap smoked slănină and fresh sheep cheese from the hearth into your satchel. Max Health +15, +1 tincture.)",
-			"(Azorel sits very still until he gets his share of the rind, then trots back toward the gate.)"
+			"(Slănină off the smoke, and a cheese that's still warm. You wrap them up. Max Health +15, +1 tincture.)",
+			"(Azorel hasn't asked for anything. He's just standing very close. You give him the rind.)"
 		])
 
 func pending(p: Prop) -> bool:

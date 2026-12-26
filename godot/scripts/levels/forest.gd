@@ -97,8 +97,8 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("wf_arrive")
 			G.start_dialogue("The Wolf Forest", [
-				"(Old beech and hornbeam, the leaves down, the path black. Wolf sign everywhere, and fresher than you like.)",
-				"(And under the leaf-rot, another smell altogether. Wet earth, and something sweet. You know it. You can't place it. Not in November.)"])
+				"(Beech and hornbeam. The leaves are down. There's wolf dung on the path, and it's steaming.)",
+				"(There's another smell under the leaves. You know it. You can't place it. Not in November.)"])
 	var want := 1.0 if is_instance_valid(boss) and not boss.done and boss.phase >= 2 else 0.0
 	if eclipse != want:
 		eclipse = move_toward(eclipse, want, dt * 0.8)
@@ -111,9 +111,9 @@ func _begin() -> void:
 	if fought or has("wf_moon"): return
 	fought = true
 	G.start_dialogue("The Moon Clearing", [
-		"(A round clearing with a ring of old stones sunk in the moss, and four iron fire-baskets somebody still keeps filled. The moon is straight overhead, and huge.)",
-		"(From it, thin as spider-silk, threads hang down into the trees. Something is climbing one. Then it lets go.)",
-		"(It lands without a sound: a hound the height of a horse and the width of a plank, all ribs and jaw. It looks at you the way you look at a gate.)",
+		"(A round clearing with old stones in it. There are four iron fire-baskets, and somebody still fills them. The moon's straight above you. It's got a bite out of it.)",
+		"(There are threads hanging off it, down into the trees. Something's climbing down one. Then it lets go.)",
+		"(It doesn't make any noise when it lands. A dog, as tall as a horse and about as wide as a door on its edge. It hasn't finished chewing.)",
 	], func():
 		boss = spawn_enemy("varcolac", MOON + Vector2(0, -260), Varcolac)
 		boss.arena = self
@@ -158,10 +158,10 @@ func _beaten() -> void:
 	for b in braziers:
 		b.decays = false; b.set_lit(true)
 	G.start_dialogue("The Moon Clearing", [
-		"(The last thread snaps. He hits the moss like a dropped ladder and lies there, gorged and sorry for himself, no bigger now than a big thin dog.)",
-		"(Overhead the red goes out of the moon, the way blood goes out of water.)",
-		"(He gets up, shakes himself, and slinks off west with his tail down. He will be back at the next eclipse. He always is.)",
-		"(Behind where he stood, the trees have a gap in them that was not there before. Through it: green. Birdsong. In November.)",
+		"(The last thread goes. He comes down like a ladder. He lies there and he's a big thin dog, and he's eaten too much.)",
+		"(The red goes out of the moon.)",
+		"(Azorel barks at him, once, now that it's safe. He gets up and goes off with his tail down. Your grandmother used to bang a pan at him.)",
+		"(There's a gap in the trees behind him. It's green in there. There's a blackbird going.)",
 	], func():
 		G.side_add("wf_moon")
 		if is_instance_valid(boss): boss.queue_free()
@@ -178,35 +178,34 @@ func use(p: Prop) -> void:
 		var n := drops()
 		G.side_add("wf_" + p.id)
 		var lines: Array = [
-			["(Ghiocei. Snowdrops, a whole clump, pushed up through the dead leaves.)", "(In November.)"],
-			["(More of them. And that smell again, stronger here: wet earth, violets, a kitchen with the window open.)", "(They are very late. Half a year late.)"],
-			["(A third patch, and the leaf-mould round it is warm to the hand. Or very early, then. Something that belongs to the spring is close by, and has been for a long time.)"],
-		][mini(n, 2)] if first else ["(Snowdrops. Still there. Still wrong.)"]
+			["(Snowdrops. A whole clump, up through the dead leaves.)", "(In November.)"],
+			["(More of them. That's what the smell is. It's the first day you can leave the door open.)", "(They're half a year late.)"],
+			["(You put your hand on the ground. It's warm.)"],
+		][mini(n, 2)] if first else ["(Snowdrops.)"]
 		G.start_dialogue("Snowdrops", lines)
 		return
 	match p.id:
 		"back": Loader.goto_level("vineyard", Vector2(2800, 1670))
 		"hole":
-			if not has("wf_done"): G.start_dialogue("A hole under the roots", ["A hole under a fallen beech, breathing cold air. Not yet. Something in this forest smells of April."])
+			if not has("wf_done"): G.start_dialogue("A hole under the roots", ["(There's cold air coming out of it.)", "> Not yet. Something in this wood smells of April."])
 			else: Loader.goto_level("tunnel")
 		"joimarita": _joimarita()
 
 func _joimarita() -> void:
 	if has("wf_done"):
-		G.start_dialogue("Joimărița", ["Go on, go on. I will be along. I have a call to pay on whoever tied those knots, and I want to see his hands."])
+		G.start_dialogue("Joimărița", ["Go on. I'll catch you up. (She's picking violets. She doesn't look up.) Has he got a wife, the one with the keys? No. He wouldn't."])
 		return
 	G.start_dialogue("Joimărița", [
-		"(A glade where it is April. Grass, snowdrops, a blackbird. And in the middle of it a young woman, barefoot, sleeves rolled, snowdrops and violets stuck anyhow in a great loose mass of hair, swinging a pot of live embers by its handle like a girl coming back from the well.)",
-		"(Round the edge of the glade lie five little linen bags, tied with candle wick. The grass will not grow near them.)",
-		"(The old women say she is a hag with a head like a cauldron. The old women were girls once, and had not finished their spinning.)",
-		"Joimărița: Hands.",
-		"(You hold them out before you have decided to. She turns them over. Crook calluses. Rope burn. A cut from somebody's snare. Flour, still, under one nail.)",
-		"(She grins, sudden and wide.) They have worked. They will do.",
-		"I am Joimărița. On the Thursday before Easter I go from house to house and look at what the girls have spun over the winter. The lazy ones I teach. (She tilts the pot. The embers hiss.)",
-		"This year a man with a ring of keys met me on the road with a bag of grave dirt in each hand and a dog out of the sky at his heel. I have been sitting in Thursday ever since. Half a year of Thursday, boy.",
-		"(You kick the five bags out of the circle, one after the other. The April in the glade lets out a breath, and begins, very slowly, to turn into autumn.)",
-		"You opened the door, so: thank you. I do not say it often; do not let it go to your head.",
-		"A man with keys and soft hands. I want to see those hands. Where you are going, I am going. I stop for every flower. Do not wait.",
+		"(It's April in here. There's a girl in the middle of it with no shoes on and half a hedge in her hair. She's swinging a pot of hot coals by the handle and she's bored.)",
+		"(Five little linen bags in a ring round the grass. Church candle wick. The grass stops short of them.)",
+		"Joimărița: Hands.", "(They're out before you've thought about it. She turns them over.)", "Joimărița: Sheep. Rope. That's a snare. That's flour, that's from today. (She lets go.) All right.",
+		"> Joimărița's supposed to have a head like a cauldron.", "Joimărița: Who says so?", "> The old women.", "Joimărița: Ask them if they'd finished their spinning.",
+		"(She sits down on a stone.) I go round on the Thursday before Easter. House to house. I look at what they've spun, and if they haven't, I look at their hands. (She tips the pot a bit. It hisses.) They remember it.",
+		"This year there's a man on the road with a ring of keys, and he says good evening, and he puts a bag down. And then he walks round me and puts another one down. I thought, what's he doing?", "It's been Thursday ever since.",
+		"> It's November.", "Joimărița: Is it? (She looks at the snowdrops. She looks sorry for them.)",
+		"(You kick the bags out of the ring, one after another. The wind gets in. A leaf comes down, and then all of them.)",
+		"Joimărița: Thank you. I don't say it often. I don't get asked in much.",
+		"He'd very white hands. I keep thinking about it. Where are you going?", "> After him.", "Joimărița: Then I'm coming. Don't wait for me. I stop for flowers.",
 	], func():
 		G.side_add("wf_done"); G.side_add("favour_joimarita")
 		Audio.sfx("coin", -4.0)

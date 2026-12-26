@@ -1,0 +1,24 @@
+# The vineyards below the gorge: terraces of yellow vines, the press-house and its walled yard with the lamp in it.
+import vkit; from vkit import *
+canvas(2,3)
+long('press',(862,370),(1158,368),7.5,4,1,h=4.4,win=6,door=.42,dorm=3,chim=2)
+gwall([(833,370),(833,582)],1.5,True,4,PLASTER); gwall([(1222,370),(1222,582)],1.5,True,4,PLASTER); gwall([(829,584),(1000,584)],1.5,True,4,PLASTER); gwall([(1058,584),(1229,584)],1.5,True,4,PLASTER); gwall([(1160,372),(1229,370)],1.5,True,4,PLASTER)
+for i,x in enumerate((988,1060)): GRP[0]=f'post{i}'; m=Mesh('wall'); c=W(x+5,586); m.box(c,X3,Y3,Z,(-.32,-.05,0),(.32,.6,2.5),RUBBLE,1); m.box(c,X3,Y3,Z,(-.42,-.15,2.5),(.42,.7,2.7),FLAT,5); m.out(); GRP[0]=''
+@grp
+def press(x,y):   # the big screw press
+    c=W(x,y); m=Mesh('chopping'); m.box(c,X3,Y3,Z,(-1.1,-.7,.25),(1.1,.7,.45),FLAT,22); [m.box(c,X3,Y3,Z,(u,-.12,0),(u+.22,.12,2.7),FLAT,21) for u in(-1.05,.83)]; m.box(c,X3,Y3,Z,(-1.15,-.16,2.5),(1.15,.16,2.8),FLAT,9); m.lathe(c,[(.62,.45),(.66,1.2)],PLANKV,1,14); m.lathe(c,[(0,1.15),(.6,1.16)],FLAT,8,14); m.lathe(c,[(.5,1.2),(.5,1.32),(0,1.33)],FLAT,22,12); m.cyl(c+Z*1.3,c+Z*2.5,.09,FLAT,24,8); m.cyl(c+V3(-.8,-.1,1.75),c+V3(.8,.1,1.75),.05,FLAT,22,5); m.out()
+press(966,398); [barrel(1004+i*17,384+(i%2)*4,1.15) for i in range(5)]; barrel(1100,392); well(654,480); barrel(1012,378)
+r_=0
+for y in range(66,900,58):
+    r_+=1; x=60+(y*7)%40
+    while x<1440:
+        L_=150+((x*13+y*7)%90); x1=min(1440,x+L_)
+        bad=any(x-14<b and x1+14>a and c<y<d for a,b,c,d in((790,1270,240,640),(590,720,440,540),(500,575,262,330)))
+        road=min(abs(y-ry) for ry in(np.interp((x+x1)/2,(0,341,732,1029,1317,1463),(730,715,661,630,653,634)),))
+        if not bad and road>34 and (y<640 or road>46): vines(x,y,x1,y,1,(5,6)[r_%2])
+        x=x1+34
+for q in((1500,200),(300,880),(1300,860),(700,900)): pass
+for q in((40,640,1.1),(1450,560,1.1),(560,800,.0),(1330,300,1.),(760,330,.9),(1300,480,1.)): tree(q[0],q[1],q[2],int(g.choice([3,4,5,6]))) if q[2] else None
+haystack(720,560,1.) ; cart(1120,650,.05,0); bench(1180,470); rock(480,640,1.); rock(1360,620,1.1); logs(1190,352,5,3)
+forest([[(1480,-60),(2020,-60),(2020,560),(1480,560)],[(1480,700),(2020,700),(2020,1080),(1480,1080)],[(-60,-60),(1480,-60),(1480,24),(-60,24)]],70,(.08,.08,.24,.14,.24,.22),sp=.28)
+render('vineyard')

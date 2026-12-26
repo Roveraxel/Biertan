@@ -1,0 +1,5 @@
+import cv2,numpy as np
+U=lambda x,y:(x/2.05,y/2.60143)
+g=np.zeros((970,1932),np.uint8); L=lambda k,t,*p:cv2.polylines(g,[np.array(p,np.int32)],False,k,t); P=lambda k,*p:cv2.fillPoly(g,[np.array(p,np.int32)],k)
+L(1,52,*[U(*p) for p in((-60,1900),(700,1860),(1500,1720),(2110,1640),(2700,1700),(3060,1650),(4100,1600))]); L(1,40,U(2110,1640),U(2110,1500)); P(1,(829,369),(1229,369),(1229,584),(829,584)); L(1,26,(780,716),(700,560),(660,500),(540,400),(530,300)); P(1,(1165,300),(1245,300),(1245,372),(1165,372))
+cv2.imwrite('vineyard_class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))

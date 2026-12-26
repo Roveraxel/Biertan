@@ -1,0 +1,68 @@
+# Biertan (Birthalm): three rings of wall up the hill, their towers, the prison of the quarrelling couples, the hall church on
+# top, the market at the foot. Places are those of biertanfort.gd (map units).
+import vkit; from vkit import *
+from biertanfort_ground import ring,band,C,RX,RY
+canvas(4,3); GD=(90.,20.,270.); HG=(4.2,4.8,5.2)
+gw=[math.degrees(75./((RX[i]+RY[i])/2)) for i in range(3)]
+def tower(n,x,y,w,D,h,rh,**k): p=U(x,y); keep(n,(p[0]-w*9.9,p[1]+D*4.95),(p[0]+w*9.9,p[1]+D*4.95),D,h,rh,k.pop('gal',1.6),**k)
+TW={0:(30,150,210,330),1:(),2:(300,60)}
+for i in range(3):
+    n=(44,36,24)[i]; d0,d1=GD[i]+gw[i]+2.2,GD[i]+360-gw[i]-2.2; P=[U(*ring(i,d0+(d1-d0)*k/n)) for k in range(n+1)]
+    for k,(a,b) in enumerate(zip(P,P[1:])):
+        if abs(a[0]-b[0])<3: b=(b[0]+3.2,b[1])
+        ringwall(f'r{i}_{k}',a,b,HG[i])
+    for s,sg in(('a',-1),('b',1)): x,y=ring(i,GD[i]+sg*(gw[i]+4.5)); tower(f'g{i}{s}',x,y,3.,3.,6.4+i,3.8)
+    for d in TW[i]: x,y=ring(i,d); tower(f't{i}_{d}',x,y,4.,4.,8.2+i*1.2,5.2)
+x,y=ring(2,270); tower('clock',x-230,y-60,4.4,4.4,12.5,6.6,rk=GLAZED); x,y=band(2,230,.35); tower('bellt',x-30,y,3.4,3.4,9.,5.) if 0 else None
+x,y=band(0,125,.75); p=U(x,y); keep('prison',(p[0]-26,p[1]+22),(p[0]+26,p[1]+22),4.4,7.,4.6,1.4,door=0)
+church('b_church',(806,716),(1062,702),10,8.6,18.6,0.,TILES,(7.6,3.4,7.6,14.2),4)
+x,y=band(2,150); p=U(x,y); 
+long('sexton',(p[0]-44,p[1]+24),(p[0]+34,p[1]+22),4.6,3,31,h=3.2,win=2,chim=1)
+# the covered stair at the foot of the outer gate
+@grp
+def stairway(name,cx,y0,y1,w=2.7):
+    c=W(cx,y1); L_=(y1-y0)/9.9; m=Mesh('stairs'); t=Mesh(name+'_roof'); n=int(L_/1.6)
+    for s in(-w,w):
+        for i in range(n+1): v=L_*i/n; m.box(c+V3(s,v),X3,Y3,Z,(-.1,-.1,0),(.1,.1,2.9),FLAT,21)
+        for z in(1.0,2.8): m.box(c+V3(s,0,z),X3,Y3,Z,(-.06,0,0),(.06,L_,.12),FLAT,22)
+    m.out()
+    for s in(-1,1): q=[c+V3(s*(w+.6),-.5,2.75),c+V3(s*(w+.6),L_+.3,2.75),c+V3(0,L_+.3,4.6),c+V3(0,-.5,4.6)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.1)
+    t.poly([c+V3(-w-.2,-.3,2.9),c+V3(w+.2,-.3,2.9),c+V3(0,-.3,4.4)],PLANKV,1); t.out()
+    q=Mesh('mound')
+    for i in range(int(L_/.5)): q.box(c+V3(0,i*.5),X3,Y3,Z,(-w+.15,0,0),(w-.15,.42,.06),FLAT,(5,6,20)[i%3])
+    q.out(904)
+stairway('stairway',951,1222,1330)
+# the market street at the foot of the hill
+long('inn',(500,1600),(668,1592),8.5,2,41,h=4.4,win=5,door=.5,dorm=2); saxon('m1',(200,1590),(316,1588),9.5,3,42); gatewall('g1',(318,1588),(410,1586),2.8,(364,1587),3,open_=True,seed=1); saxon('m2',(1280,1600),(1396,1598),9.5,1,43); gatewall('g2',(1398,1598),(1490,1596),2.8,(1444,1597),1,seed=2); saxon('m3',(1492,1596),(1606,1592),9.5,4,44); long('m4',(1700,1592),(1830,1586),7,7,45)
+saxon('n1',(260,1900),(376,1898),9,2,46); saxon('n2',(1160,1900),(1276,1898),9,0,47); long('n3',(1500,1898),(1640,1894),7,3,48) 
+stall(800,1560,True); stall(1090,1570,False); well(1000,1640); troita(700,1630); bench(840,1640); bench(1180,1628); cart(1240,1660,.1,1); barrel(1186,1566); barrel(690,1612)
+@grp
+def oven(x,y):
+    m=Mesh('chopping'); c=W(x,y); m.box(c,X3,Y3,Z,(-1.0,-.7,0),(1.0,.9,.7),RUBBLE,1); m.lathe(c+Z*.7+Y3*.1,[(.95,0),(.92,.35),(.7,.75),(.3,.98),(0,1.02)],FLAT,60,12); m.poly([c+V3(u,-.86,z) for u,z in((-.3,.75),(.3,.75),(.3,1.05),(0,1.25),(-.3,1.05))],FLAT,1); m.poly([c+V3(u,-.875,z) for u,z in((-.2,.77),(.2,.77),(0,1.05))],FLAT,52); m.out()
+oven(*U(*band(1,38)))
+@grp
+def kennel(x,y):
+    c=W(x,y); m=Mesh('chopping'); m.prism([c+V3(u,v) for u,v in((-.55,-.6),(.55,-.6),(.55,.6),(-.55,.6))],[c+V3(u,v,.75) for u,v in((-.55,-.6),(.55,-.6),(.55,.6),(-.55,.6))],PLANKV,1); m.poly([c+V3(u,-.61,z) for u,z in((-.25,0),(.25,0),(.25,.45),(0,.62),(-.25,.45))],FLAT,1); m.out(); t=Mesh('kennel_roof')
+    for s in(-1,1): q=[c+V3(s*.75,-.75,.68),c+V3(s*.75,.75,.68),c+V3(0,.75,1.25),c+V3(0,-.75,1.25)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.06)
+    t.out()
+kennel(*U(*band(0,62)))
+props.ZH=0.; n_=0
+for d in(143,150,158,166,174,183,205,214,224,234,243,251):
+    for t in(.3,.72):
+        if abs(d-195)<9: continue
+        grave(*U(*band(1,d,t)),n_); n_+=1
+for d in(-5,12,30,45): grave(*U(*band(0,d,.72)),n_); n_+=1
+for i,d in enumerate((112,140,163,178,195,222,240,255,285,300,316,340,352)):
+    p=U(*band(0,d,.42)); (tree(p[0],p[1],(.85,1.,.9)[i%3],int(g.choice([3,4,5,6,0]))) if i%3 else haystack(p[0],p[1],.9) if i%2 else bush(p[0],p[1],1.1,3))
+for d in(-40,-62,105,128): p=U(*band(1,d,.8)); tree(p[0],p[1],.7,int(g.choice([3,5,7])))
+c0=U(*C)
+def outside(x,y):
+    if ((x-c0[0])/(RX[0]/2.05+70))**2+((y-c0[1])/(RY[0]/2.60143+(46 if y<c0[1] else 150)))**2<1: return False
+    if y>1500: return False
+    rd=[U(a*1.5,b*1.5) for a,b in((1300,3000),(1300,2820),(800,2680),(650,2520),(1000,2400),(1650,2330),(1800,2240),(1500,2170),(1300,2150),(1300,2050))]
+    d=min(np.hypot(*(np.array(a)+(np.array(b)-np.array(a))*t-np.array((x,y)))) for a,b in zip(rd,rd[1:]) for t in np.linspace(0,1,8)); return d>(70 if y<1400 else 150)
+forest([[(-60,-60),(2000,-60),(2000,1500),(-60,1500)]],74,(.12,.10,.20,.12,.24,.22),sp=.2,keep=outside,solid=False)
+SPEC['forest']+=[[(-60,-60),(520,-60),(300,130),(150,330),(100,600),(130,900),(200,1080),(100,1200),(-60,1300)],[(1380,-60),(2000,-60),(2000,1400),(1800,1250),(1700,1080),(1780,900),(1800,600),(1740,330),(1600,140)],[(500,-60),(1400,-60),(1200,60),(951,40),(700,60)]]
+vines(1300,1330,1640,1470,5,5); vines(120,1360,420,1480,4,6) 
+for q in((60,1720,1.1),(860,1760,1.),(1060,1800,1.05),(620,1800,1.),(1420,1760,.0),(1880,1720,1.1),(460,1760,1.)): tree(q[0],q[1],q[2],int(g.choice([3,4,5,6]))) if q[2] else None
+render('biertanfort')

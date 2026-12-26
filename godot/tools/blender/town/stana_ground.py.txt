@@ -1,0 +1,10 @@
+import cv2,numpy as np
+g=np.zeros((970,1932),np.uint8); rg=np.random.default_rng(3); L=lambda k,t,*p:cv2.polylines(g,[np.array(p,np.int32)],False,k,t)
+L(1,26,(550,300),(700,360),(800,420),(960,520),(1060,556),(1190,554))
+cv2.rectangle(g,(1136,473),(1440,634),1,-1)   # trodden bare inside the fold
+for _ in range(26): cv2.ellipse(g,(int(rg.uniform(1150,1430)),int(rg.uniform(480,628))),(int(rg.uniform(8,26)),int(rg.uniform(4,10))),0,0,360,0,-1)
+cv2.ellipse(g,(1090,556),(70,30),0,0,360,1,-1)
+X,Y=np.meshgrid(np.arange(1932),np.arange(970)); a=np.minimum(X-20,1912-X); b=np.minimum(Y,966-Y); n=22*np.sin(X*.021)+16*np.sin(Y*.034+X*.01)
+def inside(d): return (a<118+n+d)|(b<74+n*.7+d*.7)
+g[inside(6)&(g==0)]=6; g[inside(-26)]=7
+cv2.imwrite('stana_class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))

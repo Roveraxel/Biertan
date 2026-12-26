@@ -1,0 +1,34 @@
+# The high pasture above Sibiu: the fold of split rails, the shepherds' hut under its shingles, spruce all round and grey rock through the grass.
+import lib,vkit; from vkit import *
+canvas(2,3) if 'canvas' in dir() else None
+CL=cv2.imread('stana_class.png',0)
+def rails(n,p,posts=1.25):   # posts driven in two by two, long poles laid between them
+    GRP[0]=n; m=Mesh('wall'); gg=np.random.default_rng(int(sum(p[0])))
+    for a,b in zip(p,p[1:]):
+        A,Bb=W(*a),W(*b); d=Bb-A; Ln=np.linalg.norm(d); e=d/Ln; f=np.cross(Z,e); k=max(1,int(round(Ln/posts)))
+        for i in range(k+1):
+            c=A+d*i/k
+            for s in(-.09,.09): m.cyl(c+f*s,c+f*s+Z*gg.uniform(1.15,1.4)+e*gg.uniform(-.05,.05),.055,FLAT,int(gg.choice([21,22,23])),5)
+        for j in range(5):
+            z=.2+j*.22; q=0
+            while q<Ln-.2:
+                r=min(Ln,q+gg.uniform(2.2,3.4)); m.cyl(A+e*max(0,q-.15)+Z*(z+gg.uniform(-.03,.03)),A+e*r+Z*(z+gg.uniform(-.03,.03)),.05,FLAT,int(gg.choice([22,24,43,45])),5); q=r
+    m.out(); GRP[0]=''
+rails('fold_n',[(1132,469),(1444,469)]); rails('fold_e',[(1444,469),(1444,638)]); rails('fold_s',[(1132,638),(1444,638)]); rails('fold_wa',[(1132,469),(1132,518)]); rails('fold_wb',[(1132,590),(1132,638)])
+wood('coliba',(1332,524),(1424,524),3.6,2.3,5,gate=.5)
+SPEC['skip'].append('coliba')
+rails('strunga',[(1240,472),(1240,520)],1.1)   # the milking gap, and the stool to sit in it
+stump(1262,528,.3); stump(1376,560,.3)
+for x,y,s in((600,250,1.5),(420,420,1.6),(860,230,1.8),(980,330,1.2),(740,560,1.7),(560,720,1.4),(1000,760,1.8),(1290,790,1.5),(1560,420,1.9),(1600,640,1.4),(300,600,1.8),(820,660,1.1),(1130,380,1.3),(1500,760,1.6),(700,330,1.)): rock(x,y,s)
+stack(1010,250,1.2,3); fallen(880,790,4.,.2); fallen(330,300,3.6,-.4); stump(910,770); stump(360,320); stump(1580,300); stump(1620,320)
+for x,y in((470,240),(640,430),(900,480),(1040,680),(690,760),(1530,560),(1220,360),(400,520),(1340,740),(1180,820),(1500,300),(250,470)): bush(x,y,g.uniform(.8,1.25),2)   # juniper
+for x,y,s in((760,250,.95),(560,560,1.05),(920,640,1.),(1240,300,1.),(1540,680,1.1),(1100,870,1.),(440,680,.95),(1300,880,1.05)): spruce(x,y,s)
+for i in range(130):
+    x,y=g.uniform(180,1760),g.uniform(120,850)
+    if 1100<x<1470 and 440<y<660 or math.hypot(x-522,(y-304)*1.5)<70 or CL[int(y*2),int(x*2)]==1: continue
+    fern(round(x),round(y),i)
+def rim(x,y):
+    a=min(x-20,1912-x); b=min(y,966-y); n=22*math.sin(x*.021)+16*math.sin(y*.034+x*.01)
+    return a<118+n or b<74+n*.7
+forest([[(-60,-40),(2000,-40),(2000,1130),(-60,1130)]],64,(.62,.05,.10,.08,.08,.07),(2,2,3,4,5,6),9000,.62,1.05,rim,False)
+render('stana',(2,3))

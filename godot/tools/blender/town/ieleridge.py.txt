@@ -1,0 +1,12 @@
+# The ridge above Richis in the frost: a round clearing among bare rock and beeches, the ring the seven have trodden.
+from woodkit import *
+CLR=[(1288,660,700,450,600,372),(1288,1030,230,190,0,0)]
+C1,T,B=ground('ieleridge',[(1288,940),(1270,1080),(1300,1220),(1280,1480)],CLR,None,1450,260)
+C2=cv2.imread('ieleridge_class.png',0); q=np.zeros((1454*2,5152),np.uint8); cv2.ellipse(q,(2576,1320),(380,220),0,0,360,1,46); C2[(q>0)&(C2==0)]=1; cv2.imwrite('ieleridge_class.png',C2)
+grow(C1,T,B,CLR,(.08,.08,.22,.18,.24,.20),H0=1450,ferns=150,sp=.3,avoid=((1288,960),(1288,660)))
+for i in range(15):
+    a=2*math.pi*i/15+.1; x,y=1288+640*math.cos(a),660+410*math.sin(a)
+    if abs(x-1288)<140 and y>660: continue
+    rock(x,y,(1.5,1.1,1.8)[i%3])
+stump(1288,948,.5); logs(1180,980,5,3); stump(1370,985)
+render('ieleridge')

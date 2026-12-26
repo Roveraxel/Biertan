@@ -1,0 +1,35 @@
+# The Wolf Forest: black path, the Moon Clearing with its ring of stones and old flags, and north of it a glade where it is April.
+import woodkit; from woodkit import *
+canvas(3,5); WW[0]=3220
+TR=[U(*p) for p in((-60,2010),(160,2000),(900,1900),(1700,2100),(2500,1900),(3300,2050),(4100,1900),(4700,2000),(5000,2000))]
+CLR=[(2634,769,315,235,250,186),(2634,404,235,170,200,140),(2634,585,85,125,0,0),(2900,772,160,80,0,0),(735,772,150,95,0,0),(1500,745,150,90,60,30),(2060,750,150,90,0,0)]
+BK=[(1080,-30),(1110,250),(1060,480),(1100,700),(1070,900),(1120,1120),(1080,1500)]
+C1,T,B=ground('forest',TR,CLR,BK,1449,280)
+C2=cv2.imread('forest_class.png',0); q=np.zeros_like(C2); cv2.polylines(q,[np.array([(5200,1538),(5740,1538),(5900,1560)],np.int32)],False,1,48); cv2.polylines(q,[np.array([(5268,1300),(5268,1000),(5268,900)],np.int32)],False,1,44); C2[(q>0)]=1; cv2.imwrite('forest_class.png',C2)
+grow(C1,T,B,CLR,(.05,.10,.30,.12,.22,.21),H0=1449,ferns=230,sp=.34,avoid=((2634,769),(2634,404)))
+bridge((1030,775),(1155,772),.95)
+for i in range(14):
+    a=i*2*math.pi/14+.11
+    if abs(math.sin(a))<.25 or math.sin(a)<-.93: continue
+    menhir(*U(5400+430*math.cos(a),2000+430*math.sin(a)),1.5+.5*(i%3),i)
+GRP[0]='flags'; m=Mesh('mound'); gg=np.random.default_rng(3); c=W(2634,769)
+for r in range(1,5):
+    n=int(6*r)
+    for i in range(n):
+        if gg.random()<.16: continue
+        t0,t1=2*math.pi*i/n+.03,2*math.pi*(i+1)/n-.03; r0,r1=(r-1)*.95+.06,r*.95-.04; m.prism([c+V3(k*math.cos(t),k*math.sin(t)) for k,t in((r0,t0),(r1,t0),(r1,t1),(r0,t1))],[c+V3(k*math.cos(t),k*math.sin(t),.07) for k,t in((r0,t0),(r1,t0),(r1,t1),(r0,t1))],FLAT,(5,6,7,20)[int(gg.integers(4))])
+m.out(904); GRP[0]=''
+@grp
+def flowers(name,cx,cy,rx,ry,n,seed):
+    m=Mesh('hang'); gg=np.random.default_rng(seed)
+    for i in range(n):
+        a=gg.uniform(0,6.283); r=math.sqrt(gg.uniform(0,1)); c=W(cx+rx*r*math.cos(a),cy+ry*r*math.sin(a)); k=(18,18,58,48)[int(gg.integers(4))]
+        for j in range(3): p=c+V3(gg.uniform(-.2,.2),gg.uniform(-.15,.15)); h=gg.uniform(.16,.3); m.cyl(p,p+Z*h,.015,LEAF,0,3); m.lathe(p+Z*h,[(0,-.05),(.06,0),(0,.07)],FLAT,k,5)
+    m.out()
+flowers('fl0',2634,404,190,130,170,1)
+for i,(x,y) in enumerate(((1000,1780),(2560,2040),(3900,1790))): flowers(f'fl{i+1}',*U(x,y),30,14,14,i+5)
+for q in((300,690,3.6,.4),(980,850,3.8,-.3),(1330,680,3.4,.3),(1800,820,4.,-.35),(2230,850,3.2,.4)): fallen(*q)
+for q in((180,820),(620,690),(1420,830),(1930,680)): stump(*q)
+for q in((420,830,1.3),(860,680,1.4),(1230,820,1.),(1640,680,1.5),(2300,680,1.4),(3010,730,1.6),(2470,470,1.1),(2840,440,1.2)): rock(*q)
+fallen(2925,735,4.5,.25,.6)
+render('forest')

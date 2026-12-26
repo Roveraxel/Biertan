@@ -206,4 +206,4 @@ func use(p: Prop) -> void:
 		"dh_book": G.level.read_book(p)
 		"dh_door": G.level.try_door()
 		"portrait":
-			G.start_dialogue("The house with the dragon", ["(Somebody else was born in this house. The baron says he never met him, and that one heard things.)"])
+			G.start_dialogue("The house with the dragon", ["(Four people at a table, painted straight on the wall. One of them's got a moustache. He looks as if you'd come in without knocking.)", "(Somebody was born in this house, they say in the square, and then they talk about something else. The baron says he never met him, and that one heard things.)"])

@@ -1,0 +1,18 @@
+# Dresses a big cellar in pieces (memory). csplit.py name nx ny
+import OpenEXR,numpy as np,cv2,json,sys,subprocess
+n,nx,ny=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); J=json.load(open(n+'.json')); W,H=J['w'],J['h']; M=24; pic=np.zeros((H,W,3),np.uint8); ids=None
+lite={k:v for k,v in J.items() if k!='low'}; lite['low']={}
+for j in range(ny):
+    for i in range(nx):
+        x0,x1,y0,y1=W*i//nx,W*(i+1)//nx,H*j//ny,H*(j+1)//ny; a,b,c,d=max(0,x0-M),min(W,x1+M),max(0,y0-M),min(H,y1+M)
+        if (b-a)%2: b-=1 if b<W else 0; a+=1 if (b-a)%2 else 0
+        for s in 'dl':
+            P=[]
+            for q in OpenEXR.File(f'{n}_{s}.exr').parts: P.append(OpenEXR.Part({'name':q.name(),'type':OpenEXR.scanlineimage,'compression':OpenEXR.NO_COMPRESSION},{k:np.ascontiguousarray(v.pixels[c:d,a:b]) for k,v in q.channels.items()}))
+            OpenEXR.File(P).write(f'{n}_p_{s}.exr')
+        json.dump({**lite,'w':b-a,'h':d-c,'cx':J['cx']+((a+b)/2-W/2)/2,'cy':J['cy']+((c+d)/2-H/2)/2},open(n+'_p.json','w'))
+        r=subprocess.run(['python3','dress.py',n+'_p',n+'_p.png','--cave'],capture_output=True,text=True)
+        if r.returncode: print(r.stderr[-900:]); sys.exit(1)
+        p=cv2.imread(n+'_p.png')[...,:3]; I=np.load(n+'_p_i.npy'); ids=np.zeros((H,W),I.dtype) if ids is None else ids
+        pic[y0:y1,x0:x1]=p[y0-c:y0-c+y1-y0,x0-a:x0-a+x1-x0]; ids[y0:y1,x0:x1]=I[y0-c:y0-c+y1-y0,x0-a:x0-a+x1-x0]; print(i,j,flush=True)
+cv2.imwrite(n+'.png',pic); np.save(n+'_i.npy',ids)

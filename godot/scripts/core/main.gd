@@ -149,6 +149,10 @@ func _ready() -> void:
 		var fl = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('flags') || ''")   # ?flags=a,b sets story flags
 		if fl is String:
 			for f in fl.split(",", false): G.side_add(f)
+		var way = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('route') || ''")   # ?level=road_stretch&route=crit_saschiz
+		if way is String and way != "":
+			var road: GDScript = load("res://scripts/levels/road_stretch.gd")
+			road.set("route_key", way); road.set("next_dest", way.get_slice("_", 1))
 	if start != "" and Loader.exists(start):
 		G.state = G.State.PLAY
 		Loader.direct_start = true

@@ -93,8 +93,8 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("vy_arrive")
 			G.start_dialogue("The vineyards", [
-				"(Terraces of vines down the south slope, leaves gone yellow and rust, the grapes still on them a week before Saint Martin's. A late harvest, and a wet one.)",
-				"(Dusk. Below the terraces, lamps in a walled yard, and women's voices. They should have gone home hours ago.)"])
+				"(Vines down the whole south slope. The grapes are still on. It's a week to Saint Martin's.)",
+				"(It's getting dark. There are lamps in the press-house yard, and women's voices. They ought to have gone home.)"])
 	if not night or G.state != G.State.PLAY: return
 	# the vessels that answered her hop after the hunter
 	for v in live:
@@ -120,14 +120,14 @@ func start_night() -> void:
 		if has("vy_t_" + v[0]): silent.append(v[3])
 		else: loud.append(v)
 	var lines := [
-		"(Baba Veta drops the bar across the gate and lays the broom over the threshold. The women stop singing.)",
-		"(Three knocks. Slow, polite.)",
-		"\"Open up, girls. It is only an old woman, come to help with the spinning. Such a lot of work, and on a Tuesday.\"",
-		"Baba Veta: Nobody answers. Nobody. Not a word.",
-		"(A long quiet. Then the voice again, not at the gate now: all round the wall at once.) \"Then the house will open for me. Things of this house! Your mistress is calling!\""]
-	if not silent.is_empty(): lines.append("\"%s!\"  (Nothing. They lie on their faces and cannot hear.)" % "! ".join(silent))
-	for v in loud: lines.append("\"%s!\"  (The %s rocks, and rights itself. \"Coming, mistress!\")" % [v[3], v[3].to_lower()])
-	if loud.is_empty(): lines.append("(Not one thing in the house answers her. When she comes over the wall she is thin as smoke, and furious.)")
+		"(Baba Veta drops the bar. She lays the broom across the sill. Nobody's sewing now.)",
+		"(Three knocks.)",
+		"\"Open up, girls. I'm only an old woman. I've come to help you with the shirt.\"",
+		"(One of the girls opens her mouth. Baba Veta puts a hand over it.)",
+		"\"No?\" (A sigh. You can hear it on the other side of the yard as well.) \"Then the house'll let me in. Pot. Tub. Come on, my loves. Who's still on his feet?\""]
+	if not silent.is_empty(): lines.append("\"%s!\"  (Nothing. They're lying on their faces.)" % "! ".join(silent))
+	for v in loud: lines.append("\"%s!\"  (\"Coming!\" says the %s.)" % [v[3], v[3].to_lower()])
+	if loud.is_empty(): lines.append("(Nobody answers her. It goes quiet out there. Then she comes over the wall by herself, and you can see the vines through her.)")
 	else: lines.append("(The bar lifts by itself. %s.)" % ("One friend in the house was enough" if loud.size() == 1 else "%d friends in the house" % loud.size()))
 	G.start_dialogue("Tuesday night", lines, func():
 		gate = Gate.make(self, GATE_AT + Vector2(0, -12), Vector2(124, 24), 0.0)
@@ -153,13 +153,13 @@ func _cockcrow() -> void:
 	live.clear()
 	Audio.sfx("bell", -10.0, 1.6)
 	G.start_dialogue("Cockcrow", [
-		"(A cock crows, somewhere down the valley. Hours early; somebody's rooster has lost count. It is enough.)",
-		"(She straightens up. She is only an old woman in a black headscarf, a little out of breath.)",
-		"Marțolea: Wednesday. (She looks at the shirt on the table, and then, for some reason, at your hands.) Finish it on Wednesday.",
-		"(She goes out by the gate like anybody else, and shuts it behind her.)",
-		"Baba Veta: I told them. Every pot, I said. " + ("And every pot it was. Well done, boy." if missed == 0 else "You missed %s. I counted." % ("one" if missed == 1 else str(missed))),
-		"(In the morning the women finish the shirt: fine linen, white on white, a bridegroom's. Ordered in the spring by a gentleman from Biertan, they say, who paid in very old coin and never came for it.)",
-		"Baba Veta: You are going that way. Take it. Somebody ought to wear it.",
+		"(A cock crows, down in the valley. It's hours early. Somebody's cock can't count.)",
+		"(She straightens up. She's an old woman in a black headscarf, a bit out of breath.)",
+		"Marțolea: Wednesday. (She looks at the shirt. She feels the hem.) Who did this seam?", "(One of the girls puts her hand up.)", "Marțolea: It's good. Finish it on Wednesday.",
+		"(She goes out by the gate and shuts it behind her.)",
+		"Baba Veta: " + ("All of them. You turned all of them. I'd have missed the one in the vines myself." if missed == 0 else "You missed %s. I counted. I wasn't going to say so in front of her." % ("one" if missed == 1 else str(missed))),
+		"(They finish it in the morning. White on white, a bridegroom's. A gentleman from Biertan ordered it in the spring. He paid with a coin nobody here had seen before, and he never came to try it on.)",
+		"Baba Veta: You're going that way. Take it. It's a sin to leave a shirt like that in a drawer.",
 	], func():
 		G.side_add("vy_done"); G.side_add("groom_shirt")
 		if is_instance_valid(boss): boss.queue_free()
@@ -177,21 +177,21 @@ func talk(id: String) -> bool:
 		"vybaba":
 			var who := "Baba Veta, from Criț"
 			if has("vy_done"):
-				G.start_dialogue(who, ["Sfânta Vineri in Criț, Marțolea here. The week has more mistresses than a girl has days off. Go on, the forest won't walk to you."])
+				G.start_dialogue(who, ["Friday in Criț. Tuesday here. They'd have us working Sundays only, and then there's the priest.", "Go on. It's that way. It's no nicer in the daytime."])
 			elif not has("vy_job"):
 				G.start_dialogue(who, [
-					"(One of the three grandmothers of Criț, with her sleeves rolled up and juice to the elbows.) You! The one with the basket. Good. Hands.",
-					"The harvest is three weeks late and rotting on the vine. My niece's girls have to press tonight or lose it. And there is a shirt on that table promised for tomorrow.",
-					"And it is Tuesday. Tuesday evening is not ours. After dark on a Tuesday you don't spin, you don't sew, you don't wash, or Marțolea comes to see who is at it.",
-					"She will knock. We won't open. So she will call the things of the house to open for her: the pot, the tub, every vessel by its name. They are hers on a Tuesday. But a vessel lying on its face can't hear her.",
-					"So. Every one of them, face down, before full dark. In the yard, behind the house, and wherever those girls left things lying out in the vines. Then come and tell me. Count twice.",
+					"(You know her. She was sitting on a bench in Criț. Now her sleeves are up and she's red to the elbows.)", "You! With the basket. Give me your hands. Good. You're staying.",
+					"> What's the matter?", "What day is it?", "> Tuesday.", "It's Tuesday. It's getting dark, and there's a shirt on that table promised for tomorrow.",
+					"You don't sew on a Tuesday night. You don't spin, you don't wash. If you do, Marțolea comes to see who it is.",
+					"> And if you don't let her in?", "Then she asks the pots.", "> She asks the pots.", "She calls them, and they get up and open for her. The pot, the tub, whatever's standing. But if it's lying on its face it can't hear her. So.",
+					"Every one of them. Face down. In the yard, behind the house, and out in the vines, because those girls leave things lying about. Count twice.",
 				], func(): G.side_add("vy_job"); Hud.toast("Turn every vessel face down. Then tell Baba Veta."))
 			else:
-				G.start_choice(who, ["%d turned. Is that all of them? I don't know, I didn't put them out. Do we bar the gate?" % turned()],
-					["Not yet. I'm still looking.", "Bar the gate. Let her come."], func(pick: int):
+				G.start_choice(who, ["%d. Is that all of them?" % turned(), "Don't look at me. I didn't put them out."],
+					["I'll look again.", "Bar the gate."], func(pick: int):
 						if pick == 1: start_night())
 		"vyw1", "vyw2", "vyw3":
-			G.start_dialogue("A woman of the vineyard", ["We left a lantern up in the top rows, I think. Or was that last week?" if id == "vyw1" else ("There's a trough by the well. Does a trough count? Baba Veta says everything counts." if id == "vyw2" else "(She is sewing very fast, and does not look up.)")] if not has("vy_done") else ["Wednesday. I have never been so glad of a Wednesday."])
+			G.start_dialogue("A woman of the vineyard", ["We left a lantern up in the top rows. Or that was last week." if id == "vyw1" else ("Does a trough count? There's one by the well. You wouldn't call it a pot." if id == "vyw2" else "(She is sewing very fast, and does not look up.)")] if not has("vy_done") else ["It's Wednesday. (She says it again, to hear it.) It's Wednesday."])
 		_: return false
 	return true
 
@@ -199,7 +199,7 @@ func use(p: Prop) -> void:
 	if p.id.begins_with("v_"):
 		var vid := p.id.substr(2)
 		if not has("vy_job"):
-			G.start_dialogue("A vessel", ["It is the right way up, as a thing should be."])
+			G.start_dialogue("A vessel", ["(It's standing there the right way up. That's the trouble with it.)"])
 			return
 		G.side_add("vy_t_" + vid)
 		_face_down(vessel_decor[vid])
@@ -208,11 +208,11 @@ func use(p: Prop) -> void:
 		Hud.toast("Face down. (%d turned)" % turned())
 		return
 	match p.id:
-		"shirt": G.start_dialogue("The shirt", ["A man's shirt, fine linen, white embroidery on white. A bridegroom's. One sleeve still to do." if not has("vy_done") else "The table is clear. The shirt is in your pack."])
+		"shirt": G.start_dialogue("The shirt", ["(A man's shirt. White on white. There's a sleeve still to do, and a needle in it.)" if not has("vy_done") else "(The shirt's in your pack.)"])
 		"back":
 			if night: Hud.toast("The gate is barred.")
 			else: Loader.goto_level("gorge", Vector2(1000, 220))
 		"road":
 			if night: Hud.toast("The gate is barred.")
-			elif not has("vy_done"): G.start_dialogue("The road east", ["Lamps in the press-house, and women's voices. See what keeps them first."])
+			elif not has("vy_done"): G.start_dialogue("The road east", ["> They ought to have gone home by now."])
 			else: Loader.goto_level("forest")

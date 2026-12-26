@@ -95,7 +95,7 @@ func arrive() -> void:
 	if has("rc_arrive"): return
 	mark("rc_arrive")
 	G.start_dialogue("Richiș", [
-		"(Frost. In October. It's only on this side of the brook.)",
+		"(Frost. White as a tablecloth. It stops at the brook, in a straight line.)",
 		"(On the ridge, where the road to Biertan goes over, there's washing on a line. It's dancing.)",
 		"(There's no line.)"])
 

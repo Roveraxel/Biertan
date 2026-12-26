@@ -2,35 +2,17 @@
 ## fir tree stands where the bride should, and the groom gets cold feet. Then the sexton comes for his master,
 ## lifts the crypt slabs and lets his wolves in at the door, and the wedding has to be defended. The old bell rope
 ## by the tower door stuns the dead for a few seconds.
-extends Level
+## Built in Blender (tools/blender/town/halls.py hill) after the real one: three naves, the painted walls of 1483 and after,
+## the choir above the crypt.
+extends ChurchHall
 
-## The hall is one painted picture (Nano Banana, 2336x1752, upscaled 2x; sprites/Scenes/hillchurch/), laid on the floor
-## under an orthographic camera like Sighișoara. Positions below are map pixels: painting pixels times SX across, SY down.
-const PAINTING := "res://sprites/Scenes/hillchurch/hillchurch.png"
-const PW := 2336.0
-const PH := 1752.0
-const SX := 2400.0 / 2336.0
-var SY := SX / sin(deg_to_rad(Fx.PITCH))
-var painted := true
-var cam_size := 1500.0 * Fx.S   # most of the hall on screen: the altar is always in sight
-const ALTAR := Vector2(1207, 769)
-const BELL_AT := Vector2(760, 1708)
-const DOOR_AT := Vector2(1182, 2086)
-const WEDDING_AREA := Rect2(907, 809, 600, 260)
-const SLABS: Array[Vector2] = [Vector2(396, 1447), Vector2(884, 1584), Vector2(1515, 1584), Vector2(1998, 1447), Vector2(920, 1969), Vector2(1479, 1969)]
-## Pillars in the painting: centre x, foot y, half width, top y (where the capital starts). Feet are solid; the
-## hunter shows through when he walks behind one.
-const PILLARS := [[540, 800, 48, 495], [960, 800, 38, 600], [1380, 800, 38, 600], [1795, 800, 48, 495],
-	[540, 1245, 48, 950], [960, 1245, 48, 950], [1380, 1245, 48, 950], [1795, 1245, 48, 950],
-	[175, 800, 30, 495], [2175, 800, 30, 495], [175, 1250, 30, 950], [2175, 1250, 30, 950]]
-## Pews in the painting: x0, y0, x1, y1.
-const PEWS := [[530, 880, 790, 940], [580, 975, 790, 1040], [530, 1350, 790, 1410], [530, 1440, 790, 1505],
-	[1545, 880, 1800, 940], [1545, 975, 1760, 1040], [1545, 1350, 1800, 1410], [1545, 1440, 1800, 1505]]
-var _occ: Array = []
-var _paint_mats: Array = []
-
-func pp(x: float, y: float) -> Vector2: return Vector2(x * SX, y * SY)
-func box(x0: float, y0: float, x1: float, y1: float) -> void: add_block(Rect2(pp(x0, y0), pp(x1 - x0, y1 - y0)), "hidden", 0.0)
+## Metres of the model, x from the middle, y to the north.
+const SLABS_AT: Array[Vector2] = [Vector2(-11.4, 8.4), Vector2(-4.2, 1.4), Vector2(4.2, 1.4), Vector2(11.4, 8.4), Vector2(-3.6, -8.2), Vector2(3.6, -8.2)]
+var ALTAR := Vector2.ZERO      # where the wedding stands: under the arch, before the choir
+var BELL_AT := Vector2.ZERO
+var DOOR_AT := Vector2.ZERO
+var WEDDING_AREA := Rect2()
+var SLABS: Array[Vector2] = []
 const WAVE_TIME := [0.0, 34.0, 40.0]
 const SAY := Color(1, 0.88, 0.6)
 
@@ -52,76 +34,6 @@ func ambient() -> Color:
 	if phase in [1, 2, 3]: return Color(0.3, 0.3, 0.42)   # his earth takes the light out of the morning
 	return Color(0.52, 0.44, 0.38)   # the first sun through the high windows
 
-## The painting on the floor, and a see-through copy of each pillar laid over the hunter when he is behind it.
-func on_enter() -> void:
-	var tex := load(PAINTING) as Texture2D
-	if tex == null: return
-	var q := MeshInstance3D.new()
-	var pm := PlaneMesh.new(); pm.size = Vector2(size.x * Fx.S, size.y * Fx.S)
-	q.mesh = pm
-	q.position = Fx.to3(size / 2.0, 0.002)
-	q.material_override = _flat(tex, false)
-	_paint_mats.append(q.material_override)
-	add_child(q)
-	var k := tex.get_width() / PW
-	var parts := []
-	for pl in PILLARS: parts.append([Rect2(pl[0] - pl[2] - 20, pl[3], (pl[2] + 20) * 2.0, pl[1] - pl[3]), pl[1]])
-	parts.append([Rect2(1030, 1470, 270, 130), 1600.0])   # the door arch
-	var img := tex.get_image()
-	if img.is_compressed(): img.decompress()
-	for it in parts:
-		var r: Rect2 = it[0]
-		var cut := img.get_region(Rect2i(Vector2i(r.position * k), Vector2i(r.size * k)))
-		var m := MeshInstance3D.new()
-		var cm := PlaneMesh.new(); cm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
-		m.mesh = cm
-		m.position = Fx.to3(pp(r.get_center().x, r.get_center().y), 0.004)
-		m.material_override = _flat(ImageTexture.create_from_image(cut), true)
-		m.visible = false
-		add_child(m)
-		_occ.append({"base": it[1], "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m})
-
-func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = t
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.texture_repeat = false
-	mat.disable_fog = true
-	mat.disable_receive_shadows = true
-	if over:
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.no_depth_test = true
-		mat.render_priority = 20
-		mat.albedo_color = Color(1, 1, 1, 0.42)
-	return mat
-
-func clamp_cam(t: Vector3, half: Vector2) -> Vector3:
-	var w := size.x * Fx.S; var d := size.y * Fx.S
-	t.x = w / 2.0 if half.x * 2.0 >= w else clampf(t.x, half.x, w - half.x)
-	t.z = d / 2.0 if half.y * 2.0 >= d else clampf(t.z, half.y, d - half.y)
-	return t
-
-## Pillars go see-through over the hunter, and the hall darkens while the dead are up.
-func _paint_step() -> void:
-	var t := Color(0.55, 0.55, 0.72) if phase in [1, 2, 3] else Color.WHITE
-	for pm in _paint_mats: pm.albedo_color = t
-	if not is_instance_valid(G.player): return
-	var hx: float = G.player.pos.x / SX; var hy: float = G.player.pos.y / SY
-	for o in _occ:
-		o.node.visible = hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0
-		o.node.material_override.albedo_color = Color(t.r, t.g, t.b, 0.42)
-
-## A hall-church fitting built in Blender (models/interior/<name>.glb), stood on the map at p.
-func _glb(name: String, p: Vector2, sc: float = 1.0, up: float = 0.0, yaw: float = 0.0) -> void:
-	var ps := load("res://models/interior/%s.glb" % name) as PackedScene
-	if ps == null: return
-	var n := ps.instantiate() as Node3D
-	n.position = Fx.to3(p, up)
-	n.rotation.y = yaw
-	n.scale = Vector3.ONE * sc
-	add_child(n)
-
 ## The wedding of the dead is set only once the last night is over and all three things are ready (or it is done).
 static func wedding_day() -> bool:
 	return G.side_has("fin_done") or (FinQuest.on() and FinQuest.prep() == FinQuest.PREP.size())
@@ -129,26 +41,18 @@ static func wedding_day() -> bool:
 func build() -> void:
 	title = "THE CHURCH ON THE HILL"
 	subtitle = "The Saxon hall church · A wedding"
-	size = Vector2(PW * SX, PH * SY)
-	spawn = Vector2(1182, 1890)
-	ground = Color("22201e")
-	tile = ""
+	hall("hill", 1290.0, 1046.0, -9.5584, -15.0)
+	cam_size = 900.0 * Fx.S   # the altar and the slabs in sight while the dead are up
+	ALTAR = m(0, 11.0); BELL_AT = m(-13.2, -11.6); DOOR_AT = m(0, -14.2)
+	WEDDING_AREA = Rect2(ALTAR + Vector2(-300, 40), Vector2(600, 260))
+	for sl in SLABS_AT: SLABS.append(m(sl.x, sl.y))
 	quest = FinQuest.new()
 	rng = NetRandom.new(1345)
-	# the walls round the painted floor, the altar, the door's stonework, the pillar feet and the pews
-	box(-200, -200, PW + 200, 520); box(1080, 500, 1270, 560)
-	box(-200, 0, 150, PH); box(2205, 0, PW + 200, PH)
-	box(-200, 1595, 1105, PH + 200); box(1195, 1595, PW + 200, PH + 200)
-	box(1030, 1480, 1105, 1600); box(1195, 1480, 1300, 1600)
-	for pl in PILLARS: box(pl[0] - pl[2], pl[1] - 45, pl[0] + pl[2], pl[1])
-	for pw in PEWS: box(pw[0], pw[1] + 15, pw[2], pw[3])
 	add_torch(ALTAR, 420.0, Color(1, 0.65, 0.35), 0.8)
 	for sl in SLABS: add_decor(sl, "grating").visible = false   # the crypt slabs are painted; the markers stay for the dead to rise from
-	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 40), "E   Ring the bell")
+	add_prop("task", "bell", "The bell rope", BELL_AT + Vector2(0, 30), "E   Ring the bell")
 	follower = add_prop("npc", "azorel", "Azorel", spawn + Vector2(50, 0), "E   Azorel", Color("d8d0c0"))
-	add_prop("task", "down", "The church door", Vector2(1182, 2067), "E   Go back out")
-	add_block(Rect2(1000, 2130, 360, 60), "hidden", 0.0)   # nothing beyond the door: he used to walk on into the dark
-	add_trigger(Rect2(1090, 2085, 190, 45), _go_out)   # walking into the doorway leads out, E does too
+	add_prop("task", "down", "The church door", DOOR_AT, "E   Go back out")
 	if not wedding_day():   # any other day: an empty church, a candle or two, nobody in it yet
 		subtitle = "The Saxon hall church"
 		phase = 5
@@ -184,7 +88,7 @@ func line() -> String:
 
 func _process(dt: float) -> void:
 	super(dt)
-	_paint_step()
+	tint = Color(0.55, 0.55, 0.72) if phase in [1, 2, 3] else Color.WHITE   # the hall darkens while the dead are up
 	if not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	bell_cd = maxf(0.0, bell_cd - dt)
@@ -358,6 +262,7 @@ func _judgement() -> void:
 			"(You push it into the crack between two flagstones, and pour the rest of the wine on it.)", "(At \"I will\" it puts out leaves.)",
 			"(They go down the hill together, arguing about his coat. Behind them, all along the aisle, there are snowdrops coming up between the stones, and the spiriduși are walking round them.)",
 			"(There's a place laid at the end of the table that nobody's sitting at. You did that. Nobody asks. When you look again the plate's empty.)" if G.side_has("ap_plate") else "(You look at the end of the table. There ought to have been one more plate.)",
+			"(There's a small light on the window ledge. It's got a strip of your shirt round its neck. It's watching the colac.)" if G.side_has("rs_named") else "(The candles are nearly down.)",
 			"(Magda's crying. Vlad holds out a handkerchief without looking, and she takes it without looking.)", "Magda: It's hay fever.",
 			"(The Solomonar has it raining, out of tact, only on the other side of the wall.)",
 			"(The bells go on down the valley. Criș. Mălâncrav. Richiș. Biertan.)", "Lorena: Right. Home. And now, from the beginning, and slowly. The trousers.",
@@ -389,6 +294,7 @@ func use(p: Prop) -> void:
 		"bell": _ring()
 		"down": _go_out()
 
+func _leave() -> void: _go_out()
 func _go_out() -> void:
 	if phase in [1, 2, 3]:
 		Hud.toast("Not in the middle of a wedding.")
