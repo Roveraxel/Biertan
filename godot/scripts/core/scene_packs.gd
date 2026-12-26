@@ -4,10 +4,15 @@
 class_name ScenePacks
 extends RefCounted
 
-const OF := {"sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz"}
-## Which folders of sprites/Scenes each pack holds.
-const HOLDS := {"sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"], "saschiz": ["saschiz", "uriasi"]}
-const AHEAD := {"stana": "sig_city", "sighisoara": "viscri", "viscri": "crit", "crit": "saschiz"}
+const OF := {"sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz",
+	"sapartoc": "sapartoc", "apold": "sapartoc", "cris": "cris", "crisforest": "cris", "malancrav": "cris",
+	"richisvillage": "richis", "richisforest": "richis", "ieleridge": "richis",
+	"biertanfort": "biertan", "gorge": "biertan", "vineyard": "wolf", "forest": "wolf", "tunnel": "wolf"}
+## Which folders of sprites/Scenes each pack holds. The insides of the churches (halls) stay in the game itself.
+const HOLDS := {"sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"], "saschiz": ["saschiz", "uriasi"],
+	"sapartoc": ["sapartoc", "apold"], "cris": ["cris", "crisforest", "malancrav"], "richis": ["richisvillage", "richisforest", "ieleridge"],
+	"biertan": ["biertanfort", "gorge"], "wolf": ["vineyard", "forest", "tunnel"]}
+const AHEAD := {"stana": "sig_city", "sighisoara": "viscri", "viscri": "crit", "crit": "saschiz", "saschiz": "sapartoc", "apold": "cris", "cris": "richis", "richisvillage": "biertan", "biertanfort": "wolf"}
 
 static var _have := {}
 static var _busy := {}

@@ -1,8 +1,8 @@
 ## The Wolf Forest, east of the vineyards, and the Moon Clearing at the end of it. The baron's wolves and worse
 ## hold the path. Snowdrops are out, in October, and the air smells of April: something that belongs to the
 ## spring is shut up in here. Its jailer is the Vârcolac, who eats the moon. Behind him, in a glade where
-## it is still Maundy Thursday, is Joimărița.
-extends Level
+## it is still Maundy Thursday, is Joimărița. Built in Blender, tools/blender/town/forest.py, on these same coordinates.
+extends ModelledVillage
 
 const TRAIL := [Vector2(160, 2000), Vector2(900, 1900), Vector2(1700, 2100), Vector2(2500, 1900), Vector2(3300, 2050), Vector2(4100, 1900), Vector2(4700, 2000)]
 const MOON := Vector2(5400, 2000)       # the Moon Clearing
@@ -18,7 +18,7 @@ var eclipse := 0.0
 var moon_light: OmniLight3D
 var glade_wall := {}
 var pack: Array[Enemy] = []
-var _arrive_t := 0.0
+var _seen_t := 0.0
 
 static func has(f: String) -> bool: return G.side_has(f)
 
@@ -34,30 +34,11 @@ func ambient() -> Color:
 func build() -> void:
 	title = "THE WOLF FOREST"
 	subtitle = "Snowdrops in October"
-	size = Vector2(6400, 4000)
-	spawn = Vector2(320, 1990)
-	ground = Color("1c2218")
-	tile = ""
 	rng = NetRandom.new(1466)
-	scatter(Rect2(Vector2.ZERO, size), 520, [Color("2a3020"), Color("20241a"), Color("382c1e")])
-	add_path(TRAIL + [MOON + Vector2(-R, 0)], 90.0)
-	add_path([MOON + Vector2(R, 0), HOLE], 70.0)
-	var x := 80.0
-	while x < size.x - 60.0:
-		var y := 80.0
-		while y < size.y - 60.0:
-			var p := Vector2(x + (rng.f() - 0.5) * 120.0, y + (rng.f() - 0.5) * 120.0)
-			y += 150.0
-			if _trail_dist(p) < 170.0 or p.distance_to(MOON) < R + 90.0 or p.distance_to(GLADE) < 430.0: continue
-			if absf(p.x - MOON.x) < 150.0 and p.y > GLADE.y and p.y < MOON.y: continue          # the way up to the glade
-			if absf(p.y - MOON.y) < 140.0 and p.x > MOON.x: continue                             # and on to the hole
-			if rng.f() < 0.22: continue
-			add_tree(p, rng.f() < 0.3)
-		x += 150.0
-	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
-	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
-	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
-	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
+	cam_size = 820.0 * Fx.S
+	lay("forest", 6440.0, 2898.0)
+	ground = Color("1c2218")
+	spawn = Vector2(320, 1990)
 	add_prop("task", "back", "Back to the vineyards", Vector2(200, 2000), "E   Go back to the vineyards")
 	# what holds the path
 	if not has("wf_done"):
@@ -67,7 +48,6 @@ func build() -> void:
 		for g in [Vector2(4300, 1800), Vector2(4400, 2100), Vector2(4200, 2150)]: _beast("wolf", g, true)
 	# snowdrops, where there should be none
 	for i in DROPS.size():
-		for o in [Vector2.ZERO, Vector2(60, 30), Vector2(-50, 40)]: add_decor(DROPS[i] + o, "snowdrops", 0.0, o.x < 0)
 		add_torch(DROPS[i], 160.0, Color(0.8, 1, 0.85), 0.25)
 		add_prop("clue", "drop%d" % i, "Snowdrops", DROPS[i] + Vector2(0, 60), "E   Look at the flowers")
 	add_decor(TRAIL[0] + Vector2(220, -110), "hanging_charms", 0.2)
@@ -75,34 +55,9 @@ func build() -> void:
 	add_decor(TRAIL[4] + Vector2(150, 120), "bone_totem", 0.3)
 	add_decor(GLADE + Vector2(-210, 140), "witch_effigy", 0.25)
 	# the Moon Clearing
-	add_decal(true, MOON, Vector2.ONE * (R + 5.0) * 2.0, Color("5d584f"), -998)
-	add_decal(true, MOON, Vector2.ONE * (R - 5.0) * 2.0, Color("232a1f"), -997)
-	add_decal(true, MOON, Vector2.ONE * (R - 40.0) * 2.0, Color("2b3326"), -996)
-	add_patch(MOON, Vector2.ONE * (R - 30.0) * 2.0, "px_grass", Color(0.55, 0.7, 0.55), 1.6, -995)   # moss over the clearing floor
-	add_patch(MOON, Vector2.ONE * 300.0, "px_stone", Color(0.75, 0.78, 0.85), 1.2, -994)          # the old flagstones at its heart
-	# the ring of old stones sunk in the moss
-	for i in 14:
-		var sa := i * TAU / 14.0 + 0.11
-		if absf(sin(sa)) < 0.25 or sin(sa) < -0.93: continue   # keep the ways in and out open
-		var sp := MOON + Vector2(cos(sa), sin(sa)) * (R - 70.0)
-		add_block(Rect2(sp.x - 16, sp.y - 12, 32, 24), "stone", 34.0 + float(i % 3) * 10.0)
-	for i in 36:
-		var a := i * TAU / 36.0
-		if absf(sin(a)) < 0.2 or (sin(a) < -0.96): continue   # gaps west and east, and north to the glade
-		add_tree(MOON + Vector2(cos(a), sin(a)) * (R + 60.0 + rand(0, 40)), true)
 	for a in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]: braziers.append(add_brazier(MOON + a * 300.0))
 	moon_light = add_torch(MOON, 1100.0, Color(0.75, 0.82, 1), 0.7)
 	# the glade where it is still spring, shut behind him
-	add_decal(true, GLADE, Vector2.ONE * 620.0, Color("3a5a2a"), -996)
-	add_decal(true, GLADE, Vector2.ONE * 420.0, Color("4a6c30"), -995)
-	add_patch(GLADE, Vector2(820, 680), "px_spring", Color(0.62, 0.7, 0.55), 1.4, -994)   # a spring meadow, in October
-	for i in 22:
-		var fa := i * 2.39996
-		var fp := GLADE + Vector2(cos(fa), sin(fa) * 0.8) * (60.0 + float(i) * 14.0)
-		add_decor(fp, ["petals", "snowdrops", "flower_ring"][i % 3] if i % 7 != 0 else "rose_bush", 0.0, i % 2 == 0)
-	for i in 14:
-		var a := i * TAU / 14.0
-		add_decor(GLADE + Vector2(cos(a), sin(a) * 0.8) * (120.0 + (i % 3) * 70.0), "snowdrops", 0.0, i % 2 == 0)
 	add_torch(GLADE, 520.0, Color(0.85, 1, 0.8), 0.9)
 	add_decor(GLADE + Vector2(0, -30), "joimarita", 20.0)
 	add_prop("task", "joimarita", "Joimărița", GLADE + Vector2(0, 40), "E   Speak with her")
@@ -110,16 +65,10 @@ func build() -> void:
 	if not has("wf_moon"):
 		glade_wall = add_block(Rect2(MOON.x - 200, MOON.y - R - 140, 400, 60), "hidden", 0.0)
 		add_trigger(Rect2(MOON.x - 380, MOON.y - 300, 760, 600), _begin)
-	add_decor(HOLE + Vector2(0, -40), "trapdoor")
 	add_prop("task", "hole", "A hole under the roots", HOLE + Vector2(0, 30), "E   Go down")
 
-func _trail_dist(p: Vector2) -> float:
-	var best := INF
-	for k in TRAIL.size() - 1: best = minf(best, dist_to_segment(p, TRAIL[k], TRAIL[k + 1]))
-	return minf(best, dist_to_segment(p, TRAIL[TRAIL.size() - 1], MOON))
-
 func _beast(kind: String, g: Vector2, flees: bool) -> void:
-	var e := spawn_enemy(kind, g)
+	var e := spawn_enemy(kind, free_spot(g))
 	e.flee_low = flees
 	pack.append(e)
 
@@ -144,8 +93,8 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not is_instance_valid(G.player): return
 	if not has("wf_arrive") and G.state == G.State.PLAY and not G.transitioning:
-		_arrive_t += dt
-		if _arrive_t > 0.6:
+		_seen_t += dt
+		if _seen_t > 0.6:
 			G.side_add("wf_arrive")
 			G.start_dialogue("The Wolf Forest", [
 				"(Old beech and hornbeam, the leaves down, the path black. Wolf sign everywhere, and fresher than you like.)",
@@ -190,7 +139,7 @@ func boss_howl(b: Varcolac) -> void:
 		if is_instance_valid(e) and e.hp > 0.0 and not e.fleeing: n += 1
 	if n >= 5: return
 	for i in 2:
-		var w := spawn_enemy("wolf", b.pos + Vector2.from_angle(randf() * TAU) * 90.0)
+		var w := spawn_enemy("wolf", free_spot(b.pos + Vector2.from_angle(randf() * TAU) * 90.0))
 		w.state = "chase"; w.aggro = 3000.0; w.flee_low = true
 
 func swallow_light(b: Varcolac) -> void:

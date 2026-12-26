@@ -1,7 +1,8 @@
 ## The gorge on the road back from Biertan: a drowned quarry between rock walls, with old standing stones on
 ## its floor. A ragged beggar sits at its mouth. He is a Solomonar, Biertan once refused him bread, and he
 ## takes the hunter for one of theirs: the curse, the storm, the balaur. Then the bread, and a favour owed.
-extends Level
+## Built in Blender, tools/blender/town/gorge.py, on these same coordinates.
+extends ModelledVillage
 
 const CENTRE := Vector2(1000, 1350)
 const STONES := [Vector2(700, 1150), Vector2(1300, 1150), Vector2(780, 1480), Vector2(620, 1600), Vector2(1380, 1600), Vector2(1280, 940)]
@@ -14,7 +15,7 @@ var cursed := false
 var hail_t := 0.0
 var hails: Array[Dictionary] = []
 var strikes: Array[Dictionary] = []
-var _arrive_t := 0.0
+var _seen_t := 0.0
 
 func ambient() -> Color:
 	return Color(0.42, 0.44, 0.52) if not cursed else Color(0.24, 0.26, 0.36)
@@ -22,29 +23,11 @@ func ambient() -> Color:
 func build() -> void:
 	title = "THE GORGE"
 	subtitle = "The drowned quarry"
-	size = Vector2(1800, 2400)
-	spawn = Vector2(900, 2210)
-	ground = Color("2a2723")
-	tile = ""
 	rng = NetRandom.new(505)
-	scatter(Rect2(140, 0, 1520, 2400), 700, [Color("3a3630"), Color("1c1a17"), Color("4a4640")])
-	add_path([Vector2(900, 2400), Vector2(900, 2000), Vector2(1000, 1500), Vector2(1100, 900), Vector2(1000, 0)], 110.0)
-	# the drowned pit along the west wall
-	add_decal(false, Vector2(480, 620), Vector2(680, 760), Color("0c1a20"), -990)
-	for i in 9: add_decal(false, Vector2(220 + i * 62, 300 + (i % 4) * 150), Vector2(60, 3), Color(0.5, 0.6, 0.65, 0.25), -988)
-	add_block(Rect2(140, 240, 680, 760), "hidden", 0.0)
-	var y := 0.0
-	while y < 2400.0:
-		add_block(Rect2(0, y, 140, 100), "rock", rand(70, 110))
-		add_block(Rect2(1660, y, 140, 100), "rock", rand(70, 110))
-		y += 100.0
-	add_block(Rect2(-200, -200, 2200, 200), "hidden", 0.0)
-	add_block(Rect2(-200, 2400, 2200, 200), "hidden", 0.0)
-	add_block(Rect2(LEDGE.x - 90, LEDGE.y - 70, 190, 150), "rock", 60.0)   # the ledge he reads from
-	for c in STONES: add_decor(c, "ritual_stones", 28.0)
-	add_decor(Vector2(1380, 1280), "quarry_winch", 26.0)
-	add_decor(Vector2(360, 1450), "forest_boulder", 24.0)
-	add_decor(Vector2(1420, 740), "ritual_stones", 24.0)
+	cam_size = 820.0 * Fx.S
+	lay("gorge", 2576.0, 1932.0)
+	ground = Color("2a2723")
+	spawn = Vector2(900, 2210)
 	for p in [Vector2(760, 2050), Vector2(1040, 2050)]: add_brazier(p)
 	add_torch(CENTRE, 620.0, Color(0.6, 0.7, 0.9), 0.4)
 	add_prop("task", "back", "Back to Biertan", Vector2(900, 2340), "E   Go back up to Biertan")
@@ -77,8 +60,8 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not is_instance_valid(G.player): return
 	if not G.side_has("gg_arrive") and G.state == G.State.PLAY and not G.transitioning:
-		_arrive_t += dt
-		if _arrive_t > 0.6:
+		_seen_t += dt
+		if _seen_t > 0.6:
 			G.side_add("gg_arrive")
 			G.start_dialogue("The gorge", [
 				"(The cart stops where the road turns to rubble. Magda: \"This is as far as the horse goes. HAIDA, on your feet, he has half a night on you!\")",

@@ -1,59 +1,34 @@
 ## The wood above Richiș: a pack by the path, wormwood in a glade and an old walnut at the far end.
-extends Level
-
-const TRAIL := [Vector2(160, 2600), Vector2(1000, 2400), Vector2(1900, 2650), Vector2(2800, 2450), Vector2(3700, 2250), Vector2(4600, 2500), Vector2(5500, 2600), Vector2(6300, 2450)]
-const DEN := Vector2(2900, 2450)
-const WORMWOOD := Vector2(4300, 1900)
-const WALNUT := Vector2(6500, 2450)
+## Built in Blender, tools/blender/town/richisforest.py.
+extends ModelledVillage
 
 var pack: Array[Enemy] = []
 
 func build() -> void:
 	title = "THE WOOD ABOVE RICHIȘ"
 	subtitle = "Wormwood and walnut"
-	size = Vector2(7200, 5000)
-	spawn = Vector2(320, 2580)
-	ground = Color("22281e")
-	tile = ""
 	quest = RcQuest.new()
 	rng = NetRandom.new(1501)
-	scatter(Rect2(Vector2.ZERO, size), 420, [Color("2e3426"), Color("262a22"), Color("444844")])
-	add_path(TRAIL, 90.0)
-	var x := 80.0
-	while x < size.x - 60.0:
-		var y := 80.0
-		while y < size.y - 60.0:
-			var p := Vector2(x + (rng.f() - 0.5) * 120.0, y + (rng.f() - 0.5) * 120.0)
-			y += 150.0
-			if _trail_dist(p) < 170.0 or p.distance_to(DEN) < 380.0 or p.distance_to(WORMWOOD) < 420.0 or p.distance_to(WALNUT) < 480.0: continue
-			if rng.f() < 0.25: continue
-			add_tree(p, rng.f() < 0.3)
-		x += 150.0
-	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
-	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
-	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
-	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
-	add_prop("task", "exit", "Back to Richiș", Vector2(200, 2600), "")
-	add_trigger(Rect2(0, 2300, 60, 600), leave)
+	by_hour = true; pace = 1.1
+	cam_size = 820.0 * Fx.S
+	lay("richisforest", 5152.0, 1932.0)
+	ground = Color("22281e")
+	spawn = at(130, 505)
+	add_prop("task", "exit", "Back to Richiș", at(60, 510), "")
+	add_trigger(area(0, 380, 16, 660), leave)
 	if not G.side_has("rc_pack"):
-		for o in [Vector2(-260, -220), Vector2(240, -240), Vector2(300, 220), Vector2(-220, 250), Vector2(0, 330)]:
-			var w := spawn_enemy("wolf", DEN + o)
+		for o in [Vector2(910, 420), Vector2(1100, 410), Vector2(1120, 540), Vector2(920, 545), Vector2(1010, 560)]:
+			var w := spawn_enemy("wolf", free_spot(at(o.x, o.y)))
 			w.aggro = 1.0; w.flee_low = true
 			w.fled.connect(func(_e): _pack_fled())
 			pack.append(w)
-		add_trigger(Rect2(DEN.x - 380, DEN.y - 340, 760, 680), _wake_pack)
-	for o in [Vector2(-120, -40), Vector2(110, 30), Vector2(-20, 90)]: add_decor(WORMWOOD + o, "wormwood")
-	if not G.side_has("rc_wormwood"): add_prop("task", "wormwood", "Wormwood", WORMWOOD + Vector2(0, 60), "E   Cut wormwood")
-	add_tree(WALNUT + Vector2(0, -140))
-	add_decor(WALNUT, "walnut_leaves")
-	if not G.side_has("rc_walnut"): add_prop("task", "walnut", "Walnut leaves", WALNUT + Vector2(0, 60), "E   Gather walnut leaves")
-	add_torch(WORMWOOD, 240.0, Color(0.75, 0.85, 1), 0.25)
-	add_torch(WALNUT, 260.0, Color(0.75, 0.85, 1), 0.3)
-
-func _trail_dist(p: Vector2) -> float:
-	var best := INF
-	for k in TRAIL.size() - 1: best = minf(best, dist_to_segment(p, TRAIL[k], TRAIL[k + 1]))
-	return best
+		add_trigger(area(830, 370, 1190, 620), _wake_pack)
+	var wormwood := at(1530, 395); var walnut := at(2280, 470)
+	if not G.side_has("rc_wormwood"): add_prop("task", "wormwood", "Wormwood", wormwood, "E   Cut wormwood")
+	add_decor(walnut + Vector2(40, 0), "walnut_leaves")
+	if not G.side_has("rc_walnut"): add_prop("task", "walnut", "Walnut leaves", walnut + Vector2(40, 50), "E   Gather walnut leaves")
+	add_torch(wormwood, 240.0, Color(0.75, 0.85, 1), 0.25)
+	add_torch(walnut, 260.0, Color(0.75, 0.85, 1), 0.3)
 
 func _wake_pack() -> void:
 	var any := false
@@ -83,4 +58,4 @@ func pick(p: Prop) -> void:
 
 func leave() -> void:
 	if G.state != G.State.PLAY or G.transitioning: return
-	Loader.goto_level("richisvillage", RcQuest.forest_gate + Vector2(0, 150) if RcQuest.forest_gate != Vector2.ZERO else null)
+	Loader.goto_level("richisvillage", ModelledVillage.plan_spot(750, 150))

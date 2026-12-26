@@ -122,6 +122,15 @@ func chase_dir(e: Enemy) -> Vector2:
 	if w[1] == null or e.pos.distance_to(w[1]) < 6.0: return straight
 	return ((w[1] as Vector2) - e.pos).normalized()
 
+## The two lights carried through the dark of a crisp picture, in map units; the first call puts out all the others.
+func carry_light(first: Vector2, r1: float, second: Vector2, r2: float) -> void:
+	var a := Fx.to3(first); var b := Fx.to3(second)
+	var la := Vector3(a.x, a.z, r1 * Fx.S); var lb := Vector3(b.x, b.z, r2 * Fx.S)
+	for mat in _mats:
+		mat.set_shader_parameter("lamp_a", la); mat.set_shader_parameter("lamp_b", lb)
+	for o in _occ:
+		if o.has("node"): o.node.material_override.set_shader_parameter("lamp_a", la); o.node.material_override.set_shader_parameter("lamp_b", lb)
+
 func on_enter() -> void:
 	if crisp:
 		_lay_crisp()
@@ -233,30 +242,37 @@ func _add_smoke() -> void:
 		p.color_ramp = g
 
 func _add_glows() -> void:
-	if glows.is_empty(): return
-	var gt := GradientTexture2D.new()
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 64; gt.height = 64
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	g.colors = PackedColorArray([Color(1, 0.78, 0.45, 1), Color(1, 0.6, 0.3, 0.45), Color(1, 0.5, 0.2, 0)])
-	gt.gradient = g
-	for gl in glows:
-		var m := MeshInstance3D.new()
-		var pm := PlaneMesh.new(); pm.size = Vector2(gl[1] * 2.0 * SX * Fx.S, gl[1] * 2.0 * SY * Fx.S)
-		m.mesh = pm
-		m.position = Fx.to3(pv(gl[0]), 0.003)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = gt
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.disable_fog = true
-		m.material_override = mat
-		m.visible = false
-		add_child(m)
-		_glow_nodes.append(m)
+	for gl in glows: glow_at(pv(gl[0]), gl[1])
+
+static var _glow_tex: GradientTexture2D
+
+## A pool of warm light on the picture, r picture px wide; it shows once the light goes. Lamps lit during play use it too.
+func glow_at(p: Vector2, r: float, tone := Color.WHITE) -> MeshInstance3D:
+	if _glow_tex == null:
+		_glow_tex = GradientTexture2D.new()
+		_glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_glow_tex.fill_from = Vector2(0.5, 0.5); _glow_tex.fill_to = Vector2(1.0, 0.5)
+		_glow_tex.width = 64; _glow_tex.height = 64
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		g.colors = PackedColorArray([Color(1, 0.78, 0.45, 1), Color(1, 0.6, 0.3, 0.45), Color(1, 0.5, 0.2, 0)])
+		_glow_tex.gradient = g
+	var m := MeshInstance3D.new()
+	var pm := PlaneMesh.new(); pm.size = Vector2(r * 2.0 * SX * Fx.S, r * 2.0 * SY * Fx.S)
+	m.mesh = pm
+	m.position = Fx.to3(p, 0.003)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = _glow_tex
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.disable_fog = true
+	m.material_override = mat
+	m.visible = false
+	m.set_meta("tone", tone)
+	add_child(m)
+	_glow_nodes.append(m)
+	return m
 
 func _cut_out(tex: Texture2D, r: Rect2, base: float) -> void:
 	var m := MeshInstance3D.new()
@@ -276,8 +292,10 @@ func _process(dt: float) -> void:
 		tint = Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
 		var gl := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
 		for m in _glow_nodes:
+			if not is_instance_valid(m): continue
 			m.visible = gl > 0.01
-			m.material_override.albedo_color = Color(1, 1, 1, gl * 0.85)
+			var tone: Color = m.get_meta("tone", Color.WHITE)
+			m.material_override.albedo_color = Color(tone.r, tone.g, tone.b, gl * 0.85)
 	if crisp:
 		_crisp_step()
 		return

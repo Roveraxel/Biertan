@@ -1,10 +1,10 @@
 ## The ridge above Richiș. Ilie plays the nai: three phrases bring what the rot has stirred up, then the seven
 ## Iele themselves. Three are real; they can only be struck when Ilie's Doina makes one solid, and his Căluș
 ## call bursts two illusions at a time. The level is its own boss bar (the three real sisters' strength).
-extends Level
+extends ModelledVillage
 
-const CENTRE := Vector2(2000, 1400)
-const ILIE_AT := Vector2(2000, 2250)
+var centre := Vector2.ZERO
+var ilie_at := Vector2.ZERO
 const ILIE_COL := Color(1, 0.85, 0.55)
 
 var wave := 0
@@ -44,32 +44,18 @@ func hud_hint() -> String:
 func build() -> void:
 	title = "THE RIDGE"
 	subtitle = "Above Richiș · Ilie plays"
-	size = Vector2(4000, 2900)
-	spawn = Vector2(2000, 2050)
-	ground = Color("3a403e")
-	tile = ""
 	quest = RcQuest.new()
 	rng = NetRandom.new(1777)
-	scatter(Rect2(Vector2.ZERO, size), 360, [Color("4a5252"), Color("363c3a"), Color("5c6264")])
-	var x := 80.0
-	while x < size.x - 60.0:
-		var y := 80.0
-		while y < size.y - 60.0:
-			var p := Vector2(x + (rng.f() - 0.5) * 120.0, y + (rng.f() - 0.5) * 120.0)
-			y += 170.0
-			if p.distance_to(CENTRE) < 1150.0 or p.distance_to(ILIE_AT) < 400.0 or (absf(p.x - 2000.0) < 220.0 and p.y > 2000.0): continue
-			if rng.f() < 0.3: continue
-			add_tree(p, rng.f() < 0.5)
-		x += 170.0
-	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
-	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
-	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
-	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
-	add_decor(CENTRE, "iele_circle")
-	add_prop("npc", "ilie", "Moș Ilie", ILIE_AT, "", Color("5a4a3a"))
-	add_torch(ILIE_AT + Vector2(0, -40), 260.0, Color(1, 0.65, 0.35), 0.5)
-	add_torch(CENTRE, 900.0, Color(0.7, 0.78, 1), 0.45)
-	add_trigger(Rect2(1700, 2600, 600, 300), leave)
+	by_hour = true; pace = 1.1
+	cam_size = 860.0 * Fx.S
+	lay("ieleridge")
+	ground = Color("3a403e")
+	centre = at(1288, 660); ilie_at = at(1288, 962)
+	spawn = at(1288, 880)
+	add_prop("npc", "ilie", "Moș Ilie", ilie_at, "", Color("5a4a3a"))
+	add_torch(ilie_at + Vector2(0, -40), 260.0, Color(1, 0.65, 0.35), 0.5)
+	add_torch(centre, 900.0, Color(0.7, 0.78, 1), 0.45)
+	add_trigger(area(1130, 1380, 1460, 1449), leave)
 	if G.side_has("rc_iele"): won = true
 
 func _begin() -> void:
@@ -81,10 +67,10 @@ func _begin() -> void:
 	], func(): _start_wave(1))
 
 func _at(a: float, r: float) -> Vector2:
-	return CENTRE + Vector2(cos(a), sin(a)) * r
+	return centre + Vector2(cos(a), sin(a)) * r
 
 func _add(kind: String, g: Vector2, flee := false) -> void:
-	var e := spawn_enemy(kind, g)
+	var e := spawn_enemy(kind, free_spot(g))
 	e.max_hp *= 1.0 + 0.18 * (wave - 1); e.hp = e.max_hp
 	e.speed *= lerpf(1.0, 1.12, (wave - 1) / 2.0)
 	e.state = "chase"; e.aggro = 4000.0
@@ -116,7 +102,7 @@ func _wave_check() -> void:
 	if wave == 0 or wave > 3 or phase > 0 or wave_delay > 0.0: return
 	if wave < 3:
 		wave_delay = 2.5
-		Fx.text(ILIE_AT, "(the melody climbs)", Color(1, 0.85, 0.6), 90.0)
+		Fx.text(ilie_at, "(the melody climbs)", Color(1, 0.85, 0.6), 90.0)
 		return
 	wave = 4; wave_delay = 3.0
 	Hud.toast("Ilie: \"Now. Here they come.\"")
@@ -127,7 +113,7 @@ func _start_boss() -> void:
 	while reals.size() < 3: reals[rng.i(7)] = true
 	for i in 7:
 		var a := i * TAU / 7.0
-		var s: IeleSister = spawn_enemy("iele_s", CENTRE + Vector2(cos(a), sin(a)) * 380.0, IeleSister)
+		var s: IeleSister = spawn_enemy("iele_s", centre + Vector2(cos(a), sin(a)) * 380.0, IeleSister)
 		s.ring = self
 		if reals.has(i): s.make_real()
 		sisters.append(s)
@@ -176,7 +162,7 @@ func _process(dt: float) -> void:
 	for s in sisters:
 		if not is_instance_valid(s) or s.hp <= 0.0: continue
 		var a := time * w + k * TAU / maxi(1, alive); k += 1
-		s.target = CENTRE + Vector2(cos(a), sin(a) * 0.75) * r
+		s.target = centre + Vector2(cos(a), sin(a) * 0.75) * r
 	# Ilie's calls
 	call_t -= dt
 	if call_t <= 0.0:
@@ -205,13 +191,13 @@ func _process(dt: float) -> void:
 	if lift_anim > 0.0:
 		lift_anim -= dt
 		var u := 1.0 - lift_anim / 1.3
-		var p := lift_from.lerp(CENTRE, u * 0.7) + Vector2(cos(u * 12.0), sin(u * 12.0)) * 90.0 * (1.0 - u)
+		var p := lift_from.lerp(centre, u * 0.7) + Vector2(cos(u * 12.0), sin(u * 12.0)) * 90.0 * (1.0 - u)
 		pl.pos = p
 		if lift_anim <= 0.0:
 			pl.frozen = false
 			pl.hurt(8.0, Vector2.DOWN)
 			Fx.ring(p, Color(0.85, 0.9, 1, 0.9), 80.0, 0.4)
-	if phase == 3: pl.pull += (CENTRE - pp).normalized() * (40.0 if pl.wormwood else 80.0)
+	if phase == 3: pl.pull += (centre - pp).normalized() * (40.0 if pl.wormwood else 80.0)
 	_ribbons(dt, pl)
 	_wells(dt, pl)
 
@@ -228,7 +214,7 @@ func _doina() -> void:
 
 func _calus() -> void:
 	_shout("Căluș! Hold your ground!")
-	Fx.ring(ILIE_AT, Color(1, 0.85, 0.5, 0.9), 260.0, 0.6)
+	Fx.ring(ilie_at, Color(1, 0.85, 0.5, 0.9), 260.0, 0.6)
 	Audio.sfx("bell", -6.0, 1.1)
 	Fx.shake(0.25)
 	var pl: Player = G.player
@@ -251,7 +237,7 @@ func _calus() -> void:
 	elif phase == 3: Hud.banner("THREE", "Only the real ones are left. Listen to the song, and don't.")
 
 func _shout(s: String) -> void:
-	Fx.text(ILIE_AT, s, ILIE_COL, 100.0)
+	Fx.text(ilie_at, s, ILIE_COL, 100.0)
 	Hud.toast("Ilie: \"%s\"" % s)
 
 ## A ribbon: a ring of white silk that spins out from one of the dancers.
@@ -312,4 +298,4 @@ func leave() -> void:
 	if not won and started:
 		Hud.toast("Ilie is still playing. You can't leave him here.")
 		return
-	Loader.goto_level("richisvillage", RcQuest.ridge_gate + Vector2(0, 200) if RcQuest.ridge_gate != Vector2.ZERO else null)
+	Loader.goto_level("richisvillage", ModelledVillage.plan_spot(2160, 545))

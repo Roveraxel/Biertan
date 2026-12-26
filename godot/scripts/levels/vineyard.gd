@@ -2,7 +2,8 @@
 ## Tuesday night to save the grapes and to finish a shirt, and Tuesday night belongs to Marțolea. Before dark
 ## every vessel must be turned on its face, because she calls the things of the house to open the door for
 ## her, and only the ones turned down cannot answer. Each one missed answers her, and makes her stronger.
-extends Level
+## Built in Blender, tools/blender/town/vineyard.py, on these same coordinates.
+extends ModelledVillage
 
 const YARD := Rect2(1700, 960, 820, 560)
 const GATE_AT := Vector2(2110, 1520)
@@ -25,7 +26,7 @@ var boss: Martolea
 var gate: Gate
 var live: Array[Dictionary] = []
 var lights: Array[OmniLight3D] = []
-var _arrive_t := 0.0
+var _seen_t := 0.0
 
 static func has(f: String) -> bool: return G.side_has(f)
 
@@ -41,44 +42,16 @@ func ambient() -> Color:
 func build() -> void:
 	title = "THE VINEYARDS"
 	subtitle = "Tuesday evening"
-	size = Vector2(3000, 2200)
-	spawn = Vector2(260, 1900)
-	ground = Color("2c2a1e")
 	rng = NetRandom.new(1611)
-	scatter(Rect2(Vector2.ZERO, size), 520, [Color("3a3424"), Color("2a2618"), Color("4a3c22")])
-	add_path([Vector2(0, 1900), Vector2(700, 1860), Vector2(1500, 1720), Vector2(2110, 1640), Vector2(2700, 1700), Vector2(3000, 1650)], 100.0)
-	add_path([Vector2(2110, 1640), GATE_AT], 80.0)
-	# the terraces
-	var y := 220.0
-	while y < 1500.0:
-		var x := 180.0 + fmod(y, 97.0)
-		while x < 2900.0:
-			var p := Vector2(x, y + (rng.f() - 0.5) * 24.0)
-			x += 150.0
-			if YARD.grow(160.0).has_point(p) or Rect2(1650, 700, 900, 300).has_point(p) or p.distance_to(Vector2(1360, 1280)) < 170.0: continue
-			if rng.f() < 0.12: continue
-			add_decor(p, "vine_row", 0.0, rng.f() < 0.5)
-		y += 170.0
-	add_block(Rect2(-200, -200, 3400, 200), "hidden", 0.0)
-	add_block(Rect2(-200, 2200, 3400, 200), "hidden", 0.0)
-	add_block(Rect2(-200, -200, 200, 2600), "hidden", 0.0)
-	add_block(Rect2(3000, -200, 200, 2600), "hidden", 0.0)
-	# the press-house and its walled yard
-	add_block(Rect2(1760, 760, 620, 200), "house", 58.0)
-	add_block(Rect2(YARD.position.x, YARD.position.y, 24, YARD.size.y), "wall", 34.0)
-	add_block(Rect2(YARD.end.x - 24, YARD.position.y, 24, YARD.size.y), "wall", 34.0)
-	add_block(Rect2(YARD.position.x, YARD.end.y - 24, GATE_AT.x - 60 - YARD.position.x, 24), "wall", 34.0)
-	add_block(Rect2(GATE_AT.x + 60, YARD.end.y - 24, YARD.end.x - GATE_AT.x - 60, 24), "wall", 34.0)
-	add_block(Rect2(2380, 760, 140, 24), "wall", 34.0)
+	cam_size = 820.0 * Fx.S
+	lay("vineyard", 3864.0, 1932.0)
+	ground = Color("2c2a1e")
+	spawn = Vector2(260, 1900)
 	gate = Gate.make(self, GATE_AT + Vector2(0, -12), Vector2(124, 24), 0.0)
 	gate.open()
 	lights.append(add_torch(Vector2(2110, 1200), 520.0, Color(1, 0.72, 0.42), 1.0))
 	lights.append(add_torch(GATE_AT + Vector2(-70, -60), 220.0, Color(1, 0.7, 0.4), 0.7))
-	add_decor(Vector2(2110, 1000), "barrels", 40.0)
-	add_decor(Vector2(1980, 1020), "wine_press", 28.0)
-	add_decor(Vector2(2230, 1020), "wine_rack", 24.0)
 	add_decor(Vector2(2040, 1120), "harvest_basket", 12.0)
-	add_decor(Vector2(1340, 1240), "well", 40.0)
 	add_decor(Vector2(2200, 1330), "feast_table", 34.0)
 	add_prop("task", "shirt", "A shirt on the table", Vector2(2200, 1390), "E   Look at the shirt")
 	add_prop("npc", "vybaba", "Baba Veta, from Criț", Vector2(2020, 1380), "E   Speak with Baba Veta", Color("3a3430"))
@@ -116,8 +89,8 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not is_instance_valid(G.player): return
 	if not has("vy_arrive") and G.state == G.State.PLAY and not G.transitioning:
-		_arrive_t += dt
-		if _arrive_t > 0.6:
+		_seen_t += dt
+		if _seen_t > 0.6:
 			G.side_add("vy_arrive")
 			G.start_dialogue("The vineyards", [
 				"(Terraces of vines down the south slope, leaves gone yellow and rust, the grapes still on them in the last week of October. A late harvest, and a wet one.)",

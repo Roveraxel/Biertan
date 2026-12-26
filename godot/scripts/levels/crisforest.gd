@@ -1,15 +1,8 @@
 ## Muma Pădurii's wood, west of Criș: a pack lying up by the path, four snares (the last holds a bear), the
 ## old oak, and on the way home a rot-touched pack whose alpha carries the mark. No wolf is killed here.
-extends Level
+## Built in Blender, tools/blender/town/crisforest.py.
+extends ModelledVillage
 
-const TRAIL := [Vector2(160, 2600), Vector2(1000, 2450), Vector2(1900, 2700), Vector2(2800, 2400), Vector2(3700, 2250), Vector2(4600, 2450),
-	Vector2(5500, 2700), Vector2(6400, 2500), Vector2(7300, 2300), Vector2(8200, 2450), Vector2(8900, 2500)]
-const OAK := Vector2(9100, 2450)
-const DEN := Vector2(2300, 2350)       # where the first pack lies up
-const FOX_AT := Vector2(3700, 2080)
-const DEER_AT := Vector2(4900, 2700)
-const OWL_AT := Vector2(6100, 2420)
-const BEAR_AT := Vector2(7500, 2150)
 const MAGDA_COL := Color(1, 0.85, 0.7)
 
 var pack: Array[Enemy] = []
@@ -25,72 +18,53 @@ var runners: Array[Dictionary] = []
 func build() -> void:
 	title = "THE FOREST OF CRIȘ"
 	subtitle = "Muma Pădurii's wood"
-	size = Vector2(10000, 5000)
-	spawn = Vector2(320, 2580)
-	ground = Color("20261a")
-	tile = ""
 	quest = CsQuest.new()
 	rng = NetRandom.new(1453)
-	var has := func(f: String) -> bool: return G.side_has(f)
-	scatter(Rect2(Vector2.ZERO, size), 520, [Color("2c3220"), Color("24281c"), Color("3a2e20")])
-	add_path(TRAIL, 90.0)
-	var x := 80.0
-	while x < size.x - 60.0:
-		var y := 80.0
-		while y < size.y - 60.0:
-			var p := Vector2(x + (rng.f() - 0.5) * 120.0, y + (rng.f() - 0.5) * 120.0)
-			y += 150.0
-			if _trail_dist(p) < 170.0 or p.distance_to(OAK) < 650.0 or p.distance_to(DEN) < 380.0: continue
-			var near_snare := false
-			for s in [FOX_AT, DEER_AT, OWL_AT, BEAR_AT]:
-				if p.distance_to(s) < (480.0 if s == BEAR_AT else 220.0): near_snare = true
-			if near_snare or rng.f() < 0.25: continue
-			add_tree(p, rng.f() < 0.3)
-		x += 150.0
-	add_wall(Vector2(size.x / 2.0, -20), Vector2(size.x, 40))
-	add_wall(Vector2(size.x / 2.0, size.y + 20), Vector2(size.x, 40))
-	add_wall(Vector2(-20, size.y / 2.0), Vector2(40, size.y))
-	add_wall(Vector2(size.x + 20, size.y / 2.0), Vector2(40, size.y))
-	add_prop("task", "exit", "Back to Criș", Vector2(200, 2600), "")
-	add_trigger(Rect2(0, 2300, 60, 600), leave)
-	# the first pack, lying up in the undergrowth by the path in
-	if not has.call("cs_pack1"):
-		for o in [Vector2(-260, -200), Vector2(240, -240), Vector2(300, 220), Vector2(-220, 250)]:
-			var w := spawn_enemy("wolf", DEN + o)
-			w.aggro = 1.0; w.flee_low = true
-			w.fled.connect(func(_e): _pack_fled())
-			pack.append(w)
-		add_trigger(Rect2(DEN.x - 380, DEN.y - 320, 760, 640), _wake_pack)
-	# the snares
-	if not has.call("cs_fox"):
-		add_decor(FOX_AT, "fox_snare"); add_prop("task", "fox", "A fox in a snare", FOX_AT + Vector2(0, 50), "E   Prise the wire open")
-	if not has.call("cs_deer"):
-		add_decor(DEER_AT, "deer_snare"); add_prop("task", "deer", "A deer in a snare", DEER_AT + Vector2(0, 60), "E   Cut the rope")
-	if not has.call("cs_owl"):
-		add_decor(OWL_AT, "owl_snare"); add_prop("task", "owl", "An owl in a net", OWL_AT + Vector2(0, 50), "E   Untangle the net")
-	if not has.call("cs_bear"):
-		add_decor(BEAR_AT + Vector2(80, 40), "leg_trap")
-		if has.call("cs_bear_down"): _bear_down(BEAR_AT)
-		else:
-			bear = spawn_enemy("snarebear", BEAR_AT)
-			bear.aggro = 0.0
-			bear.died.connect(func(_e): _bear_down(bear.pos))
-			add_prop("task", "bear", "Something big in a snare", BEAR_AT + Vector2(0, 170), "E   Go closer")
-	# the old oak
-	add_decor(OAK + Vector2(0, -60), "oak_twig")
-	add_decor(OAK + Vector2(-220, 160), "forest_offerings", 0.2)
-	add_decor(OAK + Vector2(210, -150), "witch_effigy", 0.25)
-	add_tree(OAK + Vector2(0, -120))
-	add_tree(OAK + Vector2(-160, -40))
-	add_torch(OAK, 340.0, Color(0.65, 0.85, 0.55), 0.35)
-	if not has.call("cs_muma"): add_prop("npc", "muma", "Muma Pădurii", OAK + Vector2(0, 40), "E   Face her", Color("4a5a3a"))
-	add_torch(Vector2(4600, 2450), 240.0, Color(0.7, 0.75, 1), 0.22)
-	if has.call("cs_muma") and not has.call("cs_wolves"): _start_hunt()
+	by_hour = true; pace = 1.1
+	cam_size = 820.0 * Fx.S
+	lay("crisforest", 5152.0, 1932.0)
+	ground = Color("20261a")
+	spawn = at(130, 505)
+	add_prop("task", "exit", "Back to Criș", at(60, 510), "")
+	add_trigger(area(0, 400, 16, 640), leave)
+	if not G.side_has("cs_pack1"): _den()
+	_snares()
+	_oak()
+	if G.side_has("cs_muma") and not G.side_has("cs_wolves"): _start_hunt()
 
-func _trail_dist(p: Vector2) -> float:
-	var best := INF
-	for k in TRAIL.size() - 1: best = minf(best, dist_to_segment(p, TRAIL[k], TRAIL[k + 1]))
-	return best
+func _den() -> void:   # the first pack, lying up in the undergrowth by the path in
+	for o in [Vector2(500, 425), Vector2(690, 430), Vector2(700, 520), Vector2(520, 540)]:
+		var w := spawn_enemy("wolf", at(o.x, o.y))
+		w.aggro = 1.0; w.flee_low = true
+		w.fled.connect(func(_e): _pack_fled())
+		pack.append(w)
+	add_trigger(area(440, 370, 750, 580), _wake_pack)
+
+func _snares() -> void:
+	var fox := at(955, 405); var deer := at(1262, 562); var owl := at(1575, 455); var trap := at(1930, 408)
+	if not G.side_has("cs_fox"):
+		add_decor(fox, "fox_snare"); add_prop("task", "fox", "A fox in a snare", fox + Vector2(0, 50), "E   Prise the wire open")
+	if not G.side_has("cs_deer"):
+		add_decor(deer, "deer_snare"); add_prop("task", "deer", "A deer in a snare", deer + Vector2(0, 50), "E   Cut the rope")
+	if not G.side_has("cs_owl"):
+		add_decor(owl, "owl_snare"); add_prop("task", "owl", "An owl in a net", owl + Vector2(0, 50), "E   Untangle the net")
+	if G.side_has("cs_bear"): return
+	add_decor(trap + Vector2(80, 40), "leg_trap")
+	if G.side_has("cs_bear_down"):
+		_bear_down(trap)
+		return
+	bear = spawn_enemy("snarebear", trap)
+	bear.aggro = 0.0
+	bear.died.connect(func(_e): _bear_down(bear.pos))
+	add_prop("task", "bear", "Something big in a snare", trap + Vector2(0, 150), "E   Go closer")
+
+func _oak() -> void:
+	var oak := at(2340, 452)
+	add_decor(oak + Vector2(60, -20), "oak_twig")
+	add_decor(oak + Vector2(-220, 130), "forest_offerings", 0.2)
+	add_decor(oak + Vector2(230, -20), "witch_effigy", 0.25)
+	add_torch(oak, 340.0, Color(0.65, 0.85, 0.55), 0.35)
+	if not G.side_has("cs_muma"): add_prop("npc", "muma", "Muma Pădurii", oak, "E   Face her", Color("4a5a3a"))
 
 func _prop(pid: String) -> Prop:
 	for p in props:
@@ -112,8 +86,8 @@ func _wake_pack() -> void:
 	Audio.sfx("howl", -6.0)
 	Hud.toast("The undergrowth comes alive.")
 	# Magda, who got here first, comes the other way at a dead run
-	var from := DEN + Vector2(500, -60)
-	_run(add_prop("npc", "magda", "Magda", from, "", Color("8a3a4a")), from, Vector2(150, 2650), 2.2, "VLAAAAAD!!!")
+	var from := at(800, 470)
+	_run(add_prop("npc", "magda", "Magda", from, "", Color("8a3a4a")), from, at(60, 505), 2.2, "VLAAAAAD!!!")
 
 func _run(who: Prop, from: Vector2, to: Vector2, secs: float, shout: String) -> void:
 	Fx.text(from, shout, MAGDA_COL, 70.0)
@@ -199,12 +173,12 @@ func meet_muma() -> void:
 
 func _start_hunt() -> void:
 	hunting = true; fled = 0; hunt.clear()
-	for g in [Vector2(6200, 1900), Vector2(6400, 3100), Vector2(5600, 1700), Vector2(5400, 3300), Vector2(4700, 2000), Vector2(4500, 3000)]:
+	for g in [at(1900, 440), at(1960, 520), at(1580, 440), at(1600, 520), at(1280, 540), at(1180, 500)]:
 		var w := spawn_enemy("wolf", g)
 		w.hp = 26.0; w.max_hp = 26.0; w.speed = 165.0; w.aggro = 3000.0; w.state = "chase"; w.flee_low = true
 		w.fled.connect(func(_e): _hunt_fled())
 		hunt.append(w)
-	var a := spawn_enemy("wolf", Vector2(5000, 2500))
+	var a := spawn_enemy("wolf", at(1420, 505))
 	a.hp = 70.0; a.max_hp = 70.0; a.speed = 158.0; a.dmg = 11.0; a.aggro = 3000.0; a.state = "chase"; a.flee_low = true; a.rot_mark = true
 	if a.fig: a.fig.scale *= 1.25
 	a.fled.connect(func(_e): _hunt_fled())
@@ -270,4 +244,4 @@ func leave() -> void:
 	if hunting:
 		Hud.toast("They'd follow you right into the village. Deal with them here.")
 		return
-	Loader.goto_level("cris", CsQuest.forest_gate + Vector2(150, 60) if CsQuest.forest_gate != Vector2.ZERO else null)
+	Loader.goto_level("cris", ModelledVillage.plan_spot(150, 610))

@@ -1,7 +1,7 @@
 ## Mălâncrav (Malmkrog) the morning after the Criș feast: the hunter wakes in a haystack without his trousers
 ## and pieces last night together from witnesses and three playable memories. Then the crypt under the church,
 ## and at dusk Muma Pădurii at the forest edge, with moroi among her animals.
-extends Village
+extends ModelledVillage
 
 var hay_at := Vector2.ZERO
 var edge_at := Vector2.ZERO
@@ -30,56 +30,46 @@ func build() -> void:
 	subtitle = "Malmkrog · The Morning After"
 	quest = MlQuest.new()
 	arrive_flag = "ml_arrive"
-	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
-	standard("malancrav", 1460)
-	churches_and_houses()
-	hay_at = free_spot(Vector2(8150, 3500), 120.0)    # Petru's yard, by the road in from Criș
-	add_decor(hay_at, "haystack", 40.0)
-	add_farms()
-	spawn = free_spot(hay_at + Vector2(0, 140), 40.0)
-	graves_and_trees()
-	_quest_things()
-	finish()
-
-func _quest_things() -> void:
-	var has := func(f: String) -> bool: return G.side_has(f)
-	var c: Vector2 = m.boxes("churches")[0].c
-	add_prop("npc", "petru", "Petru · Farmer", free_spot(hay_at + Vector2(220, 60), 40.0), "E   Speak with Petru", Color("6a5a3a"))
-	add_prop("npc", "msexton", "The sexton", free_spot(c + Vector2(300, 420), 40.0), "E   Speak with the sexton", Color("3a3430"))
-	var orch := free_spot(Vector2(11800, 6200), 50.0)
-	add_prop("npc", "orchard", "The orchard keeper", orch, "E   Speak with the orchard keeper", Color("5a4a2a"))
-	for i in 6: add_decor(free_spot(orch + Vector2(-500 + (i % 3) * 420, -380 if i < 3 else 260), 40.0), "plum_tree", 26.0, i % 2 == 0)
-	add_prop("npc", "mbaker", "The baker", free_spot(Vector2(9300, 8100), 40.0), "E   Speak with the baker", Color("6a5a4a"))
-	add_prop("npc", "mchild", "A child", free_spot(Vector2(6100, 5900), 40.0), "E   Speak with the child")
-	var k := free_spot(Vector2(8700, 5600), 40.0)
-	kids.append(add_prop("npc", "kidsa", "Children", k, "E   ..."))
-	kids.append(add_prop("npc", "kidsb", "Children", k + Vector2(70, 30), "E   ..."))
-	granny = add_prop("npc", "mgranny", "A grandmother", free_spot(Vector2(9100, 6700), 40.0), "E   ...")
-	dog_at = free_spot(Vector2(8000, 6100), 30.0)
-	add_decor(dog_at, "dog_bark")
-	# the three things from last night
-	if not has.call("ml_f_cup"):
-		var cp := free_spot(Vector2(8550, 6500), 30.0)
-		add_decor(cp, "empty_cup"); add_prop("task", "cup", "An empty cup", cp + Vector2(0, 40), "E   Look at the cup")
-	if not has.call("ml_f_twig"):
-		var tw := free_spot(Vector2(1500, 5600), 30.0)
-		add_decor(tw, "wilted_twig"); add_prop("task", "twig", "A wilted twig", tw + Vector2(0, 40), "E   Pick up the twig")
-	if not has.call("ml_f_stones"):
-		var ps := free_spot(orch + Vector2(-180, 120), 30.0)
-		add_decor(ps, "plum_stones"); add_prop("task", "stones", "Plum stones", ps + Vector2(0, 40), "E   Look at the plum stones")
-	# the tower, the weathervane, the crypt
-	var tower := free_spot(c + Vector2(-560, 260), 40.0)
-	add_prop("task", "tower", "The church tower", tower, "E   Climb the tower")
-	if not has.call("ml_pants"): flag = add_decor(tower + Vector2(-60, -40), "trousers_flag")
-	var door := free_spot(c + Vector2(200, 380), 40.0)
-	MlQuest.crypt_door = door
-	add_decor(door, "crypt_stairs")
-	add_prop("task", "crypt", "The crypt stairs", door + Vector2(0, 40), "E   Go down into the crypt")
+	rng = NetRandom.new(1460)
+	by_hour = true; pace = 1.15
+	cam_size = 860.0 * Fx.S
+	lay("malancrav")
+	ground = Color("4a5a34")
+	hay_at = at(1520, 690)   # Petru's yard; the haystack is his, and in the picture
+	spawn = at(1520, 722)
+	spots["shop"] = at(1040, 868); spots["shop_painted"] = true
+	_people()
+	_last_night()
+	_church()
 	# the edge of the village, where the forest begins
-	edge_at = free_spot(Vector2(2100, 5300), 80.0)
-	if has.call("ml_crypt") and not has.call("ml_stake"): _dusk()
-	add_prop("task", "road", "The road west", free_spot(Vector2(400, 5150), 40.0), "E   Take the road to Richiș")
-	add_troita(centre_spot())
+	edge_at = at(330, 850)
+	if G.side_has("ml_crypt") and not G.side_has("ml_stake"): _dusk()
+	add_prop("task", "road", "The road west", at(46, 872), "E   Take the road to Richiș")
+	add_prop("troita", "troita", "Troiță", at(1210, 892), "E   Pray at the troiță")
+
+func _people() -> void:
+	add_prop("npc", "petru", "Petru · Farmer", at(1430, 738), "E   Speak with Petru", Color("6a5a3a"))
+	add_prop("npc", "msexton", "The sexton", at(1190, 520), "E   Speak with the sexton", Color("3a3430"))
+	add_prop("npc", "orchard", "The orchard keeper", at(2270, 700), "E   Speak with the orchard keeper", Color("5a4a2a"))
+	add_prop("npc", "mbaker", "The baker", at(1330, 1186), "E   Speak with the baker", Color("6a5a4a"))
+	add_prop("npc", "mchild", "A child", at(700, 880), "E   Speak with the child")
+	kids.append(add_prop("npc", "kidsa", "Children", at(1310, 842), "E   ..."))
+	kids.append(add_prop("npc", "kidsb", "Children", at(1346, 856), "E   ..."))
+	granny = add_prop("npc", "mgranny", "A grandmother", at(1560, 890), "E   ...")
+	dog_at = at(1090, 800)
+	add_decor(dog_at, "dog_bark")
+
+## The three things from last night.
+func _last_night() -> void:
+	for q in [["cup", "empty_cup", "An empty cup", "E   Look at the cup", at(1440, 880)], ["twig", "wilted_twig", "A wilted twig", "E   Pick up the twig", at(230, 880)], ["stones", "plum_stones", "Plum stones", "E   Look at the plum stones", at(2180, 720)]]:
+		if G.side_has("ml_f_" + q[0]): continue
+		add_decor(q[4], q[1]); add_prop("task", q[0], q[2], q[4] + Vector2(0, 40), q[3])
+
+## The tower, the weathervane, the crypt.
+func _church() -> void:
+	add_prop("task", "tower", "The church tower", at(961, 502), "E   Climb the tower")
+	if not G.side_has("ml_pants"): flag = add_decor(at(930, 510), "trousers_flag")
+	add_prop("task", "crypt", "The crypt stairs", at(1290, 520), "E   Go down into the crypt")
 
 # ------------------------------------------------------------------ the morning after
 
@@ -242,6 +232,7 @@ func _dusk() -> void:
 		e.died.connect(func(_e): _moroi_down())
 
 func on_enter() -> void:
+	super()
 	if G.side_has("ml_crypt") and not G.side_has("ml_stake"): G.dusk = 0.8   # the loader resets the hour on arrival
 
 func _dusk_step(dt: float) -> void:

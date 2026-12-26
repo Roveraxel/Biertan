@@ -1,8 +1,6 @@
 ## Richiș (Rätsch) under an October frost: the hall church with the green men, and on the ridge road to
-## Biertan seven Iele dancing out of season. Quest: The Brothers and the Iele.
-extends Village
-
-const RIDGE := Vector2(13600, 4500)
+## Biertan seven Iele dancing out of season. Quest: The Brothers and the Iele. Built in Blender, tools/blender/town/richisvillage.py.
+extends ModelledVillage
 
 var dancers: Array[Prop] = []
 var toader: Prop
@@ -16,52 +14,45 @@ func build() -> void:
 	subtitle = "Rätsch · The Brothers and the Iele"
 	quest = RcQuest.new()
 	arrive_flag = "rc_arrive"
-	compact_k = 0.65; trim_k = 0.3   # smaller village: less walking
-	standard("richisvillage", 1499)
-	ground = Color("2c342a")
-	scatter(Rect2(Vector2.ZERO, size), 120, [Color("50565a"), Color("585e5c")])   # frost on the grass
-	churches_and_houses()
-	spawn = free_spot(Vector2(1900, 10600), 120.0)   # the road from Mălâncrav comes in from the south-west
-	graves_and_trees()
-	_quest_things()
-	finish()
+	rng = NetRandom.new(1499)
+	by_hour = true; pace = 1.15
+	cam_size = 860.0 * Fx.S
+	lay("richisvillage")
+	ground = Color("50565a")
+	spawn = at(90, 1340)   # the road from Mălâncrav comes in from the south-west
+	spots["shop"] = at(1180, 860); spots["shop_painted"] = true
+	_people()
+	_ridge()
+	add_prop("task", "forest", "The forest", at(750, 90), "E   Go into the forest")
+	add_prop("troita", "troita", "Troiță", at(812, 345), "E   Pray at the troiță")
 
-func _quest_things() -> void:
-	var has := func(f: String) -> bool: return G.side_has(f)
-	var church: Vector2 = m.boxes("churches")[0].c
-	var freed: bool = has.call("rc_iele")
-	var home := free_spot(church + Vector2(-700, -1100), 220.0)   # an open yard, so nobody stands behind a roof
-	add_prop("npc", "ilie", "Moș Ilie", home, "E   Speak with Moș Ilie", Color("5a4a3a"))
-	add_decor(home + Vector2(110, -10), "bench")
-	if not has.call("rc_agree"): add_decor(home + Vector2(-90, -60), "nai")
-	add_torch(home + Vector2(0, -60), 220.0, Color(1, 0.65, 0.35), 0.55)
-	add_prop("npc", "petrea", "Petrea", free_spot(home + Vector2(-140, 60), 30.0), "E   Talk to Petrea")
-	var den := free_spot(church + Vector2(1300, 1700), 50.0)
-	add_prop("npc", "denisa", "Denisa · Herbalist", den, "E   Speak with Denisa", Color("5a4a5a"))
-	add_decor(den + Vector2(90, -20), "decoction" if has.call("rc_brew") else "basil")
-	var cel := free_spot(church + Vector2(-1700, 1400), 40.0)
+func _people() -> void:
+	var freed := G.side_has("rc_iele")
+	add_prop("npc", "ilie", "Moș Ilie", at(505, 530), "E   Speak with Moș Ilie", Color("5a4a3a"))
+	if not G.side_has("rc_agree"): add_decor(at(470, 510), "nai")
+	add_torch(at(505, 505), 220.0, Color(1, 0.65, 0.35), 0.55)
+	add_prop("npc", "petrea", "Petrea", at(430, 552), "E   Talk to Petrea")
+	add_prop("npc", "denisa", "Denisa · Herbalist", at(1620, 1055), "E   Speak with Denisa", Color("5a4a5a"))
+	add_decor(at(1660, 1046), "decoction" if G.side_has("rc_brew") else "basil")
+	var cel := at(650, 1236)
 	add_decor(cel, "trapdoor")
 	add_decor(cel + Vector2(90, -30), "garlic_braid")
 	add_prop("task", "cellar", "A cellar", cel + Vector2(0, 40), "E   Knock at the cellar")
 	# Toader, dancing alone at the edge of a field; once the Iele are gone he sits with his brother
-	toader_home = home + Vector2(-150, 20) if freed else free_spot(church + Vector2(3100, 2200), 60.0)
+	toader_home = at(560, 545) if freed else at(2100, 1100)
 	toader = add_prop("npc", "toader", "Toader", toader_home, "E   Talk to Toader")
 	if not freed: add_decor(toader_home + Vector2(0, 80), "iele_circle")
-	# the ridge road to Biertan, shut, with the seven dancing on it
-	var gate := nearest_road_point(RIDGE)
-	RcQuest.ridge_gate = gate
+
+## The ridge road to Biertan, shut, with the seven dancing on it.
+func _ridge() -> void:
+	var freed := G.side_has("rc_iele")
+	var gate := at(2180, 500)
 	add_decor(gate + Vector2(0, -60), "ridge_barrier", 0.0 if freed else 40.0)
 	if not freed:
-		add_block(Rect2(gate.x - 260, gate.y - 160, 520, 60), "hidden", 0.0)
-		ring_at = gate + Vector2(260, -330)
+		ring_at = at(2330, 430)
 		for i in 7: dancers.append(add_prop("npc", "ieledancer", "", ring_at, "", Color("e0e0f0")))
 		add_torch(ring_at, 520.0, Color(0.75, 0.8, 1), 0.55)
-	add_prop("task", "ridge", "The road to Biertan" if freed else "The ridge path", gate + Vector2(0, 60), "E   Take the ridge road to Biertan" if freed else "E   Look at the ridge path")
-	var fg := nearest_road_point(Vector2(8600, 600))
-	RcQuest.forest_gate = fg
-	add_prop("task", "forest", "The forest", fg, "E   Go into the forest")
-	add_prop("troita", "troita", "Troiță", free_spot(fg + Vector2(160, 60), 30.0), "E   Pray at the troiță")
-	add_decor(free_spot(fg + Vector2(160, 0), 30.0), "troita", 22.0)
+	add_prop("task", "ridge", "The road to Biertan" if freed else "The ridge path", at(2590, 332) if freed else gate + Vector2(0, 60), "E   Take the ridge road to Biertan" if freed else "E   Look at the ridge path")
 
 func _process(dt: float) -> void:
 	super(dt)

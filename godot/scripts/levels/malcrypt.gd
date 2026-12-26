@@ -1,44 +1,35 @@
 ## The crypt under the church of Mălâncrav: two waves up the lower stair, then the Crypt Warden.
-extends Level
+extends PaintedLevel
 
-const LOWER_STAIR := Vector2(2350, 700)
+var lower_stair := Vector2.ZERO
 
 var wave := 0
 var foes: Array[Enemy] = []
 var warden: CryptWarden
 
+func m(x: float, y: float) -> Vector2: return pp(PW / 2.0 + x * 39.6, PH / 2.0 - (y - 2.6) * 19.8)
+
 func build() -> void:
 	title = "THE CRYPT"
 	subtitle = "Under the church of Mălâncrav"
-	size = Vector2(2600, 1400)
-	spawn = Vector2(320, 700)
-	ground = Color("201e1c")
-	tile = ""
 	quest = MlQuest.new()
 	rng = NetRandom.new(1461)
-	add_block(Rect2(-200, -200, 3000, 400), "stone", 70.0)
-	add_block(Rect2(-200, 1200, 3000, 400), "stone", 70.0)
-	add_block(Rect2(-200, -200, 300, 1800), "stone", 70.0)
-	add_block(Rect2(2500, -200, 300, 1800), "stone", 70.0)
-	# pillars down the nave, and the old pews between them
-	for i in 5:
-		var x := 650.0 + i * 380.0
-		add_block(Rect2(x - 40, 420, 80, 80), "stone", 160.0)
-		add_block(Rect2(x - 40, 900, 80, 80), "stone", 160.0)
-		if i < 4:
-			add_decor(Vector2(x + 190, 577), "sarcophagus", 28.0)
-			add_decor(Vector2(x + 190, 823), "sarcophagus", 28.0)
-	add_decor(Vector2(150, 700), "crypt_stairs")
-	add_decor(LOWER_STAIR, "crypt_stairs")
-	add_torch(Vector2(200, 620), 220.0, Color(0.85, 0.8, 0.7), 0.55)
-	add_torch(Vector2(1300, 700), 420.0, Color(1, 0.55, 0.28), 0.55)
-	add_torch(LOWER_STAIR, 260.0, Color(0.6, 0.65, 1), 0.35)
-	for it in [[Vector2(700, 300), "bone"], [Vector2(1500, 1100), "bone"], [Vector2(2100, 300), "chains"], [Vector2(1100, 1100), "barrel_rot"], [Vector2(1900, 1100), "lantern_iron"]]:
-		add_decor(it[0], it[1])
-	add_trigger(Rect2(100, 600, 30, 200), leave)
-	spots["stairs"] = Vector2(130, 700)
+	var dir := "res://sprites/Scenes/halls/malcrypt/"
+	crisp = true
+	cam_size = 740.0 * Fx.S
+	occ_dir = dir
+	paint_setup(dir + "picture.png", dir + "walk.png", 1800, 640, 1.025)
+	ground = Color("0c0b10")
+	spawn = m(-16.4, 0)
+	lower_stair = m(15.4, 0)   # they climb out over the curb
+	for x in [-12.6, 0.0, 12.6]: add_torch(m(x, 7.0), 330.0, Color(1, 0.6, 0.32), 0.9)
+	add_torch(m(17.6, 0), 260.0, Color(0.6, 0.65, 1), 0.35)
+	var a := m(-20.9, 2.0); var b := m(-19.6, -2.0)
+	add_trigger(Rect2(a, b - a), leave)
+	spots["stairs"] = m(-19.0, 0)
 	if G.side_has("ml_crypt"): return
-	add_trigger(Rect2(500, 300, 200, 800), func():
+	var c := m(-13.0, 8.0); var d := m(-9.0, -8.0)
+	add_trigger(Rect2(c, d - c), func():
 		if wave != 0: return
 		Audio.sfx("bell", -10.0, 0.6)
 		_start_wave(1))
@@ -65,14 +56,14 @@ func _start_wave(w: int) -> void:
 	wave = w; foes.clear()
 	if w == 1:
 		Hud.banner("THE FIRST WAVE", "Moroi drag themselves up out of the lower stair.")
-		for o in [Vector2(0, -120), Vector2(0, 120), Vector2(-150, -260), Vector2(-150, 260)]: _add("moroi", LOWER_STAIR + o)
+		for o in [Vector2(0, -120), Vector2(0, 120), Vector2(-120, -190), Vector2(-120, 190)]: _add("moroi", lower_stair + o)
 	elif w == 2:
 		Hud.banner("THE SECOND WAVE", "Strigoi. They go over the pews like cats.")
-		for o in [Vector2(-200, -300), Vector2(-200, 300), Vector2.ZERO]: _add("strigoi", LOWER_STAIR + o)
+		for o in [Vector2(-160, -190), Vector2(-160, 190), Vector2.ZERO]: _add("strigoi", lower_stair + o)
 	else:
-		warden = spawn_enemy("warden", LOWER_STAIR + Vector2(-150, 0), CryptWarden)
+		warden = spawn_enemy("warden", lower_stair + Vector2(-150, 0), CryptWarden)
 		warden.call_up.connect(func():
-			for o in [Vector2(0, -200), Vector2(0, 200)]: _add("moroi", LOWER_STAIR + o))
+			for o in [Vector2(0, -170), Vector2(0, 170)]: _add("moroi", lower_stair + o))
 		warden.beaten.connect(_won)
 
 func _add(kind: String, g: Vector2) -> void:
@@ -96,4 +87,4 @@ func leave() -> void:
 	if wave in [1, 2, 3]:
 		Hud.toast("Not with the dead at your back.")
 		return
-	Loader.goto_level("malancrav", MlQuest.crypt_door + Vector2(0, 120) if MlQuest.crypt_door != Vector2.ZERO else null)
+	Loader.goto_level("malancrav", ModelledVillage.plan_spot(1290, 545))

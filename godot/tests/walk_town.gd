@@ -8,11 +8,13 @@ func _run() -> void:
 	G.state = G.State.PLAY
 	var where := "sighisoara" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
 	G.side_add("sig_cellar"); G.side_add("vis_crypt"); G.side_add("cr_roses"); G.side_add("sx_giant")   # no spiriduși in the cellars: they would stop him
+	for f in ["rc_iele", "bt_fled", "tn_done"]: G.side_add(f)   # nor anybody waiting for a fight
 	Loader.enter(where)
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player
 	for c in L.get_children():
 		if c is Area3D: c.monitoring = false   # stay in town
+	for e in load("res://scripts/actors/enemy.gd").all.duplicate(): e.free()
 	for q in L.props:
 		if q.kind == "npc": q.set_solid(false)   # a player walks round people; this walker only knows the ground
 	var W := {"mask": L.mask if "mask" in L else L.MASK, "painting": "town", "CELL": float(L.CELL), "SX": float(L.SX), "SY": float(L.SY)}

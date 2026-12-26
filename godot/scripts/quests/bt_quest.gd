@@ -265,7 +265,7 @@ func use(p: Prop) -> void:
 		"down":
 			if has("bt_fled"): Loader.goto_level("gorge")
 			elif night() and tokens_have() >= TOKENS.size(): G.start_dialogue("The road down", ["Not while he is still up there."])
-			else: Loader.goto_level("richisvillage", RcQuest.ridge_gate + Vector2(0, 200) if RcQuest.ridge_gate != Vector2.ZERO else null)
+			else: Loader.goto_level("richisvillage", ModelledVillage.plan_spot(2560, 345))
 		"trapdoor":
 			G.start_dialogue("The stair under the tomb", [
 				"(Down, a long way, on steps worn into a dip by somebody's feet. Then a passage, then up again, into wind and the smell of wet stone.)",

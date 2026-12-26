@@ -4,37 +4,26 @@ extends ChurchHall
 func build() -> void:
 	title = "THE CHURCH OF APOLD"
 	subtitle = "Apold · Trappold"
-	ext = "apold"; spawn = SPAWN_AT; ground = Color("181614"); tile = ""
+	ext = "apold"; ground = Color("0c0b10")
 	rng = NetRandom.new(1200)
-	shell(Rect2(560, 520, 1280, 980), Rect2(1000, 300, 400, 220))
-	add_patch(Vector2(1200, 1010), Vector2(1280, 980), "px_stone2", Color(0.42, 0.4, 0.37), 1.3, -989, false)
-	add_patch(Vector2(1200, 410), Vector2(400, 220), "px_stone2", Color(0.34, 0.32, 0.3), 1.3, -989, false)
-	_glb("window_round", Vector2(780, 530), 0.9); _glb("window_round", Vector2(1620, 530), 0.9)
-	for y in [720.0, 1050.0, 1380.0]:
-		pier("pier_round", Vector2(800, y), 48.0); pier("pier_round", Vector2(1600, y), 48.0)
-	for y in [885.0, 1215.0]:
-		_glb("arch_round", Vector2(800, y), 0.82, 4.8, PI / 2); _glb("arch_round", Vector2(1600, y), 0.82, 4.8, PI / 2)
-	altar("altar_romanesque", Vector2(1200, 390), 1.5, 320.0)
-	var night := G.side_has("ap_night") and not G.side_has("ap_dawn")
-	if night: pews("pew_plain", [940.0, 1460.0], [1130.0])   # the benches pushed back to the wall for the supper of the dead
-	else: pews("pew_plain", [940.0, 1460.0], [830.0, 930.0, 1030.0, 1130.0])
-	add_decor(Vector2(1070, 440), "candelabra"); add_decor(Vector2(1330, 440), "candelabra")
-	add_torch(Vector2(1200, 470), 380.0, Color(1, 0.7, 0.4), 0.55)
-	add_torch(Vector2(1200, 1000), 680.0, Color(1, 0.75, 0.5), 0.28)
-	lore("drums", "Stone drums", Vector2(870, 800), ["Round pillars as thick as an ox, the stone still marked by the mason's chisel. They were here before the walls round the church, before the tower, before anyone bothered to write the village down."])
-	if night:
+	hall("apold", 942, 818, -7.7692, -11.0)
+	table_at = m(0, 2.2)
+	graves = [m(-9.4, -3.6), m(0, 5.4), m(9.4, -3.6)]   # the three slabs in the floor
+	add_torch(m(0, 14.0), 380.0, Color(1, 0.7, 0.4), 0.55)
+	add_torch(m(0, 0), 680.0, Color(1, 0.75, 0.5), 0.28)
+	lore("drums", "Stone drums", m(-6.0, -1.6), ["Round pillars as thick as an ox, the stone still marked by the mason's chisel. They were here before the walls round the church, before the tower, before anyone bothered to write the village down."])
+	lore("altar_stone", "Stone altar", m(0, 13.6), ["A block of stone and a bare cross. Whoever built this church wanted nothing between a man and the one thing he came to say."])
+	if G.side_has("ap_night") and not G.side_has("ap_dawn"):
 		quest = ApQuest.new()   # the night's objective and pointer
 		_night_setup()
-	lore("altar_stone", "Stone altar", Vector2(1200, 520), ["A block of stone and a bare cross. Whoever built this church wanted nothing between a man and the one thing he came to say."])
-
 
 # ------------------------------------------------------------------ the night of the dead, held in the church
 # Dumitru sets the table in the nave; the dead come up out of the floor graves of the aisles and from under the
 # altar, and the hunter keeps them off it for three waves while the names are read.
 
 const WAVE_TIME := [0.0, 30.0, 35.0, 40.0]
-const TABLE_AT := Vector2(1200, 760)
-const GRAVES := [Vector2(700, 1300), Vector2(1200, 560), Vector2(1700, 1300)]
+var table_at := Vector2.ZERO
+var graves: Array[Vector2] = []
 var wave := 0
 var food := 100.0
 var wave_t := 0.0
@@ -47,16 +36,15 @@ var costache: Enemy
 var costache_down := false
 
 func _night_setup() -> void:
-	add_prop("task", "table", "The table", TABLE_AT, "")
-	add_decor(TABLE_AT + Vector2(0, -10), "feast_table", 40.0)
-	add_decor(TABLE_AT + Vector2(-110, 20), "chair"); add_decor(TABLE_AT + Vector2(110, 20), "chair", 0.0, true)
-	add_decor(TABLE_AT + Vector2(-70, 25), "coliva"); add_decor(TABLE_AT + Vector2(70, 25), "colac"); add_decor(TABLE_AT + Vector2(60, -20), "wine")
-	add_torch(TABLE_AT, 300.0, Color(1, 0.7, 0.4), 0.9)
-	for g in GRAVES:
-		add_decor(g + Vector2(0, 20), "grave_mound", 0.0)
+	add_prop("task", "table", "The table", table_at, "")
+	add_decor(table_at + Vector2(0, -10), "feast_table", 40.0)
+	add_decor(table_at + Vector2(-110, 20), "chair"); add_decor(table_at + Vector2(110, 20), "chair", 0.0, true)
+	add_decor(table_at + Vector2(-70, 25), "coliva"); add_decor(table_at + Vector2(70, 25), "colac"); add_decor(table_at + Vector2(60, -20), "wine")
+	add_torch(table_at, 300.0, Color(1, 0.7, 0.4), 0.9)
+	for g in graves:
 		add_decor(g + Vector2(0, 50), "candles2")
 		add_torch(g + Vector2(0, 30), 140.0, Color(1, 0.75, 0.4), 0.5)
-	add_prop("npc", "dumitru_in", "Old Dumitru", TABLE_AT + Vector2(-200, -80), "", Color("6a5a40"))
+	add_prop("npc", "dumitru_in", "Old Dumitru", table_at + Vector2(-150, -40), "", Color("6a5a40"))
 	_begin.call_deferred()
 
 func _begin() -> void:
@@ -80,14 +68,14 @@ func _start_wave(w: int) -> void:
 	_clear_dead()
 	var n: int = [6, 8, 5][w - 1]
 	for i in n:
-		var g: Vector2 = GRAVES[i % 3]
-		var e := spawn_enemy("dead_big" if w == 3 else "dead", _free(g + Vector2(rng.range_f(-120.0, 120.0), rng.range_f(-80.0, 80.0)), 30.0))
-		e.goal = TABLE_AT
+		var g: Vector2 = graves[i % 3]
+		var e := spawn_enemy("dead_big" if w == 3 else "dead", _free(g + Vector2(rng.range_f(-70.0, 70.0), rng.range_f(-50.0, 50.0)), 30.0))
+		e.goal = table_at
 		if w == 1: e.speed = 165.0
 		dead.append(e)
 	if w == 3 and not is_instance_valid(costache) and not costache_down:
-		costache = spawn_enemy("costache", _free(Vector2(1200, 1380), 30.0))   # in through the door, in a bedsheet
-		costache.goal = TABLE_AT
+		costache = spawn_enemy("costache", _free(m(0, -9.6), 30.0))   # in through the door, in a bedsheet
+		costache.goal = table_at
 		costache.died.connect(func(_e): _costache_down())
 	Hud.banner(["THE FIRST WAVE", "THE SECOND WAVE", "THE LAST WAVE"][w - 1], ["They rise from the floor graves and head straight for the table.", "They grab what they can. Hit them and they drop it.", "Bigger ones from under the stones, and something very big in a bedsheet."][w - 1])
 	Audio.sfx("moroi", -6.0, 0.8)
@@ -139,7 +127,7 @@ func _process(dt: float) -> void:
 	dead.clear()
 	if wave < 3:
 		between = "rest"; rest_t = 8.0
-		if wave == 1: add_decor(TABLE_AT + Vector2(-40, 30), "pot_steam")
+		if wave == 1: add_decor(table_at + Vector2(-40, 30), "pot_steam")
 		Hud.toast("The dead fall back. Hold the table." if wave == 1 else "The dead fall back. One more wave.")
 	else: _dawn()
 

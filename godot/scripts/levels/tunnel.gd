@@ -5,10 +5,12 @@
 ## in the dog's own ground, tied with church candle wick that no creature of the earth can touch. He needs
 ## hands. So he fetched the man the dead of Apold spoke well of, and he keeps him alive as far as the last bag.
 ## Off the dog's road: rotten floors, nests of moroi, bats, and the dark. He carries the only light.
-extends Level
+## The same maze is dug in Blender, tools/blender/town/tunnel.py, from the tiles this script opens.
+extends ModelledVillage
 
-const W := 13
-const H := 8
+const W := 15
+const H := 9
+const DIG_SEED := 1000
 const ROOM := 280.0
 const WALL := 140.0
 const DOG_COL := Color(0.9, 0.92, 0.85)
@@ -32,7 +34,7 @@ var fell_t := 0.0
 var lost_t := 0.0
 var falls: Array[Dictionary] = []
 var fallen := {}
-var _arrive_t := 0.0
+var _seen_t := 0.0
 
 func ambient() -> Color:
 	return Color(0.28, 0.27, 0.30)
@@ -47,63 +49,28 @@ static func _room(c: Vector2i) -> Vector2:
 func build() -> void:
 	title = "UNDER THE HILLS"
 	subtitle = "The old way to Viscri"
-	size = Vector2(_edge(W * 2) + WALL, _edge(H * 2) + WALL)
-	ground = Color("1c1a18")
-	tile = ""
-	rng = NetRandom.new(1415)
+	rng = NetRandom.new(DIG_SEED)
+	cam_size = 820.0 * Fx.S
+	lay("tunnel", 6284.0, 3016.0)
+	ground = Color("0c0a0e")
 	var start := Vector2i(0, H / 2); var goal := Vector2i(W - 1, H / 2)
 	spawn = _room(start) + Vector2(10, 0)
-	# carve: a wandering depth-first maze, then a few walls knocked through so that it loops
-	var seen := {start: true}
-	var stack: Array[Vector2i] = [start]
-	var links := {}              # cell -> [neighbour cells]
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	while not stack.is_empty():
-		var c: Vector2i = stack[stack.size() - 1]
-		var free: Array[Vector2i] = []
-		for d in dirs:
-			var n := c + d
-			if n.x >= 0 and n.y >= 0 and n.x < W and n.y < H and not seen.has(n): free.append(n)
-		if free.is_empty():
-			stack.pop_back()
-			continue
-		var n: Vector2i = free[rng.i(free.size())]
-		seen[n] = true
-		_link(links, c, n)
-		stack.append(n)
-	for k in 9:
-		var c := Vector2i(rng.i(W - 1), rng.i(H - 1))
-		_link(links, c, c + (Vector2i(1, 0) if rng.f() < 0.5 else Vector2i(0, 1)))
-	# his road: the shortest way through
-	var prev := {start: start}
-	var queue: Array[Vector2i] = [start]
-	while not queue.is_empty():
-		var c: Vector2i = queue.pop_front()
-		if c == goal: break
-		for n in links.get(c, []):
-			if not prev.has(n):
-				prev[n] = c
-				queue.append(n)
-	var cells: Array[Vector2i] = []
-	var c := goal
-	while c != start:
-		cells.push_front(c)
-		c = prev[c]
-	cells.push_front(start)
-	for cc in cells: way.append(_room(cc))
+	var links := dig(rng, start, goal)
+	for a in links:
+		for b in links[a]:
+			open[a * 2 + Vector2i.ONE] = true
+			open[a + b + Vector2i.ONE] = true   # the wall tile between them
 	var on_way := {}
-	for cc in cells: on_way[cc] = true
+	for cell in road(links, start, goal):
+		way.append(_room(cell))
+		on_way[cell] = true
 	var n_way := way.size()
 	bag_at = [int(n_way * 0.25), int(n_way * 0.55), n_way - 3]
-	pit_at = [int(n_way * 0.4), int(n_way * 0.72)]
-	fall_at = [int(n_way * 0.33), int(n_way * 0.63), int(n_way * 0.82)]
-	# rock
-	for ty in H * 2 + 1:
-		for tx in W * 2 + 1:
-			if open.has(Vector2i(tx, ty)): continue
-			var r := Rect2(_edge(tx), _edge(ty), WALL if tx % 2 == 0 else ROOM, WALL if ty % 2 == 0 else ROOM)
-			add_block(r, "rock", 80.0 + rng.f() * 30.0)
-	scatter(Rect2(Vector2.ZERO, size), 420, [Color("26231f"), Color("141210"), Color("302a24")])
+	pit_at = [int(n_way * 0.15), int(n_way * 0.38), int(n_way * 0.63), int(n_way * 0.84)]
+	fall_at = [int(n_way * 0.09), int(n_way * 0.31), int(n_way * 0.47), int(n_way * 0.70), int(n_way * 0.90)]
+	if not G.side_has("tn_done"):   # and what has settled on the road itself
+		for q in [[0.2, "bat"], [0.43, "moroi"], [0.6, "bat"], [0.77, "moroi"]]:
+			for o in [Vector2(-45, -20), Vector2(50, 25)]: spawn_enemy(q[1], free_spot(way[int(n_way * q[0])] + o))
 	# what waits off his road
 	for y in H:
 		for x in W:
@@ -119,18 +86,15 @@ func build() -> void:
 			elif roll < 0.45:
 				pits.append(at)
 			elif roll < 0.75:
-				for o in [Vector2(-50, -20), Vector2(60, 30)]: spawn_enemy("moroi", at + o)
+				for o in [Vector2(-50, -20), Vector2(60, 30)]: spawn_enemy("moroi", free_spot(at + o))
 			elif roll < 0.9:
-				for o in [Vector2(-40, 0), Vector2(40, -30), Vector2(10, 50)]: spawn_enemy("bat", at + o)
-			if rng.f() < 0.3: add_decor(at + Vector2(70, -60), "bone" if rng.f() < 0.6 else "chains")
+				for o in [Vector2(-40, 0), Vector2(40, -30), Vector2(10, 50)]: spawn_enemy("bat", free_spot(at + o))
 	for i in pit_at: pits.append(way[i] + _side(i) * -60.0)
-	for p in pits: add_decal(true, p, Vector2(150, 120), Color("050505"), -990)
 	for i in bag_at:
 		if not G.side_has("tn_bag%d" % i):
 			add_prop("task", "bag%d" % i, "Loose earth", way[i] + Vector2(0, 40), "E   Dig")
 	add_prop("task", "back", "Back up to the forest", way[0] + Vector2(-100, 0), "E   Climb back up")
-	add_decor(way[n_way - 1] + Vector2(60, -60), "crypt_stairs")
-	add_prop("task", "up", "Stairs up", way[n_way - 1] + Vector2(60, 10), "E   Climb up into Viscri")
+	add_prop("task", "up", "Stairs up", way[n_way - 1] + Vector2(20, -40), "E   Climb up into Viscri")
 	add_torch(way[n_way - 1], 300.0, Color(1, 0.7, 0.4), 0.5)
 	dog = add_decor(way[0] + Vector2(90, 0), "earth_dog")
 	dog.set_solid(false)
@@ -144,14 +108,46 @@ func build() -> void:
 		at_i = n_way
 		dog.pos = way[n_way - 1] + Vector2(-70, 40)
 
-func _link(links: Dictionary, a: Vector2i, b: Vector2i) -> void:
-	if not links.has(a): links[a] = []
-	if not links.has(b): links[b] = []
-	if not b in links[a]:
+## The passages, cell -> neighbour cells: a wandering depth-first maze, then a few walls knocked through so that it
+## loops, but never where that would make the road to the goal any shorter.
+static func dig(dice: NetRandom, start: Vector2i, goal: Vector2i) -> Dictionary:
+	var links := {start: []}
+	var stack: Array[Vector2i] = [start]
+	while not stack.is_empty():
+		var c: Vector2i = stack[stack.size() - 1]
+		var free: Array[Vector2i] = []
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n := c + d
+			if n.x >= 0 and n.y >= 0 and n.x < W and n.y < H and not links.has(n): free.append(n)
+		if free.is_empty():
+			stack.pop_back()
+			continue
+		var n: Vector2i = free[dice.i(free.size())]
+		links[n] = [c]; links[c].append(n)
+		stack.append(n)
+	var length := road(links, start, goal).size()
+	for k in 24:
+		var a := Vector2i(dice.i(W - 1), dice.i(H - 1))
+		var b := a + (Vector2i(1, 0) if dice.f() < 0.5 else Vector2i(0, 1))
+		if b in links[a]: continue
 		links[a].append(b); links[b].append(a)
-	open[a * 2 + Vector2i.ONE] = true
-	open[b * 2 + Vector2i.ONE] = true
-	open[a + b + Vector2i.ONE] = true   # the wall tile between them
+		if road(links, start, goal).size() < length:
+			links[a].erase(b); links[b].erase(a)
+	return links
+
+## The shortest way through, cell by cell.
+static func road(links: Dictionary, start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
+	var prev := {start: start}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty() and not prev.has(goal):
+		var c: Vector2i = queue.pop_front()
+		for n in links[c]:
+			if not prev.has(n):
+				prev[n] = c
+				queue.append(n)
+	var cells: Array[Vector2i] = [goal]
+	while cells[0] != start: cells.push_front(prev[cells[0]])
+	return cells
 
 ## Sideways from the road at one of its points (he passes a pit on this side).
 func _side(i: int) -> Vector2:
@@ -185,8 +181,8 @@ func _process(dt: float) -> void:
 		dog_fig.tick("move", v, _dog_face, dt)
 		_dog_last = dog.pos
 	if not G.side_has("tn_arrive") and G.state == G.State.PLAY and not G.transitioning:
-		_arrive_t += dt
-		if _arrive_t > 0.6:
+		_seen_t += dt
+		if _seen_t > 0.6:
 			G.side_add("tn_arrive")
 			G.start_dialogue("Under the hills", [
 				"(Not one passage. Dozens: quarrymen, salt-thieves, people hiding from the Tatars, each cut their own, and they all look alike. Cold. No light at all. The smell of the bags.)",
@@ -198,6 +194,7 @@ func _process(dt: float) -> void:
 	fell_t = maxf(0.0, fell_t - dt)
 	# a rotten floor takes whoever does not walk where the dog walked
 	dog_light.position = Fx.to3(dog.pos, 1.0)
+	carry_light(dog.pos, 620.0, pl.pos, 230.0)
 	for pit in pits:
 		if fell_t <= 0.0 and pl.pos.distance_to(pit) < 58.0 and pl.inv_t <= 0.0:
 			fell_t = 1.5
@@ -278,7 +275,7 @@ func use(p: Prop) -> void:
 			at_i += 1
 			# what the earth was keeping quiet gets up
 			for o in [Vector2(-160, -40), Vector2(170, 30)]:
-				var e := spawn_enemy("moroi", way[i] + o)
+				var e := spawn_enemy("moroi", free_spot(way[i] + o))
 				e.state = "chase"; e.aggro = 3000.0)
 		return
 	if p.id.begins_with("coin_"):
