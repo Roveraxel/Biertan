@@ -136,3 +136,8 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 - The owner finds the props, people and ground of the square unpolished. Buildings, walls, towers and trees stay.
 - Parasols and cafe tables go (the game is set in 1521). Rules: 2:1 isometric at 30 deg, man 64 px, 2 px outline #1a1410, three tones, sun from upper left, hard shadow to lower right, ground between 35 and 55 % lightness.
 - Full plan and prompts: `.ai/prompts/sighisoara_square.md`.
+
+## 20. What Sighișoara looks like (2026-12-26, from the owner's photos in reference_streets/sighisoara)
+- The owner: none of the itch.io packs fit Sighișoara. Neither does German half-timbering.
+- Long two-storey plastered masonry houses, EAVES to the square, joined in one bent row; huge steep tiled roofs, taller than the wall, with one or two tiny dormers; wide low arched carriage gates; few, unequal windows; thick battered foot. Limewash in faded green, rose, ochre, some blue. Paving: small river stones in shallow curved rows.
+- Before any prompt or model of a village, look at its folder in reference_streets first.

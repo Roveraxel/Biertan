@@ -3,7 +3,7 @@
 La amândouă atașează, în ordinea asta:
 1. `harta_sighisoara.png` pentru hartă, sau `referinta_krita.png` pentru piață
 2. `personaje_biertan.png`
-3. dacă ai, 2–3 poze făcute de tine în Sighișoara
+3. o poză reală din Piața Cetății (ai trei în proiect, în `reference_streets/sighisoara`)
 
 Fă întâi harta. Piața se face după, cu harta nouă ca prima imagine.
 
@@ -19,8 +19,9 @@ LAYOUT IS FIXED. Same camera, same framing. Every house, tower, wall, street, ga
 STYLE. Picture 2 shows the people who will walk here. Paint the town with the same hand: hard-edged pixel art, thin near-black outline, four flat tones per material, dull and dark colours, light from the upper left. When the people are placed on the map they must be the brightest and most colourful things in it.
 
 WHAT IS WRONG WITH PICTURE 1, and what to do instead:
-- All houses look like one house in different colours. Give each its own age and owner: some roofs sag, some have patches of newer tiles, one is shingle, one has moss on its north side, one chimney is bricked up. Vary windows and doors in size and spacing. Few dormers.
-- The walls are painted like sweets. Use limewash as it was: off-white, grey, straw, faded ochre, bare stone, dark timber. Two houses at most may have a stronger colour, and it is weathered.
+- The houses look like a German fairy tale. Real Sighișoara is different, as picture 3 shows: long two-storey houses of thick plastered masonry, eaves to the street, joined wall to wall in a bent row. No visible timber frames. One very steep tiled roof per house, taller than its wall, a little sagging, with one or two tiny low dormers. Wide low arched carriage gates, off centre. Few windows, unequal, with wooden shutters. The foot of the wall is thicker, with bare stone where plaster has fallen.
+- All houses look like one house in different colours. Give each its own age: one roof patched with newer tiles, one with moss, one window bricked up, eaves at different heights where two houses meet.
+- The walls are painted like sweets. Keep the town's colours, green, rose, ochre and a little blue, but as old limewash: faded, stained by rain, paler at the top and dirty at the foot.
 - Everything is equally sharp and equally detailed. Leave large quiet areas. Roofs are calm planes with a few marked rows of tiles near the edges. Detail belongs at doors, wells, gates and eaves.
 - Every outline is equally thick. Heavy only where a building meets its own shadow, thin elsewhere, none inside roofs.
 - The trees are the same green ball. It is late autumn: few leaves, visible branches, each tree a different shape.
@@ -33,7 +34,7 @@ GROUND. Streets are trodden earth and worn river stones, with a gutter in the mi
 
 REMOVE completely: all parasols, round café tables, chairs, flower tubs.
 
-COLOURS to stay within: #2e1420 #623221 #845130 #b6724a (wood, tile), #494037 #7c705c #a19988 #bab39d (stone, limewash), #32313e #51585f (shadow, slate), #3f4c2c #687542 #8a7f45 (grass, leaves).
+COLOURS to stay within: #2e1420 #623221 #845130 #b6724a (wood, tile), #7f8a6e #a8776a #b59a63 #6f8096 (limewash), #494037 #7c705c #a19988 #bab39d (stone, limewash), #32313e #51585f (shadow, slate), #3f4c2c #687542 #8a7f45 (grass, leaves).
 
 No people, no animals, no text, no new buildings, no blur, no gradient, no glow, no noise texture, no bright blue, no bright yellow.
 Output 16:9 at the highest resolution.
@@ -48,7 +49,7 @@ Repaint the ground of the market square in picture 1. Everything above the groun
 
 The ground tells who uses this place. Paint it in this order:
 1. The base is packed earth, grey-brown, in two or three large calm tones. It covers most of the square.
-2. One paved street crosses it, from the opening between the houses at the top to the clock tower at the bottom. River stones, rounded, in rows across the street, sunk and uneven, some missing, earth showing between them. A shallow gutter runs down its middle. The edges of the paving are broken, never a straight line.
+2. One paved street crosses it, from the opening between the houses at the top to the clock tower at the bottom. Small river stones, rounded, in shallow curved rows across the street, sunk and uneven, some missing, earth showing between them. A shallow gutter runs down its middle. The edges of the paving are broken, never a straight line.
 3. A narrow strip of flat, worn doorstones along the foot of the houses, wider at the doors.
 4. Paths of paler, harder earth where people really walk: from each door to the well, from the well to the street.
 5. Two pairs of cart ruts, curving in from the street, with a little standing water in the deepest place.
