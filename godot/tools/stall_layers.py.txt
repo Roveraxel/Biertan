@@ -1,0 +1,42 @@
+import cv2,numpy as np,zipfile,io
+i=cv2.imread('stall/8.png',-1); i[i[...,3]<128]=0; W,H=240,160
+def P(p): m=np.zeros((160,160),np.uint8); cv2.fillPoly(m,[np.array(p,np.int32)],1); return m>0
+A=i[...,3]>0
+cleaver=P([(120,92),(129,90),(135,84),(142,79),(146,81),(146,84),(138,88),(137,92),(131,97),(126,101),(122,101)])&A
+block=P([(113,97),(118,93),(138,92),(145,97),(145,121),(138,125),(125,127),(118,125),(112,119),(112,99)])&A&~cleaver
+table=P([(26,80),(36,76),(92,59),(105,53),(112,54),(118,60),(124,60),(136,65),(136,77),(128,80),(128,92),(114,97),(113,101),(73,117),(74,130),(66,136),(60,133),(59,121),(42,113),(42,120),(38,122),(34,122),(29,119),(29,114),(26,112),(28,98),(26,90)])&A&~cleaver&~block
+cloth=P([(107,16),(112,14),(119,14),(121,30),(121,49),(109,49),(109,40),(104,40),(104,24),(108,22)])&A&~table
+ham=P([(46,46),(47,43),(49,40),(49,37),(53,37),(53,42),(52,46),(57,53),(57,62),(52,68),(46,68),(41,61),(41,54)])&A&~table
+hooks=np.zeros_like(A)
+for x0,x1,y0,y1 in((62,66,26,38),(77,84,23,44),(85,91,23,42),(46,49,30,44)): hooks[y0:y1,x0:x1]=1
+hooks&=A&~ham&~table
+wood=np.zeros_like(A); wood[:80]=1; wood&=A&~table&~cloth&~ham&~hooks&~cleaver&~block
+def L(m): o=np.zeros((H,W,4),np.uint8); o[:160,:160][m]=i[m]; return o
+w=L(wood)
+for x0,x1,s in((62,66,-4),(77,84,-7),(85,91,-6),(46,49,4)):      # the beam goes on behind the hooks
+    for x in range(x0,x1):
+        c=w[20:40,x+s if 0<=x+s else x].copy(); r=w[20:40,x]; e=r[...,3]==0; r[e]=c[e]
+for x in range(104,121):                                             # and behind the cloth
+    y=19-round((x-104)*.22)
+    for d,c in((-3,(2,0,0)),(-2,(66,110,160)),(-1,(50,84,128)),(0,(42,60,98)),(1,(30,36,66)),(2,(2,0,0))):
+        if w[y+d,x,3]==0: w[y+d,x]=(*c,255)
+b=L(block); hole=cleaver&P([(113,97),(118,93),(138,92),(145,97),(145,104),(113,104)]); b[:160,:160][hole]=(50,84,128,255)
+T=cv2.imread('/home/claude/bg/sprites/Pixel/npc_butcher/rotation_south.png',-1); a=T[...,3]>127; ys,xs=np.where(a); T=T[ys.min():ys.max()+1,xs.min():xs.max()+1]; T[T[...,3]<128]=0
+th=np.zeros((H,W,4),np.uint8); th[133-T.shape[0]:133,172:172+T.shape[1]]=T
+sh=np.zeros((H,W,4),np.uint8); cv2.fillPoly(sh,[np.array([(28,116),(62,134),(74,136),(126,124),(150,116),(166,112),(158,100),(120,88)],np.int32)],(51,36,42,255))
+bg=np.zeros((H,W,4),np.uint8); g=cv2.imread('sq/p.png')[440:440+H,900:900+W]; bg[...,:3]=g; bg[...,3]=255
+ref=np.zeros((H,W,4),np.uint8); ref[:,:160]=i
+E0=np.zeros((H,W,4),np.uint8)
+LY=[('PAINT HERE - corrections',E0,1,1),('hooks',L(hooks),1,1),('ham',L(ham),1,1),('cloth',L(cloth),1,1),('knife',L(cleaver),1,1),('block',b,1,1),('table',L(table),1,1),('posts and beam',w,1,1),('ground shadow',sh,1,.45),('Thomas (scale, do not touch)',th,1,1),('square (do not touch)',bg,1,1),('first draft (hidden)',ref,0,1)]
+def png(a): return cv2.imencode('.png',a)[1].tobytes()
+comp=np.zeros((H,W,3),float)
+z=zipfile.ZipFile('/mnt/user-data/outputs/thomas_stall.ora','w'); z.writestr('mimetype','image/openraster',zipfile.ZIP_STORED)
+x=f'<?xml version="1.0" encoding="UTF-8"?>\n<image version="0.0.3" w="{W}" h="{H}" xres="72" yres="72">\n <stack>\n'
+for k,(n,a,v,o) in enumerate(LY):
+    z.writestr(f'data/{k:02d}.png',png(a),zipfile.ZIP_DEFLATED); lock=' edit-locked="true"' if 'touch' in n or 'hidden' in n else ''
+    x+=f'  <layer name="{n}" src="data/{k:02d}.png" x="0" y="0" opacity="{o}" visibility="{"visible" if v else "hidden"}" composite-op="svg:src-over"{lock}/>\n'
+z.writestr('stack.xml',x+' </stack>\n</image>\n')
+for n,a,v,o in LY[::-1]:
+    if v: k=(a[...,3:]/255.)*o; comp=comp*(1-k)+a[...,:3]*k
+m=np.dstack([comp.astype(np.uint8),np.full((H,W),255,np.uint8)]); z.writestr('mergedimage.png',png(m)); z.writestr('Thumbnails/thumbnail.png',png(m)); z.close()
+cv2.imwrite('ora.png',cv2.resize(m[...,:3],None,fx=6,fy=6,interpolation=cv2.INTER_NEAREST))
