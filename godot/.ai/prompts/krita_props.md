@@ -1,6 +1,10 @@
 Draw one object in Krita: the market stall of a butcher in Sighișoara, year 1521. Draw it yourself with shapes and pixels. Use no image generator.
 
-`schita_taraba.png` is the construction, with the coordinates on it. `piata_pamant.png` is the place where the stall will stand: match its light and its outlines. Coordinates below are x,y in pixels, from the top left corner.
+Two pictures are attached:
+- `referinta_krita.png` is the style reference and the square where the stall will stand. Take from it: the heavy dark outline of the houses and the well, the flat colour areas with a hard edge between light and shade, the warm sun from the left, the shadow falling to the right like the one under the tree. The well at the upper left is the closest model for wood and stone at this size.
+- `schita_taraba.png` is the construction of the stall, with the coordinates on it. It fixes size, angle and position. Its colours are plain on purpose; the finish comes from the reference.
+
+Coordinates below are x,y in pixels, from the top left corner.
 
 ## Canvas and pen
 - 160 x 176 px, transparent. Draw at real size, view at 600 %. Never scale the drawing.
