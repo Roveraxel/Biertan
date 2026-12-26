@@ -61,9 +61,9 @@ func build() -> void:
 func _begin() -> void:
 	started = true
 	G.start_dialogue("Moș Ilie", [
-		"(Ilie sits on a stump at the edge of the clearing and puts the nai to his lips. His hands are shaking. Then they aren't.)",
-		"(The first note goes out over the frost like a thread. Something answers it from the trees.)",
-		"They come for the one who listens, not the one who plays. Stay in the light, hunter.",
+		"(He sits down on the stump. His hands are shaking. He looks at them until they've finished.)",
+		"(The first note isn't a good one. The second is. Something in the trees breathes in.)",
+		"They want the one who's listening, not the one who's playing. So don't listen.", "> How do I do that?", "Think about a goat.",
 	], func(): _start_wave(1))
 
 func _at(a: float, r: float) -> Vector2:
@@ -283,11 +283,12 @@ func sister_down(_s: IeleSister) -> void:
 	for s in sisters:
 		if is_instance_valid(s): get_tree().create_timer(2.0, false).timeout.connect(s.queue_free)
 	G.start_dialogue("The ridge", [
-		"(The last of them stops. The nai stops. For a moment there is no sound on the ridge at all.)",
-		"(Three young women in white stand in the frost, blinking, as if they'd just woken up.)",
-		"— It's freezing. — It's OCTOBER. — Whose idea was this?",
-		"(They pull their sleeves over their hands, and drift off into the trees, grumbling, to sleep until summer.)",
-		"(Something old and rotten lets go of the ridge, like a hand opening. Far down the road, Biertan's tower is a black thumb against the dawn.)",
+		"(It stops. He takes the nai from his mouth.)",
+		"(Three girls are standing in the frost in their shirts, with their arms round themselves.)",
+		"The tallest: What month is it?", "> October.", "The tallest: OCTOBER?",
+		"(They look at each other. They look at their feet. They go, quickly, on tiptoe, complaining.)",
+		"(In the middle of the ring there's a little linen bag, trodden flat. Ilie picks it up with two sticks.)",
+		"Ilie: That's church cloth.",
 	], func():
 		G.side_add("rc_iele")
 		Hud.banner("THE RIDGE IS OPEN", "Ilie lowers the nai. Somewhere below, in Richiș, his brother sits up.")

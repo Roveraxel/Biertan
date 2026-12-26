@@ -70,6 +70,8 @@ var fleeing := false
 var goal = null         # Vector2: where the hungry dead are headed
 var slow_k := 1.0
 var stun_t := 0.0
+var reel := 0.0         # knocked off its stride for this long
+var _gone := false
 var player: Player
 var _seed := randf()
 var _rise_t := 0.0
@@ -166,7 +168,7 @@ func _physics_process(dt: float) -> void:
 			_star_t = 0.0
 			Fx.text(pos, "* * *", Fx.AMBER, 34.0)
 		return
-	if G.state == G.State.DIALOGUE and not fleeing:   # they wait while someone is talking
+	if G.state != G.State.PLAY and not fleeing:   # they wait while someone is talking, or he is reading his map
 		vel = Vector2.ZERO
 		flash = maxf(0.0, flash - dt)
 		return
@@ -182,6 +184,12 @@ func _physics_process(dt: float) -> void:
 	var d := to.length()
 	var mult: float = 1.0 + 0.4 * G.dusk
 	salted = maxf(0.0, salted - dt)
+	if reel > 0.0:   # a good blow breaks whatever it was about to do
+		reel -= dt
+		vel = knock
+		knock = knock.move_toward(Vector2.ZERO, 1400.0 * dt)
+		slide()
+		return
 	if not step(dt, to, d, mult):
 		match state:
 			"dormant", "idle":
@@ -204,10 +212,21 @@ func _physics_process(dt: float) -> void:
 					state = "windup"; t = 0.0
 				else:
 					vel = dir * speed * mult + knock + separation()
-					if d < radius + 26.0 and atk_cd <= 0.0:
-						player.hurt(dmg * mult, dir)
-						atk_cd = 1.0; strike_t = 0.45
-						knock = -dir * 220.0   # bounce off so it can't sit inside the hunter
+					if d < radius + 40.0 and atk_cd <= 0.0:
+						state = "gather"; t = 0.0
+			"gather":   # it draws itself together before it bites: time enough for a sharp eye to dodge
+				vel = knock
+				face = to.normalized()
+				if t > (0.14 if kind == "rat" else 0.22):
+					state = "snap"; t = 0.0; lunge_dir = to.normalized(); hit_done = false; strike_t = 0.45
+			"snap":
+				vel = lunge_dir * 450.0
+				if not hit_done and d < radius + 28.0:
+					player.hurt(dmg * mult, lunge_dir)
+					hit_done = true
+					knock = -lunge_dir * 220.0   # it bounces off, so it can't sit inside the hunter
+				if t > 0.13 or hit_done:
+					state = "chase"; atk_cd = 0.7
 			"windup":
 				vel = knock
 				face = to.normalized()
@@ -258,6 +277,15 @@ func step(dt: float, to: Vector2, d: float, mult: float) -> bool:
 func shove(v: Vector2) -> void:
 	knock = v
 	if stun_t < 0.4: stun_t = 0.4
+
+## How a blow that landed throws it off its stride. Big ones do not notice.
+func stagger(seconds: float, push: Vector2) -> void:
+	if heavy or fleeing or fainted or hp <= 0.0 or not STATS.has(kind) or kind in ["dead", "dead_big", "cow", "ward", "skull"]: return   # bosses mind themselves
+	knock = push
+	if state in ["gather", "snap", "windup", "lunge"]:   # only the heavy blow stops one that is already coming
+		if seconds < 0.2: return
+		state = "chase"; atk_cd = maxf(atk_cd, 0.35)
+	reel = maxf(reel, seconds)
 
 func separation() -> Vector2:
 	var push := Vector2.ZERO
@@ -519,7 +547,7 @@ func salt_hit(ring_pos: Vector2, dt: float) -> void:
 	if hp <= 0.0: die()
 
 func hurt(amount: float, dir: Vector2) -> void:
-	if fainted: return
+	if fainted or _gone: return
 	G.side_add("met_" + kind)   # the bestiary writes itself
 	if harmless: amount = 0.0
 	# the Spiriduș-căpitan's pot-lid: blows from the front clang off unless he is still recovering from his own swing
@@ -567,6 +595,8 @@ func hurt(amount: float, dir: Vector2) -> void:
 	if hp <= 0.0: die()
 
 func die() -> void:
+	if _gone: return   # two blows in one breath kill it once
+	_gone = true
 	if kind.begins_with("spiridus") or kind in FAINTS:   # spellbound villagers drop senseless, they are not killed
 		if fainted: return
 		fainted = true; state = "fainted"; hp = 0.0
@@ -618,6 +648,8 @@ func _process(dt: float) -> void:
 	if fig == null: return
 	var now := Time.get_ticks_msec() / 1000.0
 	fig.hurt = clampf(flash / 0.12, 0.0, 1.0)
+	fig.pale = clampf((flash - 0.04) / 0.08, 0.0, 1.0)
+	fig.crouch = move_toward(fig.crouch, 1.0 if state in ["gather", "windup"] else 0.0, dt * (9.0 if state in ["gather", "windup"] else 16.0))
 	fig.hover = 0.0; fig.sink = 0.0; fig.sway = 0.0; fig.alpha = 1.0; fig.tint_mul = Color.WHITE
 	if kind == "varcolac" and not call("vulnerable"):   # away from the fire it is only shadow
 		fig.tint_mul = Color(0.45, 0.45, 0.6); fig.alpha = 0.75

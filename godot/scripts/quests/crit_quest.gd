@@ -98,104 +98,106 @@ func arrive() -> void:
 	if has("cr_arrive"): return
 	mark("cr_arrive")
 	G.start_dialogue("Criț", [
-		"Criț, Deutsch-Kreuz, under its hill of the fortified church. Wash hangs in the yards and smoke rises from the chimneys.",
-		"A woman with a basket crosses the street rather than pass one house, and makes the sign of the cross as she goes."])
+		"(A woman with a basket is coming up the street. At the third house she crosses over, passes it, and crosses back.)",
+		"> What's wrong with that side?", "The woman: Nothing. (She crosses herself.) Good day."])
 
 func talk(id: String) -> bool:
 	match id:
 		"gerda": _gerda()
 		"rada": _rada()
-		"distiller":
-			if has("cr_sub_found") and not has("cr_sub_done"):
-				_distaff_home()
-				return true
-			G.start_dialogue("Nea Toma", [
-				"(An old man feeds plum mash into a copper still and watches the drip like a man watching a clock.)",
-				"First run of the year. The plums were sweet, so the țuică will be honest.",
-				"You're the one asking about Floarea's hands? Then listen: nobody in Criț spins, sews or washes on a Friday. My mother didn't, hers didn't.",
-				"Sfânta Vineri walks the roads on her day. She is kind to those who keep it. Go on down past the mill if you want the graveyard. Mind the crossroads after dark."])
+		"distiller": _toma()
 		"millwife":
-			G.start_dialogue("The miller's wife", [
-				"(She wrings a shirt over the brook and hangs it on the line. It is Thursday's washing, she tells you, before you can ask.)",
-				"The wheel turns for everybody: Saxon rye, Romanian millet, all one flour by evening.",
-				"The poppies you're after grow between the old graves, down the road. Pick them with your left hand. That's how the old women want them."])
-		"floarea":
-			if not has("cr_job"):
-				G.start_dialogue("Floarea", [
-					"(A young woman sits on the bench by the gate with her hands wrapped in wet cloths. She tries to hide them.)",
-					"Don't look at them, please. They are blistered to the bone and nothing heals them. Not goose fat, not plantain, not the priest.",
-					"My wedding is in three days. I wanted my trousseau finished: the linen, the embroidered shirts, all of it washed and white.",
-					"So I washed it all last Friday. Mother said it was foolishness to wait. Since then the neighbours won't come near our gate.",
-					"The old women know something. They always know something. Would you ask them? They won't talk to me.",
-				], func(): mark("cr_job"); Hud.toast("New quest: The Friday Curse"))
-			elif has("cr_mother"):
-				G.start_dialogue("Floarea", ["(She opens and closes her hands as if they were new.) Look! You'll come to the church, won't you? Stand at the back, you're too tall for the front."])
-			else:
-				G.start_dialogue("Floarea", ["Mother is inside. Be careful with her; she has never once said she was wrong." if has("cr_shrine") else "Did the old women tell you anything? Please hurry."])
+			Talk.open(id, "The miller's wife", ["It's Thursday's.", "> What is?", "The washing. Before you ask."], func() -> Array: return [
+				["who", "Who asked?", ["Everybody. All week. They stand there and look at my sheets."]],
+				["poppies", "Where do poppies grow here?", ["Now? In October?", "The old graveyard. Down the road. Nobody mows there, so nobody's told them.", "Use your left hand."]],
+				["left", "Why my left hand?", ["(She looks at you as if you had asked why it's down there.)"]]])
+		"floarea": _floarea()
 		"baba_ana":
 			_woman(id, "Baba Ana", [
-				"Friday? She washed on a Friday? Child, child.",
-				"Friday is not ours. Friday belongs to Sfânta Vineri, Saint Friday. My mother never so much as combed her hair on a Friday."])
+				"On Friday. She washed on Friday.", "> Is that bad?", "(To the others:) He asks if it's bad.",
+				"My mother didn't comb her hair on a Friday. We could tell what day it was by looking at her."])
 		"baba_safta":
 			_woman(id, "Baba Safta", [
-				"Sfânta Vineri is kind to girls who work hard. She gives them beauty and good husbands. All week long.",
-				"But she punishes the women who work on her day. Spinning, washing, sewing. Burned hands, a burning in the fingers that will not stop. You have seen them."])
+				"She's good to girls, Sfânta Vineri. Skin like milk, husbands with land. Six days a week.", "> And on the seventh?",
+				"On hers you leave her alone. You don't put your hands in water, you don't put them on a needle.", "The girl put them in lye. Up to here."])
 		"baba_veta":
 			_woman(id, "Baba Veta", [
-				"Her shrine stands in the forest, past the ribbons. Nobody has walked that path in years; the young ones laugh at us.",
-				"Don't go with empty hands. Fruit from a good garden, wild roses from her own forest, and poppies, red ones, from the old graveyard."])
+				"There's a shrine. In the wood, past the ribbons. We used to go every spring.", "> And now?", "Now we have knees.",
+				"Fruit from a garden that's looked after. Poppies from where nobody looks after them. And roses from her own hedge. She likes to see that you walked."])
 		"mother": _mother()
 		"vineri": pass
 		_: return false
 	return true
 
+func _floarea() -> void:
+	if not has("cr_job"):
+		Talk.open("floarea", "Floarea", ["(She puts her hands under her apron. It takes her a while.)", "We're not buying."] if not Talk.asked("floarea", "hands") else ["(She has given up on the apron.)"], func() -> Array:
+			if not Talk.asked("floarea", "hands"): return [
+				["hands", "What did you do to your hands?", ["Nothing. Washing.", "> Show me.", "(She shows you. You've seen a man pulled out of a lime pit who looked better.)", "I've tried goose fat. I've tried plantain. The priest said to offer it up. I said, to whom?"]],
+				["selling", "I'm not selling.", ["Then you're the first."]]]
+			return [
+				["wed", "Whose is all the linen?", ["Mine. I'm getting married on Sunday. Twelve sheets, six shirts. Mother's been counting."]],
+				["when", "When did it start?", ["Friday night. I'd done the whole trousseau in one go. Mother said, why wait till Saturday, there's sun."]],
+				["ask", "Who would know what it is?", ["The old women. At the well. They stopped talking when I came for water, so they know.", "Would you ask? They won't cross the street for me. They'll cross it the other way."],
+					{"end": true, "do": func(): mark("cr_job"); Hud.toast("New quest: The Friday Curse")}]])
+	elif has("cr_mother"): G.start_dialogue("Floarea", ["Look. (She picks up a pin. She puts it down. She picks it up again.)", "You're coming on Sunday. Stand at the back, nobody will see over that hat."])
+	elif has("cr_shrine"):
+		Talk.open("floarea2", "Floarea", ["They stopped hurting. Just now. I was peeling an onion and I noticed I was peeling an onion.", "Mother's inside."], func() -> Array: return [
+			["truth", "It was because of the Friday.", ["I know. I knew on Friday night.", "> Why didn't you say?", "She was so pleased with the sheets."], {"do": func(): mark("cr_told_floarea")}],
+			["warn", "How is she?", ["She has never been wrong. Not once. Ask her."]]])
+	else: G.start_dialogue("Floarea", ["Did they say anything?", "> They're working up to it.", "I can't do the buttons on my own dress. Could you tell them that?"])
+
+func _toma() -> void:
+	if has("cr_sub_found") and not has("cr_sub_done"):
+		_distaff_home()
+		return
+	Talk.open("distiller", "Nea Toma", ["Ssh.", "(He's listening to the still.)"], func() -> Array: return [
+		["what", "What does it say?", ["Not yet."]],
+		["try", "Can I try it?", ["Did you help pick?", "> No.", "(He gives you some anyway. For a moment you can hear the still too.)"], {"do": func(): G.player.hp = minf(G.player.max_hp, G.player.hp + 20.0)}],
+		["friday", "Does anybody here work on a Friday?", ["I don't. The still doesn't either. I put a cloth over it so it can't see.", "> Everybody knows this but the mother?", "She knows. She's from here."]],
+		["cross", "What's down the road?", ["Mill, graveyard, crossroads. At the crossroads somebody keeps a candle going. If it's out, light it. Don't stand there and wonder."]]])
+
 ## Side quest: Gerda, the miller's apprentice, dropped her carved distaff in the millrace.
 func _gerda() -> void:
-	if has("cr_sub_done"):
-		G.start_dialogue("Gerda", ["The flax is spun and the water kept its hands to itself. Thank you, hunter. Truly."])
-	elif has("cr_sub_found"):
-		G.start_dialogue("Gerda", ["You have it! Take it to Nea Toma, quickly. He knows what to do with salt and plum steam."])
-	elif has("cr_sub_job"):
-		G.start_dialogue("Gerda", ["The wheel is right there, hunter. Don't stand and make faces at the current. A hunter will not melt."])
+	if has("cr_sub_done"): G.start_dialogue("Gerda", ["Look at that. Even. (It is not very even.)"])
+	elif has("cr_sub_found"): G.start_dialogue("Gerda", ["Don't give it to me! It's been under. Take it to Nea Toma, he'll smoke it."])
+	elif has("cr_sub_job"): G.start_dialogue("Gerda", ["It's still down there.", "> It's cold.", "You've got boots."])
 	else:
-		mark("cr_sub_job")
-		G.start_dialogue("Gerda", [
-			"(A girl in a miller's apron stands crying at the sluice, wringing a wet flax bundle.)",
-			"It slipped right out of my apron into the foam! My carved walnut distaff. I was rushing before Friday and now it is down there under the wheel.",
-			"If unspun flax lies in running water on a Friday, the water-maid weaves a shroud with it before morning. Everyone knows that.",
-			"(You look at the black water under the wheel. Then at your good boots.)"],
-			func(): Hud.toast("New quest: The Distaff in the Millrace"))
+		Talk.open("gerda", "Gerda", ["(She is wringing out a bundle of flax and crying at it.)"], func() -> Array:
+			var t: Array = [
+				["what", "What happened?", ["My distaff. It jumped out of my apron, right under the wheel. Walnut. He carved it himself. There's a bird on it.", "> Who did?", "Nobody. It has a bird on it."]],
+				["flax", "It's only flax.", ["In running water? With tomorrow a Friday?", "She'll have it. The one in the mill pond. She'll spin it, and it comes out as long as somebody, and then somebody has to go and get into it."]]]
+			if Talk.asked("gerda", "what"): t.append(["yes", "Under the wheel?", ["Right under it. You just have to go when the paddle's gone past. Not when it's coming."], {"end": true, "do": func(): mark("cr_sub_job"); Hud.toast("New quest: The Distaff in the Millrace")}])
+			return t)
 
 ## Side quest: Baba Rada's well has gone cloudy; three red knots on the windlass beam clear it.
 func _rada() -> void:
-	if has("cr_rada_done"):
-		G.start_dialogue("Baba Rada", ["Clear as glass. You may drink, hunter, before you die of being proud."])
+	if has("cr_rada_done"): G.start_dialogue("Baba Rada", ["You can drink. You've got a face like a bucket, though. Don't look in for long."])
 	elif knots() >= 3:
 		mark("cr_rada_done")
 		G.start_dialogue("Baba Rada", [
-			"(She drops a pebble down the well. A deep, clear chime answers.)",
-			"There. The eye is blinded. Take this St. John's wort, and ten coins for the knots."],
+			"(She inspects the first knot. She inspects the second. She sighs at the third.)", "(Then she drops a pebble in, and listens until it lands.)", "There.",
+			"> That's it?", "What did you want, a choir? Take this. St. John's wort. And ten for the knots. It was going to be fifteen."],
 			func():
 				G.player.coins += 10; G.player.potions += 1
 				Audio.sfx("coin", -4.0)
 				Hud.toast("Quest complete: The Red Thread.  +10 coins, +1 flask"))
-	elif has("cr_rada_job"):
-		G.start_dialogue("Baba Rada", ["Three knots on the beam, left over right. Pull from the thumb side! A calf could tie better with its tail.  (%d/3)" % knots()])
+	elif has("cr_rada_job"): G.start_dialogue("Baba Rada", ["Three. Left over right. Pull from the thumb.  (%d/3)" % knots(), "My goat ties better."])
 	else:
-		mark("cr_rada_job")
-		G.start_dialogue("Baba Rada", [
-			"(An old woman waves a skein of wool dyed red with madder root at the well.)",
-			"Some fool with yellow eyes stared straight down the shaft this morning. Never spat, never crossed himself. Now the bucket comes up tasting of sour silt.",
-			"Tie three red knots round the windlass beam, hunter. Left over right, and tie them tight."],
-			func(): Hud.toast("New quest: The Red Thread"))
+		Talk.open("rada", "Baba Rada", ["You! Did you look into this well?"], func() -> Array:
+			var t: Array = [
+				["no", "I just got here.", ["That's what he said."]],
+				["who", "Who did?", ["A man with yellow eyes. Leaned right over. Didn't spit, didn't cross himself, said it was a nice deep one.", "Now it comes up like dishwater."]],
+				["yes", "What do you need?", ["Red wool, round the beam. Three knots. I can't, my hands are for cursing now."], {"end": true, "do": func(): mark("cr_rada_job"); Hud.toast("New quest: The Red Thread")}]]
+			return t)
 
 func _distaff_home() -> void:
 	mark("cr_sub_done")
 	Audio.sfx("hunter_hm", -2.0)
 	G.start_dialogue("Nea Toma", [
-		"(He takes the dripping distaff, smells the wood, and sets it on the warm copper hood of the still.)",
-		"Salt and plum steam. If any river demon had her teeth in this, she is spitting gravel by now.",
-		"Here, for the cold water: a flask of the second run. Mind your head with it. And take these for the girl's trouble."],
+		"(He smells it, turns it over, and finds the bird.)", "Hm. I wondered who that was for.",
+		"(He lays it across the still, on the hot copper, and throws salt on it. It hisses at him. He hisses back.)",
+		"That's her out. Here. For the cold. And give the girl's fifteen coins back to yourself, she'll never think of it."],
 		func():
 			G.player.coins += 15; G.player.potions += 1
 			Audio.sfx("coin", -4.0)
@@ -203,33 +205,30 @@ func _distaff_home() -> void:
 
 func _mother() -> void:
 	if not has("cr_shrine"):
-		G.start_dialogue("Floarea's mother", ["Curse? Rubbish. Old women's talk. It is a rash; it will pass. Now get away from my gate."])
+		G.start_dialogue("Floarea's mother", ["It's a rash.", "> It's to the bone.", "It's a deep rash. Get off my step, I've just done it."])
 		return
 	if has("cr_mother"):
-		G.start_dialogue("Floarea's mother", ["Go on, the church is waiting. And wipe your boots."])
+		G.start_dialogue("Floarea's mother", ["Not on the step."])
 		return
 	G.start_choice("Floarea's mother", [
-		"Well? You've been in the forest with the old women's baskets. And now you'll tell me my girl is cursed.",
-		"We have no time for saints. A house does not keep itself on a Friday or any other day.",
-	], [
-		"Gentle: \"You wanted her trousseau perfect. So does she. One day a week of rest is a small price.\"",
-		"Blunt: \"Your daughter's hands are raw because you sent her to the washtub on a Friday.\"",
-		"Practical: \"Wash on Thursday, rest on Friday. The linen is just as white.\"",
-	], func(pick: int):
+		"They tell me you've been to the forest. With my plums.",
+		"And now you've come to tell me something.",
+	], ["Your sheets are very white.", "You sent her to the tub on a Friday.", "What's wrong with Thursday?"], func(pick: int):
 		var reply: Array = [
-			["(Her mouth trembles.) I only wanted it to be beautiful for her. Everything I never had.", "...Fridays, then. We rest on Fridays."],
-			["(She goes white, then red, and for a moment you think she will strike you.)", "...You're right. God help me, you're right. No more washing on Fridays in this house."],
-			["(She sniffs.) Thursday. Hm. Thursday is the better drying day anyway, the wind comes from the hill.", "So be it. Fridays we sit. But I'm not sitting idle; I'll pray."],
+			["(She looks at the line for a long time.)", "I was married in a borrowed shirt. It had somebody else's letters on it.", "> She'd have married in a sack.", "I know she would. That's what she's like.", "...Fridays. All right."],
+			["(She slaps you. It's a good one. She looks at her hand.)", "It was sunny.", "> I know.", "I said, why wait. I said it. (She sits down on the step she has just done.) No more Fridays."],
+			["Thursday the wind's from the hill.", "> That dries better.", "It does dry better.", "(She thinks it over as if somebody had offered her a cow.)", "Then Thursday. And on Friday I'll sit. But I won't enjoy it."],
 		][clampi(pick, 0, 2)]
+		mark("cr_said_%d" % clampi(pick, 0, 2))
 		G.start_dialogue("Floarea's mother", reply, _wedding))
 
 func _wedding() -> void:
 	mark("cr_mother")
-	G.start_dialogue("The wedding", [
-		"Three days later the bells of the fortified church ring for Floarea.",
-		"She walks in wearing her trousseau, every stitch of it white, and her hands are smooth and whole around the candle.",
-		"Her mother pretends not to cry, and smiles in spite of herself when the girl looks back at her.",
-		"You watch from the back of the church, cap in your hands, and slip out before the dancing starts.",
+	G.start_dialogue("Sunday", [
+		"(The bells. Twelve sheets' worth of girl, coming up the aisle.)",
+		"(She carries the candle in her bare hands so that everybody has to look at them.)",
+		"(Her mother is not crying. She has told four people so.)",
+		"(At the back, somebody says \"hat\". You take it off, and go out before the fiddles.)",
 	], func():
 		mark("cr_done"); mark("token_ribbon")
 		G.player.coins += 20
@@ -238,7 +237,7 @@ func _wedding() -> void:
 
 func _woman(id: String, who: String, lines: Array) -> void:
 	if not has("cr_job"):
-		G.start_dialogue(who, ["(She looks you up and down, then looks at the house down the street, and says nothing.)"])
+		G.start_dialogue(who, ["Whose are you?", "> Nobody's.", "Hm. (They all look at the third house and then not at it.)"])
 		return
 	var first := not has("cr_b_" + id)
 	G.start_dialogue(who, lines, func():
@@ -250,19 +249,18 @@ func _check_basket() -> void:
 	if has("cr_basket") or asked() < WOMEN.size() or clues_found() < CLUES.size(): return
 	mark("cr_basket")
 	G.start_dialogue("Baba Veta", [
-		"(The three old women are waiting for you together at the well. Baba Veta presses a wicker basket into your hands.)",
-		"For the offering. Fill it, and lay it at her shrine with a good heart. Not for the girl's sake. For her mother's.",
+		"(A basket is put into your hands. You didn't see who by. All three of them are looking somewhere else.)",
+		"Fruit, poppies, roses. And don't ask her for the girl. Everybody asks for the girl.",
+		"> Who for, then?", "For the mother. Nobody's asked for that one since she was six.",
 	], func(): Hud.toast("Offering basket. Fill it: fruit, poppies, wild roses."))
 
 func use(p: Prop) -> void:
 	if p.id == "crossroads":
-		G.start_dialogue("Wayside shrine", [
-			"A small roofed shrine where the graveyard road meets the field track. Somebody keeps a candle burning in it.",
-			"Crossroads are where the unquiet wait: that is why the shrine stands here, and why the candle is never let go out."])
+		G.start_dialogue("Wayside shrine", ["(A little roof, a saint with no face left, a candle.)", "(It's burning. The wax underneath is as thick as your arm.)"])
 		return
 	if p.kind == "clue":
 		if not has("cr_job"):
-			G.start_dialogue("Criț", ["Nobody here will tell you anything yet."])
+			G.start_dialogue("Criț", ["> Not my washing."])
 			return
 		var first := not has("cr_c_" + p.id)
 		mark("cr_c_" + p.id)
@@ -270,51 +268,51 @@ func use(p: Prop) -> void:
 			if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()])
 			_check_basket()
 		match p.id:
-			"laundry": G.start_dialogue("Laundry", ["A whole trousseau hangs on the line: embroidered shirts, linen, towels. Dry for days and nobody has taken it in.", "Nobody wants to touch it."], after)
-			"lye": G.start_dialogue("Lye bucket", ["A bucket of grey lye by the well, still sharp enough to sting your nose. Ash and water, for the big wash.", "The ash at the bottom is from last week. Friday's wash."], after)
-			"ribbons": G.start_dialogue("Ribbons", ["Faded red and white ribbons tied to the trees at the edge of the village, dozens of them, some so old they are grey.", "Offerings. Someone used to care very much about something out there."], after)
-			_: G.start_dialogue("Old path", ["A trampled path runs from the ribbons into the forest, grown over, but still there under the ferns.", "Nobody has used it in years."], after)
+			"laundry": G.start_dialogue("Laundry", ["(Twelve sheets, six shirts, dry as bone. They've been out for days.)", "(A crow has sat on the fence and on the post. It hasn't sat on the line.)"], after)
+			"lye": G.start_dialogue("Lye bucket", ["(It still bites your nose.)", "(Ash from a week ago. That would be Friday.)"], after)
+			"ribbons": G.start_dialogue("Ribbons", ["(Red and white, tied to the trees. Some of them have gone grey. One of them has grown into the bark.)", "(The newest is from before the last bishop.)"], after)
+			_: G.start_dialogue("Old path", ["(Ferns. But they lean both ways from the middle, like hair.)", "(People used to walk here a lot.)"], after)
 		return
 	match p.id:
 		"windlass":
-			if not has("cr_rada_job"): G.start_dialogue("Well", ["The windlass beam is worn smooth by a hundred years of ropes."])
+			if not has("cr_rada_job"): G.start_dialogue("Well", ["(The water's the colour of dishwater.)"])
 			elif knots() < 3:
 				var k := knots() + 1
 				mark("cr_knot%d" % k)
 				Audio.sfx("blip", -4.0, 1.0 + 0.1 * k)
-				G.start_dialogue("Well", ["(You tie knot %d, and it looks like an old rope on a goat. Baba Rada squints at it from her bench and says nothing, which is worse.)" % k if k == 1 else "(Knot %d, left over right, pulled from the thumb side.)" % k],
+				G.start_dialogue("Well", [["(One. From the bench: \"Ha.\")", "(Two. From the bench: nothing. That's worse.)", "(Three. It holds.)"][k - 1]],
 					func(): if k == 3: Hud.toast("Three knots. Tell Baba Rada."))
-			else: G.start_dialogue("Well", ["Three red knots on the beam. The water below is clear."])
+			else: G.start_dialogue("Well", ["(You can see the bottom. You don't look for long.)"])
 		"distaff":
-			if not has("cr_sub_job"): G.start_dialogue("Millrace", ["Black water churns under the mill wheel."])
+			if not has("cr_sub_job"): G.start_dialogue("Millrace", ["(Black water, and a wheel that doesn't stop for anybody.)"])
 			elif not has("cr_sub_found"):
 				mark("cr_sub_found"); p.used = true
 				Audio.sfx("hunter_hm", -2.0)
 				Audio.sfx("blip", -4.0, 0.9)
-				G.start_dialogue("Millrace", ["You wade into the sluice, dodge a paddle that wants your ribs, and fish out a carved walnut distaff, slick as an eel.", "(Somewhere downstream the water laughs, once, very softly.)", "(You shake the water out of your sleeves and climb back onto the bank, dripping like a drowned sheep.)"])
+				G.start_dialogue("Millrace", ["(You go when the paddle has gone past. The next one was closer than she said.)", "(Mud. Mud. A bird.)", "(When you pull, something down there pulls back. Not hard. Just to see.)"])
 		"apples":
-			if not has("cr_basket"): G.start_dialogue("Garden", ["Apple and plum trees in the mother's garden, heavy with fruit."])
+			if not has("cr_basket"): G.start_dialogue("Garden", ["(Apples and plums, and not one on the ground. She picks them up.)"])
 			elif not has("cr_fruit"):
 				mark("cr_fruit"); p.used = true
 				Audio.sfx("blip", -4.0, 1.1)
-				G.start_dialogue("Garden", ["You fill the bottom of the basket with red apples and dark plums from the mother's garden. She watches from the window and says nothing."])
+				G.start_dialogue("Garden", ["(You fill the bottom of the basket. The curtain moves. Nobody shouts.)"])
 		"poppies":
-			if not has("cr_basket"): G.start_dialogue("Old cemetery", ["Red poppies grow between the oldest graves, where nobody mows."])
+			if not has("cr_basket"): G.start_dialogue("Old cemetery", ["(Poppies. In October. You leave them.)"])
 			elif not has("cr_poppy"):
 				mark("cr_poppy"); p.used = true
-				G.start_dialogue("Old cemetery", ["You pick the poppies, one by one. As you pull up the last, the earth on the grave beside you heaves."],
+				G.start_dialogue("Old cemetery", ["(Left hand. One, two, three... the last one doesn't want to come.)", "(It isn't the root that's holding it.)"],
 					func(): if (is_instance_valid(G.level) and G.level.has_method("raise_the_dead")): G.level.raise_the_dead())
 		"forest": Loader.goto_level("critforest")
 		"road":
-			if not has("cr_done"): G.start_dialogue("The road north", ["Not before the wedding."])
+			if not has("cr_done"): G.start_dialogue("The road north", ["> Not before Sunday."])
 			else: Loader.goto_level("saschiz")
 		"roses":
-			if not has("cr_basket"): G.start_dialogue("Wild roses", ["Wild roses, the last blooms of the year among the rosehips."])
+			if not has("cr_basket"): G.start_dialogue("Wild roses", ["(Rosehips, and in between them four roses that are late.)"])
 			elif not has("cr_roses"):
 				mark("cr_roses"); p.used = true
 				Audio.sfx("blip", -4.0, 1.2)
-				G.start_dialogue("Wild roses", ["You cut an armful of wild roses and lay them over the fruit. Thorns, of course."])
+				G.start_dialogue("Wild roses", ["(You take three and leave one. It scratches you anyway.)"])
 		"shrine":
-			if has("cr_shrine"): G.start_dialogue("The shrine", ["The candle you lit still burns. Ribbon after ribbon hangs from the roof."])
-			elif not gathered(): G.start_dialogue("The shrine", ["A little wooden shrine with an icon of a woman in red, the paint almost gone. Your basket is not full yet."])
+			if has("cr_shrine"): G.start_dialogue("The shrine", ["(Your candle is still burning. There's a new ribbon next to it. You didn't bring one.)"])
+			elif not gathered(): G.start_dialogue("The shrine", ["(A box on a post, a woman in red with the paint gone from her face. The basket isn't full yet.)"])
 			elif (is_instance_valid(G.level) and G.level.has_method("offering")): G.level.offering()

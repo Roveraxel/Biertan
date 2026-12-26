@@ -22,6 +22,10 @@ var sink := 0.0             # 0..1 of the body under the earth (a buried moroi)
 var sway := 0.0             # degrees
 var alpha := 1.0
 var hurt := 0.0             # 0..1: flares red and squashes against the blow
+var pale := 0.0            # 0..1: struck, white for a blink
+var crouch := 0.0          # 0..1: gathered to spring
+var strike_fps := 12.0
+var _white: ShaderMaterial
 var tint_mul := Color.WHITE
 var lit := true             # takes the light of nearby fires
 var board: Node3D
@@ -221,6 +225,38 @@ static func dir_from(v: Vector2, eight: bool) -> String:
 	var i := (roundi(a / 45.0) % 8) if eight else (roundi(a / 90.0) % 4 * 2)
 	return DIRS[i]
 
+var _phase := randf() * TAU
+var _lean := 0.0
+
+## Begins a blow now, whatever the figure was doing, so that its frames run out in `seconds`.
+func strike(seconds: float) -> void:
+	cur = "attack"; t0 = 0.0
+	strike_fps = clampf(_clip_length("attack") * 12.0 / maxf(seconds, 0.05), 8.0, 26.0) if has_clip("attack") else 12.0
+
+func _blink(tex: Texture2D) -> void:
+	if pale <= 0.0:
+		if _white and sprite.material_overlay: sprite.material_overlay = null
+		return
+	if _white == null:
+		_white = ShaderMaterial.new()
+		_white.shader = preload("res://scripts/actors/blink.gdshader")
+	_white.set_shader_parameter("tex", tex)
+	_white.set_shader_parameter("k", pale)
+	sprite.material_overlay = _white
+
+## A picture of him as he stands, left hanging in the air for a moment (the dash).
+func leave_ghost(life := 0.22) -> void:
+	if sprite == null or sprite.texture == null or not sprite.visible: return
+	var g := Sprite3D.new()
+	g.texture = sprite.texture; g.flip_h = sprite.flip_h; g.pixel_size = sprite.pixel_size; g.shaded = false
+	g.texture_filter = sprite.texture_filter; g.render_priority = -1
+	g.modulate = Color(0.62, 0.68, 0.85, 0.42)
+	Fx.root().add_child(g)
+	g.global_transform = sprite.global_transform
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, life)
+	tw.tween_callback(g.queue_free)
+
 ## Advance one frame. `vel` in pixels a second; `facing` is where it looks when it stands still.
 var _lying := false
 
@@ -249,7 +285,7 @@ func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 	if look.length_squared() > 0.0001: dir = dir_from(look, _stills.has("south-east"))
 	if state == "move": state = "walk" if speed > 0.3 else "idle"
 	# a strike plays through once it starts, even if the game's attack window is shorter
-	var locked := cur == "attack" and t0 < _clip_length("attack")
+	var locked := cur == "attack" and t0 < _clip_length("attack") * 12.0 / strike_fps
 	if state != cur and not (locked and state != "death" and state != "hurt"):
 		cur = state
 		t0 = 0.0
@@ -258,7 +294,7 @@ func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 	match cur:
 		"walk": fps = clampf(speed * 3.2, 6.0, 14.0)
 		"charge": fps = 14.0
-		"attack": fps = 12.0
+		"attack": fps = strike_fps
 		"death": fps = 10.0
 	flip = false
 	# a figure drawn without a strike (the wolf of old) springs with a quick burst of its run
@@ -287,9 +323,14 @@ func tick(state: String, vel: Vector2, facing: Vector2, dt: float) -> void:
 		tex = _stills.get(dir, _stills.get("south"))
 	sprite.texture = tex
 	sprite.flip_h = flip
-	sprite.position = Vector3(0, _base_y - sink * height * 1.25 + hover, 0)
-	sprite.rotation.z = deg_to_rad(sway)
-	sprite.scale = Vector3(1.0 + 0.08 * hurt, 1.0 - 0.06 * hurt, 1.0)
+	# drawn life on top of the drawn frames: he breathes, leans into a run, sinks before a spring and gives under a blow
+	var breath := sin((Time.get_ticks_msec() * 0.001 + _phase) * 2.3) * 0.011 if cur == "idle" else 0.0
+	_lean = lerpf(_lean, clampf(-vel.x * Fx.S * 0.55, -3.5, 3.5) if cur == "walk" else 0.0, 1.0 - exp(-dt * 10.0))
+	var tall := 1.0 + breath - 0.06 * hurt - 0.10 * crouch
+	sprite.position = Vector3(0, _base_y * tall - sink * height * 1.25 + hover, 0)
+	sprite.rotation.z = deg_to_rad(sway + _lean)
+	sprite.scale = Vector3(1.0 - breath * 0.5 + 0.08 * hurt + 0.07 * crouch, tall, 1.0)
+	_blink(tex)
 	_tick += 1
 	if _tick % 6 == 0 or _tint == Color.WHITE:
 		_tint = Fx.light_at(global_position) if lit else Color.WHITE

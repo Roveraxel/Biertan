@@ -93,73 +93,83 @@ func arrive() -> void:
 	if has("ap_arrive"): return
 	mark("ap_arrive")
 	G.start_dialogue("Apold", [
-		"Apold, Trappold to the Saxons, in its valley: the fortified church, the long farmyards, the brook.",
-		"It is the end of October. Every gate is shut before dusk, and somewhere inside a house a plate is rattling on a table nobody sits at."])
+		"(Every gate is shut. It isn't dark yet.)",
+		"(In the first house somebody is moving plates about. The shutters are nailed from the outside.)",
+		"(Azorel wags his tail at an empty bench.)"])
 
 func talk(id: String) -> bool:
 	match id:
-		"dumitru":
-			if not has("ap_job"):
-				G.start_dialogue("Old Dumitru", [
-					"(An old shepherd with a crook, named after the saint whose day it is.) You're the one who came down from the mountains? Then you know what Sâmedru is. The end of the shepherds' summer.",
-					"And Moșii. The dead come home in autumn, to be remembered. You set a table, you give them colivă and bread and wine and candles, and they go back content.",
-					"Nobody has done it here in years. The young went down to the towns and the wars, the old forgot. So the dead came home this year and found empty tables.",
-					"Now they are hungry and angry, and every night they come for whatever we have. You can't kill what's already dead. But you might help us do it properly.",
-				], func(): mark("ap_job"); Hud.toast("New quest: Sâmedru's Fire"))
-			elif offerings() and not has("ap_night"):
-				G.start_dialogue("Old Dumitru", [
-					"Colivă, colaci, wine, candles on every grave. Good. Then tonight we do it properly.",
-					"We set the table in the old church, over the graves under its floor, and say the names. They will come for the food before we're done; they always do. Keep them off it.",
-					"You can't hurt them. Knock them back, that's all. And if you light the Sâmedru fire on the hill, the light will slow them.",
-				], func():
-					mark("ap_night")
-					if (is_instance_valid(G.level) and G.level.has_method("begin_night")): G.level.begin_night())
-			elif has("ap_dawn"):
-				G.start_dialogue("Old Dumitru", ["They ate. They complained. They went. That's how it should be."])
-			else:
-				G.start_dialogue("Old Dumitru", ["Look around first. Then the offerings: the grandmother does the colivă, the baker's wife the colaci, the wine is in the old cellar."])
-		"granny":
-			if has("ap_coliva"): G.start_dialogue("The grandmother", ["Don't touch the colivă. It's for them."])
-			elif clues_found() < CLUES.size(): G.start_dialogue("The grandmother", ["Go and look at the village, then come back. I'm not boiling wheat for nothing."])
-			else:
-				G.start_dialogue("The grandmother", [
-					"Colivă? Finally somebody asks. Sit. No, stir.",
-					"(You stir the wheat for an hour while she cracks walnuts and tells you about every dead person in the village, in detail.)",
-					"Sugar on top, and a cross in cinnamon. There. My mother made it sweeter. They'll say so, you'll see.",
-				], func(): mark("ap_coliva"); Hud.toast("Colivă"))
-		"baker":
-			if has("ap_colaci"): G.start_dialogue("The baker's wife", ["Colaci for the dead, bread for the living. Separate baskets."])
-			elif clues_found() < CLUES.size(): G.start_dialogue("The baker's wife", ["The oven's cold. Talk to Dumitru, look around, then come back."])
-			else:
-				G.start_dialogue("The baker's wife", [
-					"Colaci. Braided, round, for the souls. My hands know it even if my head forgot.",
-					"(You knead until your arms ache. She braids, you carry the trays to the oven.)",
-					"Smell that. Even the dead will stop to sniff.",
-				], func(): mark("ap_colaci"); Hud.toast("Colaci"))
-		"costache":
-			G.start_dialogue("Moș Costache", ["(He groans from the ground.) My head... I've got a bump, a cucui... buy me a țuică and the pain will go away."])
+		"dumitru": _dumitru()
+		"granny": _granny()
+		"baker": _baker()
+		"costache": G.start_dialogue("Moș Costache", ["I've got a bump. Feel that. That's a cucui.", "> You were dressed as a ghost.", "I was cold. Țuică's good for bumps."])
 		"pubcostache", "pubghost": pass
 		_: return false
 	return true
+
+func _dumitru() -> void:
+	if not has("ap_job"):
+		Talk.open("dumitru", "Old Dumitru", ["(An old man with a crook. He looks at your hat, then at your face, and then for quite a long time at your face.)", "You came down with the sheep."] if not Talk.asked("dumitru", "gates") else ["(He's still looking.)"], func() -> Array:
+			var t: Array = [
+				["gates", "Why are the gates shut?", ["It's the end of October.", "> It's four in the afternoon.", "They come early. They haven't eaten."]],
+				["know", "Do we know each other?", ["(He takes his time.)", "No. I'd have remembered."]]]
+			if Talk.asked("dumitru", "gates"):
+				t.append(["who", "Who hasn't eaten?", ["Ours. You know what Moșii is. You lay the table, wheat, bread, a drop of wine, you say the names. They sit down, they complain, they go back.", "> And here?", "The young went to the towns. The rest of us got tired. Four years. This year they came home and there was nothing on the table."]])
+				t.append(["yes", "Then lay it.", ["I'm eighty-one. I can say the names. I can't carry a bench.", "Look at the village first. I don't want you to do it because an old man said so."], {"end": true, "do": func(): mark("ap_job"); Hud.toast("New quest: Sâmedru's Fire")}])
+			return t)
+	elif offerings() and not has("ap_night"):
+		Talk.open("dumitru2", "Old Dumitru", ["Wheat, bread, wine, candles. (He counts it on his fingers and is one finger short and doesn't say what it is.)"], func() -> Array:
+			var t: Array = [
+				["how", "How does it go?", ["In the old church. They're under the floor there, so it's not far. I read, you stand by the table. They'll want to start before I've finished. Everybody's grandfather was like that."]],
+				["hit", "What do I do with them?", ["Push. They don't mind. They've had worse from their wives."]],
+				["fire", "And the woodpile on the hill?", ["That's Sâmedru's. If it burns, they go slower. They stop to look at it."]]]
+			if has("ap_saw_noname"): t.append(["noname", "There's a grave at the end with no name on it.", ["There is.", "> You won't be reading it, then.", "I've got a paper with sixty-three names. (He folds it.) She was nineteen. I'll leave a gap."]])
+			t.append(["go", "Ready.", ["(He looks at your face again.)", "Come on, then."], {"end": true, "do": func():
+				mark("ap_night")
+				if is_instance_valid(G.level) and G.level.has_method("begin_night"): G.level.begin_night()}])
+			return t)
+	elif has("ap_dawn"): G.start_dialogue("Old Dumitru", ["(He's asleep on the bench with the paper on his knee.)", "...You did it right, this time." if has("ap_plate") else "...That's them fed."])
+	else: G.start_dialogue("Old Dumitru", ["Wheat's with the grandmother. Bread's with the baker's wife. Wine's in the cellar, if nobody's been. Somebody's always been."])
+
+func _granny() -> void:
+	if has("ap_coliva"): G.start_dialogue("The grandmother", ["Hands off. It isn't yours yet."])
+	elif clues_found() < CLUES.size(): G.start_dialogue("The grandmother", ["What do you want with me? Go and look. Then come and tell me I was right."])
+	else:
+		G.start_dialogue("The grandmother", [
+			"> You were right.", "I know. Stir.",
+			"(You stir. She cracks walnuts and goes through the dead, house by house. Who was mean. Who wasn't. Who owes her a sieve.)",
+			"(At the end of the street she stops, and cracks three walnuts without saying anything.)",
+			"Sugar. Now the cross. No, give it here. They'll say my mother's was better. It was. She put less in and told people there was more."],
+			func(): mark("ap_coliva"); Hud.toast("Colivă"))
+
+func _baker() -> void:
+	if has("ap_colaci"): G.start_dialogue("The baker's wife", ["That basket's theirs. That basket's ours. If you mix them up I'll know."])
+	elif clues_found() < CLUES.size(): G.start_dialogue("The baker's wife", ["Oven's cold. I'm not lighting it for a stranger with a dog."])
+	else:
+		G.start_dialogue("The baker's wife", [
+			"Round. Plaited. Three strands. I haven't done one since my father.",
+			"(She doesn't look at her hands. They do it by themselves.)", "(She starts on another one, and another, and you carry.)",
+			"How many are there?", "> Sixty-three.", "(You think about it.)", "> Sixty-four."],
+			func(): mark("ap_colaci"); Hud.toast("Colaci"))
 
 func use(p: Prop) -> void:
 	var L = G.level
 	if p.kind == "clue":
 		if not has("ap_job"):
-			G.start_dialogue("Apold", ["Everyone has shut their gates. Find someone awake."])
+			G.start_dialogue("Apold", ["(Shut. There must be somebody who isn't.)"])
 			return
 		var first := not has("ap_c_" + p.id)
 		mark("ap_c_" + p.id)
 		var after := func():
 			if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()] + (". Prepare the offerings." if clues_found() == CLUES.size() else ""))
 		match p.id:
-			"chairs": G.start_dialogue("Empty chairs", ["A table laid for six in a yard, every chair pulled out, every plate licked clean.", "Nobody in this house has eaten outdoors since summer."], after)
-			"footprints": G.start_dialogue("Footprints", ["Wet bare footprints on a dry doorstep, coming in. None going out.", "They smell of cold earth."], after)
-			"stubs": G.start_dialogue("Candle stubs", ["On the old graves, candle stubs burned right down. Years old; nobody has lit a new one."], after)
-			_: G.start_dialogue("The woodpile", ["On the hill above the village, a great pile of wood for the Sâmedru fire. Stacked years ago, never lit, half of it rotten."], after)
+			"chairs": G.start_dialogue("Empty chairs", ["(A table in a yard, six chairs, all pulled out. Six plates, licked.)", "(The house has two people in it. They're behind the shutter, looking at you look.)"], after)
+			"footprints": G.start_dialogue("Footprints", ["(Bare feet, wet, over a dry step. In. Not out.)", "(They wiped them first. Somebody brought that one up well.)"], after)
+			"stubs": G.start_dialogue("Candle stubs", ["(Stubs. You scrape one with your nail. Four years of dust, and under it a fingerprint.)"], after)
+			_: G.start_dialogue("The woodpile", ["(Wood for the Sâmedru fire. Somebody stacked it properly, bark side up, and then nobody came.)", "(There are mushrooms on it.)"], after)
 		return
 	if p.id.begins_with("grave"):
-		if not has("ap_wine"): G.start_dialogue("A grave", ["An old grave, its candle stubs long burned out."])
+		if not has("ap_wine"): G.start_dialogue("A grave", ["(The name's gone. The stubs are still there.)"])
 		elif not has("ap_" + p.id):
 			mark("ap_" + p.id); p.used = true
 			L.candles_on(int(p.id.substr(5)))
@@ -168,14 +178,20 @@ func use(p: Prop) -> void:
 		return
 	match p.id:
 		"cellar":
-			if clues_found() < CLUES.size(): G.start_dialogue("The cellar", ["A cellar door under the church hill."])
+			if clues_found() < CLUES.size(): G.start_dialogue("The cellar", ["(A cellar under the church hill.)"])
 			elif not has("ap_wine"):
 				mark("ap_wine")
-				G.start_dialogue("The cellar", ["Dusty bottles of red, and a box of beeswax candles. You take a bottle and six candles: two for each of three graves."], func(): Hud.toast("Wine and candles. Two candles on each of three graves."))
+				G.start_dialogue("The cellar", ["(Eleven empty bottles, neatly put back. One full one, behind the vinegar.)", "(And a box of wax candles. You take six. Then you take two more.)"], func(): Hud.toast("Wine and candles. Two candles on each of three graves."))
 		"fire":
-			if not has("ap_night"): G.start_dialogue("The woodpile", ["The Sâmedru fire. Not yet; it's lit on the night."])
+			if not has("ap_night"): G.start_dialogue("The woodpile", ["> Not till tonight."])
 			elif not has("ap_fire"): L.light_fire()
 		"pot", "candles": L.help(p.id)
+		"noname":
+			var again := has("ap_saw_noname")
+			mark("ap_saw_noname")
+			if has("ap_plate"): G.start_dialogue("A grave with no name", ["(Somebody has put a plate on it, upside down, so that the rain runs off. It's clean.)"])
+			elif again: G.start_dialogue("A grave with no name", ["(You take your hat off. After a while Azorel lies down on your feet.)"])
+			else: G.start_dialogue("A grave with no name", ["(The last one in the row. No stubs. Nobody has ever put one here.)", "(The earth has sunk in the middle, the way it does when it's been opened a second time.)", "(You knew where it was. You'd have found it in the dark.)"])
 		"road":
-			if not has("ap_done"): G.start_dialogue("The road west", ["Not while the dead are still hungry."])
+			if not has("ap_done"): G.start_dialogue("The road west", ["> They haven't eaten yet."])
 			else: Loader.goto_level("cris")

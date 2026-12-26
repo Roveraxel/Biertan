@@ -47,8 +47,8 @@ func build() -> void:
 		gates.append(gate)
 		if not night or G.side_has("bt_bolt%d" % i): gate.open()
 		add_torch(on_ring(i, GATE_DEG[i], 70.0), 200.0, Color(1, 0.45, 0.3), 0.6)
-	add_brazier(Vector2(C.x - 110, C.y + 175))
-	add_brazier(Vector2(C.x + 110, C.y + 175))
+	add_brazier(Vector2(C.x - 150, C.y + 168))
+	add_brazier(Vector2(C.x + 150, C.y + 168))
 	add_torch(Vector2(C.x, C.y + 170), 240.0, Color(1, 0.6, 0.35), 0.8)
 	add_prop("task", "church", "The church door", Vector2(C.x, C.y + 160), "E   Enter the church")
 	add_prop("task", "down", "Back down the hill", Vector2(1300, 2860) * Z, "E   Go back down to the road")
@@ -98,6 +98,9 @@ func _day() -> void:
 	add_prop("clue", "garlic", "The kitchen", in_band(1, 38.0) + Vector2(0, 60), "E   Look round the kitchen")
 	for i in 3: add_prop("npc", "servant", "A servant", tb + Vector2(-160 + i * 160, -95), "E   Talk")
 	add_prop("clue", "servant", "The servants", tb + Vector2(0, -60), "E   Look at the servants")
+	if not has.call("ion_home"):
+		add_prop("npc", "ionut", "A servant with a green hat", tb + Vector2(330, -60), "E   Speak with him", Color("4a6a3a"))
+		add_prop("task", "tilecart", "A cart of tiles", Vector2(1700, 2790) * Z, "E   Look at the cart")
 	var at_door: bool = has.call("bt_supper")
 	var where := Vector2(1300, 2540) * Z
 	if has.call("bt_invited"): where = tb + Vector2(230, 20)
@@ -167,6 +170,11 @@ func _guard_down(ring: int) -> void:
 	Audio.sfx("ward")
 	Hud.banner("THE %s GATE OPENS" % ["OUTER", "MIDDLE", "INNER"][ring],
 		["The wolves are gone into the bracken. Up by the middle gate, the old graves are not quiet.", "The graves are still. Above you, the baron's own servants line the inner wall.", "The last gate. The church door stands in front of you, and behind it the door of 1515."][ring])
+
+## Ionuț goes down to Vlad's cart and home.
+func ionut_leaves() -> void:
+	var p := _prop("ionut")
+	if p: p.walk(find_path(p.pos, on_ring(1, 20.0), 8.0, p), 150.0, func(): p.retire())
 
 func reconciled() -> void:
 	var prison := in_band(0, 125.0, 0.75)

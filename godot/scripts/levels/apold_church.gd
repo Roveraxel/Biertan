@@ -140,22 +140,42 @@ func _costache_down() -> void:
 	get_tree().create_timer(0.1, false).timeout.connect(costache.queue_free)
 	add_prop("npc", "costache", "Moș Costache", at + Vector2(0, 40), "E   Look at the 'ghost'", Color("e0e0e0"))
 	G.start_dialogue("The big ghost", [
-		"(The big ghost goes down hard on the flagstones and stays down. The bedsheet slides off.)",
-		"Muddy boots. A clothes peg still on one corner of the sheet. A smell of țuică you could light a lamp with.",
-		"Moș Costache, the village drunk. (He groans.) My head hurts... I've got a bump, a cucui... buy me a țuică and the pain will go away.",
-		"(You buy him one. You don't drink any.)"])
+		"(It goes down like a wardrobe. The sheet slides off.)",
+		"(Muddy boots. There's still a clothes peg on one corner.)",
+		"Moș Costache: Ow.",
+		"> There's a queue."])
 
 func _dawn() -> void:
 	wave = 0
 	G.start_dialogue("Dawn", [
-		"The last name is read. The dead stop. One by one they sit down at the table in the nave, and eat.",
-		"\"Too sweet,\" says an old woman about the colivă. \"My mother made it better.\" \"The wine's not what it was,\" says a man in a Sunday coat.",
-		"At first light, when the sun reaches the round windows, they fade, still grumbling about the leftovers.",
-		"Dumitru blows out the candles, except one, lit from the Sâmedru fire. He gives it to you.",
-	], func():
-		G.side_add("ap_dawn")
-		G.dusk = 0.3
-		Loader.goto_level("apold"))
+		"(Dumitru reads the last one and folds the paper. They stop where they are, a bit embarrassed. Then somebody pulls out a bench.)",
+		"An old woman: Too sweet.", "A man in a Sunday coat: The wine's not what it was.", "An old woman: You weren't what you were either.",
+		"(They eat. It takes them as long as it takes. You count plates. Sixty-three.)",
+		"(There's a girl by the window. She isn't looking at the table. She has the face of somebody who has knocked at the wrong house.)",
+	], _by_the_window)
+
+func _by_the_window() -> void:
+	G.start_choice("By the window", ["(Dumitru has seen her too. He's looking at you, not at her.)"], ["(Lay another plate.)", "(Leave it.)"], func(pick: int):
+		if pick == 0:
+			G.side_add("ap_plate")
+			G.start_dialogue("By the window", [
+				"(You take a plate. Colivă, bread, a drop of wine. You put it down at the end of the bench, where there's room, and move up the candle.)",
+				"> I should have asked if you were hungry.",
+				"(She looks at the plate. She looks at your hands. Then she sits down, very straight, the way you sit in other people's houses.)",
+				"(She eats all of it.)",
+				"(When the sun gets to the window there are sixty-four empty plates, and the smell of candles.)",
+				"Dumitru: Her name was Măriuca. I've got it written down. I just never read it out.",
+				"(He lights a candle from the Sâmedru fire and puts it in your hand.)"], _to_the_village)
+		else:
+			G.start_dialogue("By the window", [
+				"(You look at the floor. When you look up the sun has got to the window and there's nobody there.)",
+				"Dumitru: Hm.",
+				"(He lights a candle from the Sâmedru fire and puts it in your hand. He doesn't say what it's for.)"], _to_the_village))
+
+func _to_the_village() -> void:
+	G.side_add("ap_dawn")
+	G.dusk = 0.3
+	Loader.goto_level("apold")
 
 ## The nearest open floor to p.
 func _free(p: Vector2, r: float) -> Vector2:

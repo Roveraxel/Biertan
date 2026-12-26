@@ -161,6 +161,23 @@ func hit_stop(seconds: float) -> void:
 	Engine.time_scale = 0.05
 	_stop_until = Time.get_ticks_msec() + int(seconds * 1000.0)
 
+## A breath of dust off the ground.
+func puff(at: Vector2, n := 4, spread := 14.0, tone := Color(0.62, 0.55, 0.45, 0.5)) -> void:
+	for i in n:
+		var s := Sprite3D.new()
+		s.texture = circle_tex(); s.shaded = false; s.modulate = tone
+		s.pixel_size = randf_range(0.10, 0.18) / s.texture.get_width()
+		s.rotation.x = -deg_to_rad(PITCH)
+		root().add_child(s)
+		var off := Vector2.from_angle(randf() * TAU) * spread * randf_range(0.3, 1.0)
+		s.global_position = to3(at + off * 0.3, 0.08)
+		var life := randf_range(0.28, 0.48)
+		var tw := s.create_tween().set_parallel()
+		tw.tween_property(s, "global_position", to3(at + off * 1.6, randf_range(0.16, 0.34)), life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(s, "scale", Vector3.ONE * 2.4, life)
+		tw.tween_property(s, "modulate:a", 0.0, life)
+		tw.chain().tween_callback(s.queue_free)
+
 func _streaks(at: Vector3, life: float, draw: Callable) -> void:
 	var im := ImmediateMesh.new()
 	var mi := MeshInstance3D.new()

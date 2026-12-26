@@ -55,6 +55,7 @@ func _graveyard() -> void:
 		add_decor(grave_at[i] + Vector2(0, 30), "candles2" if kept else "stubs")
 		if kept: _candle_light(i)
 		add_prop("task", "grave%d" % i, "A grave", grave_at[i] + Vector2(0, 60), "E   Set two candles")
+	add_prop("task", "noname", "A grave with no name", at(2262, 470), "E   Look at the grave")
 	add_prop("clue", "stubs", "Candle stubs", at(2060, 392), "E   Look at the graves")
 	if G.side_has("ap_night"): return   # the table is in the church for the night of the dead
 	var table_at := at(1800, 575)
@@ -114,11 +115,10 @@ func _pub_scene() -> void:
 
 func _pub_dialogue() -> void:
 	G.start_dialogue("Through the pub window", [
-		"Moș Costache, a bandage round his head and a țuică in his fist, is holding court.",
-		"\"...two ghosts, I tell you, with these hands! And a moroi. No, three ghosts. FOUR.\"",
-		"At a corner table three pale figures raise their eyebrows. One leans to the others and whispers that Costache ate the whole colivă by himself.",
-		"Costache sees you through the glass and raises his glass to you.",
-		"I guess with a bit of alcohol, everyone becomes a hero.",
+		"(Moș Costache has a bandage round his head and an audience.)",
+		"Costache: Two of them. With these hands.", "Somebody: Yesterday it was one.", "Costache: Two, and a moroi. No, I tell a lie. Three.",
+		"(At the corner table three pale people are listening politely. One of them bends over to the others: he ate the whole colivă. By himself. In a sheet.)",
+		"(Costache sees you through the glass and lifts his cup. So do they.)",
 	], func():
 		G.side_add("ap_done"); G.side_add("token_samedru_candle")
 		G.player.coins += 20

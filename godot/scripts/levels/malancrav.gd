@@ -118,12 +118,11 @@ func flashback(id: String) -> void:
 		"cup":
 			Hud.banner("LAST NIGHT · CRIȘ", "The feast. Your cup is never empty for long.")
 			G.start_choice("Last night", [
-				"(Lanterns. Fiddles. Somebody's uncle is pouring. You are standing on the table, and you have opinions.)",
-				"What do you do?",
-			], ["Dance. Magnificently.", "Challenge the entire village to arm-wrestling", "Sing the anthem backwards"], func(pick: int):
-				var said := ["(You dance. A bench breaks. A man named Ion takes it personally.)", "(Nobody accepts. You take this as an insult, and so does Ion.)", "(It is not the anthem. Ion's mother is offended. Ion is offended.)"]
-				G.start_dialogue("Last night", [said[pick], "(Fists. Everybody's fists. Yours keep missing.)"], func():
-					Hud.banner("THE BRAWL", "Your swings go everywhere except where you aim. Nobody gets hurt. Much.")
+				"(You're standing on the table. You have opinions.)", "Somebody's uncle: Speech!",
+			], ["(Dance.)", "I'll wrestle all of you.", "(Sing.)"], func(pick: int):
+				var said := ["(You dance. It's going very well. Then there's no more table.)", "(Nobody wants to. You explain to them why they do.)", "(You know one song. It's about Ion's mother. It isn't about that Ion's mother, but he can't know that.)"]
+				G.start_dialogue("Last night", [said[pick], "Ion: What did you say?"], func():
+					Hud.banner("THE BRAWL", "There are two of everybody. Hit the one in the middle.")
 					for i in 4:
 						var a := i * PI / 2.0 + 0.4
 						var e := spawn_enemy("brawler", free_spot(g + Vector2(cos(a), sin(a)) * 320.0, 30.0))
@@ -134,27 +133,28 @@ func flashback(id: String) -> void:
 			flash_props.append(add_prop("npc", "muma", "Muma Pădurii", free_spot(g + Vector2(0, -180), 30.0), ""))
 			flash_props.append(add_prop("npc", "mbear", "The bear", free_spot(g + Vector2(260, -60), 40.0), ""))
 			G.start_choice("Last night", [
-				"(The forest edge. The old woman from the oak is standing in the moonlight. The bear from the snare is behind you, eating your bread.)",
-				"(You have had a great deal to drink, and you have never been more sure of anything.)",
-			], ["\"You are the most beautiful woman in Transylvania.\"", "\"I swear on my hat to guard your animals.\"", "\"Take my fluier. As a pledge. Of love. Or something.\""], func(pick: int):
+				"(She's standing at the edge of the wood. The moon's on her. She has moss in her hair and a beetle.)",
+				"(You've had a lot to drink, and you've never been so sure of anything.)",
+			], ["You're the most beautiful woman in Transylvania.", "I'll look after them. All of them. I swear on my hat.", "Take my flute."], func(pick: int):
 				var said := [
-					"(Muma Pădurii goes a deep green. Nobody has said that to her in four hundred years.)",
-					"(She looks at your hat. It is a good hat. She nods slowly.)",
-					"(She takes the flute as if it might bite her.)"]
+					"(She goes green. All the way down.)",
+					"(She looks at the hat. It's a good hat.)",
+					"(She takes it by one end, the way you'd take a mouse.)"]
 				G.start_dialogue("Last night", [
 					said[pick],
-					"(You say all three things anyway, and then you put your fluier into her hands and swear, very loudly, to protect her animals in every forest you walk through.)",
-					"Muma Pădurii: \"Sober up, hunter. Then we'll see if you meant it.\"",
-					"(She goes. The bear stays. The bear has decided you are its friend now.)",
+					"(Then you say the other two as well. Then you get down on one knee, and stay there, because the ground's very comfortable.)",
+					"> Never again. You hear me? Not one. Not without asking.",
+					"Muma Pădurii: Asking what?",
+					"> If they're hungry.",
+					"(She's quiet for a while. The bear puts his paw on your shoulder. You both nearly go over.)",
+					"Muma Pădurii: Sleep. Then come and say it again.",
 				], func():
 					G.side_add("ml_fluier")
 					_end_flash()))
 		_:
 			Hud.banner("LAST NIGHT · THE PLUM ORCHARD", "The top tree has the best plums. You fall out of it. Then the wolves come.")
 			G.start_dialogue("Last night", [
-				"(Plums. So many plums. You eat them standing in the tree, spitting the stones at the moon.)",
-				"(The branch goes. You go with it. Eyes in the dark.)",
-				"(You grab a branch and a barrel lid. You have never felt so ready, or so unable to stand.)",
+				"(The best ones are at the top. You're at the top.)", "(You're not at the top.)", "(Yellow eyes. Six of them, or three, and you're seeing double.)", "(A branch. A barrel lid.)", "> COME ON, THEN.",
 			], func():
 				for i in 3:
 					var a := i * 2.1
@@ -168,17 +168,17 @@ func _foe_down() -> void:
 		if is_instance_valid(e) and not e.fleeing and not e.fainted: return
 	if flash_id == "cup":
 		G.start_dialogue("Last night", [
-			"(Ion is asleep under the table. So is his cousin. You are declared the winner by somebody's grandmother.)",
-			"(You remember taking a cup with you \"for the road\". You remember the road. You do not remember the cup going empty.)",
+			"(Ion's asleep. You've put a coat on him. It's his.)",
+			"(You take a cup for the road. You remember the road. You remember most of the cup.)",
 		], _end_flash)
 	elif flash_id == "stones":
 		await G.show_story("flash_stones2")
 		Hud.fade_to(0.0, 0.6)
 		G.start_dialogue("Last night", [
-			"(The wolves run. You chase them, then you forget why, then you see the church.)",
-			"(Up the tower. The bell. You ring it until your arms give out. Far away, so far you might have dreamt it, another bell answers.)",
-			"\"I AM THE KING OF MĂLÂNCRAV!\"",
-			"(A king needs a flag. You look down at what you have to hand. Well.)",
+			"(They run. You run after them, to say no hard feelings.)", "(There's a church in the way.)",
+			"(Up. A rope. You pull it. It's the loudest thing you've ever done and you do it again.)",
+			"(And from a long way off, over all the hills, something answers. One stroke. Like somebody clearing his throat.)",
+			"> I AM THE KING OF MĂLÂNCRAV!", "(A king has a flag. You look down to see what you've got.)",
 		], _end_flash)
 
 func _end_flash() -> void:
@@ -204,11 +204,11 @@ func _end_flash() -> void:
 
 func climb_tower() -> void:
 	G.start_dialogue("The church tower", [
-		"(A short, sober climb. Every step of it, the whole village watches from below.)",
-		"(The weathervane. Your trousers, snapping in the wind like the banner of a small, foolish kingdom. There is a hole in the seat.)",
-		"(You put them on, up there, in front of everybody. The children cheer.)",
-		"The sexton, from the bottom of the ladder: \"When you rang my bell last night, hunter... Biertan's bell answered. All the way from Biertan. I heard it.\"",
-		"(Under your feet, under the church, something shifts.)",
+		"(It's a lot of steps when you're sober. The whole village has come out to watch you go up.)",
+		"(There they are, full of wind. There's a hole in the seat. You're sure that's new.)",
+		"(You put them on. Up there. There's no other way to do it.)", "(Applause.)",
+		"The sexton, from below: Biertan rang back! Last night! Did you hear it?",
+		"(Under the church, something moves over in its sleep and doesn't go back to it.)",
 	], func():
 		G.side_add("ml_pants")
 		G.player.no_trousers = false
@@ -261,17 +261,18 @@ func _moroi_down() -> void:
 
 func muma_talk() -> void:
 	if not G.side_has("ml_moroi"):
-		G.start_dialogue("Muma Pădurii", ["Words are cheap, hunter. My animals are dying. Show me."])
+		G.start_dialogue("Muma Pădurii", ["You said a lot of things. (She points with her chin at what's coming out of the trees.) Now say it again."])
 		return
 	if G.side_has("ml_stake"):
-		G.start_dialogue("Muma Pădurii", ["Go. Biertan is waiting, and so is what sleeps there."])
+		G.start_dialogue("Muma Pădurii", ["You're still here. (She isn't sorry about it.)"])
 		return
 	G.start_dialogue("Muma Pădurii", [
-		"(She is holding your fluier. She turns it over in her bark-brown fingers.)",
-		"Drunk men swear a great many things. Most of them forget by noon. You came back, and you fought for them sober.",
-		"(She gives you the fluier.) Then the oath holds. My animals are under your protection in every forest you walk, and you are under mine.",
-		"(She lays a fallen oak branch across your hands, one end sharp as a spike.) A tree that gave itself. Keep it for whoever sleeps where he should not.",
-		"(You hang it on your belt. It is heavier than it looks.)",
+		"(She's got your flute. She's been trying to play it. There's bark in the holes.)",
+		"They all swear. They swear like birds sing. Then it's noon.",
+		"> It's evening.", "It's evening. (She gives it back.)",
+		"Mine are yours to look after, wherever there's more than three trees. And you're mine. That's how it goes, it goes both ways. Nobody ever listens to that part.",
+		"(She puts a branch in your hands. Oak, one end sharp.) He fell by himself, in the wind. He said you could have him.",
+		"> What's it for?", "People like you always know what it's for. Think about it a bit longer this time.",
 	], func():
 		G.side_add("ml_stake")
 		Hud.toast("The fluier, returned.  Muma's oak branch hangs on your belt."))

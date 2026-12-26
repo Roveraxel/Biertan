@@ -119,77 +119,133 @@ func arrive() -> void:
 	if not has("bt_arrive"):
 		mark("bt_arrive")
 		G.start_dialogue("Biertan", [
-			"(The covered stair climbs the hill under its old wooden roof. Below it the long street is full: a market, carts, women with baskets, somebody selling roast chestnuts.)",
-			"(People nod to you. A child waves. After the road you have walked, it is almost alarming.)",
-			"(Above, three rings of wall, one inside the other, and the hall church on top like a ship on a wave of stone.)",
-			"(It takes you the length of the street to notice what is missing. Nobody here keeps a dog.)",
+			"(Chestnuts. Somebody's roasting chestnuts.)",
+			"(People say good day to you. All of them. A man takes his hat off to Azorel.)",
+			"(You've walked up half the street before you notice that he's the only dog in it.)",
 		], func(): Hud.toast("New quest: The Baron's Table"))
 	elif has("bt_night") and not has("bt_night_seen"):
 		mark("bt_night_seen")
 		G.start_dialogue("Biertan by night", [
-			"(The bell. Not rung: beaten, like a pot. The sexton is running along the top of the inner wall with a sack on his shoulder, shaking it out over the roofs. Black earth, coming down like soot.)",
-			"(Where it lands, things get up.)",
-			"(The whole of Biertan comes down the covered stair past you in its nightshirts. Magda is at the bottom throwing children onto the cart two at a time. \"HAIDA! HAIDAAA!\" Vlad already has the horse turned.)",
-			"(In the time it takes the street to empty, the three gates above you grind shut.)",
-		], func(): Hud.banner("THE LOCKED DOOR", "Three walls between you and the church, and every one of them awake."))
+			"(The bell. It isn't being rung, it's being hit.)",
+			"(The sexton's running along the top of the inner wall with a sack on his shoulder, and he's shaking it out as he goes, like a man feeding hens. Where it lands, the ground gets up.)",
+			"(All of Biertan is coming down the stair in its nightshirts.)",
+			"Magda: TWO MORE! Hold on to his ears! HAIDA!", "Vlad: That's the horse's ears.", "Magda: HE'S GOT TWO!",
+			"(The street's empty before you've got to the top of it. Above you three gates come down, one after the other.)",
+		], func(): Hud.banner("THE LOCKED DOOR", "Three walls between you and the church, and nobody in them asleep."))
 
 func talk(id: String) -> bool:
 	match id:
 		"baron": _baron()
-		"servant":
-			G.start_dialogue("A servant", ["(He bows, slowly. It takes him a moment to remember to straighten up again.)"])
+		"ionut": _ionut()
+		"servant": G.start_dialogue("A servant", ["(He bows. After a while he's still bowing. You have to tell him.)"])
 		"bsexton":
-			G.start_dialogue("The sexton", ["(A lean man with good boots and a ring of keys: the Viscri sexton, who woke up so confused in his own cellar. He does not look confused now. He looks straight through you.)", "I keep two churches, hunter. Two bells, two salaries, and nobody ever asks a sexton where he goes at night.", "This one is shut for repairs. Has been for some time. His lordship is very generous about repairs."])
+			Talk.open(id, "The sexton", ["(It's the one from Viscri. The last time you saw him he was tied to a pillar and couldn't remember his own name.)", "We're shut. Repairs."], func() -> Array: return [
+				["viscri", "You've got your memory back.", ["Praise God. It comes and goes."]],
+				["two", "Two churches?", ["Two parishes, two bells, two salaries. It's all entered. I'm a careful man."]],
+				["boots", "New boots.", ["(He looks at them with real affection.)", "I'm on my feet all day."]],
+				["repairs", "What's being repaired? It's a new church.", ["The rope.", "> For how long?", "It's a very long rope."]]])
 		"spouse1", "spouse2": _couple()
-		"bvlad", "bmagda":
-			if not has("bt_supper"): G.start_dialogue("Vlad and Magda", ["Vlad: Good custom here. They pay on the nail and never haggle.", "Magda: They never do ANYTHING. I said good morning to a woman and she thought about it."])
-			elif not has("bt_i_grave"): G.start_dialogue("Vlad Laurențiu", ["Come and look at this plot with me. I don't like it and I can't say why."])
-			else: G.start_dialogue("Vlad and Magda", ["Magda: We are sleeping on the cart tonight, with the horse in the shafts.", "Vlad: She is right. Don't tell her I said so.", "Magda: I HEARD that."])
-		"market1": G.start_dialogue("A woman with a basket", ["Welcome, welcome. His lordship said a hunter was coming. He hears everything, his lordship. (She smiles. It takes a while to arrive.)"])
-		"market2": G.start_dialogue("The chestnut seller", ["Dogs? No. No dogs. They... don't settle here. (He looks up at the church, and then at his chestnuts.)"])
-		"market3": G.start_dialogue("An old man", ["Thirty years since I heard that bell. The sexton says the rope is rotten. Thirty years is a long time for a rope."])
+		"bvlad", "bmagda": _cart()
+		"market1":
+			Talk.open(id, "A woman with a basket", ["Welcome! Welcome. His lordship said you'd have a dog."], func() -> Array: return [
+				["how", "How did he know?", ["(She smiles. It gets there in the end.)", "He hears everything, his lordship."]],
+				["lord", "Since when do Saxons have a lord?", ["Since... (She stops with her mouth open. You can see her going back through it, room by room.)", "Would you like an apple?"], {"do": func(): mark("bt_nolord")}]])
+		"market2":
+			Talk.open(id, "The chestnut seller", ["Hot! Mind."], func() -> Array: return [
+				["dogs", "Where are the dogs?", ["They don't stay.", "> Where do they go?", "Copșa. Copșa's full of our dogs."]],
+				["buy", "Give me some chestnuts.", ["One coin.", "(They're good. It's the first thing in this street that has a taste.)"], {"do": func():
+					if Events.pay(1, "You need a coin."): G.player.hp = minf(G.player.max_hp, G.player.hp + 15.0)}],
+				["bell", "Doesn't the bell ring here?", ["(He looks up. He looks at his chestnuts.)", "These want turning."]]])
+		"market3":
+			Talk.open(id, "An old man", ["Sit down. Nobody else does."], func() -> Array: return [
+				["bell", "When did you last hear the bell?", ["The old one. When I was married. I went to Mediaș for it, mind. I was married in Mediaș."]],
+				["baron", "Who's the baron?", ["We're King's people here. King Andrew's charter. No lords, no barons, a judge and that's all. I used to know it by heart, they made us.", "> But there's a baron.", "But there's a baron. (He frowns.) I had a good bit about that yesterday."], {"do": func(): mark("bt_nolord")}],
+				["door", "What about the door up there?", ["The sacristy? Six years old. Master Johannes from Sighișoara made the wood and I don't know who made the lock. Nineteen bolts. We've got two chalices."]]])
 		_: return id in ["ally_fox", "ally_deer", "ally_owl", "mbear"]
 	return true
+
+func _cart() -> void:
+	if not has("bt_supper"):
+		Talk.open("bcart", "Vlad and Magda", ["Vlad: They pay. They don't haggle.", "Magda: I asked for double. She gave me double. I gave it BACK, it was horrible."], func() -> Array: return [
+			["horse", "How's the horse?", ["Vlad: He won't go up the hill.", "Magda: He's got more sense than some."]],
+			["woman", "Have you spoken to anyone?", ["Magda: I said good morning to a woman and she thought about it."]]])
+	elif not has("bt_i_grave"): G.start_dialogue("Vlad Laurențiu", ["There's a grave up there I want you to look at. I don't know why. I put my hand on it and I wiped my hand."])
+	else: G.start_dialogue("Vlad and Magda", ["Magda: We're sleeping on the cart. With the horse in.", "Vlad: She's right.", "Magda: Say that again."])
+
+## Rozalia's son, who came here with a load of tiles. A thrall is called back by what is his own: bread with salt in it, and his name.
+func _ionut() -> void:
+	mark("ion_seen")
+	if has("ion_free"):
+		G.start_dialogue("Ionuț", ["I've got a headache like a church. Has she really been standing there since Sunday?"])
+		return
+	Talk.open("ionut", "A servant with a green hat", ["(He's carrying four roof tiles across the terrace. He puts them down against the wall, very straight. Then he picks them up again.)"], func() -> Array:
+		var t: Array = [
+			["what", "What are you doing?", ["Tiles.", "(He says it as if it had been a long time since anyone needed it said.)"]],
+			["stop", "(Take the tiles out of his hands.)", ["(He goes on carrying nothing. He puts it down very straight.)"]]]
+		if Talk.asked("folk_4", "son") or has("ion_cart"): t.append(["name", "Ionuț?", ["(He stops. Not all of him. His left hand stops.)"]])
+		if has("ion_cart"): t.append(["bread", "Your mother sent this.", [
+			"(You put the bread in his hand and close the hand. He looks at it. He bites, because it's bread.)",
+			"(There's salt in it. A lot of salt. She salts for an army.)", "(He goes the colour of cheese. He puts out one hand and takes hold of your coat.)",
+			"What day is it?", "> Thursday.", "She said Sunday. She said be back Sunday.", "(The tiles start to slide. He catches them. You think he'll be all right.)"],
+			{"end": true, "do": _ionut_wakes}])
+		return t)
+
+func _ionut_wakes() -> void:
+	mark("ion_free")
+	G.start_choice("Ionuț", ["He gave me wine. I said I'd just the one, I had the tiles to unload. That was... I can remember it getting dark. I can't remember it getting light.", "What do I do?"],
+		["Go home. Now. Vlad's cart is at the wall.", "What did you see up here?"], func(pick: int):
+			if pick == 0:
+				mark("ion_home")
+				G.start_dialogue("Ionuț", ["The tiles aren't paid for.", "> Go.", "(He goes. At the gate he comes back, puts the last four against the wall, very straight, and goes.)"], func():
+					G.player.coins += 5
+					Hud.toast("Ionuț is on his way home to Sighișoara.")
+					if is_instance_valid(G.level): G.level.ionut_leaves())
+			else:
+				mark("ion_told")
+				G.start_dialogue("Ionuț", ["The one with the boots has a book. In his house, on the table. He reads it out when he thinks we're asleep. We were asleep. I still know it.",
+					"Viscri forty. Criș sixty. And there's old ones at the front. \"Apold, one man, with stake. My third.\" He likes that one. He reads it twice.",
+					"(He looks at you, because you've stopped.)", "> Go home, Ionuț.", "Is that bad?", "> Your mother's at the gate."], func():
+					mark("ion_home")
+					Hud.toast("The sexton keeps a ledger. Ionuț is on his way home.")
+					if is_instance_valid(G.level): G.level.ionut_leaves()))
 
 func _baron() -> void:
 	var who := "The baron of Biertan"
 	if not has("bt_invited"):
 		G.start_dialogue(who, [
-			"(A tall man in a coat two hundred years out of fashion and beautifully kept. He comes down the stair with his hand already out.)",
-			"The hunter! We have heard of nothing else for a week. Giants, ghosts, a village gone mad on its own bread. You must be worn to the bone.",
-			"You will take supper with me. I insist. My table is laid in the middle ring, under the church; we eat late here, you will forgive it. I keep late hours.",
-			"(His hand is cold, the way a hand is cold that has been outdoors all day. It is a warm evening.)",
+			"(A tall man in a very old coat, perfectly brushed. He comes down the last three steps with his hand already out.)",
+			"The hunter. Forgive me. I've been hearing about you since Saschiz, and I imagined you taller.",
+			"> Who from?", "Oh, one hears.", "(His hand's cold. It's a warm evening.)",
+			"You'll have supper with me. I won't hear no, I've had the table laid since yesterday. In the middle ring, under the church. We eat late. I'm not good in the mornings.",
 		], func():
 			mark("bt_invited")
 			G.level.seat_baron()
 			Hud.toast("Supper with the baron, in the middle ring under the church."))
-	elif signs() < SIGNS.size():
-		G.start_dialogue(who, ["Sit, sit. Look about you first if you like. A hunter's eyes are never off duty, I know."])
-	elif not has("bt_supper"):
-		_supper(who)
-	elif proofs() < PROOFS.size():
-		G.start_dialogue(who, ["You are restless. Walk the walls. Everyone does."])
+	elif signs() < SIGNS.size(): G.start_dialogue(who, ["Do look round. Please. Everyone does, and they're so shy about it."])
+	elif not has("bt_supper"): _supper(who)
+	elif proofs() < PROOFS.size(): G.start_dialogue(who, ["You didn't sleep. No. Nobody does, the first night."])
 	elif not has("bt_night"):
-		G.start_dialogue(who, [
-			"(He is standing at the church door, as if he had known which evening you would come.)",
-			"(You say it. All of it: the supper he did not eat, the garlic that is nowhere, the dogs, the dug-over grave, the bags, the bell. And the last word, the one nobody in Biertan has said aloud in two hundred years.)",
-			"(He does not deny it. He looks, more than anything, tired.) Bags? What bags?",
-			"(Behind him the sexton has stopped moving. Then the sexton is not there at all.)",
-			"Hunter. I think you had better go down the hill. Quickly. I am not always... I keep late hours.",
-		], func():
+		var l: Array = ["(He's at the church door. He's standing the way you stand when you've heard somebody on the stairs and you know who.)",
+			"> You don't eat.", "No.", "> There's no garlic in the house.", "No. It's... no.", "> You haven't got a dog. You haven't got a bell. Nobody's got married here since anybody can remember."]
+		if has("bt_nolord"): l += ["> And there are no barons on the King's Land. There never were.", "(That one surprises him.) My father was the judge. The gräf. It was somebody's kindness, I think, to round it up."]
+		l += ["> It says 1321.", "(He nods. He looks like a man who has been standing for a long time and has just been offered a chair.)", "> And the bags.", "What bags?",
+			"(You look at each other.)", "(Behind him the sexton has stopped sweeping. Then there's only the broom.)",
+			"Hunter. What time is it?", "> Nearly twelve.", "Then go down the hill. Please. Quickly. Forgive me, I'm not..."]
+		G.start_dialogue(who, l, func():
 			mark("bt_night")
 			Loader.goto_level("biertanfort"))
 
 func _couple() -> void:
 	if has("bt_prison"):
 		if has("bt_supper") and not has("bt_i_couple"): _couple_proof()
-		else: G.start_dialogue("The couple", ["(They are holding hands and pretending they aren't.)"])
+		else: G.start_dialogue("The couple", ["(They're holding hands behind her basket, so that nobody can see.)"])
 		return
 	mark("bt_talked")
-	G.start_dialogue("A couple, arguing", [
-		"— He snores like a bear in a barrel! — She puts cold feet on me, in OCTOBER!",
-		"— Thirty years! — Thirty-one, you can't even count!",
-		"(They want a divorce. In Biertan the bishop's custom was simple: two weeks in the marriage prison, one bed, one plate, one spoon. Then you could ask again.)",
+	G.start_dialogue("A couple", [
+		"He: She puts her feet on me. In October.", "She: He snores like something in a barrel.", "He: Thirty years!", "She: Thirty-one! He can't even count!",
+		"> So go to the priest.",
+		"She: We've been. It's two weeks in there. (A tower the size of a cupboard.) One bed, one plate, one spoon. After that you can ask again.",
+		"He: Nobody's ever asked again.",
 	], func():
 		if has("bt_supper") and not has("bt_i_couple"): _couple_proof()
 		else: Hud.toast("The marriage prison is the little tower by the wall."))
@@ -197,79 +253,89 @@ func _couple() -> void:
 func _couple_proof() -> void:
 	mark("bt_i_couple")
 	G.start_dialogue("The couple", [
-		"A wedding? Here? (They look at each other, united for once.) Nobody has married in Biertan since before our parents.",
-		"His lordship does not care for weddings. Nobody ever said so. You just... find you have put it off another year.",
-		"We went to Mediaș for ours. He sent a very handsome gift. No card.",
+		"> When was the last wedding here?", "She: Here? (They look at each other. It's the first time you've seen them do it.)", "He: Hans and... no. That was in Mediaș.",
+		"She: Ours was in Mediaș. Why was ours in Mediaș? I wanted it here.", "He: It got put off.", "She: It got put off. Every year it got put off.",
+		"He: His lordship sent a gift. Silver. Two spoons.", "She: One.", "He: ...One spoon. That's right. There was no card.",
 	], func(): Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 
 func use(p: Prop) -> void:
 	if p.id in SIGNS:
 		if not has("bt_invited"):
-			G.start_dialogue(p.display, ["Nothing to see. Yet."])
+			G.start_dialogue(p.display, ["(It's somebody's table. You haven't been asked.)"])
 			return
 		var first := not has("bt_s_" + p.id)
 		mark("bt_s_" + p.id)
 		var after := func():
 			if first: Hud.toast("Odd %d/%d" % [signs(), SIGNS.size()] + (". Sit down to supper." if signs() == SIGNS.size() else ""))
 		match p.id:
-			"salt": G.start_dialogue("The baron's table", ["Roast pork, plum dumplings, three kinds of bread. A table for twenty, laid for two.", "No salt cellar. You look twice. On a Saxon table."], after)
-			"garlic": G.start_dialogue("The kitchen", ["Onions in ropes, peppers, dill, a ham the size of a child.", "Not one head of garlic. Not a braid, not a clove, not the smell of it in the boards."], after)
-			"wine": G.start_dialogue("The baron's cup", ["His cup is full. It was full when you arrived.", "A fly has drowned in it, some time ago."], after)
-			"servant": G.start_dialogue("The servants", ["Six of them along the wall, grey as dishwater, swaying a little like men asleep on their feet.", "One has a scarf wound high round his neck. In this warmth."], after)
-			_: G.start_dialogue("A kennel", ["A good oak kennel by the middle gate, with a chain and a bowl.", "The chain is rusted through. The bowl has a bird's nest in it."], after)
+			"salt": G.start_dialogue("The baron's table", ["(Pork, dumplings, three kinds of bread. It would do for twenty. It's laid for two.)", "(You look for the salt. You look again. A Saxon would sooner leave out the chairs.)"], after)
+			"garlic": G.start_dialogue("The kitchen", ["(Onions, dill, horseradish, a ham as big as Matei.)", "(There's an empty nail over the stove, with a clean patch on the wall behind it, in the shape of a plait.)"], after)
+			"wine": G.start_dialogue("The baron's cup", ["(Full. It was full when you came.)", "(There's a fly in it. The fly isn't new either.)"], after)
+			"servant": G.start_dialogue("The servants", ["(Six, in a row along the wall. When the wind blows they all lean a little.)", "(One of them has a scarf on, right up to the ears. One of them has a green hat.)"], after)
+			_: G.start_dialogue("A kennel", ["(Good oak. A chain, a bowl.)", "(There's a wren's nest in the bowl.)"], after)
 		return
 	match p.id:
 		"prison":
-			if night(): G.start_dialogue("The marriage prison", ["(The door is barricaded from inside with the one bed.)", "— This is YOUR fault! — MINE? Who wanted to stay for the chestnuts? — Pass me the spoon, I'll hit it with the spoon!", "(They are fine.)"])
-			elif has("bt_prison"): G.start_dialogue("The marriage prison", ["One bed, one plate, one spoon. Empty now."])
-			elif not has("bt_talked"): G.start_dialogue("The marriage prison", ["A little tower with one bed, one plate and one spoon. For couples who want a divorce."])
+			if night(): G.start_dialogue("The marriage prison", ["(They've pushed the bed against the door.)", "She: This is YOUR fault!", "He: Who wanted chestnuts?", "She: Give me the spoon! I'll hit it with the spoon!", "(They'll be all right.)"])
+			elif has("bt_prison"): G.start_dialogue("The marriage prison", ["(One bed, one plate. The spoon's gone. They've taken it with them.)"])
+			elif not has("bt_talked"): G.start_dialogue("The marriage prison", ["(A tower the size of a cupboard. One bed, one plate, one spoon.)"])
 			else:
 				G.start_dialogue("The marriage prison", [
-					"(You march them in, very politely, and turn the key. They shout for an hour.)",
-					"(Then it goes quiet. Then somebody laughs.)",
-					"(\"Two weeks\" later, by the bishop's reckoning, which is to say when you come back with the key: they come out sharing the spoon.)",
+					"(You hold the door open for them. She goes first, because he says after you, and she says don't you start.)", "(You turn the key.)",
+					"(An hour of shouting. Then a plate. Then nothing.)", "(Then somebody laughs.)", "(When you come back with the key they've finished the soup and they'd like another hour.)",
 				], func():
 					mark("bt_prison")
 					G.level.reconciled()
 					G.player.coins += 10
 					Hud.toast("The couple reconciled. +10 coins"))
+		"tilecart":
+			if has("ion_cart"): G.start_dialogue("A cart of tiles", ["(Two hundred roof tiles, a good job. Somebody ought to pay for them.)"])
+			else:
+				mark("ion_cart")
+				G.start_dialogue("A cart of tiles", [
+					"(Two hundred roof tiles, from Sighișoara, by the mark. The donkey's been let go. The brake's still on.)",
+					"(Under the seat there's a cloth with a cross-stitched I on it, and a loaf in the cloth, not touched. It's like a brick. You break a corner off. It's more salt than bread.)",
+					"> That's a mother."], func(): Hud.toast("A salted loaf, for somebody whose name begins with I."))
 		"grave":
-			if not has("bt_supper"): G.start_dialogue("A grave", ["An old plot by the middle wall, the stone worn smooth. Somebody keeps it very tidy."])
+			if not has("bt_supper"): G.start_dialogue("A grave", ["(An old stone, worn as smooth as soap. Somebody rakes the earth.)"])
 			else:
 				var first := not has("bt_i_grave")
 				mark("bt_i_grave")
 				G.start_dialogue("The dug-over grave", [
-					"(One plot among the old graves, the stone too worn to read but for a year: 1321. The earth on it is fresh. Under the fresh earth, older digging, and older under that.)",
-					"Vlad Laurențiu: (He crouches and rubs a pinch of it between his fingers.) Black. Cold. I know this. I've carried this.",
-					"Little linen bags, tied with candle wick. The sexton gives me a crate of them every month, \"church goods\", for Viscri, for Criș, for Mălâncrav. I never looked.",
-					"Magda: You never LOOK, Vlad! (She has gone white. She takes his arm anyway.)",
+					"(You can only read the year. 1321.)", "(It's been dug this week. Under that it's been dug last month. Under that it's been dug.)",
+					"Vlad: (He's rubbing a bit of it between his fingers.) I know this.", "Magda: It's earth, Vlad.",
+					"Vlad: Linen bags. This big, tied with candle wick. A crate every month. \"Church goods.\" Viscri, Criș, Mălâncrav, Richiș. He pays in advance.",
+					"Magda: And you never LOOKED?", "Vlad: They were tied up so nicely.", "(She's gone white. She hits him on the arm, and then keeps hold of it.)",
 				], func():
 					if first: Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 		"ledger":
-			if not has("bt_supper"): G.start_dialogue("The sexton's house", ["The best house inside the walls. New shingles, glass in every window."])
+			if not has("bt_supper"): G.start_dialogue("The sexton's house", ["(New shingles. Glass, in every window, on a sexton's pay.)"])
 			else:
 				var first := not has("bt_i_ledger")
 				mark("bt_i_ledger")
 				G.start_dialogue("The sexton's house", [
-					"(The door is on the latch. Inside: linen bags, hundreds of them, stacked to the rafters like a miller's store. The smell of a shut cellar.)",
-					"(And on the table a ledger, in a neat hand. Viscri: watch on the churchyard, 40 florins. Criș: blessing of the forest paths, 60. Mălâncrav: candles for the crypt, 35. Richiș: prayers for the ridge road, 80.)",
-					"(Every village on your road. A column for what was left there, and a column for what they paid him to take it away again.)",
+					"(It isn't locked. Why would it be.)", "(Bags, up to the rafters, by size. It smells like a cellar that's been shut since your grandfather.)",
+					"(A book on the table. A beautiful hand. VISCRI: one bag. A prayer against dogs, 40. CRIȘ: three bags, wolves' den. Blessing of the paths, 60. RICHIȘ: one, ridge. 80, paid in full.)",
+					"(What he left there. What they paid him to take it away again. He's ruled a line under each and added it up.)",
+					"(You turn back to the front. You don't know why. The ink's brown there.)",
+					"(APOLD, winter of 1507. The late Măriuca, 19. One man, with stake. My third.)",
+					"(You were the one man. You read it again, to see if it says anything about a plate.)" if has("ap_plate") else "(You were the one man.)",
 				], func():
 					if first: Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 		"church":
-			if has("bt_fled"): G.start_dialogue("The church door", ["Open. Somebody has already been up the tower: the bell is ringing properly, for the first time in thirty years."])
-			elif not has("bt_night"): G.start_dialogue("The church door", ["Locked. \"Repairs,\" says a card in the sexton's neat hand. The card has gone yellow."])
-			elif bolts() < 3: G.start_dialogue("The church door", ["The way to the church goes through all three walls. Gates open: %d/3." % bolts()])
+			if has("bt_fled"): G.start_dialogue("The church door", ["(Open. Somebody's found the rope. It wasn't broken.)"])
+			elif not has("bt_night"): G.start_dialogue("The church door", ["(\"Repairs.\" A beautiful hand. Somebody has dusted the card.)"])
+			elif bolts() < 3: G.start_dialogue("The church door", ["(Three walls first. %d/3.)" % bolts()])
 			elif has("bt_open"): Loader.goto_level("sacristy")
 			else: _locks()
 		"down":
 			if has("bt_fled"): Loader.goto_level("gorge")
-			elif night() and tokens_have() >= TOKENS.size(): G.start_dialogue("The road down", ["Not while he is still up there."])
+			elif night() and tokens_have() >= TOKENS.size(): G.start_dialogue("The road down", ["> Not while he's still up there."])
 			else: Loader.goto_level("richisvillage", ModelledVillage.plan_spot(2560, 345))
 		"trapdoor":
 			G.start_dialogue("The stair under the tomb", [
-				"(Down, a long way, on steps worn into a dip by somebody's feet. Then a passage, then up again, into wind and the smell of wet stone.)",
-				"(It comes out in the side of an old quarry, east of Biertan. His footprints go on along the gorge. So does the storm.)",
+				"(Down. The steps are worn in the middle, by one pair of feet.)", "(Along. Up. Wind, and wet stone.)",
+				"(You come out in the side of the old quarry, east of Biertan. His prints go on along the gorge. They're very neat. He's trying not to run.)",
 			], func(): Loader.goto_level("gorge"))
 		"out": G.level.leave()
 
@@ -278,11 +344,12 @@ func _supper(who: String) -> void:
 	await G.show_story("supper_biertan")
 	Hud.fade_to(0.0, 0.6)
 	G.start_dialogue(who, [
-		"(You eat. He talks: about the walls, the vines, a wedding the village once prepared for a whole summer. He is good company. He asks about every village on your road, and listens to the answers.)",
-		"(He carves for you, pours for you, passes you everything. You never once see him swallow.)",
-		"And the lady in Viscri, who draws maps? (You did not mention a lady in Viscri.) Forgive me. People talk, and I have a great deal of time to listen.",
-		"Stay as long as you like. Walk the walls tomorrow; everyone does. You will find Biertan has nothing to hide.",
-		"(Outside, no dog has barked since you arrived.)",
+		"(You eat. He talks. The walls, the vines, how you get a cart up that hill in February. He's good company. You catch yourself laughing.)",
+		"(He carves for you. He pours for you. He passes you the horseradish. He tells you about a summer when they cooked for a wedding here, for three hundred, and what the pastry looked like.)",
+		"> What happened?", "Oh. (He moves a knife until it's straight.) It was put off.",
+		"And the lady in Viscri? The one who draws the maps?", "(You haven't said anything about a lady in Viscri.)", "Forgive me. I've a great deal of time, and people talk.",
+		"(You've finished. His plate's as clean as it was when you sat down.)",
+		"Stay as long as you like. Walk the walls. You'll find we've nothing to hide. (He believes it. That's what keeps you awake.)",
 	], func():
 		mark("bt_supper")
 		Hud.toast("Something is wrong in Biertan. Ask in each of the three walls.")
@@ -296,17 +363,17 @@ static func _locks() -> void:
 		for tk in TOKENS:
 			if not G.side_has(tk[0]): missing.append(tk[1])
 		G.start_dialogue("The church door", [
-			"(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. You can draw %d.)" % (2 * tokens_have()),
-			"Each thing you carry from the road fits two of them. Still missing: " + ", ".join(missing) + "."])
+			"(Oak, inlaid, 1515. Nineteen bolts, all of them shot from the inside. You could draw %d.)" % (2 * tokens_have()),
+			"(It wants what you've been given on the road. You haven't got: " + ", ".join(missing) + ".)"])
 		return
-	var lines := ["(Oak and iron, 1515. Nineteen bolts, and every one of them shot from the inside. This door was never meant to keep anything in.)"]
+	var lines := ["(Oak, inlaid, 1515. Nineteen bolts, all of them shot from the inside. They've got two chalices in there. Nobody ever asked what the other seventeen were for.)"]
 	var n := 0
 	for tk in TOKENS:
 		n += 2
 		lines.append("(%s: two bolts slide back. %d of 19.)  %s" % [tk[1].substr(0, 1).to_upper() + tk[1].substr(1), n, tk[2]])
-	lines.append("(Eighteen. One bolt left, and nothing left in your pockets.)")
-	lines.append("(It slides back by itself.)")
-	lines.append("(Inside, at the foot of the altar, somebody is standing very still. Waiting.)")
+	lines.append("(Eighteen. You turn out your pockets. A plum stone.)")
+	lines.append("(The last one goes back by itself. Slowly, like somebody who has thought it over.)")
+	lines.append("From inside: It's open. Forgive me. It's nearly time.")
 	G.start_dialogue("The church door", lines, func():
 		G.side_add("bt_open")
 		Audio.sfx("shriek", -2.0, 0.5)

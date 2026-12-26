@@ -108,6 +108,9 @@ func talk(id: String) -> bool:
 			["who", "Do you know everybody here?", ["Most of them. I know who keeps hens and doesn't say."]],
 			["thomas", "What about Meister Thomas?", ["He pays. He counts the eggs first."]],
 			["gertrud", "And Gertrud?", ["Takes ten a day. For two people.", "> She feeds the children.", "I know what she does. I put in twelve."]]])
+		"folk_4" when has("ion_home"):
+			mark("ion_thanked")
+			G.start_dialogue("Rozalia", ["(She isn't at the gate. There's a green hat on the post, drying.)", "(Then the shutter opens.) He's asleep. He's eaten nine eggs. Come here.", "(She takes your face in both hands and looks at it, and lets go, and shuts the shutter.)"])
 		"folk_4": Talk.open(id, "Rozalia", ["Are you coming from the square?"], func() -> Array: return [
 			["wait", "Are you waiting for someone?", ["My son. He went to Biertan with a load of tiles.", "> When?", "He should have been back on Sunday."]],
 			] + ([["son", "What's his name?", ["Ionuț. He has a green hat. If you see it, tell him his mother is standing at the gate like an idiot."]]] if Talk.asked("folk_4", "wait") else []) + [

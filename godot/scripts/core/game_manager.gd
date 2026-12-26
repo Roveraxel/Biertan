@@ -101,11 +101,13 @@ const ROAD := {
 	"apold": "apold", "cris": "cris", "crisforest": "cris", "malancrav": "malancrav", "malcrypt": "malancrav",
 	"richisvillage": "richisvillage", "richisforest": "richisvillage", "ieleridge": "richisvillage",
 	"biertanfort": "biertanfort", "sacristy": "biertanfort", "draculhouse": "sighisoara",
+	"viscri_church": "viscri", "crit_church": "crit", "saschiz_church": "saschiz", "apold_church": "apold",
+	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara",
 }
 const NAMES := {
 	"stana": "the stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz",
 	"sapartoc": "Șapartoc", "apold": "Apold", "cris": "Criș", "malancrav": "Mălâncrav", "richisvillage": "Richiș",
-	"biertanfort": "Biertan", "biertan": "Biertan", "mosna": "Moșna", "richis": "Richiș", "hub": "Saschiz",
+	"biertanfort": "Biertan", "gorge": "the gorge", "vineyard": "the vineyards", "forest": "the Wolf Forest", "tunnel": "the old way under the hills", "biertan": "Biertan", "mosna": "Moșna", "richis": "Richiș", "hub": "Saschiz",
 }
 const SAVE_PATH := "user://biertan_save.json"
 const COMPLETE_PATH := "user://biertan_completed.flag"
@@ -345,7 +347,7 @@ func start_chapter(idx: int) -> void:
 	player.max_hp = ch.hp; player.hp = ch.hp; player.dmg = ch.dmg
 	player.coins = ch.coins; player.potions = 2
 	player.salt_unlocked = ch.salt; player.salt = 6 if ch.salt else 0
-	saved_road = ch.level if ch.level != "gorge" else "biertanfort"
+	saved_road = ch.level
 	Loader.goto_level(ch.level)
 
 func to_title() -> void:
@@ -419,8 +421,8 @@ func continue_game() -> void:
 	p.max_hp = d.get("max_hp", 100.0) if d.get("max_hp", 0.0) > 0.0 else 100.0
 	p.hp = p.max_hp
 	p.dmg = d.get("dmg", 12.0) if d.get("dmg", 0.0) > 0.0 else 12.0
-	p.potions = int(d.get("potions", 1)) if d.get("potions", 0) > 0 else 1
-	p.coins = int(d.get("coins", 20)) if d.get("coins", 0) > 0 else 20
+	p.potions = int(d.get("potions", 1))
+	p.coins = int(d.get("coins", 20))
 	p.charm_dodge = d.get("charm_dodge", false); p.red_thread = d.get("red_thread", false)
 	p.salt = int(d.get("salt", 0)); p.salt_unlocked = d.get("salt_unlocked", false)
 	p.wormwood = d.get("wormwood", false); p.oak_heart = d.get("oak", false)

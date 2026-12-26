@@ -1,5 +1,5 @@
 ## The Wolf Forest, east of the vineyards, and the Moon Clearing at the end of it. The baron's wolves and worse
-## hold the path. Snowdrops are out, in October, and the air smells of April: something that belongs to the
+## hold the path. Snowdrops are out, in November, and the air smells of April: something that belongs to the
 ## spring is shut up in here. Its jailer is the Vârcolac, who eats the moon. Behind him, in a glade where
 ## it is still Maundy Thursday, is Joimărița. Built in Blender, tools/blender/town/forest.py, on these same coordinates.
 extends ModelledVillage
@@ -33,7 +33,7 @@ func ambient() -> Color:
 
 func build() -> void:
 	title = "THE WOLF FOREST"
-	subtitle = "Snowdrops in October"
+	subtitle = "Snowdrops in November"
 	rng = NetRandom.new(1466)
 	cam_size = 820.0 * Fx.S
 	lay("forest", 6440.0, 2898.0)
@@ -98,7 +98,7 @@ func _process(dt: float) -> void:
 			G.side_add("wf_arrive")
 			G.start_dialogue("The Wolf Forest", [
 				"(Old beech and hornbeam, the leaves down, the path black. Wolf sign everywhere, and fresher than you like.)",
-				"(And under the leaf-rot, another smell altogether. Wet earth, and something sweet. You know it. You cannot place it, not in October.)"])
+				"(And under the leaf-rot, another smell altogether. Wet earth, and something sweet. You know it. You can't place it. Not in November.)"])
 	var want := 1.0 if is_instance_valid(boss) and not boss.done and boss.phase >= 2 else 0.0
 	if eclipse != want:
 		eclipse = move_toward(eclipse, want, dt * 0.8)
@@ -161,7 +161,7 @@ func _beaten() -> void:
 		"(The last thread snaps. He hits the moss like a dropped ladder and lies there, gorged and sorry for himself, no bigger now than a big thin dog.)",
 		"(Overhead the red goes out of the moon, the way blood goes out of water.)",
 		"(He gets up, shakes himself, and slinks off west with his tail down. He will be back at the next eclipse. He always is.)",
-		"(Behind where he stood, the trees have a gap in them that was not there before. Through it: green. Birdsong. In October.)",
+		"(Behind where he stood, the trees have a gap in them that was not there before. Through it: green. Birdsong. In November.)",
 	], func():
 		G.side_add("wf_moon")
 		if is_instance_valid(boss): boss.queue_free()
@@ -178,7 +178,7 @@ func use(p: Prop) -> void:
 		var n := drops()
 		G.side_add("wf_" + p.id)
 		var lines: Array = [
-			["(Ghiocei. Snowdrops, a whole clump, pushed up through the dead leaves.)", "(In the last week of October.)"],
+			["(Ghiocei. Snowdrops, a whole clump, pushed up through the dead leaves.)", "(In November.)"],
 			["(More of them. And that smell again, stronger here: wet earth, violets, a kitchen with the window open.)", "(They are very late. Half a year late.)"],
 			["(A third patch, and the leaf-mould round it is warm to the hand. Or very early, then. Something that belongs to the spring is close by, and has been for a long time.)"],
 		][mini(n, 2)] if first else ["(Snowdrops. Still there. Still wrong.)"]

@@ -61,17 +61,23 @@ func offering() -> void:
 	var glow := add_torch(at + Vector2(0, -20), 360.0, Color(1, 0.95, 0.8), 1.1)
 	Audio.sfx("bell", -14.0, 1.6)
 	G.start_dialogue("Sfânta Vineri", [
-		"(You set the basket down: apples and plums, wild roses, red poppies. The candle flame stands up straight. Then the clearing fills with a soft light, and in it, a woman in red, very old and very calm.)",
-		"It has been a long time since anyone walked my path. The young ones have forgotten me, and the old ones are too tired to come.",
-		"You call me a saint in your stone churches, and a witch when you whisper by the chimney. I am neither. I am Friday.",
-		"(You say that the girl only wanted her bridal linen finished.)",
-		"Six days the wheel may scream and the needle bite. On the seventh the earth must sleep: Friday is the breath between the seed and the leaf. Who spins or sews or hammers on my day pierces the skin of the earth, and the frost and the locusts walk in through the hole.",
-		"So I burn the fingers. If I did not, the hail would burn the whole valley.",
-		"The girl worked on my day. I do not forgive that lightly. But she worked for love, and her mother worked her for pride.",
-		"Tell that house to rest on my day, every one of them. The mother first. Then the girl's hands will heal before the wedding.",
-		"(She draws a red ribbon from the roof of the shrine and ties it round your wrist.) Take this, so they believe you.",
-		"(She turns her pale old eyes on you.) And you, hunter, who are walking toward Biertan: mind your own hours. Midnight there belongs to nobody living.",
-		"(The light goes out. The candle is still burning.)",
+		"(You put the basket down and light the candle. It burns straight up. There's a wind, but it goes round.)",
+		"(You had thought she would be tall. She's about as tall as your grandmother, and she has already taken an apple.)",
+		"These are Anna's. Good. She prunes too hard.",
+		"> It's for the girl.",
+		"It isn't, though. Veta told you not to say that.",
+		"(She eats. She doesn't hurry.)",
+		"Six days you may scratch at the world with your needles and your ploughs. Then it's sore. So one day you leave it alone, and I sit with it. That's all it is. It isn't about linen.",
+		"> And the hands?",
+		"Somebody has to notice. If I burn a girl's fingers, a street notices. If nobody does, I have to do it with hail.",
+		"The girl did it because she's happy. She can have her hands back tonight. The mother I'd like to see sit down once before she dies. Tell her Thursday.",
+		"(She takes a ribbon from the roof and ties it on you. Then she keeps hold of your wrist, and turns your hand over.)",
+		"This one is still wet.",
+		"> It's fourteen years.",
+		"I know how long it is. It was a Friday.",
+		"(She folds your fingers shut, one at a time, and gives you your hand back.)",
+		"Where you're going there's an hour that belongs to nobody. Don't be out in it.",
+		"(The candle is still burning. There's an apple core on the shrine.)",
 	], func():
 		G.side_add("cr_shrine")
 		remove_prop(vineri)

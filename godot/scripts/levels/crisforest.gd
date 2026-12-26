@@ -105,9 +105,9 @@ func _pack_fled() -> void:
 func free_animal(p: Prop) -> void:
 	var lines: Array
 	match p.id:
-		"fox": lines = ["(The fox snaps at you twice, then lets you get your fingers under the wire.)", "(You prise it open. The fox looks at you as if you set it, and is gone.)"]
-		"deer": lines = ["(A young roe deer, tangled to the knees, eyes white. You talk to it the way the shepherds talk to sheep.)", "(One cut, and it is away through the beeches, all legs.)"]
-		_: lines = ["(An owl in a fowler's net, wings twisted. It clacks its beak at you, furious.)", "(Strand by strand. When the last one comes away it hops onto a branch, turns its head right round, and stares at you until you leave.)"]
+		"fox": lines = ["(It bites you. Twice. Then it holds still and looks somewhere else, like a man at the barber's.)", "(The wire's off. It's gone before you've stood up.)"]
+		"deer": lines = ["(In to the knees. You talk to it the way you talk to sheep. You tell it about cheese.)", "(One cut.)", "(It stops at the edge and looks back. You wave. You're glad nobody saw.)"]
+		_: lines = ["(An owl in a fowler's net, wings all wrong. It clacks at you.)", "> I know. I know.", "(Strand by strand. When it's out it walks round you once, on foot, very angry, and then remembers that it can fly.)"]
 	G.start_dialogue(p.display, lines, func():
 		G.side_add("cs_" + p.id)
 		for d in decors.duplicate():
@@ -119,9 +119,9 @@ func free_animal(p: Prop) -> void:
 func wake_bear() -> void:
 	if not is_instance_valid(bear) or bear.aggro > 10.0: return
 	G.start_dialogue("The last snare", [
-		"(A bear. A big brown Carpathian bear, a steel trap on its hind leg, blood in the leaves. It has been here for days.)",
-		"(It sees you. The chain snaps.)",
-		"(Azorel plants himself between you and the bear and barks. Of course he does.)",
+		"(Brown, and bigger than the cart. A trap on the hind leg. The leaves are trodden flat all round: that's days.)",
+		"(It looks at you, and it looks at the chain, and the chain goes.)",
+		"(Azorel gets in front of you.)", "> No. No, no. Azorel!",
 	], func():
 		bear.aggro = 3000.0; bear.state = "chase"
 		Audio.sfx("boss_roar", -2.0, 0.7)
@@ -136,9 +136,10 @@ func _bear_down(at: Vector2) -> void:
 
 func bandage_bear() -> void:
 	G.start_dialogue("The bear", [
-		"(You open the trap with your boot and both hands. The bear watches you the whole time and does not move.)",
-		"(You bind the leg with a strip of your own shirt. It smells of you now. That can't be good.)",
-		"(It gets up, slowly, and lumbers off into the beeches without looking back.)",
+		"(Boot on one side, both hands on the other. It watches your hands. It could have them if it liked.)",
+		"(You tear a strip off your shirt and tie it. A bow, because that's what your fingers do.)",
+		"(It smells the bow. It smells you. It looks at your face as if it meant to know it again.)",
+		"(Then it goes home.)",
 	], func():
 		G.side_add("cs_bear")
 		if is_instance_valid(bear): bear.queue_free()
@@ -151,18 +152,20 @@ func bandage_bear() -> void:
 
 func meet_muma() -> void:
 	if not CsQuest.all_freed():
-		G.start_dialogue("Muma Pădurii", ["(An old woman under the oak, ugly as a burl, bark for skin, moss in her hair. She does not look at you.)", "My animals are hanging in your people's wire, hunter. Come back when they aren't."])
+		G.start_dialogue("Muma Pădurii", ["(There's an old woman under the oak. You took her for part of it.)", "There's things of mine hanging in your wire.", "> It's not my wire.", "It's never anybody's wire. Come back when they're down."])
 		return
 	if G.side_has("cs_muma"): return
 	G.start_dialogue("Muma Pădurii", [
-		"(She steps out from under the oak. Up close she is uglier, and older, and much taller than she was a moment ago.)",
-		"Wire in my hornbeams. Traps on my paths. Three of my oaks down for firewood, and not a word asked. And now a hunter.",
-		"You let them go. All of them. Even the bear, who would have had your face off. Hm.",
-		"Hear me: never raise a cross as a weapon in my wood. I was here before the first priest and I will be here after the last.",
-		"(You ask her about the rot. About the madness in Criș.)",
-		"(She stares at you for a long time.) It's the bread, boy. Everyone's tripping.",
-		"The wolves are another matter. Something has its hand on them. The rot is behind the wolves, and it knows you are here.",
-		"(She snaps a twig from the oak and pushes it into your coat.) Go home by the path. Don't run.",
+		"(She stands up. She goes on standing up for a while.)",
+		"Four. And the bear. He'd have had your face off.", "> He thought about it.", "He thinks slowly. It's saved a lot of people.",
+		"Three oaks, for a lord's staircase. I had one of them since before there was a church. And not one of them came and said, listen, we need a roof.",
+		"> Would you have said yes?", "(She looks at you.) Nobody's ever tried it.",
+		"> They've gone mad down there. They say it's you.",
+		"Me? (She laughs. A branch comes down somewhere.) It's the bread, boy.",
+		"> And the wolves?",
+		"(She stops.)", "No. That's not the bread. Somebody's put something in the ground by their den. In a little bag. I can't pick it up. It isn't mine and it isn't anybody's. It smells of a man who washes a lot.",
+		"You've got something on your hands too. But you know about yours.",
+		"(She breaks a twig off the oak, asks its pardon, and pushes it in your coat.)", "Go home by the path. If they come, don't run. They don't want to. They'll be glad if you stop them.",
 	], func():
 		G.side_add("cs_muma")
 		_drop("muma")

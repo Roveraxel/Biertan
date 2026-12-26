@@ -73,69 +73,85 @@ func arrive() -> void:
 	if has("sx_arrive"): return
 	mark("sx_arrive")
 	G.start_dialogue("Saschiz", [
-		"Saschiz, Keisd to the Saxons: the church with its clock tower, the painted houses, the fortress ruins on the wooded hill above.",
-		"Shouting from the square. Somebody is ringing the bell for no reason, and somebody else is crying."])
+		"(Somebody is ringing the bell. Somebody else is shouting at him to stop, because nobody can hear who's shouting.)",
+		"(Every man on the square has something in his hand. One of them has a ladle.)"])
 
 func talk(id: String) -> bool:
 	match id:
-		"ilinca":
-			if not has("sx_job") and not has("sx_giant"):
-				G.start_dialogue("Ilinca, potter", [
-					"(Her hands are grey with clay to the elbows. She doesn't bother wiping them.) You're the shepherd who went to Criț. Good. We need somebody who looks at the ground before he shouts.",
-					"Three children gone in three nights. Little Paul, then Ioana, then Andrei last night. Out of their beds, no screams, no blood.",
-					"Ioana had one of my clay horses, blue, with the white flowers. She never let go of it.",
-					"The men say it's the neighbours from Bunești and Criț, come to take our clock tower and our children with it. Look before they do something stupid.",
-				], func(): mark("sx_job"); Hud.toast("New quest: The Missing Children"))
-			elif has("sx_giant") and not has("sx_done"):
-				G.start_dialogue("Ilinca, potter", [
-					"(The square is full: the giant has set all three children down in front of the church, very gently, one by one, and gone back up his hill.)",
-					"I saw him. As big as the church door. He sat there and waved at them like a child himself.",
-					"Ioana gave him the horse. Her blue horse. She said he needed it more.",
-					"Here. A stone from the fortress wall; he left a pile of them by the well. They say the giants built that fort. Keep it.",
-				], func():
-					mark("sx_done"); mark("token_fort_stone")
-					G.player.coins += 25
-					Audio.sfx("coin", -4.0)
-					Hud.toast("Quest complete: The Missing Children.  Token: a stone from the fortress"))
-			else:
-				G.start_dialogue("Ilinca, potter", ["The fortress? Up through the woods, past the old well. Go." if has("sx_brawl") else "Look at the ground. That's all I ask."])
-		"mob":
-			if not has("sx_carts"):
-				G.start_dialogue("Hannes the smith", ["It's the Bunești lot! They've always wanted our tower. First the children, then the bells. Out of the way, stranger!"])
-			elif has("sx_brawl"):
-				G.start_dialogue("Hannes the smith", ["(He won't meet your eye.) We were... upset."])
-			else:
-				G.start_dialogue("Hannes the smith", [
-					"You again. Well? Found their tracks in our yards, did you?",
-					"(You tell them: the Bunești carts came in by the road and never left it. The oxen haven't moved since noon. And the footprints by the yards are a child's, with something walking beside it, something with feet as long as a cart.)",
-					"Feet as long as a... You're with them! He's with them, lads!",
-					"(Somebody throws a turnip. Somebody throws a punch. It is not clear at whom.)",
-				], func(): if (is_instance_valid(G.level) and G.level.has_method("brawl")): G.level.brawl())
+		"ilinca": _ilinca()
+		"mob": _hannes()
 		"giant":
 			mark("sx_giant_talk")
-			G.start_dialogue("Uriașul", [
-				"(The giant sits in the grass with his knees up, turning a clay horse in two enormous fingers.)",
-				"...Play. Only play. Little ones laugh. Then... hold too tight. Not let go. Head full of black.",
-				"(He taps the back of his own neck, where the swellings were, and winces.) Gone now. Sorry.",
-				"(He gathers the three children into his apron like eggs and stands up.) Take home. Gently."])
+			Talk.open("giant", "Uriașul", ["(He's sitting in the grass with his knees up. He has a clay horse between two fingers and is trying to work out which end is the front.)"] if not Talk.asked("giant", "back") else ["(He looks at you, to see if you're still there. You are.)"], func() -> Array: return [
+				["back", "How's your back?", ["(He feels the back of his neck for a while.)", "Was hot. Now not hot."]],
+				["why", "Why did you take them?", ["Laughing. Down there. Every day, laughing.", "Up here not laughing.", "> You could have asked.", "(He thinks about it. It has plainly never come up.)"]],
+				["alone", "Are there any more of you?", ["Was mother. Was brother. Brother is hill now.", "> Which hill?", "(He pats the one you are standing on.)"]],
+				["bye", "They have to go home.", ["Now?", "> Their mothers are shouting.", "Mine also shouted."], ],
+				["let", "Say goodbye to them first.", ["(He holds out one finger. All three of them shake it.)", "(Ioana looks at the horse, and at him, and puts it back in his hand and closes the fingers, one by one. It takes her both arms.)"], {"do": func(): mark("sx_goodbye")}]])
 		"kid1", "kid2", "kid3":
 			if has("sx_done") and not has("sx_sing"): _song()
-			else: G.start_dialogue(KIDS[id], ["He's not bad. He's just big. And he was sick on his back." if has("sx_giant") else "Help! He won't let us go home!"])
+			else: G.start_dialogue(KIDS[id], ["He can stack nine. Nine! Father can't even lift one." if has("sx_giant") else "He won't put us down! He says one more!"])
 		_: return false
 	return true
+
+func _ilinca() -> void:
+	if not has("sx_job") and not has("sx_giant"):
+		Talk.open("ilinca", "Ilinca, potter", ["Not today, I've got a kiln going. Are you with them?"] if not Talk.asked("ilinca", "whom") else ["Well? You've got eyes."], func() -> Array:
+			var t: Array = []
+			if not Talk.asked("ilinca", "whom"):
+				t.append(["whom", "With whom?", ["(She points her chin at the square.) The brains.", "Three children in three nights. Paul, then my neighbour's Ioana, then Andrei. Out of bed, no noise. And they've decided it's Bunești."]])
+				t.append(["pot", "What are you making?", ["A pot."]])
+				return t
+			t.append(["bunesti", "Why Bunești?", ["Because it isn't Saschiz."]])
+			t.append(["ioana", "What was the girl wearing?", ["A shirt. And she had my horse. Blue, white flowers, this big. She sleeps with it. If she dropped it, she was running.", "> Or she put it down.", "Ioana doesn't put it down."]])
+			t.append(["yes", "I'll look at the ground.", ["Do. Nobody has. They're all looking at each other."], {"end": true, "do": func(): mark("sx_job"); Hud.toast("New quest: The Missing Children")}])
+			return t)
+	elif has("sx_giant") and not has("sx_done"):
+		G.start_dialogue("Ilinca, potter", [
+			"He came down to the church. You felt it in the pots first.",
+			"He put them on the steps, one, two, three. Then he took two back and changed them round. By height.",
+			"> And the men?", "Hannes held his ladle.",
+			("Ioana hasn't got her horse. She says he's looking after it. I'll make her another one. She says not to." if has("sx_goodbye") else "Ioana cried because she'd left her horse. Up there. She said he'd be careful with it."),
+			"He left us stones by the well. A whole heap, in order. Here, this one fits in a pocket. The rest are the size of a cow.",
+		], func():
+			mark("sx_done"); mark("token_fort_stone")
+			G.player.coins += 25
+			Audio.sfx("coin", -4.0)
+			Hud.toast("Quest complete: The Missing Children.  Token: a stone from the fortress"))
+	else: G.start_dialogue("Ilinca, potter", ["Past the old well and up through the wood. You'll hear them." if has("sx_brawl") else "Down. Look down."])
+
+func _hannes() -> void:
+	if has("sx_brawl"):
+		G.start_dialogue("Hannes, smith", ["(He's holding a piece of raw meat to his eye.)", "It was dark.", "> It was noon."])
+	elif not has("sx_carts"):
+		Talk.open("mob", "Hannes, smith", ["Bunești! They've wanted our tower since my grandfather. First the children, then the bells!"], func() -> Array: return [
+			["tower", "What would they do with a tower?", ["Look at it! From up close!"]],
+			["church", "Is the church finished?", ["Twenty-eight years. My father started paying for it. It wants a roof on the south side and it'll get it when Hans finds the money, and Hans says he's looked."]],
+			["proof", "Did anybody see them?", ["You don't see them. That's how you know."]],
+			["ladle", "Whose is the ladle?", ["(He looks at his hand.)", "My wife's."]]])
+	else:
+		G.start_choice("Hannes, smith", ["You again. Found them, did you?"], [
+			"The carts haven't moved since yesterday.", "It has feet as long as a cart.", "Go home, all of you."], func(pick: int):
+			var said: Array = [
+				["Then they carried them!", "> Carried by what? There's one footprint by the yards that isn't a child's. You could sleep in it.", "In a... he's with them! He's been paid!"],
+				["What has?", "> Whatever walked next to the children. Barefoot. You could lie down in the print.", "(A silence. Then, from the back: \"He's from Bunești!\")"],
+				["Who says so?", "> Somebody with a dog.", "(Azorel yawns.)", "He's laughing at us! The dog's laughing!"]][clampi(pick, 0, 2)]
+			G.start_dialogue("Hannes, smith", said + ["(Somebody throws a turnip. It hits Hannes. After that it's hard to say who's from where.)"],
+				func(): if is_instance_valid(G.level) and G.level.has_method("brawl"): G.level.brawl()))
 
 ## The children on the church steps sing the sun-calling rhyme and make up verses about the hunter.
 func _song() -> void:
 	mark("sx_sing")
 	Audio.sfx("kids_song", -10.0)
 	G.start_dialogue("The children", [
-		"(The three of them climb the church steps with four more from the lane, and hold hands. The smallest counts them in.)",
+		"(They line up on the steps. The smallest one counts them in and starts before she's finished counting.)",
 		"\"Ieși, soare, din închisoare, / Că te caută o căprioară, / Cu cercei de aur mare! / Vino, soare, pe pământ, / Că la noi e numai vânt!\"",
-		"Ioana (pointing at you): Look at the big shepherd! Even a stray sheep has nicer manners than he does!",
-		"Paul (skipping): \"Big boots, long knife, afraid of his own wife! Came from the mountain, slept in the hay, chased all the giant's sheep away!\"",
-		"(You reach into your pack, find three dried plums, and hold them out on your palm.)",
-		"Andrei (grabs a plum, inspects it for dirt, wipes it on his knee, and bites): ...They're sweet. He's allowed to stay.",
-		"Ilinca, leaning on the low wall: Don't look so offended, hunter. Children and drunkards are the only two kinds of people who speak the plain truth."],
+		"Ioana: Now the one about him.",
+		"Paul: \"Big boots, long knife, afraid of his own wife! Came down from the mountain, slept in the hay, frightened all the giant's sheep away!\"",
+		"> He hasn't got any sheep.",
+		"Paul: It has to rhyme.",
+		"(You find three dried plums in your pocket. Andrei holds his up to the light, wipes it on his knee, and eats it.)",
+		"Andrei: He can stay."],
 		func():
 			G.player.coins += 10
 			Audio.sfx("coin", -4.0)
@@ -144,39 +160,39 @@ func _song() -> void:
 func after_brawl() -> void:
 	mark("sx_brawl")
 	G.start_dialogue("The square", [
-		"(One by one they sit up, rubbing their jaws, looking at each other, then at the ground.)",
-		"Hannes: ...Well. Feet as long as a cart, you said.",
-		"(Nobody says anything. People start drifting home.)",
-		"Then, on the wind, from the wooded hill above the village: a child's voice, singing a counting rhyme. And something much bigger laughing."])
+		"(They sit up one after another and feel whether everything's there.)",
+		"Hannes: How long, did you say?", "> You could sleep in it.", "Hannes: Hm.",
+		"(Nobody goes home. It has gone quiet enough to hear the hill.)",
+		"(A child is counting up there. Something very big is laughing, a little behind the joke.)"])
 
 func use(p: Prop) -> void:
 	if p.kind == "clue":
 		if not has("sx_job"):
-			G.start_dialogue("Saschiz", ["Nobody has time for you; everybody is shouting."])
+			G.start_dialogue("Saschiz", ["(You say good day. Nobody hears it.)"])
 			return
 		var first := not has("sx_c_" + p.id)
 		mark("sx_c_" + p.id)
 		var after := func():
 			if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()])
 		match p.id:
-			"tracks": G.start_dialogue("Footprints", ["Small bare footprints from the yards, a child's, heading out to the pasture.", "Beside them, others. Bare too, and as long as a cart, and sunk deep in the mud."], after)
-			"clayhorse": G.start_dialogue("Clay horse", ["A blue clay horse with white flowers, one leg snapped off, lying in the grass. Ioana's.", "Further on, a clay lamb, and a clay cockerel. Dropped, one by one, like a trail."], after)
-			_: G.start_dialogue("Stacked stones", ["Boulders, each bigger than a man, stacked into neat little towers at the edge of the pasture.", "The way a child stacks blocks."], after)
+			"tracks": G.start_dialogue("Footprints", ["(A child's foot, bare, going out to the pasture. Not running.)", "(And next to it a hole in the mud. You step back. It has toes.)"], after)
+			"clayhorse": G.start_dialogue("Clay horse", ["(A clay lamb. Ten steps on, a clay cockerel. No horse.)", "(They're standing up. All of them are looking the same way.)"], after)
+			_: G.start_dialogue("Stacked stones", ["(Boulders. Seven of them, one on top of the other, at the edge of the field. The top one is a small one.)", "(You push it. It doesn't mind.)"], after)
 		return
 	match p.id:
 		"carts":
 			if clues_found() < CLUES.size():
-				G.start_dialogue("The neighbours' carts", ["Carts and oxen from Bunești, waiting at the edge of the village for the market."])
+				G.start_dialogue("The neighbours' carts", ["(The Bunești carts. An ox looks at you as if you owed it something.)"])
 			else:
 				mark("sx_carts")
 				G.start_dialogue("The neighbours' carts", [
-					"Carts from Bunești and Criț, oxen dozing in their yokes. Their wheel ruts come in along the road and stop here; nobody has driven anywhere since yesterday.",
-					"Their boot prints go to the tavern and back. Not one of them comes near the yards the children vanished from.",
+					"(The ruts come in off the road and stop. There's a day's worth of dung behind every ox.)",
+					"(Boots go to the tavern. Fewer boots come back.)",
 				], func(): Hud.toast("The neighbours are innocent. Tell the mob at the clock tower."))
 		"hill":
-			if not has("sx_brawl"): G.start_dialogue("The fortress hill", ["A path climbs into the woods toward the ruins on the hill."])
+			if not has("sx_brawl"): G.start_dialogue("The fortress hill", ["(A path, going up into the trees. Somebody has moved the boulders off it and put them in a row.)"])
 			else: Loader.goto_level("uriasi")
 		"road":
-			if not has("sx_done"): G.start_dialogue("The road west", ["Not with three children missing."])
+			if not has("sx_done"): G.start_dialogue("The road west", ["> Not without the three of them."])
 			else: Loader.goto_level("sapartoc")
 		"exit": Loader.goto_level("saschiz", hill_path + Vector2(0, 120))

@@ -104,202 +104,238 @@ func arrive() -> void:
 	if has("vis_arrive"): return
 	mark("vis_arrive")
 	G.start_dialogue("Viscri", [
-		"Vlad's cart creaks to a halt where the lane meets the village. Vlad tips his hat and rolls on toward Bunești.",
-		"Azorel will not get down. When you lift him, he quivers and presses against your leg.",
-		"What's wrong, boy? Are you afraid?",
-		"He walks so close to you that his shoulder bumps your knee at every step, ears flat, watching the houses.",
-		"It is very quiet. In a Saxon village at dusk, there should be dogs barking in every yard."])
+		"Vlad: This is you. I'm going round by Bunești.", "> It's shorter through the village.", "Vlad: It is.",
+		"(He turns the cart in the road. Azorel does not get down. You lift him off the salt.)",
+		"(He walks so close that you trip over him.)",
+		"(Every yard has a dog in it. Not one of them gets up.)"])
 
 func talk(id: String) -> bool:
 	match id:
-		"hamkeeper":
-			G.start_dialogue("Old Greta", [
-				"Counted them again this morning. Every side of bacon where it should be. First time in a month.",
-				"Sunday we cut, as always. You'll have a slice from mine.",
-			] if has("vis_crypt") else [
-				"(An old woman with a ring of keys counts the sides of bacon hanging in the tower, moving her lips.)",
-				"This is the Speckturm. Every house in Viscri hangs its bacon here, stamped with the house number, and on Sunday after church each family cuts its slice. Not before.",
-				"Three sides gone this month, and no lock broken. Somebody with a key, or somebody the dogs don't bark at."])
+		"hamkeeper": _greta()
 		"storeman":
-			G.start_dialogue("Georg", [
-				"Each family has its chest of grain here inside the wall. If the Turks come, or fire, the village eats for a year.",
-				"My grandfather stood on that walkway in a siege. I air wheat. I'm told that's progress."])
+			Talk.open(id, "Georg", ["Mind the chests."], func() -> Array: return [
+				["what", "What's in them?", ["Grain. Every family has one. If the Turks come we eat for a year.", "> Are they coming?", "They came in my grandfather's time. He ate for a year. He never touched porridge again."]],
+				["night", "Are you up here at night?", ["Until the bell.", "> There's been no bell.", "Then I've been up here since Thursday."]],
+				["walk", "Can I go up on the wall?", ["What for?", "> To look.", "At what? It's Viscri."]]])
 		"fortkid":
-			G.start_dialogue("Children", ["The geese sleep now! We're not allowed to chase them anyway. We're chasing them anyway."] if has("vis_crypt") else [
-				"(Three children herd the geese in circles and call it a game.)",
-				"The geese shout at the old barn every night. Mother says geese saved Rome. Father says geese are stupid."])
+			if has("vis_crypt"): G.start_dialogue("Children", ["The geese are asleep! We're not allowed to wake them.", "(They are on their way to wake them.)"])
+			else:
+				Talk.open(id, "Children", ["We're not chasing them. They're running."], func() -> Array: return [
+					["geese", "What are the geese shouting at?", ["The barn. Every night. Father says geese are stupid.", "> And your mother?", "She says Father sleeps through everything."]],
+					["matei", "Do you know Matei?", ["He owes me a knife.", "> Where is he?", "If I knew that I'd have a knife."]]])
 		"vsmith":
-			G.start_dialogue("Hannes, smith", [
-				"(He takes your blade without asking, sights down the edge and hands it back.)",
-				"Good steel, badly kept. A summer of cutting bread and rope, by the look of it.",
-				"Toader the peddler has a whetstone on his cart, by the troiță. Use it before you need the edge, not after."])
-		"azorel":
-			if taken():
-				if not has("v3_gate"): G.start_dialogue("Azorel", ["(Azorel has his hackles up. He will not stop looking at Lorena's gate.)"])
-				else:
-					G.start_dialogue("Azorel", [
-						"(He has found a scrap of very old, very good black cloth caught on the step, and he has it in his teeth. He growls at the neighbours when they come near it. He lets go of it for you.)",
-						"(He puts his nose down on the step, then on the lane, then on the road west, and looks back at you. Twice.)",
-						"(When you pick up your stick he is already at the gate. Ahead of you.)",
-					], func():
-						mark("v3_azorel"); Hud.toast("Azorel is coming with you.")
-						var az = G.level.prop_by_id("azorel")
-						if az: az.follow(true))
-				return true
-			mark("vis_azorel")
-			G.start_dialogue("Azorel", ["Azorel leans his whole weight against Lorena's knees, then comes back to your heel. He has made his choice about which of you needs minding."] if has("vis_done")
-				else ["Azorel licks your hand and stays pressed against your leg. He does not like this village tonight."])
+			Talk.open(id, "Hannes, smith", ["Give me that.", "(He has already taken your blade. He holds it up to the light and says a short word.)"], func() -> Array: return [
+				["blade", "What's wrong with it?", ["What have you been cutting?", "> Bread. Rope.", "I can see the bread."]],
+				["old", "It used to be sharper.", ["When?", "> Fourteen years ago.", "(He looks at the blade again, nearer the handle, and gives it back to you by the blade.)"]],
+				["stone", "Can you do something about it?", ["Toader has a stone on his cart, by the troiță. Before you need it. Everybody comes to me after."]]])
+		"azorel": _azorel()
 		"lorena": _lorena()
 		"vbutcher":
-			_witness(id, "Hans, the butcher", [
-				"Meat goes missing from my shop at night. Offal, trimmings, whole shoulders. Three nights now.",
-				"No broken door, no broken lock. Whoever it is has a key, or a friend with one.",
-				"And my dogs slept through it. My dogs! They would bark at their own shadows."])
+			_witness(id, "Hans, butcher", ["You buying?"], [
+				["stolen", "I heard you've been robbed.", ["Three nights. Offal, a shoulder, more offal. Who steals offal?", "> Somebody with a dog.", "I have two dogs. They were lying next to it."]],
+				["lock", "Was the door broken?", ["Door's fine. Lock's fine. That's what I told the sexton. He said to pray and gave me a candle.", "> Gave?", "Two coins."]]],
+				["The scraps go up toward the church. I followed them as far as my gate.", "> And then?", "And then it was dark."])
 		"goosewife":
-			_witness(id, "Katharina, the goose-keeper", [
-				"The dogs are useless now, but my geese are not. Every night they scream at the old barn on the church lane.",
-				"Always after dark, always someone walking past it. I am too old to go and look.",
-				"In my grandmother's time they said a goose is a better watchman than any dog. She was right."])
+			_witness(id, "Katharina, goose-keeper", ["Not that way, you'll have them in the lane."], [
+				["dogs", "Your dog's asleep.", ["He was a good dog. On Monday he bit the priest.", "> What happened since Monday?", "He's been fed."]],
+				["see", "Did you go and look?", ["At my age you hear a thing and you stay in bed.", "> And the geese?", "The geese are at my age as well. They go and look."]]],
+				["Every night, when it's properly dark, they start. All together, all the same way. At the old barn.", "> Somebody walks past it.", "The same feet. Twice. Slow going up, and slower coming down."])
 		"caretaker":
-			_witness(id, "Michael, the church caretaker", [
-				"(He keeps looking over his shoulder at the bell tower.) The sexton? He has not rung the evening bell in three days.",
-				"He sleeps in the day and walks at night. When I spoke to him he did not seem to see me.",
-				"And his key to the cellars under the churchyard wall is gone from its nail. He swears he lost it."])
-		"matei":
-			if not has("vis_matei"):
-				G.start_dialogue("Matei", [
-					"(A boy chained to a ring in the wall. He shrinks back until he sees you are not the sexton.)",
-					"He fed the dogs so they would not bark. Then he came for me, because I saw him.",
-					"He takes people down here at night. Grown men, walking like they are asleep. Down the tunnel, that way, west.",
-					"(You break the rusted chain from the wall.)",
-				], func():
-					mark("vis_matei"); Hud.toast("Matei is free. He is right behind you.")
-					var m = G.level.prop_by_id("matei")
-					if m: m.follow(true))
-			else:
-				G.start_dialogue("Matei", ["Can we go home now? I am so hungry. (Then, quietly:) He wasn't asleep, you know. The sexton. He counted little bags every night and wrote it in a book." if has("vis_crypt") else "He is still down here. I can hear his bell rope dragging."])
+			_witness(id, "Michael, caretaker", ["(He is sweeping a step that is already clean.)", "The church is shut."], [
+				["why", "On a weekday?", ["The sexton has the key. The sexton's asleep.", "> At this hour?", "At every hour. He's been asleep since Thursday, except when he isn't."]],
+				["boots", "Does he pay you well, the sexton?", ["Him? He had holes in his soles till Easter.", "(He sweeps the step.)", "Those are very good boots he has now."]]],
+				["There was another key. The cellars, under the churchyard wall. It hung on that nail since my father's time.", "> Where is it?", "He says he lost it. I said, you don't lose a thing the size of a hammer."])
+		"matei": _matei()
 		_: return false
 	return true
+
+func _greta() -> void:
+	if has("vis_crypt"):
+		G.start_dialogue("Old Greta", ["Sixty-one.", "> Is that all of them?", "It's all of them. (She counts them again.)"])
+		return
+	Talk.open("hamkeeper", "Old Greta", ["Fifty-eight. Don't talk to me. Fifty-nine."], func() -> Array: return [
+		["what", "What are you counting?", ["Bacon. The whole village hangs here, every side with the house on it. Sunday after church you cut your slice. Sunday. Not before.", "> And how many should there be?", "Sixty-one."]],
+		["who", "Who has a key?", ["I do.", "> And?", "And the sexton, for the bell.", "(She stops counting.)", "Now I have to start again."]]])
+
+func _azorel() -> void:
+	if taken():
+		if not has("v3_gate"): G.start_dialogue("Azorel", ["(He is standing in the lane with his back up. He won't look at you. He is looking at her gate.)"])
+		else:
+			G.start_dialogue("Azorel", [
+				"(He has a piece of black cloth in his teeth. Good cloth. A neighbour reaches for it and thinks better of it.)",
+				"(He gives it to you.)",
+				"(Nose on the step. Nose on the lane. Then he looks west, then at you, then west.)",
+				"> I know. I'm coming.",
+				"(He is already past the last house.)",
+			], func():
+				mark("v3_azorel"); Hud.toast("Azorel is coming with you.")
+				var az = G.level.prop_by_id("azorel")
+				if az: az.follow(true))
+		return
+	mark("vis_azorel")
+	G.start_dialogue("Azorel", ["(He leans on Lorena until she has to move her foot. Then he comes back and leans on you.)"] if has("vis_done")
+		else ["> What is it?", "(He puts his head under your hand and keeps it there. He's looking at the other dogs.)"])
+
+func _matei() -> void:
+	if has("vis_matei"):
+		G.start_dialogue("Matei", ["Is there more bread?" if has("vis_bread") else "Can we go now?"] if has("vis_crypt") else ["He's still here. You can hear the rope. He drags it."])
+		return
+	var free := func():
+		mark("vis_matei"); Hud.toast("Matei is free. He is right behind you.")
+		var m = G.level.prop_by_id("matei")
+		if m: m.follow(true)
+	Talk.open("matei", "Matei", ["(A boy on a chain. He has his back in the corner and a stone in his hand.)"] if not Talk.asked("matei", "who") else ["(He hasn't put the stone down.)"], func() -> Array:
+		var t: Array = []
+		if not Talk.asked("matei", "who"):
+			t.append(["who", "Your mother's looking for you.", ["Which one's my mother?", "> The one who's been to the church every hour since Sunday.", "(He lowers the stone.)"]])
+			t.append(["stone", "Are you going to throw that?", ["I'm thinking."]])
+		else:
+			t.append(["bread", "Are you hungry?", ["(You give him the bread. It is gone before you've let go of it.)", "He gave the dogs meat. He gave me the soup."], {"do": func(): mark("vis_bread")}])
+			t.append(["why", "Why did he take you?", ["I saw him feed the dogs. I said, those aren't your dogs."]])
+			t.append(["others", "Were there others?", ["Grown men. They walked in by themselves. They had their eyes shut. He goes in front with the lantern and they go down there, that way.", "> And come back?", "He comes back."]])
+			t.append(["asleep", "They say he walks in his sleep.", ["He sits there and counts little bags. Then he writes it down. Then he blows on it.", "Do you do that? Asleep?"], {"do": func(): mark("vis_heard_bags")}])
+			t.append(["free", "Turn your face away.", ["(The ring comes out of the wall at the third blow.)", "Can I keep the chain?"], {"end": true, "do": free}])
+		return t)
 
 func _lorena() -> void:
 	if has("bt_done") and not has("bt_home"):
 		G.start_dialogue("Lorena", [
-			"(Lorena is at the gate before you're through it. Azorel gets there first, and nearly knocks you flat.)",
-			"You're back. You're back, and you smell of... (She sniffs.) Plums? Smoke? Sheep, still. And something like church.",
-			"We heard the bells. All of them, all down the valley, in the middle of the night. Even ours. The old women are still crying in the street.",
-			"(You tell her. Not all of it. Not the trousers. Not yet.)",
-			"(She takes your hand, and Azorel leans on your leg with his whole weight, the way he does, and the three of you go in.)",
-			"Supper. Then sleep. Then you can tell me about the trousers.",
+			"(Azorel gets to her first.)",
+			"You smell of plums. And smoke. And... is that a church?",
+			"> Three churches.",
+			"They rang here too. In the middle of the night, by themselves. Greta lost count.",
+			"(You tell her. You leave out the trousers.)",
+			"There's soup. Sit down. You're leaving something out.",
 		], func(): mark("bt_home"); G.ending_t = 0.0; G.state = G.State.ENDING)
-	elif not has("vis_job"):
-		G.start_dialogue("Lorena", [
-			"(Lorena runs out of the gate and throws her arms round you.) You came! You smell of sheep and bacon.",
-			"I would make you supper, but listen first. Something is wrong here.",
-			"The dogs have not barked for three nights. Not one. They sleep all day in the yards, fat as priests.",
-			"And Matei, the stable boy from the farm by the church lane, is gone. His mother has been to the church every hour.",
-			"People here say it is nothing. Nobody wants to say what they are thinking. Will you look into it?",
-		], func(): mark("vis_job"); Hud.toast("New quest: The Silent Dogs"))
-	elif has("vis_crypt") and has("vis_matei") and not has("vis_done"):
-		G.start_dialogue("Lorena", [
-			"Listen! (Down the street a dog barks, then another, then every yard in the village at once.)",
-			"(Matei is off down the street before anyone can stop him, shouting for his mother. Every dog in the village runs with him.)",
-			"(Azorel trots up the lane, leans against Lorena's leg for exactly one breath, and trots back to you.)",
-			"You protected me the whole summer from wolves and bears, boy. I was going to keep you here and spoil you.",
-			"(Azorel sits down on the hunter's boot.) No. Of course not. Then you mind him, and he minds you. And you take this. (She unrolls a map she drew herself: every village on the road to Biertan, and the troițe at the crossroads.)",
-			"Pray at a troiță and you will find your way back to any of them. Come back to me, and not in pieces.",
-			"The church caretaker brought this too. The sexton's cellar key. He said it should go with you, not stay here.",
-		], func():
-			mark("vis_done"); mark("map_unlocked"); mark("token_cellar_key")
-			var m = G.level.prop_by_id("matei")
-			if m:
-				m.follow(false)
-				var home: Vector2 = G.level.church_lane() if (is_instance_valid(G.level) and G.level.has_method("church_lane")) else m.pos + Vector2(-500, 300)
-				m.walk(G.level.find_path(m.pos, home, 8.0, m), 150.0, func(): m.retire())
-			G.player.coins += 20
-			Audio.sfx("coin", -4.0)
-			Hud.toast("Quest complete: The Silent Dogs.  Map unlocked.  Token: the cellar key"))
+	elif not has("vis_job"): _lorena_first()
+	elif has("vis_crypt") and has("vis_matei") and not has("vis_done"): _lorena_thanks()
 	elif has("vis_done"):
-		G.start_dialogue("Lorena", ["The road south goes to Criț. Go on, before I change my mind and keep you here too."])
+		Talk.open("lorena_road", "Lorena", ["You're still here."], func() -> Array: return [
+			["read", "I can't read your map.", ["Nobody can. The road's the line. The crosses are the troițe. That's a cow.", "> Why is there a cow?", "She was there."]],
+			["come", "Come with me.", ["And who feeds the hens?", "> The neighbour.", "The neighbour's why I have a lock on the hens. Go."]]])
 	else:
-		G.start_dialogue("Lorena", ["A key? The sexton's? Then the church... be careful." if has("vis_key") else "Ask around. The butcher, the goose woman, old Michael at the church. They all know something."])
+		Talk.open("lorena_mid", "Lorena", ["Well?"], func() -> Array:
+			var t: Array = []
+			if has("vis_key"): t.append(["key", "I have the sexton's key.", ["Michael's nail? He cried about that nail.", "> It's for the cellars.", "Take the dog. No. Leave him by the door, he'll tell you if somebody shuts it."]])
+			t.append(["who", "Who should I ask?", ["Hans the butcher. Katharina with the geese, not Katharina with the leg. And Michael at the church, but let him finish sweeping."], {"keep": true, "end": true}])
+			t.append(["old", "This is like the old work.", ["Is it?", "> They're frightened and nobody will say what of.", "Then don't do it like the old work."]])
+			return t)
 
-func _witness(id: String, who: String, lines: Array) -> void:
+func _lorena_first() -> void:
+	Talk.open("lorena", "Lorena", ["(She holds you at arm's length, looks, and then doesn't.)", "You've got thin. Did they not feed you up there?"] if not Talk.asked("lorena", "dogs") else ["Will you look?"], func() -> Array:
+		var t: Array = [
+			["cheese", "Cheese.", ["For five months.", "> There were different cheeses."]],
+			["dogs", "Your dogs are quiet.", ["You noticed. Three nights now. They eat, they sleep. Nobody's fed them.", "> Somebody's fed them.", "That's what I said. They said, Lorena, you live alone, you hear things."]]]
+		if Talk.asked("lorena", "dogs"):
+			t.append(["matei", "What else?", ["There's a boy gone. Matei, from the stables. Everybody knows, and everybody told me separately and asked me not to pass it on."]])
+			t.append(["azorel", "Azorel won't leave my leg.", ["(She crouches down and talks to him for a while. You are not told what about.)"]])
+			t.append(["yes", "I'll look.", ["I know you will. I put soup on.", "> When?", "When I heard the cart."], {"end": true, "do": func(): mark("vis_job"); Hud.toast("New quest: The Silent Dogs")}])
+		return t)
+
+func _lorena_thanks() -> void:
+	var lines: Array = [
+		"(A dog barks. Then the one next to it. Then all of Viscri, and somebody shouting at them to be quiet, happily.)",
+		"(Matei is already running. Eleven dogs run with him.)"]
+	if has("vis_bread"): lines.append("(He comes back, out of breath, and puts a bottle in your hand.) Mother says it's for coughs. I said you don't have one. She said wait.")
+	lines += [
+		"The sexton?",
+		"> Tied up. He says he remembers nothing.",
+		"And?" if has("vis_heard_bags") else "Do you believe him?",
+		"> The boy says he was counting." if has("vis_heard_bags") else "> His hands were very clean.",
+		"(She thinks about that and doesn't say what she thinks.)",
+		"I made you something. It's the whole road, down to Biertan. I drew it from what people told me, so half of it's wrong.",
+		"If you're lost, find a troiță and stand there until you're not. It works. I don't know why.",
+		"I wanted to keep the dog.", "(Azorel sits down on your boot.)", "Yes, I see that. Then you mind each other.",
+		"Michael brought this. He says it can't hang on that nail any more."]
+	G.start_dialogue("Lorena", lines, func():
+		mark("vis_done"); mark("map_unlocked"); mark("token_cellar_key")
+		var m = G.level.prop_by_id("matei")
+		if m:
+			m.follow(false)
+			var home: Vector2 = G.level.church_lane() if (is_instance_valid(G.level) and G.level.has_method("church_lane")) else m.pos + Vector2(-500, 300)
+			m.walk(G.level.find_path(m.pos, home, 8.0, m), 150.0, func(): m.retire())
+		G.player.coins += 20
+		if has("vis_bread"): G.player.potions += 1
+		Audio.sfx("coin", -4.0)
+		Hud.toast("Quest complete: The Silent Dogs.  Map unlocked.  Token: the cellar key" + (".  +1 tincture" if has("vis_bread") else "")))
+
+## Somebody who saw a part of it: two things he can be asked about, and what he only says when asked straight.
+func _witness(id: String, who: String, greet: Array, small: Array, tells: Array) -> void:
 	if not has("vis_job"):
-		G.start_dialogue(who, ["Good evening, stranger. Mind the dogs. (The dog by the door does not even open its eyes.)"])
+		G.start_dialogue(who, greet)
 		return
-	var first := not has("vis_w_" + id)
-	G.start_dialogue(who, lines, func():
+	Talk.open(id, who, greet, func() -> Array: return small + [["night", "What did you see at night?" if id != "goosewife" else "What did you hear at night?", tells, {"do": func():
 		mark("vis_w_" + id)
-		if first: Hud.toast("Villagers asked %d/%d" % [asked(), WITNESSES.size()] + (". Watch the old barn after dark." if ready_to_watch() else "")))
+		Hud.toast("Villagers asked %d/%d" % [asked(), WITNESSES.size()] + (". Watch the old barn after dark." if ready_to_watch() else ""))}]])
 
 func use(p: Prop) -> void:
 	if p.id == "lorenagate":
 		mark("v3_gate")
 		G.start_dialogue("Lorena's gate", [
-			"(The gate is open. Lorena never leaves the gate open.)",
-			"(In the yard: a chair on its back. A pot lid. The washing line down. And on the step, a head of garlic, bitten clean in half, as if somebody had been trying to feed it to somebody.)",
-			"(The door has been pulled shut again from outside, quite politely.)",
-			"A neighbour, over the fence: A gentleman, in the middle of the night. Tall. Lovely manners. He was bleeding from the hand something terrible, and she was calling him names I haven't heard since my father's day.",
-			"He kept saying \"Madam, please.\" Off toward Sighișoara. On foot, and fast, and I'd say not enjoying it.",
-		])
+			"(The gate is open. She doesn't leave it open. The hens are in the road.)",
+			"(A chair on its back. The washing in the mud. On the step, half a head of garlic with teeth marks in it. They aren't hers.)",
+			"(The house door has been shut again. Quietly, by somebody who was brought up to shut doors.)",
+			"The neighbour: A gentleman. Middle of the night. Beautiful manners.",
+			"> Where is she?",
+			"The neighbour: He was carrying her. Well. He was trying. He'd lost a finger and he kept saying \"Madam, please.\"",
+			"The neighbour: What she called him I haven't heard since my father dropped the anvil.",
+			"> Which way?",
+			"The neighbour: Sighișoara. He looked sorry already."])
 		return
 	if p.id == "v3road":
-		if not has("v3_azorel"): G.start_dialogue("The road to Sighișoara", ["Not without the dog."])
+		if not has("v3_azorel"): G.start_dialogue("The road to Sighișoara", ["> Not without the dog."])
 		else: Loader.goto_level("sighisoara")
 		return
 	if p.kind == "clue":
-		if not has("vis_job"):
-			G.start_dialogue("Viscri", ["You should find Lorena first."])
-			return
-		if has("vis_crypt"):
-			# after the sexton: the village is waking up, and the clues say so
-			match p.id:
-				"geese": G.start_dialogue("Geese", ["The geese have gone quiet. One of them tucks its head under a wing and sleeps, for the first time in days."])
-				"dog": G.start_dialogue("Yard dog", ["The dog is awake now, sitting up in its straw. It growls once at the church hill, then thumps its tail when you come close.", "Somebody has set a bowl of water by it. Just water."])
-				_: G.start_dialogue("Meat scraps", ["Somebody has raked the scraps into a heap and thrown ash over it. The trail is gone."])
-			return
-		var first := not has("vis_c_" + p.id)
-		mark("vis_c_" + p.id)
-		var after := func():
-			if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()] + (". Watch the old barn after dark." if ready_to_watch() else ""))
-		match p.id:
-			"geese": Audio.sfx("goose", -6.0, 1.1); G.start_dialogue("Geese", ["The geese in the pen crane their necks toward the old barn on the church lane, hissing at nothing you can see.", "The dogs in the yards around them do not stir."], after)
-			"dog": G.start_dialogue("Sleeping dog", ["A big yard dog asleep in its straw, belly round as a drum. It does not wake when you crouch next to it.", "Its muzzle smells of fresh blood and raw pork. Somebody has been feeding it well."], after)
-			_: G.start_dialogue("Meat scraps", ["Scraps of raw meat in the mud, every few steps. Fresh, not dragged by a dog.", "The trail runs between the farms and up the lane toward the church hill."], after)
+		_clue(p)
 		return
 	match p.id:
 		"barn":
 			if G.level.get("watching") == true: return
-			if not ready_to_watch(): G.start_dialogue("Haystack", ["A haystack beside the old barn on the church lane. Dry, and deep enough for a man."])
-			elif has("vis_key"): G.start_dialogue("Haystack", ["Your hollow is still pressed into the hay."])
+			if not ready_to_watch(): G.start_dialogue("Haystack", ["(Hay, by the old barn. Dry. A man would fit.)"])
+			elif has("vis_key"): G.start_dialogue("Haystack", ["(There's still a you-shaped hole in it.)"])
 			else:
 				var after := func():
-					G.start_dialogue("The old barn, after dark", [
-						"He moved stiffly, like a man walking in his sleep.",
-						"You wait until he is gone and search the mud by the geese. An old iron key, worn smooth: the sexton's key.",
+					G.start_dialogue("The old barn", [
+						"(He shook the sack out for the dogs, folded it in four, and wiped his hands on it.)",
+						"(Then he walked off like a man asleep.)",
+						"(You count to a hundred. In the mud by the geese there's a key the size of a hammer.)",
 					], func(): mark("vis_key"); Hud.toast("The sexton's key. The cellar door is in the churchyard wall."))
-				G.start_dialogue("The old barn, after dark", [
-					"You burrow into the hay and wait. The village goes dark, one window at a time.",
-					"Near midnight, somebody comes down the lane with a sack.",
-				], func():
-					if (is_instance_valid(G.level) and G.level.has_method("watch_barn")): G.level.watch_barn(after)
+				G.start_dialogue("The old barn", ["(You get in. It itches.)", "(One window after another goes out. Then somebody comes down the lane with a sack.)"], func():
+					if is_instance_valid(G.level) and G.level.has_method("watch_barn"): G.level.watch_barn(after)
 					else: after.call())
 		"cryptdoor":
-			if not has("vis_key"): G.start_dialogue("Cellar door", ["A low oak door in the churchyard wall, banded with iron and locked."])
-			elif has("vis_crypt") and has("vis_matei"): G.start_dialogue("Cellar door", ["Cold air breathes out of the dark. Nothing moves down there now."])
+			if not has("vis_key"): G.start_dialogue("Cellar door", ["(Oak, iron, locked. The hinges have been oiled.)"])
+			elif has("vis_crypt") and has("vis_matei"): G.start_dialogue("Cellar door", ["(Nobody's down there. You listen anyway.)"])
 			else: Loader.goto_level("crypt")
-		"coffin":
-			G.start_dialogue("Coffins", ["Two coffins, new boards. One is nailed shut and empty, by the sound of it.", "The open one is five spans long. It was measured for a boy."])
-		"slab":
-			G.start_dialogue("The barber surgeon's room", ["An oak table with three straps. The leather is worn smooth on the inside.", "A saw, tongs, two lancets. A basin under the edge, to catch what runs.", "A barber bleeds a man for the fever. Nobody in Viscri had the fever."])
-		"tally":
-			G.start_dialogue("Scratches", ["Eleven scratches in the plaster, five and five and one.", "The old ones have lime dust in them. Matei was not the first kept here."])
+		"coffin": G.start_dialogue("Coffins", ["(Two of them, new boards. The nailed one is empty. You knock to be sure.)", "(The open one is five spans long.)", "(Matei is five spans long.)"])
+		"slab": G.start_dialogue("The barber surgeon's room", ["(A table with three straps. The leather is worn smooth on the inside.)", "(Tongs, a saw, two lancets, a basin. All of it washed.)", "(A barber bleeds a man for a fever. Nobody in Viscri had the fever.)"])
+		"tally": G.start_dialogue("Scratches", ["(Eleven of them in the plaster. Five and five and one.)", "(Only the last one is fresh.)"])
 		"chalk":
 			mark("vis_chalk")
-			G.start_dialogue("Chalk sign", ["A chalk arrow on the tunnel wall, pointing west, and a cross drawn upside down beside it.", "The tunnel was bricked up long ago. Someone has opened it again."])
+			G.start_dialogue("Chalk sign", ["(An arrow, pointing west. The cross next to it is upside down.)", "(The tunnel was bricked up. The bricks are stacked to one side, by size.)"])
 		"mapscrap":
 			mark("vis_scrap")
-			G.start_dialogue("Torn map", ["A scrap of an old map, torn across. A road, a ring of walls, and one word you can read: BIRTHÄLM.", "Biertan."], func(): Hud.toast("Whatever is doing this, it leads to Biertan."))
+			G.start_dialogue("Torn map", ["(A road, a ring of walls, and the word BIRTHÄLM.)", "> Biertan."], func(): Hud.toast("Whatever this is, it goes to Biertan."))
 		"road":
-			if not has("vis_done"): G.start_dialogue("The road south", ["Not yet. Lorena is still waiting for news."])
+			if not has("vis_done"): G.start_dialogue("The road south", ["> Lorena first. Or there'll be no soup."])
 			else: Loader.goto_level("crit")
+
+func _clue(p: Prop) -> void:
+	if not has("vis_job"):
+		G.start_dialogue("Viscri", ["> Lorena first."])
+		return
+	if has("vis_crypt"):   # after the sexton
+		match p.id:
+			"geese": G.start_dialogue("Geese", ["(Asleep. One of them opens an eye at you and lets it go.)"])
+			"dog": G.start_dialogue("Yard dog", ["(It gets up, growls at the church, and then remembers its tail.)"])
+			_: G.start_dialogue("Meat scraps", ["(Somebody has raked them up and thrown ash on them.)"])
+		return
+	var first := not has("vis_c_" + p.id)
+	mark("vis_c_" + p.id)
+	var after := func():
+		if first: Hud.toast("Clue %d/%d" % [clues_found(), CLUES.size()] + (". Watch the old barn after dark." if ready_to_watch() else ""))
+	match p.id:
+		"geese": Audio.sfx("goose", -6.0, 1.1); G.start_dialogue("Geese", ["(All of them have their necks out toward the old barn. You look. It's a barn.)", "(The dog next to them hasn't moved.)"], after)
+		"dog": G.start_dialogue("Sleeping dog", ["(It's warm, it's breathing, and it's twice as wide as it should be.)", "(There's blood on its chin. Pork.)"], after)
+		_: G.start_dialogue("Meat scraps", ["(One every four steps. A dog drags. This was dropped.)", "(They go from yard to yard and then up the lane to the church.)"], after)

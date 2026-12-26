@@ -26,6 +26,7 @@ const FIGURES := {
 	"mother": [["npc_floarea_mother", "npc_sofia"], 1.18], "captain": ["spiridus_cap", 0.95], "oakman": ["npc_vasile", 1.25],
 	"henwoman": ["npc_floarea", 1.2], "goose1": ["npc_hans", 1.25], "goose2": ["npc_horia", 1.25],
 	"farmer": ["npc_konrad", 1.25], "towerkid": ["npc_child", 0.64], "muma": ["npc_muma", 1.3],
+	"ionut": ["npc_andreas", 1.25], "mariuca": ["npc_ileana", 1.18],
 	"feaster": ["npc_sofia", 1.2], "ieledancer": ["iele", 1.12], "spouse1": ["npc_hans", 1.25],
 	"spouse2": ["npc_katharina", 1.2], "ally_fox": ["ally_fox", 0.9], "ally_deer": ["ally_deer", 1.4],
 	"ally_owl": ["ally_owl", 0.8], "mbear": ["snare_bear", 2.1], "msexton": ["npc_sexton", 1.25],

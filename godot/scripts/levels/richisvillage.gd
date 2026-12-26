@@ -72,13 +72,11 @@ func _process(dt: float) -> void:
 
 func brothers() -> void:
 	G.start_dialogue("The brothers", [
-		"(Toader is sitting on the bench, very still, with frost in his hair. He looks at his hands, and then at his brother.)",
-		"Toader: Ilie. You're holding the nai.",
-		"Ilie: I am.",
-		"Toader: ...You were always terrible at it.",
-		"(Ilie laughs, and then he isn't laughing, and the two old men hold on to each other for a long time. You look at the ridge.)",
-		"(Petrea tugs your sleeve and puts a little clay whistle in your hand.) For the road. Blow it once and the wind comes. Only once, then it has to rest.",
-		"(Ilie takes a ring of dried flowers from the nail where the nai hung, and gives it to you.) From the Rusalii, years ago. The road to Biertan is open. Go carefully.",
+		"(Toader's on the bench. He has taken the bells off and put them in a row. He's looking at his brother's face like a man reading a long bill.)",
+		"Toader: You got old.", "Ilie: You didn't. You just got grey.", "Toader: Is that my nai?", "Ilie: It's mine.", "Toader: You were always terrible at it.",
+		"(Ilie laughs. It takes him a while to stop, and by then it isn't that any more, and you find something to look at on the ridge.)",
+		"Petrea: Here. (A clay whistle, shaped like a bird with a cold.) You blow it and the wind comes. Once. Then it's tired.",
+		"Ilie: And this. It was on the nail underneath. (A ring of flowers, dry as paper.) One of them dropped it, that June. I never knew what to do with it. You're going that way.",
 	], func():
 		G.side_add("rc_done"); G.side_add("token_flower_ring"); G.side_add("rc_whistle")
 		G.player.coins += 25

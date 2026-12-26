@@ -95,74 +95,84 @@ func arrive() -> void:
 	if has("rc_arrive"): return
 	mark("rc_arrive")
 	G.start_dialogue("Richiș", [
-		"Richiș, Rätsch to the Saxons: the hall church with the green men carved in its stone, the long street in the valley.",
-		"Frost on the grass, in October. Up on the ridge, where the road goes on to Biertan, something white is moving. Dancing."])
+		"(Frost. In October. It's only on this side of the brook.)",
+		"(On the ridge, where the road to Biertan goes over, there's washing on a line. It's dancing.)",
+		"(There's no line.)"])
 
 func talk(id: String) -> bool:
 	match id:
 		"ilie":
 			if G.current == "ieleridge": return true
-			if not has("rc_job"):
-				G.start_dialogue("Moș Ilie", [
-					"(An old man on a bench, a nai hanging on the wall behind him, unplayed and dusty.)",
-					"The ridge? Shut. Seven of them dance on it every night, in the cold, when they should be asleep till summer. The Iele. Dumnealor. The fair ones.",
-					"Cross it in the dark and they strike you. Your legs go, or your tongue, or your wits, for years. Lovit de Iele.",
-					"It's my fault. Years ago I played the nai at the edge of the village, and they came. My brother Toader was a călușar. He went out to drive them off with his stick and his bells.",
-					"They took his wits. He's been dancing ever since, out in the fields. Laughing at the wind.",
-					"(He looks at the nai.) I haven't played since. I won't. The music calls them.",
-				], func(): mark("rc_job"); Hud.toast("New quest: The Brothers and the Iele"))
-			elif has("rc_iele") and not has("rc_done"):
-				if (is_instance_valid(G.level) and G.level.has_method("brothers")): G.level.brothers()
-			elif has("rc_calm") and not has("rc_agree"):
-				G.start_dialogue("Moș Ilie", [
-					"He knew me. For a moment, he knew me. (His hands are shaking.)",
-					"And then he went. The plants can't do it alone. You're right. It has to be the music.",
-					"(He takes the nai down from the wall and blows the dust off it.) At the clearing on the ridge, then. They will come. Be ready.",
-				], func(): mark("rc_agree"); Hud.toast("Go to the ridge clearing. Ilie will play."))
-			elif has("rc_done"):
-				G.start_dialogue("Moș Ilie", ["(He is playing, quietly, for his brother. Nothing comes. Nothing at all.)"])
-			else:
-				G.start_dialogue("Moș Ilie", ["Wormwood, garlic, basil, walnut leaves. My mother hung them in every doorway in June. Maybe it's enough. I don't think it is."])
+			_ilie()
 		"petrea":
-			G.start_dialogue("Petrea", ["Uncle Toader asked me my name. Three times. He's never asked before." if has("rc_done") else "(A boy with very old eyes.) I was born in a caul, so I see them even in the day. There are seven. One of them is looking at you."])
-		"denisa":
-			if not has("rc_job"):
-				G.start_dialogue("Denisa · Herbalist", ["(Denisa, from Criș, chewing a sprig of dried mint on the step of the house where she's lodging.) Fancy meeting you sober. What's wrong with this one, then?"])
-			elif not has("rc_basil"):
-				G.start_dialogue("Denisa · Herbalist", [
-					"Iele? Hm. Out of season, in the frost. That's your rot again, for once.",
-					"The old women hang wormwood, garlic, basil and walnut leaves against them. Here, basil. I never travel without it. (She hands you a pot.)",
-					"Bring me the rest and I'll boil you something that tastes of all four and of nothing good.",
-				], func(): mark("rc_basil"); Hud.toast("Basil"))
-			elif herbs_have() < HERBS.size():
-				G.start_dialogue("Denisa · Herbalist", ["Wormwood and walnut from the forest, garlic from somebody's cellar. I'll wait. I'm good at waiting."])
-			elif not has("rc_brew"):
-				G.start_dialogue("Denisa · Herbalist", [
-					"(Into the pot: the wormwood, bitter; the walnut leaves; four cloves of garlic; the basil.)",
-					"This isn't in any book. My grandmother would slap me. Stir.",
-					"(It smells of a church and a kitchen fighting.) Give it to the brother. A cup. All of it.",
-				], func(): mark("rc_brew"); Hud.toast("The decoction. Take it to Toader."))
+			if has("rc_done"): G.start_dialogue("Petrea", ["Uncle Toader asked me what I'm called. I told him. He asked again. (He's very pleased.)"])
 			else:
-				G.start_dialogue("Denisa · Herbalist", ["Plants calm. Music cures. That's not mine, that's the călușari's. Go."])
-		"toader":
-			if not has("rc_job"):
-				G.start_dialogue("Toader", ["(A man dancing alone at the edge of a field, bells on his legs, laughing at the wind.) Hop! Hop! Can you hear them? They're singing!"])
-			elif not has("rc_o_toader"):
-				mark("rc_o_toader")
-				G.start_dialogue("Toader", [
-					"(Toader, Ilie's brother. A călușar's costume gone grey with years, bells on his shins. He dances a step, stops, dances it again.)",
-					"Seven sisters, seven skirts, seven, seven, seven. Hop! (He laughs at the wind as if it told a joke.)",
-					"(His eyes look past you, at the ridge.)",
-				], func(): Hud.toast("Protective plants, then. Ask around." if has("rc_o_ridge") else "The ridge path, next."))
-			elif has("rc_brew") and not has("rc_calm"):
-				G.start_dialogue("Toader", [
-					"(He drinks it in one go, makes a terrible face, and stops dancing.)",
-					"...Ilie? Where's Ilie? Is he still cross about the goat?",
-					"(For a moment, a man is standing there. Then the wind moves on the ridge, and his foot starts tapping again.) Hop... hop...",
-				], func(): mark("rc_calm"); Hud.toast("It didn't last. Tell Ilie."))
-			elif has("rc_iele"): return false
-			else: G.start_dialogue("Toader", ["Hop! Seven! (He spins.)"])
+				Talk.open(id, "Petrea", ["You've got something on your shoulder.", "> What?", "It's gone now."], func() -> Array: return [
+					["see", "What do you see up there?", ["Seven. One of them can't dance.", "> Which one?", "The one who's looking at you."]],
+					["born", "Why can you see them in the day?", ["I was born with my shirt on. Mother kept it. It's in the flour."]],
+					["faces", "Have you seen the faces in the church?", ["With the leaves coming out of their mouths? The monks made those. Grandfather says so that something would be on our side."]]])
+		"denisa": _denisa()
+		"toader": return _toader()
 		_: return false
+	return true
+
+func _ilie() -> void:
+	var who := "Moș Ilie"
+	if not has("rc_job"):
+		Talk.open("ilie", who, ["(There's a nai on the wall behind him with a cobweb over the low notes.)", "The road's shut."] if not Talk.asked("ilie", "road") else ["(He's got his back to the wall. To the nai.)"], func() -> Array:
+			var t: Array = [["road", "What shut it?", ["Them. (He doesn't point.) Dumnealor. The ladies. Seven. You don't say the other word, not outside.", "They come at Rusalii, in June, a week, and they go. This year they've come back. In the frost. They've got no shoes on."]]]
+			if Talk.asked("ilie", "road"):
+				t.append(["over", "What if I just walk past them?", ["You would. And then it's Easter and you're sitting in a tree."]])
+				t.append(["nai", "Do you play that?", ["No.", "> It's in a good place, for something you don't play.", "(He says nothing for a bit.)", "I played it once at the wrong end of the village. They liked it. My brother went out to fetch me. He was a călușar, he had the stick, he had the bells, he knew what to do.", "He got me home."], {"do": func(): mark("rc_told")}])
+			if Talk.asked("ilie", "nai"):
+				t.append(["brother", "And your brother?", ["He's in the field. You'll hear him. He's still got the bells on."], {"end": true, "do": func(): mark("rc_job"); Hud.toast("New quest: The Brothers and the Iele")}])
+			return t)
+	elif has("rc_iele") and not has("rc_done"):
+		if is_instance_valid(G.level) and G.level.has_method("brothers"): G.level.brothers()
+	elif has("rc_calm") and not has("rc_agree"):
+		G.start_dialogue(who, [
+			"He said something about the goat.", "> He asked if you were still cross.", "(He looks at the wall.) It was a good goat.",
+			"Thirty-one years. I thought, if I never touch it again, that's the price paid. But nobody ever came to collect.",
+			"(He takes it down. He blows. A spider leaves by the third pipe.)",
+			"I can't play what I played then. I was good then. (He tries a note. It isn't a good note.) Up there, then. Before I think about it.",
+		], func(): mark("rc_agree"); Hud.toast("Go to the ridge clearing. Ilie will play."))
+	elif has("rc_done"): G.start_dialogue(who, ["(He's playing. It's terrible. Toader is telling him so.)"])
+	else: G.start_dialogue(who, ["Mother hung things in the doors. Wormwood, garlic, basil, walnut. Every June. We stopped when she stopped."])
+
+func _denisa() -> void:
+	var who := "Denisa, herbalist"
+	if not has("rc_job"): G.start_dialogue(who, ["You're sober.", "> It's early.", "What's the matter with this one, then? They all walk on one side of the brook."])
+	elif not has("rc_basil"):
+		G.start_dialogue(who, [
+			"Ladies in the frost. And you're looking at me.", "> You said it's always the bread.", "I looked at the bread.",
+			"(She pulls the pot of basil off her window and doesn't quite let go of it.)",
+			"I don't believe in this. I want you to know that. Four things: basil, garlic, wormwood, walnut leaf. My grandmother's. I've never written it down.",
+		], func(): mark("rc_basil"); Hud.toast("Basil"))
+	elif herbs_have() < HERBS.size(): G.start_dialogue(who, ["Wormwood and walnut, that's the wood. Garlic, that's anybody with a cellar and a conscience."])
+	elif not has("rc_brew"):
+		G.start_dialogue(who, [
+			"(Into the pot. It goes brown, then green, then something else.)", "Smell that.", "> No.", "Good. If it smelled of anything I'd have done it wrong.",
+			"A cup. All of it. If he spits, start again.",
+		], func(): mark("rc_brew"); Hud.toast("The decoction. Take it to Toader."))
+	else: G.start_dialogue(who, ["It did what it does. It opened the window. Somebody still has to call him in."])
+
+func _toader() -> bool:
+	if not has("rc_job"): G.start_dialogue("Toader", ["Hop! Hop! (He makes room for you in a ring that isn't there.)"])
+	elif not has("rc_o_toader"):
+		mark("rc_o_toader")
+		Talk.open("toader", "Toader", ["(An old man in a young man's costume. The ribbons have gone grey. There are bells on his shins, and one of them has lost its tongue.)", "Seven. Seven. Seven. Hop."], func() -> Array: return [
+			["name", "Toader?", ["(His feet miss one. Only one.)"]],
+			["dance", "(Dance a round with him.)", ["(You don't know the steps. He's very patient with you.)", "(At the end he bows, and his face is quite close, and somebody in there is looking out.)"], {"do": func(): mark("rc_danced")}],
+			["ilie", "Ilie sent me.", ["Ilie's up in the tree. I've got to get him down. Hop! I've nearly got him."], {"end": true, "do": func():
+				Hud.toast("Protective plants, then. Ask around." if has("rc_o_ridge") else "The ridge path, next.")}]])
+	elif has("rc_brew") and not has("rc_calm"):
+		G.start_dialogue("Toader", [
+			"(He drinks. He makes a face you haven't seen on him before. It's an ordinary face.)", "(The bells stop.)",
+			"...That's Mother's.", "Where's Ilie? Is he cross about the goat?", "> He's at home.", "He's got a home?",
+			"(He looks at his hands. He counts the spots on them. He's just beginning to be frightened when something moves on the ridge, and his left foot taps.)", "Hop. Hop.",
+		], func(): mark("rc_calm"); Hud.toast("It didn't last. Tell Ilie."))
+	elif has("rc_iele"): return false
+	else: G.start_dialogue("Toader", ["Seven. Hop."])
 	return true
 
 func use(p: Prop) -> void:
@@ -170,22 +180,22 @@ func use(p: Prop) -> void:
 		"ridge":
 			if has("rc_done"): Loader.goto_level("biertanfort")
 			elif has("rc_agree") and not has("rc_iele"): Loader.goto_level("ieleridge")
-			elif has("rc_iele"): G.start_dialogue("The ridge path", ["Open, and frosty, and empty. Go and see the brothers first."])
+			elif has("rc_iele"): G.start_dialogue("The ridge path", ["(Nobody. Frost, with a ring worn in it.)", "> The brothers first."])
 			else:
 				var first := not has("rc_o_ridge")
 				if has("rc_job"): mark("rc_o_ridge")
 				G.start_dialogue("The ridge path", [
-					"(A barrier of poles across the road, hung with white ribbons and garlic. Beyond it, on the ridge, seven pale figures are dancing in a ring in the frost.)",
-					"(They are beautiful, and you can't look at them for long. Your legs feel heavy just watching.)",
+					"(Poles across the road, with garlic on them, and white rags. The garlic's from this week.)",
+					"(Behind it, seven of them. You look at the first one, and by the time you've got to the third you've taken two steps, and Azorel has you by the trousers.)",
 				], func():
 					if first and has("rc_job"): Hud.toast("Protective plants, then. Ask around." if has("rc_o_toader") else "Now Toader."))
 		"cellar":
-			if not has("rc_job"): G.start_dialogue("A cellar", ["Somebody's cellar. Locked."])
+			if not has("rc_job"): G.start_dialogue("A cellar", ["(Somebody's cellar.)"])
 			elif not has("rc_garlic"):
 				mark("rc_garlic")
-				G.start_dialogue("The cellar", ["(Under a widow's house: barrels, a smell of last year's cabbage, and garlic braided on every beam. She says take two braids and say a word for her husband.)"], func(): Hud.toast("Garlic"))
+				G.start_dialogue("The cellar", ["A widow: Take two. He tied them. He was better at it than I am, that's why there's so many.", "(You say something about her husband. She corrects the date.)"], func(): Hud.toast("Garlic"))
 		"forest":
-			if not has("rc_job"): G.start_dialogue("The forest", ["The wood north of the village. No reason to go in yet."])
+			if not has("rc_job"): G.start_dialogue("The forest", ["(Not yet.)"])
 			else: Loader.goto_level("richisforest")
 		"wormwood", "walnut": G.level.pick(p)
 		"exit": G.level.leave()

@@ -73,13 +73,13 @@ func arrive() -> void:
 	if has("fin_arrive"): return
 	mark("fin_arrive")
 	G.start_dialogue("Sighișoara", [
-		"(The citadel on its hill, where you came down out of the mountains at the end of summer looking for winter work. It feels like a year ago.)",
-		"(Dusk. Shutters closed all round the square. Azorel has his nose down and his hackles up, and he is pulling you toward the Butchers' Tower.)"])
+		"(Every shutter on the square is shut. It was August when you came down here to look for work. It isn't even Saint Martin's.)",
+		"(Azorel doesn't stop to smell anything. He goes straight for the Butchers' Tower.)"])
 
 func talk(id: String) -> bool:
 	match id:
 		"azorel":
-			G.start_dialogue("Azorel", ["(He leans on your leg for exactly one breath, then goes back to watching the dark.)"])
+			G.start_dialogue("Azorel", ["(He leans on you. Then he remembers he's on duty.)"])
 		"captain": _captain()
 		"butcher": _thomas()
 		"baron": _baron()
@@ -91,125 +91,119 @@ func talk(id: String) -> bool:
 
 func _captain() -> void:
 	if has("fin_spirid"):
-		G.start_dialogue("The spiriduș captain", ["Tinsmiths' Tower. South wall. We left the garlic where she hung it; none of us will go near that door, and we are not the ones it is meant for."] if not has("fin_lorena") else ["A wedding! We do weddings. We do the eating at weddings."])
+		G.start_dialogue("The spiriduș captain", ["Tinsmiths' Tower. South wall. We don't go near it. She throws things."] if not has("fin_lorena") else ["A WEDDING! We're bringing the middle! We're bringing WHOLE ONES!" if has("sig_middle") else "A WEDDING! What do we do at weddings?", "(Somebody behind him: Eat.)"])
 		return
 	G.start_dialogue("The spiriduș captain", [
-		"(A very small person in a very large hat steps out from behind a ham.) HALT. Who goes... (He sees the bent tin button in your hand. The hat comes off.)",
-		"It's HIM. The bacon man. He kept it. LADS, he KEPT it!",
-		"(Cheering, from inside the wall.)",
-		"We know why you're back. We know everything that comes into this town; we live in the cellars. A gentleman came up the Viscri road last night with a lady over his shoulder. Not carrying her like a lady. Carrying her like a sack of cats.",
-		"He put her in the Tinsmiths' Tower, south wall, and locked it, and then SHE locked it, from inside, and hung it with garlic. He has been sitting in the house with the dragon sign ever since with his hand in a bowl of water.",
-		"We'll watch your back. A button's a button.",
+		"HALT! Who... (He's seen the button.)", "It's HIM. He KEPT it. LADS! HE KEPT IT!",
+		"(The wall cheers.)",
+		"We know, we know. A gentleman came in on the Viscri road, last night, over the wall. He had a lady. He wasn't holding her right. You've got to hold them by the scruff.",
+		"He locked her in the Tinsmiths'. Then SHE locked it. From the inside. Then she hung garlic on it. He sat down on the steps and put his hand in the horse trough and said a word we didn't know.",
+		"> Where's he now?", "In the house with the dragon. Nobody lives there. So he does.",
 	], func(): mark("fin_spirid"); Hud.toast("The house with the dragon on its sign, on the square."))
 
 func _baron() -> void:
 	var who := "The baron of Biertan"
 	if not has("fin_spirid"):
-		G.start_dialogue(who, ["(A tall figure at an upstairs window of the house with the dragon sign. The curtain drops.)"])
+		G.start_dialogue(who, ["(There's somebody at the upstairs window. Then there's only the curtain.)"])
 	elif not has("fin_key"):
 		G.start_dialogue(who, [
-			"(He is sitting at the long table in the front room, coat immaculate, one hand wrapped in a great deal of bandage. He looks up as if he had been expecting the bailiffs.)",
-			"You: Free her. Now. And if she has suffered, by so much as a hair, your whole line will regret it to the last generation.",
-			"The baron: Who, that girl?",
-			"(He holds up the bandaged hand. It is one finger short.)",
-			"She is WILD. She bit my finger off. She tried to stuff garlic in my mouth, a whole head, with the skin on. I had to lock her in the tower. She has made it worse in there. I can smell it from here.",
-			"(He takes a heavy key off his belt and holds it out at arm's length, like a man returning a wasps' nest.)",
-			"Here. Take the key. Just keep her away from me.",
-			"Two hundred years I waited for a bride, hunter. I had the shirt ordered. And I chose the one woman in Transylvania who... (He shudders.) Go. Please.",
+			"(He's sitting at the end of a very long table with his hand in a towel. He doesn't get up. He looks as if he'd like to, and has thought about it.)",
+			"> Let her go. Now. And if there's a scratch on her, there won't be one stone of your family left on another.",
+			"Who, that girl?", "(He unwraps the towel. You count. Four.)",
+			"She's wild. She bit it off. I said, madam, I regret the necessity, and she bit it off. She tried to put garlic in my mouth. The whole head. With the skin on.",
+			"I had to lock her in the tower. She's made it worse in there. I can smell it from here.",
+			"(He slides a key down the table, as far as his arm will go.)", "Here. Take it. Just keep her away from me.",
+			"Two hundred years I waited, hunter. I had the shirt ordered. (He looks at his hand.) I thought it would be somebody who liked soup.",
 		], func(): mark("fin_key"); Audio.sfx("coin", -4.0); Hud.toast("The key to the Tinsmiths' Tower."))
 	elif not has("fin_lorena"):
-		G.start_dialogue(who, ["South wall. Follow the smell. (He moves a little further along the bench, upwind.)"])
+		G.start_dialogue(who, ["South wall. Follow your nose. Forgive me if I don't come."])
 	elif not has("fin_dawn"):
 		G.start_choice(who, [
-			"(He has come out onto the square, and he is standing very carefully in the middle of it, away from every door.)",
-			"It is nearly twelve. I must tell you something, and you must believe it. At midnight I am not the one you will be talking to. I have never been able to stop it. In Biertan they slept through it; you will not.",
-			"There is a bell in the Clock Tower. It holds me, for a few breaths. Hit me then. Hard. Do not hesitate, and do not listen to anything I say. It lasts until the light.",
+			"(He has come out on the square. He's standing exactly in the middle of it, as far as he can get from every door.)",
+			"It's nearly twelve. I have to tell you something and I'd be obliged if you'd believe it. After twelve that won't be me.",
+			"I hear it afterwards from other people. In Biertan they'd stopped telling me.",
+			"There's the bell, in the Clock Tower. It holds me. Not for long. Hit me then. If I say please, hit me harder, I never say please to people I mean to spare.",
 		], ["Give me a moment.", "I'm ready. Let it strike."], func(pick: int):
 			if pick == 1: G.level.midnight())
 	elif prep() < PREP.size():
-		G.start_dialogue(who, ["(He is walking round and round the square, straightening his cuffs.) A fir tree. Is it a tall one? It should be tall. She would have been tall. (He has no idea who \"she\" is. Nobody was ever chosen.)"])
+		G.start_dialogue(who, ["(He's walking round the square, doing his cuffs.)", "Is it a tall one? The fir? She'd have been tall. I always thought she'd be tall.", "> What was she called?", "They hadn't told me yet."])
 	else:
-		G.start_dialogue(who, ["(He is wearing the shirt. White on white, a bridegroom's. It fits.) Up the stair, then. I have been two hundred years coming up this stair."])
+		G.start_dialogue(who, ["(He's got the shirt on. It fits. He can't find anything to do with his hands.)", "Is it time?", "> It's time.", "One does get used to waiting. (He doesn't move. Then he does.)"])
 
 func _lorena() -> void:
 	if not has("fin_dawn"):
-		G.start_dialogue("Lorena", ["Stop looking at me like that, I am perfectly well. Go and stand near him. Somebody should, and it is not going to be me."])
+		G.start_dialogue("Lorena", ["I'm fine. Stop feeling my arms.", "Go and stand by him. Somebody should. It isn't going to be me, he flinches."])
 	elif prep() < PREP.size():
-		G.start_dialogue("Lorena", ["Tree, priest, table. I'll do the candles. (She lowers her voice.) Have you seen the way that girl with the flowers looks at his coat? No. Of course you haven't."])
+		G.start_dialogue("Lorena", ["Tree, priest, table. I'll do candles.", "Have you noticed that girl with the flowers?", "> What about her?", "No. All right. Go and get your tree."])
 	else:
-		G.start_dialogue("Lorena", ["Up the stair. And afterwards you are going to tell me about the trousers. Magda says there is a weathervane in it."])
+		G.start_dialogue("Lorena", ["Up. And then you're telling me about the trousers.", "> Who told you?", "Magda. She did the weathervane as well. With gestures."])
 
 func _thomas() -> void:
 	if not has("fin_dawn"):
-		G.start_dialogue("Meister Thomas", ["Not a side of bacon missing since you left. They carry it up for me now. In step. (He wipes his eye.) Finest apprentices I ever had."])
+		G.start_dialogue("Meister Thomas", ["Not one ham. Not ONE. They carry it up for me before I'm awake. They're in step.", "I put the milk out. Don't tell Gertrud. She puts it out as well."])
 	elif has("fin_p_table"):
-		G.start_dialogue("Meister Thomas", ["Six hams, forty sausages, and they have folded the napkins into little hats. I did not ask them to do that."])
+		G.start_dialogue("Meister Thomas", ["They've folded the napkins. Into hats. I didn't ask for that."])
 	else:
 		G.start_dialogue("Meister Thomas", [
-			"A funeral table? For a wedding? For a funeral that is a wedding. (He thinks.) Well, people eat at both.",
-			"LADS! (The wall says: AYE.) The long table, up the hill. Everything smoked. And no garlic in the sausage; the groom's a particular gentleman.",
-			"(Thirty very small people go up the Scholars' Stair under a table like ants under a leaf.)",
-			"(Behind you: \"That coat is two hundred years out of fashion.\" \"Madam, it was the height of fashion when I died in it.\" \"Hm. Good cloth, though. Who wove it?\" Joimărița has found the baron.)",
+			"For a funeral.", "> And a wedding.", "Which?", "> Both. Same man.", "(He thinks about it professionally.) They eat more at the funerals.",
+			"LADS!", "(The wall: AYE!)", "The long table. Up the hill. Everything that's smoked. And no garlic in the sausage, the groom's particular.",
+			"(The table gets up and goes across the square by itself. If you bend down you can see the feet.)",
+			"(Behind you: \"That coat's two hundred years old.\" \"Madam, it was new when I died in it.\" \"Who wove this?\" \"I'm afraid I never asked.\" \"No. They never do.\")",
 		], func(): mark("fin_p_table"); Hud.toast("The table (%d/%d)" % [prep(), PREP.size()]))
 
 func _cart() -> void:
 	if not has("fin_dawn"):
-		G.start_dialogue("Vlad and Magda", ["(They are not here yet. The road from Biertan is long, and the horse has only the four legs.)"])
+		G.start_dialogue("Vlad and Magda", ["(Not here yet. It's a long road, and he won't have hurried the horse.)"])
 	elif has("fin_p_fir"):
-		G.start_dialogue("Magda and Vlad", ["Magda: If he does not cry at this wedding I will make him.", "Vlad: I cried at ours.", "Magda: You had hay fever!", "Vlad: I did not have hay fever."])
+		G.start_dialogue("Magda and Vlad", ["Vlad: I cried at ours.", "Magda: You had hay fever.", "Vlad: It was January."])
 	else:
 		G.start_dialogue("Vlad and Magda", [
-			"Magda: THERE you are! We drove all night. ALL NIGHT. He stopped twice to rest the horse!",
-			"Vlad: A fir tree, you say. For the bride's place. (He looks at the back of the cart. Then at Magda.)",
-			"Magda: ...I made him cut one. In the Wolf Forest. I had a feeling. Don't look at me like that, I get feelings.",
-			"Vlad: She stood under it and told me which way it would fall. It fell the other way.",
-			"Magda: It fell the way I MEANT.",
-			"(A young fir, twice your height, with ribbons already on it. Magda's ribbons. Vlad carries it up the hill himself, and she walks behind telling him he is holding it wrong, with her hand on his back.)",
-			"(As it goes by: \"You may hold my distaff,\" says a voice. \"Carefully.\" \"Madam, I held a sword at Mohács.\" \"That is not the same thing at all.\")",
+			"Magda: ALL NIGHT! We drove all night! He stopped twice to ask the horse how it was!", "Vlad: He was tired.", "Magda: I was tired! Did you ask ME?", "Vlad: I asked you. You said HAIDA.",
+			"> I need a fir tree.", "(Vlad looks at the back of the cart. Then at Magda. Magda looks at the clock.)",
+			"Magda: I made him cut one. On the way. I had a feeling.", "Vlad: She stood under it and told me which way it would fall.", "Magda: And?", "Vlad: And then I pulled her out.",
+			"(It has ribbons on it already. They're hers. He carries it up the hill, and she goes behind telling him he's holding it wrong, with her hand flat on his back.)",
+			"(As it goes past: \"You may hold my distaff.\" \"Madam, my father fought at Rozgony.\" \"And you?\" \"I held the horse.\" \"Good. Then you know how to hold something.\")",
 		], func(): mark("fin_p_fir"); Hud.toast("The fir tree (%d/%d)" % [prep(), PREP.size()]))
 
 func _priest() -> void:
 	if has("fin_p_priest"):
-		G.start_dialogue("Father Bálint", ["I have buried men and I have married men. Never the same man on the same morning. (He hiccups.) Is there wine after?"])
+		G.start_dialogue("Father Bálint", ["I've buried them and I've married them. Never before lunch, and never the same one."])
 		return
 	G.start_dialogue("Father Bálint", [
-		"(The Hungarian priest from Șapartoc, asleep on a bench with his hat over his face. Radu sent him on Vlad's cart, \"for emergencies\", with a bottle.)",
-		"(You explain. A funeral. Also a wedding. The groom is dead. Has been for some time. He is over there, straightening his cuffs.)",
-		"Father Bálint: (from under the hat) ...Is he baptised?",
-		"(In 1297, says the baron, from across the square. In Biertan. By Father Johannes. He can give the date.)",
-		"Then I don't see the difficulty. (He sits up.) I'll want paying in wine. After. I am always paid after.",
-		"(He looks past you.) Who is the young lady with the hot coals? She has just told the deceased his collar is crooked, and he is letting her fix it.",
+		"(Asleep on a bench with his hat on his face. The small sheep's under the bench.)", "Radu sent me. For emergencies. With a bottle. The bottle's been.",
+		"> There's a man who needs burying.", "Is he dead?", "> Yes. He'd also like to get married first.", "(From under the hat:) Is he baptised?",
+		"(The baron, from the other side of the square: In 1297. In Biertan. By Father Johannes. It was raining.)",
+		"Then I don't see the difficulty.", "(He sits up. He looks across the square for a while.)", "Who's the young woman with the pot of coals? She's just told the deceased his collar's crooked. He's letting her.",
 	], func(): mark("fin_p_priest"); Hud.toast("The priest (%d/%d)" % [prep(), PREP.size()]))
 
 func use(p: Prop) -> void:
 	match p.id:
 		"tower":
-			if not has("fin_key"): G.start_dialogue("The Tinsmiths' Tower", ["Locked. From outside, and then again from inside. Braids of garlic on the door, the latch, the hinges. Somebody in there is singing, crossly."])
-			elif has("fin_lorena"): G.start_dialogue("The Tinsmiths' Tower", ["Empty. It will smell of garlic for a hundred years."])
+			if not has("fin_key"): G.start_dialogue("The Tinsmiths' Tower", ["(Locked from the outside. Then locked from the inside. Garlic on the latch, on the hinges, in the keyhole. Somebody's singing in there, not happily.)"])
+			elif has("fin_lorena"): G.start_dialogue("The Tinsmiths' Tower", ["(Empty. It'll be a hundred years before anybody keeps milk in it.)"])
 			else:
 				G.start_dialogue("The Tinsmiths' Tower", [
-					"(The key turns. Nothing happens. Then a bolt goes back on the inside, and another, and something heavy is dragged away from the door.)",
-					"(Lorena, in the doorway, with a rope of bedsheets over one shoulder and a tin candlestick in her fist. She has taken two bars out of the window already.)",
-					"Lorena: THREE DAYS. (It has been one night.) Where have you been? I had to do it all myself! He comes into MY yard, with those manners, \"Madam, I regret the necessity\"...",
-					"I bit him. Did he tell you I bit him? He fainted. A grown man. I had to wait for him to get up again so he could finish carrying me off.",
-					"(Azorel gets to her before you do. She goes down on her knees in the garlic and holds on to him, and for a moment nobody says anything at all.)",
-					"Lorena: (into the dog's neck) ...You look terrible. Have you been eating? What happened to your trousers, there's a patch on them.",
-					"(You say you will tell her later.)",
+					"(You turn the key. Nothing. Then a bolt goes, inside. Then another. Then something heavy gets dragged away, and somebody swears at it.)",
+					"(She has a rope made of bedsheets over her shoulder and a candlestick in her hand. Behind her there are two bars out of the window.)",
+					"Lorena: You're EARLY. I'd nearly done it.", "> It's been one night.", "Lorena: It's been a very LONG night! I'd have been down by Tuesday!",
+					"I bit him. Did he tell you? He fainted. I had to sit there and wait till he got up so that he could go on carrying me off.",
+					"(Azorel gets past you. She goes down on her knees in the garlic and gets hold of him, all of him, and nobody says anything for a while.)",
+					"Lorena: (into the dog) You came all this way.", "> So did I.", "Lorena: I was coming to you.", "(She looks up.) Is that a patch? On your trousers?", "> It's a long story.", "Lorena: I've got time. I was going to be in here till Tuesday.",
 				], func():
 					mark("fin_lorena")
 					Hud.toast("Lorena is free. The baron wants a word before midnight.")
 					Loader.goto_level("sighisoara", G.player.pos))
 		"bell": G.level.ring_bell()
 		"joimarita":
-			G.start_dialogue("Joimărița", ["(She has flowers in her hair and a dead man's cuff in her fingers, and she is re-sewing a button on it without having asked.)", "His hands are good hands. Soft now, but they held a plough once; you can tell by the thumb. It is a shame to put hands like that in a box."])
+			G.start_dialogue("Joimărița", ["(She's sewing a button on a cuff. The cuff's still on him. He's standing very still.)", "Look at that thumb. He held a plough, that one. Not for long. Somebody told him it wasn't for the likes of him.", "It's a pity to put that in a box."])
 		"stair":
-			if prep() < PREP.size(): G.start_dialogue("The Scholars' Stair", ["The covered stair up to the Church on the Hill, and the old Saxon graveyard beside it."] if has("fin_dawn") else ["The covered stair up to the Church on the Hill. Not tonight."])
+			if prep() < PREP.size(): G.start_dialogue("The Scholars' Stair", ["(The stair up to the Church on the Hill. Tree, priest, table, and then.)"] if has("fin_dawn") else ["(The stair up to the Church on the Hill. Not in the dark.)"])
 			else: Loader.goto_level("hillchurch")
 		"dracul_door":
-			if not has("fin_spirid"): G.start_dialogue("The house with the dragon", ["(Shut, and bolted from inside. A tall figure at an upstairs window. The curtain drops.)"])
+			if not has("fin_spirid"): G.start_dialogue("The house with the dragon", ["(Bolted. The curtain upstairs moves, and then is very careful not to.)"])
 			else: Loader.goto_level("draculhouse")
 		"dracul_out": G.level.leave()
 		"dh_book": G.level.read_book(p)
 		"dh_door": G.level.try_door()
 		"portrait":
-			G.start_dialogue("The house with the dragon", ["Somebody else was born in this house, they say. The baron says he never met him, and that the family lowered the tone of the whole street."])
+			G.start_dialogue("The house with the dragon", ["(Somebody else was born in this house. The baron says he never met him, and that one heard things.)"])

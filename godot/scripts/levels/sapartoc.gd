@@ -140,11 +140,13 @@ func summon() -> void:
 	_show_ana()
 	G.player.frozen = false
 	G.start_dialogue("Ana", [
-		"(The light stops in front of you and stretches into the shape of a woman, pale, with mortar in her hair.)",
-		"You lit my lamps. Nobody has done that in years.",
-		"My name is Ana. Manole walled me into the wall to protect the holy place. But he never said which one.",
-		"Then they built two more, and now I have to guard all three so they don't fall down. Up and down the hill, all night, every night. Do you know how tiring that is?",
-		"The people left because of me. I didn't want that. I only want the churches to stand.",
+		"(The light stops. There's a woman under it. She has mortar in her hair and her sleeves rolled up.)",
+		"You lit them.", "> In your order.", "Nobody does it in my order.",
+		"I'm Ana. My husband built the first one, and it kept falling down, so he put me in the wall. Then it stood. He was very pleased.",
+		"> I'm sorry.",
+		"He didn't say it was only the one. So when they built another I thought, I suppose that's me as well. And then a third.",
+		"If I let go of one, it goes. So I run. Do you know what that hill is like in winter?",
+		"I heard them leaving. I tried to say it wasn't meant like that. But I'm mostly doors.",
 	], func(): G.side_add("sp_ana"); Hud.toast("Tell Radu what the ghost said."))
 
 func _show_ana() -> void:

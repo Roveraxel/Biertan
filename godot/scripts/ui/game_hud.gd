@@ -226,15 +226,16 @@ func _process(dt: float) -> void:
 	_glass.size = Vector2(ss * pixel.u)
 
 func _input(ev: InputEvent) -> void:
+	if opening and G.state == G.State.TITLE:   # the notice before the title goes at a touch
+		if (ev is InputEventKey or ev is InputEventMouseButton) and ev.pressed: opening = false; get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		if G.state == G.State.TITLE:
 			if chapter_open:
 				for i in _chapter_rects.size():
 					if _chapter_rects[i].has_point(ev.position):
 						chapter_idx = i
-						chapter_open = false
-						play_time = 0.0
-						G.start_chapter(i)
+						_begin(func(): G.start_chapter(i))
 						return
 				chapter_open = false
 				return
@@ -249,7 +250,7 @@ func _input(ev: InputEvent) -> void:
 					if _choice_rects[i].has_point(ev.position): G.dlg_sel = i; G.advance_dialogue(); break
 			return
 		elif G.state == G.State.STORY and G.story_t > 1.5: G.close_story()
-		elif G.state == G.State.ENDING and G.ending_t > 4.0: G.leave_ending()
+		elif G.state == G.State.ENDING and G.ending_t > 4.0: _past_ending()
 		for p in pages: p.click(ev.position)
 		return
 	if ev is InputEventMouseMotion and G.state == G.State.DIALOGUE:
@@ -279,9 +280,7 @@ func _input(ev: InputEvent) -> void:
 				elif down: chapter_idx = (chapter_idx + 1) % nc
 				elif up: chapter_idx = (chapter_idx + nc - 1) % nc
 				elif next:
-					chapter_open = false
-					play_time = 0.0
-					G.start_chapter(chapter_idx)
+					_begin(func(): G.start_chapter(chapter_idx))
 				return
 			if down: menu_idx = (menu_idx + 1) % ITEMS.size()
 			if up: menu_idx = (menu_idx + ITEMS.size() - 1) % ITEMS.size()
@@ -304,7 +303,19 @@ func _input(ev: InputEvent) -> void:
 		G.State.STORY:
 			if G.story_t > 1.5: G.close_story()
 		G.State.ENDING:
-			if G.ending_t > 4.0: G.leave_ending()
+			if G.ending_t > 4.0: _past_ending()
+
+var _sure_t := -99.0
+## A new beginning writes over the journey on the disk: it has to be asked for twice.
+func _begin(journey: Callable) -> void:
+	if has_save and t - _sure_t > 4.0:
+		_sure_t = t
+		msg = "This will take the place of your saved journey. Once more to begin."; msg_t = 4.0
+		return
+	_sure_t = -99.0
+	chapter_open = false
+	play_time = 0.0
+	journey.call()
 
 func activate(i: int) -> void:
 	var enabled := has_save if i == 1 else true
@@ -313,7 +324,7 @@ func activate(i: int) -> void:
 		msg_t = 2.5
 		return
 	match i:
-		0: play_time = 0.0; G.start_game()
+		0: _begin(G.start_game)
 		1: play_time = 0.0; G.continue_game()
 		2: chapter_open = true; chapter_idx = 0
 		3:
@@ -409,13 +420,43 @@ func draw() -> void:
 	match G.state:
 		G.State.TITLE: _draw_title()
 		G.State.STORY: _draw_story()
-		G.State.ENDING: _draw_ending(G.ending_t)
+		G.State.ENDING:
+			if last_word_t >= 0.0: _draw_notice(NOTICE_LAST, t - last_word_t)
+			else: _draw_ending(G.ending_t)
 		_:
 			if is_instance_valid(G.player): _draw_hud(G.player)
 	for p in pages: p.draw()
 
 ## The title page of a printed book: the name, the town cut in wood, and what the reader may do.
+const NOTICE := ["This is a work of fiction.", "The villages are real, and so are their churches.", "Everybody in them is made up. Any resemblance to real persons,", "living, dead or undecided, is purely coincidental."]
+const NOTICE_LAST := ["This was a work of fiction.", "Any resemblance to real persons, living, dead or undecided,", "is purely coincidental.", "", "Except for Magda. She really is that annoying."]
+var opening := true      # the notice before the title
+var last_word_t := -1.0  # and the one after the end
+
+func _draw_notice(lines: Array, e: float) -> void:
+	var W := cv.size.x; var H := cv.size.y; var k := H / 720.0
+	image(PrintPage.paper, Rect2(0, 0, W, H), true)
+	var y := H * 0.5 - lines.size() * 21.0 * k
+	for i in lines.size():
+		var last: bool = i == lines.size() - 1 and lines == NOTICE_LAST
+		var c := WAX if last else INKED
+		c.a = clampf(e * 1.4 - (3.2 if last else i * 0.35), 0.0, 1.0)
+		ink(Rect2(0, y, W, 42 * k), lines[i], (40 if i == 0 else 29) * k, c, gothic if i == 0 else font, MC)
+		y += (58 if i == 0 else 42) * k
+	if e > 2.0: PrintPage.lozenge(cv, Vector2(W / 2.0, H - 40 * k), (9 + sin(t * 3.0)) * k)
+
+## The last page is turned: first the small print, then the title again.
+func _past_ending() -> void:
+	if last_word_t < 0.0: last_word_t = t
+	elif t - last_word_t > 3.0:
+		last_word_t = -1.0
+		G.leave_ending()
+
 func _draw_title() -> void:
+	if opening:
+		if t > 7.0: opening = false
+		_draw_notice(NOTICE, t)
+		return
 	var W := cv.size.x; var H := cv.size.y; var s := minf(W / 1440.0, H / 810.0)
 	image(PrintPage.paper, Rect2(0, 0, W, H), true)
 	var th := 640.0 * s

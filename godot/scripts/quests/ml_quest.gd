@@ -101,63 +101,65 @@ func arrive() -> void:
 	if has("ml_arrive"): return
 	mark("ml_arrive"); mark("ml_pantsless")
 	G.start_dialogue("Mălâncrav", [
-		"(You wake up face-down in a haystack. Your mouth tastes of plums and regret. Something is very wrong.)",
-		"(There is a draught. A specific draught.)",
-		"Where are my trousers?",
+		"(Hay.)", "(Hay in your mouth. A plum stone in your ear.)", "(There's a draught.)", "(You feel around for where it's coming from.)",
+		"> Where are my trousers?",
 	], func(): Hud.toast("New quest: The Morning After.  Find my pants."))
 
 func talk(id: String) -> bool:
 	match id:
-		"petru":
-			if not has("ml_job"):
-				G.start_dialogue("Petru · Farmer", [
-					"(A farmer with a pitchfork, trying very hard not to laugh.) Good morning, Your Majesty.",
-					"You came at three in the morning. You stood on my gate and shouted that you were king of Mălâncrav. Then you dived into my haystack.",
-					"Trousers? You had them at the gate. You did not have them in the haystack. What happened in between, ask the village. The whole village was awake.",
-				], func(): mark("ml_job"); Hud.toast("What happened last night? Ask around."))
-			else: G.start_dialogue("Petru · Farmer", ["Long live the king. (He bows, very low, shaking.)"])
-		"msexton":
-			if has("ml_stake") and not has("ml_done"):
-				G.start_dialogue("The sexton", [
-					"The crypt quiet. The bell rope spliced, by you, sober this time. I'll call it even.",
-					"(He presses a heavy iron key into your hand.) The tower key. If a king climbs my tower again, let him use the door.",
-					"And hunter: Biertan's bell answered ours. Whatever sleeps over there heard you. Go carefully.",
-				], func():
-					mark("ml_done"); mark("token_tower_key")
-					G.player.coins += 25
-					Audio.sfx("coin", -4.0)
-					Hud.toast("Quest complete: The Morning After.  Token: the church tower key"))
-			else:
-				_witness("msexton", "The sexton", [
-					"Three in the morning, the bell. MY bell. Rung like a wedding and a fire at once.",
-					"And somebody shouting from the tower. Something about a king. I didn't go up. I'm not paid enough to go up at three in the morning."])
+		"petru": _petru()
+		"msexton": _msexton()
 		"orchard":
 			_witness("orchard", "The orchard keeper", [
-				"A plum thief! In my top tree! He fell out of it like a sack of turnips, and the wolves came out of the dark after him.",
-				"Funny thing. He fought them off with a branch and a barrel lid, singing. The plum stones are still all over the grass.",
-				"(He looks at you. He looks at your legs. He decides not to say anything.)"])
+				"(He looks at your legs. He looks at the sky.)", "Nice morning.", "> What happened to your tree?",
+				"Somebody fell out of it. The top one. After the good plums. I give him that, he knew which ones.",
+				"Then the wolves came, and he stood there with a branch and the lid off my barrel. He was singing.", "> Did he win?", "I'm not sure they were playing the same game."])
 		"mbaker":
 			_witness("mbaker", "The baker", [
-				"A bear. A BEAR sat outside my shop at two in the morning, eating a loaf, quite politely.",
-				"And a man was singing to it. Love songs. Badly. (She looks at you.) It took the second loaf too."])
+				"Two in the morning. I open the shutter, there's a bear.", "> And?", "He was sitting. He had one of my loaves in both hands. He nodded at me.",
+				"There was a man with him, explaining something about love.", "> To the bear?", "The bear thought he should tell her."])
 		"mchild":
 			_witness("mchild", "A child", [
-				"I saw you! You were talking to an old woman at the edge of the forest. A really ugly one.",
-				"You told her she was beautiful. She went all red. Then the bear came. (Giggles.)"])
-		"kidsa", "kidsb":
-			G.start_dialogue("Children", ["Long live the king! (They run off shrieking.)" if has("ml_pants") else "(They point at your legs and laugh until they fall over.)"])
-		"mgranny":
-			G.start_dialogue("A grandmother", ["Better. Much better. Disgraceful, but better." if has("ml_pants") else "Shame! SHAME! A grown man, and a church right there! Cover yourself!"])
+				"You told her she was beautiful!", "> Who?", "The old one! At the wood! With the bark! (She can hardly stand.)",
+				"She went green! And then you gave her your flute, and you got down on your knee, and you fell over!"])
+		"kidsa", "kidsb": G.start_dialogue("Children", ["Your Majesty!"] if has("ml_pants") else ["(They can't speak. One of them has to be held up.)"])
+		"mgranny": G.start_dialogue("A grandmother", ["Well. Now I can't see anything. (She sounds disappointed.)"] if has("ml_pants") else ["Shame on you! Next to a church!", "(She has brought a chair out.)"])
 		"muma":
-			if (is_instance_valid(G.level) and G.level.has_method("muma_talk")): G.level.muma_talk()
-		"mbear":
-			G.start_dialogue("The bear", ["(The bear from the snare. It has followed you all the way from Criș. It sniffs your coat, approves, and sits down.)"])
+			if is_instance_valid(G.level) and G.level.has_method("muma_talk"): G.level.muma_talk()
+		"mbear": G.start_dialogue("The bear", ["(It still has your bow on its leg. It's grey now. It shows it to you.)"])
 		_: return false
 	return true
 
+func _petru() -> void:
+	if not has("ml_job"):
+		Talk.open("petru", "Petru, farmer", ["(He's leaning on a pitchfork, and he has been waiting for this since five o'clock.)", "Good morning, Your Majesty."], func() -> Array: return [
+			["why", "Why Majesty?", ["You said so. From my gate. \"I AM THE KING OF MĂLÂNCRAV.\" Three in the morning. The dog stood up.", "> And?", "We've already got Apafi. We thought, why not."]],
+			["trousers", "Did I have trousers?", ["At the gate, yes. In the hay, no.", "> And in between?", "In between there was a bell."], {"do": func(): mark("ml_petru_bell")}],
+			["lend", "Could you lend me a pair?", ["I could.", "(He goes on leaning on the pitchfork.)"]],
+			["go", "Who else was awake?", ["Who wasn't? Ask the sexton. Ask the baker. Ask the man with the plums. Walk slowly, there's people who've only just heard."], {"end": true, "do": func(): mark("ml_job"); Hud.toast("What happened last night? Ask around.")}]])
+	else: G.start_dialogue("Petru, farmer", ["Sire." if has("ml_pants") else "Mind the nettles."])
+
+func _msexton() -> void:
+	if has("ml_stake") and not has("ml_done"):
+		G.start_dialogue("The sexton", [
+			"You spliced my rope.", "> I broke it.", "You did. (He pulls it. It holds.) People don't usually come back for that part.",
+			"There's bags down there. In the crypt. Little ones, linen. Somebody put them between the stones. I thought they were yours.",
+			"> Who's been down there?", "His lordship's grandfathers. And the one from Viscri. He came to bless it in spring. Took thirty-five florins. Very clean hands.",
+			"Here. If the king wants to go up again he can use the door.",
+			"Biertan answered, you know. When you rang. That bell's been dumb for thirty years. I sat up in bed.",
+		], func():
+			mark("ml_done"); mark("token_tower_key")
+			G.player.coins += 25
+			Audio.sfx("coin", -4.0)
+			Hud.toast("Quest complete: The Morning After.  Token: the church tower key"))
+	else:
+		_witness("msexton", "The sexton", [
+			"Three in the morning. My bell.", "> How was it?", "...Not bad. You've got no left hand, but you've got feeling.",
+			"I didn't go up. There was a man on my roof shouting that he had no flag, and then he had one. (He looks up. You look up. You both look down again.)"])
+
 func _witness(id: String, who: String, lines: Array) -> void:
 	if not has("ml_job"):
-		G.start_dialogue(who, ["(They look at your legs, then very hard at your face.) Talk to Petru. It's his haystack."])
+		G.start_dialogue(who, ["(They look at your face. It's a great effort.)", "Petru's looking for you."])
 		return
 	var first := not has("ml_c_" + id)
 	mark("ml_c_" + id)
@@ -168,16 +170,16 @@ func use(p: Prop) -> void:
 	match p.id:
 		"cup", "twig", "stones":
 			if has("ml_f_" + p.id): return
-			if not unlocked(p.id): G.start_dialogue(p.display, ["It means nothing to you. Yet."])
+			if not unlocked(p.id): G.start_dialogue(p.display, ["(It seems to know you. You don't know it.)"])
 			else: G.level.flashback(p.id)
 		"tower":
-			if has("ml_pants"): G.start_dialogue("The church tower", ["Your trousers are back on you. The weathervane looks bare without them."])
-			elif remembered() < FLASH.size() or heard() < WITNESSES.size(): G.start_dialogue("The church tower", ["Something brown flaps from the weathervane. You don't want to know. Not yet."])
+			if has("ml_pants"): G.start_dialogue("The church tower", ["(The weathervane looks cold.)"])
+			elif remembered() < FLASH.size() or heard() < WITNESSES.size(): G.start_dialogue("The church tower", ["(There's something on the weathervane. It's brown. It has two legs.)", "> Later."])
 			else: G.level.climb_tower()
 		"crypt":
-			if not has("ml_pants"): G.start_dialogue("The crypt stairs", ["Not without trousers. Some things are sacred."])
-			elif has("ml_crypt"): G.start_dialogue("The crypt stairs", ["Quiet now. Let them sleep."])
+			if not has("ml_pants"): G.start_dialogue("The crypt stairs", ["> Not like this."])
+			elif has("ml_crypt"): G.start_dialogue("The crypt stairs", ["(Quiet.)"])
 			else: Loader.goto_level("malcrypt")
 		"road":
-			if not has("ml_done"): G.start_dialogue("The road", ["Not before the sexton has had his word."])
+			if not has("ml_done"): G.start_dialogue("The road", ["> The sexton wants a word. He's earned it."])
 			else: Loader.goto_level("richisvillage")

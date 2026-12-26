@@ -64,9 +64,9 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("gg_arrive")
 			G.start_dialogue("The gorge", [
-				"(The cart stops where the road turns to rubble. Magda: \"This is as far as the horse goes. HAIDA, on your feet, he has half a night on you!\")",
-				"(Vlad hands you a loaf, still warm, wrapped in a cloth. \"For the road. Don't argue.\" Magda pretends she did not see him do something kind.)",
-				"(Ahead: the old quarry, flooded on one side, with standing stones on its floor older than the quarry. And a man sitting on the road, wrapped in rags, with a book on his knee.)"])
+				"(The cart stops. The road's turned into stones.)", "Magda: That's it for the horse. GO! He's got half the night on you!",
+				"(Vlad gives you a loaf in a cloth. It's warm.)", "Vlad: For the road.", "Magda: Did you give him the GOOD one?", "Vlad: It's bread.",
+				"(There's an old quarry in front of you, half under water, with standing stones in it that were there before the quarry. There's a man sitting in the road with a book on his knee.)"])
 	if not cursed or G.state != G.State.PLAY: return
 	var live := is_instance_valid(balaur) and not balaur.done
 	# hail, as long as the curse holds
@@ -126,11 +126,10 @@ func curse() -> void:
 	if cursed or G.side_has("gg_done"): return
 	cursed = true
 	G.start_dialogue("A beggar", [
-		"(He does not look up.) From Biertan. I can smell it on you. Roast pork and no salt.",
-		"I came to Biertan in a wet June with my book under my arm and asked for bread. One loaf. The sexton set the dogs on me. They had dogs, then.",
-		"(He stands. He is much taller than a beggar should be. The rags are a cloak, and the stick is a staff, and the book is open.)",
-		"I went to the school under the mountain for seven years, boy, and I rode out of it on the back of the storm. Biertan has had hail on its vines every summer since. Now it sends me a hunter.",
-		"(The sky above the quarry goes the colour of a bruise. Something very long turns over inside the cloud.)",
+		"(He doesn't look up.)", "Biertan. I can smell it. Pork, and no salt.", "> I'm only passing.",
+		"I was only passing. It was June, it was wet, I asked for bread. One. The man with the keys let the dogs out. They had dogs, then.", "> When was that?", "(He turns a page.) They've had hail every summer since. You'd have thought somebody would ask why.",
+		"(He stands up. It's a cloak, not rags. It's a staff, not a stick. You'd got the size wrong as well.)", "Seven years I was under that mountain. And now they send me a hunter.",
+		"> Nobody sent me.", "(Something very long turns over in the cloud.)",
 	], func():
 		await G.show_story("balaur_rise")   # the storm opens and the balaur comes down: the picture, then the fight
 		Hud.fade_to(0.0, 0.6)
@@ -155,17 +154,15 @@ func _beaten() -> void:
 func talk(id: String) -> bool:
 	if id != "solomonar": return false
 	if G.side_has("gg_done"):
-		G.start_dialogue("The Solomonar", ["A wedding, you say, if it comes to that. In a graveyard. (He scratches the balaur under the jaw.) I have not been asked to a wedding in two hundred years. I might bring the weather."])
+		G.start_dialogue("The Solomonar", ["(He's scratching the balaur under the chin. One of its back legs is going.)", "If there's ever a wedding, I do weather."])
 	elif not cursed: curse()
 	elif is_instance_valid(balaur) and balaur.done:
 		G.start_dialogue("The Solomonar", [
-			"(He climbs down off his rock a good deal less grandly than he went up, and stands over the balaur with his hand on its neck. It is breathing. He does not look at you.)",
-			"(You sit down on a stone, because your legs have decided to. You unwrap Vlad's loaf. It is still warm. You break it, the way you would at the stână with any stranger who came up out of the weather, and hold half out.)",
-			"(He looks at the bread for a long time.)",
-			"...You are not from Biertan.",
-			"(No. A shepherd, from the mountain. Just walking through.)",
-			"(He takes it. He eats it standing up, like a man who has not been handed anything in a long while. The hail stops between one bite and the next.)",
-			"I cursed the wrong man. That is an embarrassing thing at my age. (He closes the book.) I owe you weather, shepherd. When you need it, look up.",
+			"(He comes down off his rock. It's harder than going up. He puts his hand on the balaur's neck and leaves it there until it breathes.)",
+			"(You sit down on a stone, because your legs have. You unwrap the loaf. It's still a bit warm. You break it. You hold out the bigger half, because that's the one that's in that hand.)",
+			"(He looks at the bread.)", "...You're not from Biertan.", "> From the sheep.",
+			"(He eats it standing up. He doesn't drop a crumb. Between one bite and the next, it stops hailing.)",
+			"I've cursed the wrong man. At my age. (He shuts the book.) What do I owe you?", "> Nothing.", "That isn't how it works. When you need weather, look up.",
 		], func():
 			G.side_add("gg_done"); G.side_add("favour_solomonar")
 			cursed = false
@@ -174,7 +171,7 @@ func talk(id: String) -> bool:
 			Audio.sfx("coin", -4.0)
 			Hud.toast("The curse is lifted. The Solomonar owes you weather."))
 	else:
-		G.start_dialogue("The Solomonar", ["(He is reading aloud from the ledge, in a language with too many consonants. The hail answers him.)"])
+		G.start_dialogue("The Solomonar", ["(He's reading out loud. The hail comes in on the commas.)"])
 	return true
 
 func use(p: Prop) -> void:
@@ -183,5 +180,5 @@ func use(p: Prop) -> void:
 			if cursed: Hud.toast("The storm has shut the road behind you.")
 			else: Loader.goto_level("biertanfort")
 		"road":
-			if not G.side_has("gg_done"): G.start_dialogue("The road on", ["Through the quarry, and past whoever that is."])
+			if not G.side_has("gg_done"): G.start_dialogue("The road on", ["> He's sitting in the middle of it."])
 			else: Loader.goto_level("vineyard")

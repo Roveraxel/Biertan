@@ -239,13 +239,12 @@ func mort_down(v: VampireBoss) -> void:
 	mort = null
 	G.side_add("fin_dawn")
 	G.start_dialogue("First light", [
-		"(Grey over the Clock Tower. A cock, somewhere in the lower town. The thing in front of you stops in the middle of a step, like a man who has forgotten why he came into a room.)",
-		"(Then it is only him again. On his knees on the cobbles, in a coat two hundred years old, with a bandaged hand.)",
-		"The baron: Did I hurt anyone? (No.) You are sure. (Yes.) ...Thank you. That is twice I have had to ask a stranger that. I do not want there to be a third.",
-		"Two hundred years, hunter. I never asked for one of them. All I ever wanted was to stand up in a church beside somebody.",
-		"Lorena, from the tower steps, with her arms folded: Then somebody had better bury him properly. As a groom. It is what he is owed, and it is the only thing that will hold.",
-		"(The wedding of the dead: the unmarried are buried in their wedding clothes, with a fir tree standing where the bride should. Biertan refused it to him in 1321.)",
-		"The baron: (very quietly) I should like that. If it is not too much trouble.",
+		"(It's grey over the Clock Tower. A cock, in the lower town. The thing in front of you stops with one arm up, like a man who has come into a room and forgotten what for.)",
+		"(Then it's him.)", "The baron: Did I hurt anybody?", "> No.", "The baron: You're sure?", "> I'm sure.",
+		"(He sits down on the cobbles. He does it carefully, on account of the coat.)", "The baron: I have to ask people that. It's a dreadful thing to have to ask.",
+		"Lorena: (from the steps, arms folded) You died the night before?", "The baron: Yes.", "Lorena: And they put you in the ground like that? In your shirt? No bride, no tree, nothing?",
+		"The baron: They said it could wait.", "Lorena: Well, no wonder.", "(She looks at you.) He wants burying properly. As a groom. Fir tree, priest, table. My grandmother did one, for the miller's boy. He never walked.",
+		"The baron: I should like that. If it isn't too much trouble.",
 	], func():
 		G.player.coins += 50
 		Audio.set_music("music_hub", -9.0)

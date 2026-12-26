@@ -93,7 +93,7 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("vy_arrive")
 			G.start_dialogue("The vineyards", [
-				"(Terraces of vines down the south slope, leaves gone yellow and rust, the grapes still on them in the last week of October. A late harvest, and a wet one.)",
+				"(Terraces of vines down the south slope, leaves gone yellow and rust, the grapes still on them a week before Saint Martin's. A late harvest, and a wet one.)",
 				"(Dusk. Below the terraces, lamps in a walled yard, and women's voices. They should have gone home hours ago.)"])
 	if not night or G.state != G.State.PLAY: return
 	# the vessels that answered her hop after the hunter

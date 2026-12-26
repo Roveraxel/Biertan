@@ -107,11 +107,11 @@ func _swarm_check() -> void:
 	for e in Enemy.all.duplicate():
 		if is_instance_valid(e) and e.hp > 0.0: e.queue_free()   # his servants drop where they stand
 	G.start_dialogue("The sacristy", [
-		"(The last bat goes up into the vault and does not come down. The church is silent.)",
-		"(Before the altar a flagstone has been pushed aside. No body. A stair, going down, older than the church, and a cold draught coming up it that smells of earth.)",
-		"(On the flagstone, a name the chisel never finished, and a year: 1321. Beside it, somebody has cut a wreath, the kind a bridegroom wears.)",
-		"(Far below, getting fainter, something is barking. A small dog, by the sound. Under the ground.)",
-		"(The tunnel runs east. East is Criț, and Viscri. And Lorena's gate, which stood open.)",
+		"(The last bat goes up into the vault, thinks better of it, and leaves by the window.)",
+		"(In front of the altar one of the flags has been pushed aside. There's a stair under it, older than the church.)",
+		"(On the flag there's half a name, and 1321, and a wreath. They'd started on the wreath first. It's the kind a bridegroom gets.)",
+		"(A long way down, something small is barking.)",
+		"(The stair goes east. East is Criț. East is Viscri. Lorena leaves the gate shut and the back door open.)",
 	], func():
 		G.side_add("bt_fled")
 		_stair()
