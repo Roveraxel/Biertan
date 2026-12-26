@@ -141,4 +141,4 @@ Where sections 2, 4 and 7 describe 3D houses and tiled ground, painted maps repl
 - The owner: none of the itch.io packs fit Sighișoara. Neither does German half-timbering.
 - Long two-storey plastered masonry houses, EAVES to the square, joined in one bent row; huge steep tiled roofs, taller than the wall, with one or two tiny dormers; wide low arched carriage gates; few, unequal windows; thick battered foot. Limewash in faded green, rose, ochre, some blue. Paving: small river stones in shallow curved rows.
 - Before any prompt or model of a village, look at its folder in reference_streets first.
-- A few roofs have "eyes": low lidded dormers with a dark slit or an oval hole (the green house in 01_piata_cetatii.png has one). Three or four in the whole town, never on every house: the town of eyes is Sibiu. They date from about 1700, a liberty we take for 1521.
+- NO houses with eyes in Sighișoara. The owner: they are specific to Sibiu. Dormers here are small, plain, flat-roofed boxes with a wooden hatch.
