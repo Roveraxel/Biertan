@@ -89,11 +89,13 @@ wv=ramp('#2b4148','#37535a','#4a6a6d','#6c8786'); a=n2(wx*.45-wy*.12,wy*1.6,11)*
 # --- light: which faces the sun reaches, how deep the corners are
 sun=np.array([-.80,-.45,.95]); sun/=np.linalg.norm(sun); ndl=(N*sun).sum(-1); amb=.7*.98; lit=(cv2.medianBlur(((LS>.9*.668*ndl)&(ndl>.05)).astype(np.uint8),3)>0) if not CAVE else np.ones(L.shape,bool); ao=cv2.medianBlur(np.clip(L/amb*100,0,255).astype(np.uint8),5)/100.
 if FROST:   # hoar frost: whole in the shade; where the sun has been it is left on the edges of the tiles and in the grass
-    rime=hb('#c6d3d8'); f=np.zeros((H,W),np.float32); grain=cell(GX,GY,31); blade=cell(GX,GY//3,33)
-    up=(N[...,2]>.35)&~gm&(I>0); shade=~lit; edge=np.zeros((H,W),bool); til=np.isin(K,(2,)); edge[til]=np.mod(fv[til],9)<=2
-    f[up&shade]=.50; f[up&shade&(grain>.80)]=.66; f[up&lit]=.10; f[up&lit&edge&(grain>.25)]=.42; f[up&~til&lit&(grain>.72)]=.34
-    far=n2(wx+70,wy,90); gg=gm&(cl==0); f[gg&lit]=np.where(blade>.62,.44,np.where(blade>.25,.26,.14))[gg&lit]*np.where(far>.5,1.12,.86)[gg&lit]; f[gg&shade]=np.where(blade>.5,.62,.48)[gg&shade]
-    pp=gm&(cl!=0)&~np.isin(cl,(4,5,8)); f[pp&lit]=np.where(grain>.88,.30,.06)[pp&lit]; f[pp&shade]=np.where(grain>.55,.36,.22)[pp&shade]
+    rime=hb('#d6e4ec'); f=np.zeros((H,W),np.float32); grain=cell(GX,GY,31); blade=cell(GX,GY//3,33)
+    up=(N[...,2]>.35)&~gm&(I>0); shade=~lit; til=np.isin(K,(2,)); edge=np.zeros((H,W),bool); edge[til]=np.mod(fv[til],9)<=1
+    f[up&shade]=.40; f[up&shade&(grain>.80)]=.62; f[up&lit&edge&(grain>.45)]=.34; f[up&~til&lit&(grain>.86)]=.34
+    far=n2(wx+70,wy,210)*.6+n2(wx+9,wy,70)*.3+n2(wx+31,wy,22)*.1; den=np.clip((far-.40)*2.3,0,.62)*(.8+.4*n2(wx,wy,7)); gg=gm&(cl==0)   # thick in the hollows, thinning out blade by blade: no edge anywhere
+    f[gg&lit]=np.where(blade<den,np.where(grain>.5,.44,.32),0.)[gg&lit]+(den*.10)[gg&lit]; f[gg&shade]=np.where(blade>.45,.54,.34)[gg&shade]
+    pp=gm&(cl!=0)&~np.isin(cl,(4,5,8)); f[pp&lit]=np.where(grain>.95,.30,0.)[pp&lit]; f[pp&shade]=np.where(grain>.55,.34,.14)[pp&shade]
+    lum=col.mean(-1,keepdims=True); col=np.clip(lum+(col-lum)*1.10,0,255)   # a cold clear morning: what is not white is brighter
     col=col*(1-f[...,None])+rime*f[...,None]
 TN=np.array([[.50,.43,.45],[.66,.59,.61],[.88,.85,.86],[1,1,1]],np.float32); step=np.where(lit,np.where(ndl>.30,3,2),np.where(ao<.42,0,1)); step=np.where((K==11)&lit,3,step); lf=(K==7)&np.char.not_equal('a','b'); 
 if lf.any(): j=ndl*1.0+(n2(u,v,3.)-.5)*.5; step=np.where(lf,np.where(lit&(j>.55),3,np.where(lit&(j>.15),2,np.where(j>-.35,1,0))),step)
