@@ -1,0 +1,272 @@
+import bpy,bmesh,numpy as np,math,random,sys
+from mathutils import Matrix,Vector
+random.seed(7); rg=np.random.default_rng(7); R=random.random; U=random.uniform
+bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
+hx=lambda s:tuple(((int(s[i:i+2],16)/255)/12.92 if int(s[i:i+2],16)/255<=.04045 else ((int(s[i:i+2],16)/255+.055)/1.055)**2.4) for i in(1,3,5))
+LAT=rg.random((64,64,64))
+def noise(p,s):
+    q=np.asarray(p)/s+17.3; i=np.floor(q).astype(int); f=q-i; f=f*f*(3-2*f); o=0
+    for a in(0,1):
+        for b in(0,1):
+            for c in(0,1): o=o+LAT[(i[...,0]+a)%64,(i[...,1]+b)%64,(i[...,2]+c)%64]*(f[...,0] if a else 1-f[...,0])*(f[...,1] if b else 1-f[...,1])*(f[...,2] if c else 1-f[...,2])
+    return o
+mat=bpy.data.materials.new('paint'); mat.use_nodes=True; nt=mat.node_tree; nt.nodes.clear()
+at=nt.nodes.new('ShaderNodeVertexColor'); at.layer_name='c'; d=nt.nodes.new('ShaderNodeBsdfDiffuse'); ou=nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(at.outputs[0],d.inputs[0]); nt.links.new(d.outputs[0],ou.inputs[0])
+IDX=[1]
+def mesh(name,V,F,C,M=None,idx=None):   # C: one colour, or per vertex
+    me=bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V],[],F); C=np.asarray(C,float)
+    if C.ndim==1: C=np.tile(C,(len(V),1))
+    a=me.color_attributes.new('c','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[C,np.ones(len(V))].ravel().astype(np.float32)); me.materials.append(mat)
+    o=bpy.data.objects.new(name,me); S.collection.objects.link(o); IDX[0]+=1; o.pass_index=idx or IDX[0]
+    if M: o.matrix_world=M
+    return o
+class Bag:   # many small solids in one mesh
+    def __init__(s): s.V=[];s.F=[];s.C=[]
+    def box(s,a,b,c,j=0.,rot=0.,top=None):
+        n=len(s.V); a=np.array(a,float); b=np.array(b,float); m=(a+b)/2
+        for z in(0,1):
+            for x,y in((0,0),(1,0),(1,1),(0,1)):
+                p=np.array([(a,b)[x][0],(a,b)[y][1],(a,b)[z][2]])+(rg.random(3)-.5)*2*j
+                if top and z: p[:2]=m[:2]+(p[:2]-m[:2])*top
+                if rot: q=p[:2]-m[:2]; p[:2]=m[:2]+[q[0]*math.cos(rot)-q[1]*math.sin(rot),q[0]*math.sin(rot)+q[1]*math.cos(rot)]
+                s.V.append(p); s.C.append(c)
+        s.F+=[[n+k for k in f] for f in((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))]
+    def cyl(s,p,q,r,c,n=9,r2=None):
+        p=Vector(p);q=Vector(q);ax=(q-p).normalized(); u=ax.orthogonal().normalized(); v=ax.cross(u); k=len(s.V); r2=r if r2 is None else r2
+        for e,rr in((p,r),(q,r2)):
+            for i in range(n): a=2*math.pi*i/n; s.V.append(np.array(e+(u*math.cos(a)+v*math.sin(a))*rr)); s.C.append(c)
+        s.F+=[[k+i,k+(i+1)%n,k+n+(i+1)%n,k+n+i] for i in range(n)]+[[k+i for i in range(n)][::-1],[k+n+i for i in range(n)]]
+    def out(s,name,M=None,idx=None,warp=None):
+        V=np.array(s.V); V=warp(V) if warp else V; return mesh(name,V,s.F,np.array(s.C),M,idx)
+tint=lambda c,a=.12:tuple(np.clip(np.array(c)*(1+U(-a,a)),0,1))
+WOOD=[hx(c) for c in('#4a2e20','#623221','#6f4429','#845130')]; IRON=hx('#32313e'); STONE=[hx(c) for c in('#6c6357','#7c705c','#8c8069','#a19988')]
+TILE=[hx(c) for c in('#6e3526','#7d3f2b','#8a4a31','#97573a')]; NEW=[hx('#97553a'),hx('#a05e40')]; MOSS=hx('#5c4a30')
+def section(L,D,h,r):
+    m=D/2; P=[(0,0),(0,h),(m,r-.25),(D,h),(D,0)]; V=[(0,y,z) for y,z in P]+[(L,y,z) for y,z in P]; n=5
+    return V,[[0,1,2,3,4],[9,8,7,6,5]]+[[i,n+i,n+(i+1)%n,(i+1)%n] for i in range(n)]
+def archprism(a,b,s,rise,y0,y1):
+    P=[(a,-.3),(b,-.3),(b,s)]+[(b-(b-a)*t,s+rise*math.sin(math.pi*t)) for t in np.linspace(.08,.92,11)]+[(a,s)]; n=len(P)
+    return [(x,y0,z) for x,z in P]+[(x,y1,z) for x,z in P],[list(range(n)),list(range(n,2*n))[::-1]]+[[i,n+i,n+(i+1)%n,(i+1)%n] for i in range(n)]
+def raw(V,F):
+    me=bpy.data.meshes.new('t'); me.from_pydata(V,[],F); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); o=bpy.data.objects.new('t',me); S.collection.objects.link(o); return o
+def apply(o):
+    dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data=me
+def house(name,M,L,D,h,r,col,wins,arch=None,through=False,bay=None,dormer=None,sag=.35,lean=0.,seed=0,patch=None,blocked=None,chim=()):
+    def warp(V):   # everything on a house bends together
+        V=V.copy(); x,y,z=V.T; k=np.clip(z/r,0,1)
+        b=np.sin(np.clip(x/L,0,1)*math.pi)*(1-np.clip(np.abs(y-D/2)/(D/2),0,1)*.75)
+        V[:,2]-=sag*b*np.clip((z-h*.8)/(r-h*.8),0,1); V[:,1]+=lean*k+.07*(noise(np.c_[x,z*0+seed,z],3.1)-.5)*2; V[:,0]+=.05*(noise(np.c_[y,z,x*0+seed],2.7)-.5)*2; V[:,2]+=.05*(noise(np.c_[x,y,z*0+seed],3.5)-.5)*2*(z>.5)
+        return V
+    w=raw(*section(L,D,h,r)); cuts=[]
+    for a,b,c,d in wins:
+        o=raw([(x,y,z) for z in(b,d) for x,y in((a,-1),(c,-1),(c,.38),(a,.38))],[[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]); cuts.append(o)
+    if arch: cuts.append(raw(*archprism(*arch,-1,D+1 if through else .75)))
+    for c in cuts: m=w.modifiers.new('b','BOOLEAN'); m.operation='DIFFERENCE'; m.object=c; m.solver='EXACT'
+    apply(w)
+    for c in cuts: bpy.data.objects.remove(c)
+    m=w.modifiers.new('r','REMESH'); m.mode='VOXEL'; m.voxel_size=.075; apply(w)
+    V=np.array([v.co for v in w.data.vertices]); F=[list(p.vertices) for p in w.data.polygons]; bpy.data.objects.remove(w)
+    x,y,z=V.T; c0=np.array(hx(col)); n1=noise(V+seed,1.3); n2=noise(V+seed*2,.42); n3=noise(V+seed,.16)
+    f=np.ones(len(V)); f*=np.where(n1>.62,1.10,np.where(n1<.36,.88,1.)); foot=z+(n2-.5)*1.0; f*=np.where(foot<.75,.72,np.where(foot<1.35,.87,1.))
+    streak=noise(np.c_[x,x*0,z*.16]+seed,.23)
+    for a,b,c,d in wins: f*=np.where((x>a-.1)&(x<c+.1)&(z<b)&(z>b-1.5*(streak+.2))&(streak>.42),.80,1.)
+    f*=np.where((z>h-.55)&(streak>.5)&(y<1),.84,1.)
+    C=c0[None]*f[:,None]
+    fall=(n1*.55+n2*.45)+np.clip(1.15-z,0,1.15)*.36
+    # rubble under fallen plaster: rows of stones
+    row=np.floor(z/.24); u=x+y; sx=u/.36+ (row%2)*.5+LAT[row.astype(int)%64,3,5]; edge=(np.abs(sx-np.floor(sx)-.5)>.43)|(np.abs(z/.24-row-.5)>.40)
+    st=np.array(STONE)[(np.floor(sx).astype(int)*7+row.astype(int)*13)%4]; st=np.where(edge[:,None],np.array(hx('#494037')),st); hole=(fall>.80); C=np.where(hole[:,None],st,C); rim=(fall>.765)&~hole; C=np.where(rim[:,None],c0*1.18,C)
+    y2=V[:,1].copy(); front=(y<.9); V[:,1]-=np.where(front,.26*np.clip(1-z/1.5,0,1)**2,0); V[:,1]+=np.where(hole&front,.05,0); V[:,1]+=.018*(n3-.5)*2*front
+    mesh(name+'_wall',warp(V),F,C,M)
+    if arch:   # dressed stones round the arch
+        a,b,s,rise=arch; B=Bag()
+        for t in np.linspace(.03,.97,13):
+            px=a+(b-a)*t; pz=s+rise*math.sin(math.pi*t); n=np.array([(t-.5)*1.4,.9]); n/=np.linalg.norm(n); q=np.array([px,pz])+n*.17
+            B.box((q[0]-.15,-.13,q[1]-.17),(q[0]+.15,.3,q[1]+.17),tint(STONE[int(R()*3)+1]),.02)
+        zz=0
+        while zz<s:
+            k=U(.3,.5)
+            for q in(a-.17,b+.17): B.box((q-.2-U(0,.12),-.36+.14*min(1,zz),zz),(q+.2+U(0,.1),.3,zz+k-.03),tint(STONE[int(R()*3)+1]),.02)
+            zz+=k
+        B.out(name+'_arch',M,None,warp)
+        if not through:
+            G=Bag(); xx=a
+            while xx<b-.02:
+                ww=min(U(.2,.34),b-xx); t=(xx+ww/2-a)/(b-a); top=s+rise*math.sin(math.pi*t)-.03; lo=.04+(.08*R()); G.box((xx+.012,.42+U(0,.03),lo),(xx+ww-.012,.52,top),tint(WOOD[int(R()*3)],.1)); xx+=ww
+            for zz in(.6,1.75): G.box((a+.1,.37,zz),((a+b)/2-.06,.44,zz+.09),IRON); G.box(((a+b)/2+.06,.37,zz+.05),(b-.1,.44,zz+.14),IRON)
+            G.out(name+'_gate',M,None,warp)
+    W=Bag()
+    for i,(a,b,c,d) in enumerate(wins):
+        if blocked==i:
+            zz=b
+            while zz<d-.02:
+                xx=a-(.12 if int(zz*10)%2 else 0)
+                while xx<c: W.box((max(a,xx),.06,zz),(min(c,xx+.24)-.02,.3,min(d,zz+.12)-.018),tint(TILE[int(R()*4)],.15)); xx+=.26
+                zz+=.13
+            continue
+        W.box((a,.27,b),(c,.33,d),hx('#1b1a22')); fr=WOOD[1]
+        for q in((a,a+.07),(c-.07,c),((a+c)/2-.03,(a+c)/2+.03)): W.box((q[0],.18,b),(q[1],.27,d),fr)
+        for q in(b,(b*.45+d*.55),d-.07): W.box((a,.18,q),(c,.27,q+.06),fr)
+        W.box((a-.12,-.13,b-.10),(c+.12,.2,b),tint(STONE[2]),.01)
+        if b>2.4:   # shutters, one of them a little open, one lower
+            q=(c-a)*.54
+            for sd in(-1,1):
+                hinge=a-.03 if sd<0 else c+.03; an=U(.05,.5)if R()<.75 else U(.9,1.3); tilt=U(-.03,.03)
+                for k in range(3):
+                    e0=q*k/3+.008; e1=q*(k+1)/3-.008; p0=np.array([hinge+sd*e0*math.cos(an),-.06-e0*math.sin(an)]); p1=np.array([hinge+sd*e1*math.cos(an),-.06-e1*math.sin(an)]); n=len(W.V); t=.05; col_=tint(WOOD[2],.12)
+                    nn=np.array([p1[1]-p0[1],-(p1[0]-p0[0])]); nn/=np.linalg.norm(nn)
+                    for zv in(b+tilt,d+tilt):
+                        for pt in(p0,p1,p1+nn*t,p0+nn*t): W.V.append(np.array([pt[0],pt[1],zv])); W.C.append(col_)
+                    W.F+=[[n+k2 for k2 in f] for f in((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))]
+        else:
+            for q in np.linspace(a,c,5)[1:-1]: W.cyl((q,.05,b),(q,.05,d),.022,IRON,5)
+    W.out(name+'_windows',M,None,warp)
+    # ---- the roof, tile by tile
+    T=Bag(); m=D/2; ov=.75
+    for side in(0,1):
+        e=np.array([-ov,h-.28]) if side==0 else np.array([D+ov,h-.28]); t=np.array([m,r]); kick=.35; ln=np.linalg.norm(t-e); dr=(t-e)/ln; nr=np.array([-dr[1],dr[0]]) if side==0 else np.array([dr[1],-dr[0]]); rows=int(ln/.30)
+        for j in range(rows+1):
+            s=j*.30; lift=kick*max(0,1-s/2.2)**2; base=e+dr*s+np.array([0,lift]); xx=-.22+(j%2)*.17
+            while xx<L+.1:
+                wd=.33; q=np.array([[xx+wd/2,base[0],base[1]]]); nz=noise(q+seed*3,1.9)[0]*.6+noise(q+seed,.6)[0]*.4; c=TILE[min(3,int(np.clip((nz-.25)*5.5,0,3.9)))]
+                if patch and patch[0]<xx<patch[1] and patch[2]<s<patch[3] and side==0: c=NEW[int(R()*2)]
+                if noise(q+seed*5+9,1.1)[0]*.6+noise(q+seed*5+3,.45)[0]*.4>.66 and s<ln*.55: c=MOSS
+                c=tint(c,.07); dz=U(-.012,.02); sk=U(-.02,.02)
+                if R()<.006: xx+=wd; continue
+                n=len(T.V); th=.055; dn=dr*.40
+                P0=base+nr*(.10+dz); P1=base+dn+nr*(.045+dz)
+                for pp,sh in((P0,0),(P0-nr*th,-.0),(P1,0)):
+                    for xo in(.01,wd-.01): T.V.append(np.array([xx+xo+(sk if pp is P0 else 0),pp[0],pp[1]])); T.C.append(c if sh==0 else c)
+                T.V.append(np.array([xx+wd/2,*(P0-dr*.07)])); T.C.append(c)
+                f=[[n,n+6,n+1,n+5,n+4],[n+2,n+3,n+1,n+6,n]]; T.F+=f if side==0 else [g[::-1] for g in f]; xx+=wd
+    xx=-.2
+    while xx<L+.15: T.cyl((xx,m,r+.06+U(-.01,.02)),(xx+.40,m,r+.09),.16,tint(TILE[2],.12),8,.135); xx+=.37
+    T.out(name+'_roof',M,None,warp)
+    B=Bag()   # boards under the tiles, rafter feet, a moulding of plaster
+    NX=14; NS=6
+    for sgn,yy in((1,-ov),(-1,D+ov)):
+        n=len(B.V)
+        for k in range(NX+1):
+            px=-.2+(L+.32)*k/NX
+            for q in range(NS+1):
+                t=q/NS; yv=yy+(m-yy)*t; zv=(h-.24)+(r-.02-h+.24)*t; B.V+=[np.array([px,yv,zv-.03]),np.array([px,yv,zv-.17])]; B.C+=[WOOD[0],WOOD[0]]
+        w2=2*(NS+1); f=[]
+        for k in range(NX):
+            for q in range(NS):
+                a0=n+k*w2+q*2; f+=[[a0,a0+w2,a0+w2+2,a0+2],[a0+1,a0+3,a0+w2+3,a0+w2+1]]
+            a0=n+k*w2; f+=[[a0,a0+1,a0+w2+1,a0+w2]]
+        for k in(0,NX):
+            for q in range(NS): a0=n+k*w2+q*2; f+=[[a0,a0+2,a0+3,a0+1] if k==0 else [a0,a0+1,a0+3,a0+2]]
+        B.F+=f
+    # the gable: a hatch under the ridge and a slit lower down
+    for gx,sg in((L,1),(0,-1)):
+        for yc,zc,gw,gh in((m+.1,h+(r-h)*.52,.42,.62),(m-1.9,h+.5,.22,.42),(m+1.7,h*.55,.25,.5)):
+            q=.02*sg; lo,hi=sorted((gx-.1*sg,gx+.05*sg)); B.box((lo,yc-gw-.09,zc-gh/2-.1),(hi,yc+gw+.09,zc+gh/2+.09),tint(STONE[1])); lo,hi=sorted((gx,gx+.075*sg)); B.box((lo,yc-gw,zc-gh/2),(hi,yc+gw,zc+gh/2),WOOD[0] if gw>.3 else hx('#1b1a22'))
+    xx=.2
+    while xx<L-.1: B.box((xx,-ov+.1,h-.42),(xx+.13,.1,h-.27),tint(WOOD[1]),.01); xx+=U(.62,.8)
+    B.box((0,-.2,h-.62),(L,.15,h-.42),tuple(c0*.95),.01); B.out(name+'_eaves',M,None,warp)
+    if bay:
+        a,b,z0=bay; Q=Bag(); cc=tuple(c0*1.03); Q.box((a,-.95,z0),(a+.16,.1,h-.35),cc); Q.box((b-.16,-.95,z0),(b,.1,h-.35),cc); mx=(a+b)/2
+        Q.box((a,-.95,z0),(b,.1,z0+.85),cc,.01); Q.box((a,-.95,h-.8),(b,.1,h-.35),cc,.01); Q.box((a,-.95,z0),(mx-.42,-.8,h-.4),cc); Q.box((mx+.42,-.95,z0),(b,-.8,h-.4),cc)
+        Q.box((a-.08,-1.03,z0-.14),(b+.08,.1,z0+.04),STONE[2]); Q.box((mx-.5,-1.02,z0+.8),(mx+.5,-.8,z0+.9),STONE[3])
+        for q in(a+.2,b-.4):
+            for k in range(4): Q.box((q,-.88+.2*k,z0-.14-.24*(k+1)),(q+.22,.1,z0-.14-.24*k),tint(STONE[1+k%3]),.01)
+        Q.box((mx-.42,-.8,z0+.85),(mx+.42,-.75,h-.8),hx('#1b1a22')); 
+        for q in((mx-.42,mx-.35),(mx-.03,mx+.03),(mx+.35,mx+.42)): Q.box((q[0],-.88,z0+.85),(q[1],-.8,h-.8),WOOD[1])
+        Q.box((mx-.42,-.88,z0+1.5),(mx+.42,-.8,z0+1.56),WOOD[1]); Q.out(name+'_bay',M,None,warp)
+    if dormer:
+        a,t=dormer; Q=Bag(); y0=-ov+(m+ov)*t; z0=h-.28+(r-h+.28)*t; Q.box((a,y0-.05,z0-.1),(a+1.0,y0+1.4,z0+.75),WOOD[1]); Q.box((a+.12,y0-.1,z0+.12),(a+.88,y0,z0+.64),WOOD[3]); Q.box((a+.47,y0-.13,z0+.12),(a+.53,y0-.05,z0+.64),WOOD[0])
+        for j in range(5):
+            for i in range(4): Q.box((a-.14+i*.33,y0-.35+j*.36,z0+.80+j*.10),(a+.17+i*.33,y0+.07+j*.36,z0+.86+j*.10),tint(TILE[1+int(R()*3)],.08),.01)
+        Q.out(name+'_dormer',M,None,warp)
+    for a,t in chim:
+        Q=Bag(); y0=D/2+D*.12*t; zz=r-2.2
+        while zz<r+1.05:
+            for i in range(3):
+                for k in range(3): Q.box((a+i*.27,y0+k*.27,zz),(a+i*.27+.255,y0+k*.27+.255,zz+.15),tint(STONE[int(R()*3)] if zz<r else TILE[int(R()*3)+1],.12),.008)
+            zz+=.165
+        Q.box((a-.08,y0-.08,zz),(a+.9,y0+.9,zz+.1),STONE[2]); Q.box((a+.12,y0+.12,zz+.1),(a+.7,y0+.7,zz+.13),hx('#141014')); Q.out(name+'_chimney',M)
+def place(x,y,a): return Matrix.Translation((x,y,0))@Matrix.Rotation(a,4,'Z')
+A1,A2,A3=math.radians(5),math.radians(0),math.radians(-7)
+p1=(-13.8,-.85); L1,L2,L3=9.6,7.2,11.8; p2=(p1[0]+L1*math.cos(A1),p1[1]+L1*math.sin(A1)); p3=(p2[0]+L2*math.cos(A2),p2[1]+L2*math.sin(A2))
+house('green',place(*p1,A1),L1,9.2,6.0,13.6,'#8a9576',[(.8,.95,1.35,1.75),(2.0,1.0,2.6,1.85),(.75,3.55,1.55,4.85),(8.05,3.5,8.85,4.8),(8.2,1.05,8.75,1.8)],arch=(4.55,7.15,2.05,.8),bay=(2.35,4.95,3.15),dormer=(6.6,.30),seed=1.7,sag=.42,patch=(1.2,3.4,2.4,4.6),chim=[(7.3,1)])
+house('rose',place(*p2,A2),L2,8.4,5.0,11.4,'#a87f73',[(.7,.85,1.2,1.5),(5.5,.85,6.1,1.6),(.75,2.95,1.6,4.15),(2.95,2.9,3.7,4.1),(5.2,3.0,5.95,4.1)],arch=(2.6,3.75,1.75,.32),dormer=(4.3,.27),seed=5.1,sag=.55,lean=.12,blocked=3,chim=[(1.1,.6)])
+house('ochre',place(*p3,A3),L3,9.8,6.5,14.2,'#b39a68',[(.9,1.0,1.5,1.8),(3.5,.95,4.05,1.7),(.8,3.9,1.65,5.3),(2.9,3.95,3.7,5.25),(5.6,3.9,6.5,5.3),(9.3,3.85,10.15,5.2)],arch=(6.7,9.9,2.35,1.0),through=True,seed=9.4,sag=.38,patch=(7.6,10.4,1.0,2.6),chim=[(3.2,.8)])
+# ---- the ground
+G=Bag(); n=70; gx=np.linspace(-26,26,n); gy=np.linspace(-26,20,n); X,Y=np.meshgrid(gx,gy); Pg=np.c_[X.ravel(),Y.ravel(),0*X.ravel()]
+E=[hx(c) for c in('#75634a','#7d6a4f','#867254')]
+gn=140; gx=np.linspace(-60,60,gn); gy=np.linspace(-60,60,gn); X,Y=np.meshgrid(gx,gy); Pg=np.c_[X.ravel(),Y.ravel(),0*X.ravel()]; nn=noise(Pg,6.5)*.8+noise(Pg,1.6)*.2; Cg=np.array(E)[np.digitize(nn,[.42,.6])]; Pg[:,2]=.05*(noise(Pg,2.2)-.5)-.03
+mesh('earth',Pg,[[j*gn+i,j*gn+i+1,(j+1)*gn+i+1,(j+1)*gn+i] for j in range(gn-1) for i in range(gn-1)],Cg,None,900)
+def stone(B,x,y,w,d,a,c,h=.07):
+    n=len(B.V); k=8; z=U(.0,.03)
+    ang=[2*math.pi*(i+.5)/k+U(-.12,.12) for i in range(k)]
+    for rr,zz in((1.,-.05),(1.,h*.55+z),(.72,h+z)):
+        for q in ang:
+            e=1/(abs(math.cos(q))**3.2+abs(math.sin(q))**3.2)**(1/3.2); ux=math.cos(q)*e*w/2*rr; uy=math.sin(q)*e*d/2*rr; B.V.append(np.array([x+ux*math.cos(a)-uy*math.sin(a),y+ux*math.sin(a)+uy*math.cos(a),zz])); B.C.append(c)
+    B.F+=[[n+r_*k+i,n+r_*k+(i+1)%k,n+(r_+1)*k+(i+1)%k,n+(r_+1)*k+i] for r_ in(0,1) for i in range(k)]+[[n+2*k+i for i in range(k)]]
+Pv=Bag(); ax=p3[0]+8.3*math.cos(A3); ay=p3[1]+8.3*math.sin(A3); dv=np.array([math.sin(-A3)*-1,-math.cos(A3)]); cv=np.array([dv[1]*-1,dv[0]])
+half=1.75
+for j in range(-34,46):   # the street comes out of the passage, in shallow arcs
+    s=j*.33; k=-half
+    while k<half:
+        w=U(.27,.40); u=k+w/2; k+=w; arc=.42*(1-(u/half)**2)
+        if abs(u)>half*.86 and R()<.45: continue
+        if noise(np.array([[u,s,3.]]),1.1)[0]>.80: continue
+        g=abs(u)<.2; p=np.array([ax,ay])+dv*(s+arc)+cv*u; c=tint(STONE[0] if g else STONE[int(R()*2.6)+(1 if R()<.25 else 0)],.10); stone(Pv,p[0],p[1],w*.93,.30,math.atan2(cv[1],cv[0])+U(-.08,.08),c,.03 if g else .07)
+for (px,py),a,L,ar in((p1,A1,L1,(4.4,7.3)),(p2,A2,L2,(2.4,4.0)),(p3,A3,L3,(6.5,10.1))):   # flat stones along the walls
+    x=.05
+    while x<L-.1:
+        w=U(.55,1.05); wide=.85 if ar[0]-.4<x+w/2<ar[1]+.4 else .55
+        if p3[0]==px and ar[0]<x+w/2<ar[1]: x+=w; continue
+        y=-.32-wide/2; stone(Pv,px+(x+w/2)*math.cos(a)-y*math.sin(a),py+(x+w/2)*math.sin(a)+y*math.cos(a),w*.95,wide+U(-.08,.08),a+U(-.03,.03),tint(STONE[1+int(R()*3)],.08),.10); x+=w
+for _ in range(150):
+    x,y=U(-15,9),U(-11,-2); 
+    if noise(np.array([[x,y,0.]]),2.6)[0]>.56: stone(Pv,x,y,U(.14,.3),U(.12,.26),U(0,3),tint(STONE[int(R()*3)],.1),.04)
+Pv.out('stones',None,901)
+Gr=Bag(); GC=[hx(c) for c in('#4f5a2f','#687542','#7d8050')]
+def tuft(x,y,k=5):
+    for _ in range(k): a=U(0,6.3); l=U(.12,.30); X0,Y0=x+U(-.1,.1),y+U(-.1,.1); n=len(Gr.V); c=GC[int(R()*3)]; Gr.V+=[np.array([X0-.03*math.sin(a),Y0+.03*math.cos(a),0]),np.array([X0+.03*math.sin(a),Y0-.03*math.cos(a),0]),np.array([X0+math.cos(a)*l*.5,Y0+math.sin(a)*l*.5,l])]; Gr.C+=[c]*3; Gr.F.append([n,n+1,n+2])
+for (px,py),a,L in((p1,A1,L1),(p2,A2,L2),(p3,A3,L3)):
+    for _ in range(int(L*5)):
+        x,y=U(0,L),-.95-abs(rg.normal(0,.22)); X0,Y0=px+x*math.cos(a)-y*math.sin(a),py+x*math.sin(a)+y*math.cos(a)
+        if noise(np.array([[X0,Y0,2.]]),1.3)[0]>.52: tuft(X0,Y0)
+for _ in range(900):
+    x,y=U(-16,12),U(-12,-2)
+    if noise(np.array([[x,y,7.]]),2.9)[0]>.70: tuft(x,y,4)
+Gr.out('grass',None,900)
+# ---- the well
+W=Bag(); wx,wy=-3.6,-6.9
+for j in range(6):
+    k=14
+    for i in range(k):
+        a=2*math.pi*(i+(j%2)*.5)/k; stone_c=tint(STONE[int(R()*4)],.1); W.box((wx+math.cos(a)*.98-.21,wy+math.sin(a)*.98-.13,j*.165),(wx+math.cos(a)*.98+.21,wy+math.sin(a)*.98+.13,j*.165+.15),stone_c,.02,a+math.pi/2)
+W.cyl((wx,wy,.5),(wx,wy,.52),.86,hx('#17161d'),18)
+for s in(-1,1): W.cyl((wx+s*1.0,wy,0),(wx+s*1.02,wy+U(-.05,.05),2.55),.085,WOOD[2],7,.07)
+W.cyl((wx-1.25,wy,1.75),(wx+1.2,wy,1.72),.10,WOOD[1],8); W.cyl((wx-.05,wy,1.72),(wx-.05,wy,1.05),.018,hx('#8c8069'),5); W.cyl((wx-.05,wy,.78),(wx-.05,wy,1.08),.15,WOOD[2],9,.18); W.cyl((wx+1.2,wy,1.72),(wx+1.42,wy,1.72),.03,IRON,6); W.cyl((wx+1.42,wy,1.72),(wx+1.42,wy,1.42),.03,IRON,6)
+for sd in(-1,1):
+    for j in range(5):
+        for i in range(8): x0=wx-1.45+i*.36+U(-.02,.02); y0=wy+sd*(.98-j*.21); z0=2.42+j*.15; n=len(W.V); c=tint(WOOD[1+int(R()*3)],.12); W.box((x0,min(y0,y0-sd*.30),z0),(x0+.34,max(y0,y0-sd*.30),z0+.10),c,.015)
+W.cyl((wx-1.5,wy,3.2),(wx+1.5,wy,3.17),.07,WOOD[0],7); W.out('well')
+# ---- things somebody left there
+O=Bag(); q=p1; O.box((-7.4,-1.75,.42),(-5.5,-1.35,.50),WOOD[3],.015)
+for x in(-7.2,-5.8): O.box((x,-1.7,0),(x+.14,-1.42,.43),WOOD[1],.01)
+def barrel(x,y,h=.95,r=.34):
+    n=14
+    for i in range(n): a=2*math.pi*i/n; c=tint(WOOD[1+int(R()*3)],.1); k=len(O.V); 
+    for z0,z1,ra,rb in((0,.3,r*.82,r),(.3,.65,r,r),(.65,h,r,r*.82)): O.cyl((x,y,z0),(x,y,z1),ra,tint(WOOD[2],.05),14,rb)
+    for z in(.18,.72): O.cyl((x,y,z),(x,y,z+.06),r*1.0,IRON,14)
+barrel(3.55,-1.25); barrel(4.25,-1.55,.8,.3)
+for j in range(5):
+    for i in range(9-j): O.cyl((-13.3+i*.2+j*.1,-2.15,.1+j*.17),(-13.3+i*.2+j*.1,-1.45,.1+j*.17),.095,tint(WOOD[1+int(R()*3)],.15),7)
+O.out('things')
+# ---- light, camera
+sun=bpy.data.lights.new('sun','SUN'); sun.energy=4.3; sun.angle=.004; sun.color=(1,.90,.74); so=bpy.data.objects.new('sun',sun); S.collection.objects.link(so); so.rotation_euler=(-Vector((-.75,-.62,.95))).to_track_quat('-Z','Y').to_euler()
+wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.46,.53,.72,1); wd.node_tree.nodes['Background'].inputs[1].default_value=.62
+RX,RY=[int(v) for v in(sys.argv[1:3] or(1280,1060))]; PPM=39.6
+cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=max(RX,RY)/PPM; co=bpy.data.objects.new('c',cam); S.collection.objects.link(co); S.camera=co
+el,yaw=math.radians(30),math.radians(45); fw=Vector((-math.sin(yaw)*math.cos(el),math.cos(yaw)*math.cos(el),-math.sin(el))); tgt=Vector((.2,1.3,5.0)); co.location=tgt-fw*70; co.rotation_euler=fw.to_track_quat('-Z','Y').to_euler(); cam.clip_end=200
+S.render.engine='CYCLES'; S.cycles.samples=40; S.cycles.use_denoising=False; S.cycles.max_bounces=3; S.cycles.pixel_filter_type='BOX'; S.cycles.filter_width=1.0
+S.render.resolution_x,S.render.resolution_y=RX,RY; S.view_settings.view_transform='Standard'
+v=S.view_layers[0]; v.use_pass_z=True; v.use_pass_normal=True; v.use_pass_object_index=True
+S.render.image_settings.media_type='MULTI_LAYER_IMAGE' if hasattr(S.render.image_settings,'media_type') else 'IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.filepath='/tmp/w/b3d/out.exr'
+bpy.ops.wm.save_as_mainfile(filepath='/tmp/w/b3d/corner.blend'); bpy.ops.render.render(write_still=True)
