@@ -9,6 +9,6 @@ func build() -> void:
 	hall("viscri", 704, 748, -8.0192, -9.0)
 	add_torch(m(0, 13.0), 420.0, Color(1, 0.86, 0.66), 0.8)
 	add_torch(m(0, 0), 700.0, Color(1, 0.92, 0.78), 0.5)
-	lore("pulpit", "Pulpit", m(-5.7, 5.4), ["A wooden pulpit with a roof like a hat. Painted panels, red and blue, rubbed pale where preachers' hands held on.",
-		"Behind it the wall is whitewashed so many times it has gone soft at the corners, like a loaf."])
-	lore("bench", "Benches", m(1.1, 0.4), ["Scrubbed plain benches. The men sat on the left, the women on the right, and in winter the whole village breathed on the same candle."])
+	lore("pulpit", "Pulpit", m(-5.7, 5.4), ["(Oak. There's a dent in the rail where one of them used to bring his fist down.)"])
+	lore("altar_v", "Altar", m(0, 9.4), ["(He's got one hand on a child's head. The gold's come off just there. Everybody's touched it.)", "(One of the angels has got a new wing. It isn't the same wood.)"])
+	lore("bench", "Benches", m(1.1, 0.4), ["(Men on the left, women on the right. The backs are straight, so that nobody sleeps. Somebody's scratched a sheep on the last one. It took him several Sundays.)"])

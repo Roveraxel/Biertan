@@ -9,6 +9,6 @@ func build() -> void:
 	hall("crit", 784, 758, -7.7692, -9.5)
 	add_torch(m(0, 13.0), 420.0, Color(1, 0.72, 0.4), 0.75)
 	add_torch(m(0, 0), 700.0, Color(1, 0.8, 0.55), 0.35)
-	lore("carpets", "Carpets", m(-6.6, 8.3), ["Anatolian carpets hang over the galleries and the pew-ends, red and blue, gifts from men who traded east and came home with more than they took.",
-		"Each family knows its own. A stranger who sits on the wrong one is told so, kindly, at length."])
-	lore("benches", "Painted benches", m(1.2, -3), ["Blue on the left, green on the right, flowers painted on the panels in a hand that was fond of tulips. Initials and years are cut into the backs."])
+	lore("carpets", "Carpets", m(-6.6, 8.3), ["(Carpets, from the Turks. You buy them in Brașov and give them to the church, so that people know you've been to Brașov.)", "(There's a mark in chalk under each one. That's whose.)"])
+	lore("altar_c", "Winged altar", m(0, 11.6), ["(Saint Helena with the Cross. Half the village is kneeling round it, and somebody's painted them from life. You've bought eggs from the one on the left.)"])
+	lore("benches", "Benches", m(1.2, -3), ["(Plain oak. The end one's got initials in it, and under the initials another hand's written: STOP THAT.)"])

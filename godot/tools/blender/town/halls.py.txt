@@ -6,10 +6,10 @@ Yy=lambda y:y+dy; WK=dict(kind=C_['wall'],ramp=C_['ramp']); W_=int((2*nw+2.6)*P)
 floor('floor',[(-nw,Yy(y0)),(nw,Yy(y0)),(nw,Yy(y1)),(-nw,Yy(y1))],*C_['floor']); floor('floor',[(-cw,Yy(y1)),(cw,Yy(y1)),(cw,Yy(y2)),(-cw,Yy(y2))],*C_['floor']); floor('floor',[(-1.2,Yy(y0-1.)),(1.2,Yy(y0-1.)),(1.2,Yy(y0)),(-1.2,Yy(y0))],*C_['floor'])
 rise=.7 if WHO=='apold' else 1.3; ww=.45 if WHO=='apold' else .75; zz=(2.8,4.4) if WHO=='apold' else (1.8,5.2)
 bw=nw-cw+.7; wn=lambda u:(u-ww,zz[0],u+ww,zz[1],'lancet',rise)
-backwall('bl',-nw-.7,-cw,Yy(y1),H1,[wn(bw*.36),wn(bw*.76)] if bw>4.4 else [wn(bw*.55)],seed=3.,**WK); backwall('br',cw,nw+.7,Yy(y1),H1,[wn(bw*.24),wn(bw*.64)] if bw>4.4 else [wn(bw*.45)],seed=9.,**WK)
+backwall('bl',-nw-.7,-cw,Yy(y1),H1,[wn(bw*.36),wn(bw*.76)] if bw>4.4 else [wn(bw*.55)],seed=3.,**WK); backwall('br',cw,nw+.7,Yy(y1),H1,([wn(bw*.24)] if WHO=='biertan' else [wn(bw*.24),wn(bw*.64)]) if bw>4.4 else [wn(bw*.45)],seed=9.,**WK)
 backwall('bc',-cw-.7,cw+.7,Yy(y2),H1,[wn((cw+.7)*.36),wn((cw+.7)*1.64)],seed=17.,**WK)
 GRP[0]='glass'; m=Mesh('hang'); hw=ww
-for (x,yb) in [(-nw-.7+q,y1) for q in((bw*.36,bw*.76) if bw>4.4 else (bw*.55,))]+[(cw+q,y1) for q in((bw*.24,bw*.64) if bw>4.4 else (bw*.45,))]+[(-cw-.7+q,y2) for q in((cw+.7)*.36,(cw+.7)*1.64)]:
+for (x,yb) in [(-nw-.7+q,y1) for q in((bw*.36,bw*.76) if bw>4.4 else (bw*.55,))]+[(cw+q,y1) for q in(((bw*.24,) if WHO=='biertan' else (bw*.24,bw*.64)) if bw>4.4 else (bw*.45,))]+[(-cw-.7+q,y2) for q in((cw+.7)*.36,(cw+.7)*1.64)]:
     n=5; hz=zz[1]-rise
     for i in range(int((hz-zz[0])/.34)):
         for j in range(3): u=-hw+j*2*hw/3; z=zz[0]+i*.34; m.poly([V(x+u+.03,Yy(yb)+.16,z+.03),V(x+u+2*hw/3-.03,Yy(yb)+.16,z+.03),V(x+u+2*hw/3-.03,Yy(yb)+.16,z+.33),V(x+u+.03,Yy(yb)+.16,z+.33)],FLAT,(66,57,66,65,66)[(i*3+j*2)%5])
@@ -28,50 +28,28 @@ def pew(x,y,w,col,flowers=False):
             u=-w/2+.1+(i+.5)*(w-.2)/k; m.cyl(V(x+u,Yy(y)-.02,.26),V(x+u,Yy(y)-.02,.6),.014,FLAT,59 if col==56 else 18,4)
             for a,z in((0,.66),(-.09,.54),(.09,.54)): m.lathe(V(x+u+a,Yy(y)-.03,z-.05),[(0,0),(.05,.05),(0,.1)],FLAT,(55,48,18)[(i+int(a*20))%3],6)
     m.out(); GRP[0]=''
+ART=[]   # what halls_art.py lays into the finished picture: [name, x, y, z] of the foot (or the lower edge on a wall), metres
 def altar(kind,y,s=1.):
-    GRP[0]='altar'; m=Mesh('altar'); B(m,0,y,0,(-2.2*s,-1.5,0),(2.2*s,.4,.16),5); B(m,0,y,0,(-1.3*s,-.6,.16),(1.3*s,.25,1.05),7 if kind!='roman' else 20)
-    if kind!='roman': B(m,0,y,0,(-1.36*s,-.66,1.05),(1.36*s,.28,1.12),18); m.poly([V(u,Yy(y)-.665,z) for u,z in((-1.2*s,.62),(1.2*s,.62),(1.2*s,1.06),(-1.2*s,1.06))],FLAT,66)
-    def P_(pts,e,k): m.poly([V(u*s,Yy(y)+.1-e,1.12+z*s) for u,z in pts],FLAT,k)
-    if kind=='roman': m.box(V(0,Yy(y)),X_,Y_,Z,(-.06,-.06,1.05),(.06,.06,2.6),FLAT,21); m.box(V(0,Yy(y)),X_,Y_,Z,(-.45,-.06,1.95),(.45,.06,2.08),FLAT,21)
-    if kind=='plain':
-        P_(((-.9,0),(.9,0),(.9,1.7),(0,2.4),(-.9,1.7)),0,21); P_(((-.78,.1),(.78,.1),(.78,1.62),(0,2.22),(-.78,1.62)),.02,60); P_(((-.05,.3),(.05,.3),(.05,1.75),(-.05,1.75)),.04,9); P_(((-.36,1.2),(.36,1.2),(.36,1.3),(-.36,1.3)),.04,9)
-    if kind=='triptych':
-        for c,w,h in((0,.95,2.7),(-1.55,.55,2.3),(1.55,.55,2.3)):
-            arch=[(c-w,0),(c+w,0),(c+w,h*.7),(c+w*.55,h*.9),(c,h),(c-w*.55,h*.9),(c-w,h*.7)]; P_(arch,0,9); q=[(c+(u-c)*.88,.08+z*.94) for u,z in arch]; P_(q,.02,10)
-            for i in range(3 if c==0 else 1):
-                u=c+((i-1)*.52 if c==0 else 0); k=(55,56,71)[(i+int(c>0))%3]; P_(((u-.17,.2),(u+.17,.2),(u+.12,h*.42),(u-.12,h*.42)),.04,k); m.lathe(V(u*s,Yy(y)+.03,1.12+h*.42*s),[(.07,0),(.09,.09),(.05,.18),(0,.2)],FLAT,15,7); m.poly([V(u*s+.17*math.cos(t),Yy(y)+.05,1.12+h*.42*s+.1+.17*math.sin(t)) for t in np.linspace(0,6.283,13)[:-1]],FLAT,48)
-            P_(((c-w*.8,h*.66),(c+w*.8,h*.66),(c+w*.8,h*.69),(c-w*.8,h*.69)),.04,9)
-        B(m,0,y,1.12,(-2.1*s,-.05,-.02),(2.1*s,.1,.1),10)
-    if kind=='baroque':
-        P_(((-1.7,0),(1.7,0),(1.7,2.7),(-1.7,2.7)),0,42); P_(((-.85,.25),(.85,.25),(.85,2.1),(0,2.6),(-.85,2.1)),.02,10); P_(((-.75,.33),(.75,.33),(.75,2.05),(0,2.48),(-.75,2.05)),.04,4)
-        P_(((-.3,.5),(.3,.5),(.2,1.5),(-.2,1.5)),.06,55); m.lathe(V(0,Yy(y),1.12+1.5*s),[(.08,0),(.1,.1),(0,.24)],FLAT,15,7)
-        for u in(-1.45,-1.08,1.08,1.45): m.cyl(V(u*s,Yy(y)-.08,1.12),V(u*s,Yy(y)-.08,1.12+2.6*s),.10,FLAT,18 if abs(u)>1.2 else 53,8); m.lathe(V(u*s,Yy(y)-.08,1.12+2.5*s),[(.11,0),(.19,.18),(.19,.24)],FLAT,10,8)
-        B(m,0,y,1.12+2.7*s,(-1.85*s,-.25,0),(1.85*s,.15,.2),10); P_(((-1.7,2.95),(-.3,3.6),(-.3,3.0)),.05,42); P_(((1.7,2.95),(.3,3.6),(.3,3.0)),.05,42); m.lathe(V(0,Yy(y),1.12+3.0*s),[(.3,0),(.42,.35),(.2,.75),(0,.95)],FLAT,10,10)
-    for u in(-1.05,1.05): m.cyl(V(u*s,Yy(y)-.5,1.12),V(u*s,Yy(y)-.5,1.55),.035,FLAT,10,6); m.lathe(V(u*s,Yy(y)-.5,1.55),[(.05,0),(.05,.2),(0,.3)],FLAT,18,6); m.poly([V(u*s+a,Yy(y)-.56,1.8+b) for a,b in((-.05,0),(.05,0),(0,.2))],FLAT,52)
-    m.out(); GRP[0]=''
+    GRP[0]='altar'; m=Mesh('altar'); B(m,0,y,0,(-1.9*s,-1.3,0),(1.9*s,.4,.14),5); B(m,0,y,.14,(-1.1*s,-.35,0),(1.1*s,.25,.35),7); m.out(); GRP[0]=''; ART.append(['altar',0,y-.45,.14])
+    lamp(0,Yy(y-2.6),2.4,300,(1,.72,.42),.5)
 def pulpit(x,y,k=22,k2=55):
-    GRP[0]='pulpit'; m=Mesh('pulpit'); c=V(x,Yy(y)); m.lathe(c,[(.3,0),(.2,.3),(.18,1.3),(.55,1.7)],FLAT,k,8); m.lathe(c,[(.72,1.7),(.75,2.7),(.82,2.75),(.82,2.85)],FLAT,k,8)
-    for i in range(8): a=2*math.pi*(i+.5)/8; d=V(math.cos(a),math.sin(a)); t=np.cross(Z,d); f=c+d*.70+Z*1.85; m.poly([f-t*.2,f+t*.2,f+t*.2+Z*.7,f-t*.2+Z*.7],FLAT,(k2,56)[i%2])
-    B(m,x,y,0,(-.4,.5,1.7),(.4,.62,4.3),k); m.lathe(c,[(1.0,4.1),(1.05,4.3),(.6,4.6),(.12,5.2),(0,5.3)],FLAT,k,8); m.out(); GRP[0]=''
+    GRP[0]='pulpit'; m=Mesh('pulpit'); m.lathe(V(x,Yy(y)),[(.42,0),(.3,.2),(.2,.9)],FLAT,k,8); m.out(); GRP[0]=''; ART.append(['pulpit',x,y-.35,0])
 def font(x,y): GRP[0]='font'; m=Mesh('font'); m.lathe(V(x,Yy(y)),[(.42,0),(.4,.15),(.17,.3),(.17,.6),(.48,.9),(.5,1.08)],FLAT,7,10); m.lathe(V(x,Yy(y)),[(0,1.0),(.42,1.02)],FLAT,65,10); m.out(); GRP[0]=''
 def candelabra(n,x,y):
     GRP[0]=n; m=Mesh('stand'); c=V(x,Yy(y)); m.lathe(c,[(.3,0),(.08,.12),(.04,.3),(.04,1.7)],FLAT,4,8)
     for u in(-.42,-.21,0,.21,.42): m.cyl(c+V(0,0,1.45),c+V(u,0,1.75-abs(u)*.2),.022,FLAT,4,4); m.cyl(c+V(u,0,1.75-abs(u)*.2),c+V(u,0,1.98-abs(u)*.2),.032,FLAT,18,5); m.poly([c+V(u+a,-.05,2.0-abs(u)*.2+b) for a,b in((-.045,0),(.045,0),(0,.18))],FLAT,52)
     m.out(); GRP[0]=''; lamp(x,Yy(y)-.5,2.0,260,(1,.66,.34),.3)
 def runner(x,ya,yb,w,k=8): GRP[0]='rug'; m=Mesh('rags'); m.box(V(x,Yy(ya)),X_,Y_,Z,(-w/2,0,0),(w/2,yb-ya,.03),FLAT,k); [m.box(V(x,Yy(ya)),X_,Y_,Z,(s*(w/2-.16)-.03,0,.03),(s*(w/2-.16)+.03,yb-ya,.035),FLAT,10) for s in(-1,1)]; m.out(904); GRP[0]=''
-def carpet(n,x,y,z,w,h,k,k2):
-    GRP[0]=n; m=Mesh('hang'); q=lambda a,b,c_,d_,e,kk:m.poly([V(x+u,Yy(y)-e,z+v) for u,v in((a,b),(c_,b),(c_,d_),(a,d_))],FLAT,kk); q(-w/2,0,w/2,h,.04,k); q(-w/2+.1,.1,w/2-.1,h-.1,.05,k2); q(-w/2+.18,.18,w/2-.18,h-.18,.06,k)
-    for i in range(3): c=.18+(i+.5)*(h-.36)/3; m.poly([V(x+a,Yy(y)-.07,z+c+b) for a,b in((-w*.24,0),(0,-h*.12),(w*.24,0),(0,h*.12))],FLAT,48 if i%2 else k2)
-    m.out(); GRP[0]=''
+def carpet(n,x,y,z,w,h,k,k2): ART.append(['rug',x,y,z])
 def pier(n,x,y,r,k,h=4.6): 
     GRP[0]=n; m=Mesh('pillar'); m.lathe(V(x,Yy(y)),[(r*1.35,0),(r*1.35,.25),(r,.45),(r,h-.7),(r*1.3,h-.3),(r*1.4,h)],k,1 if k!=PLASTER else 6,16 if r>.5 else 8); m.lathe(V(x,Yy(y)),[(0,h),(r*1.4,h)],FLAT,5,16); m.out(); GRP[0]=''
 sun=(.86,.92,1.)
-for x in(-nw*.62,nw*.62): lamp(x,Yy(y1-3.4),5.6,1050,sun,.9); lamp(x,Yy(y0+5),6.2,900,(1,.93,.8),1.)
+for x in(-nw*.62,nw*.62): lamp(x,Yy(y1-min(6.5,nd*.36)),5.6,1700 if nd>22 else 1100,sun,2.2); lamp(x,Yy(y0+5),6.2,900,(1,.93,.8),1.)
 lamp(0,Yy(y0+2.5),6.2,700,(1,.93,.8),1.); lamp(0,Yy(y2-2.6),5.4,620,(1,.86,.62),.7); lamp(0,Yy(2.),6.5,700,(1,.92,.78),1.)
 if WHO=='viscri':
-    altar('plain',y2-1.4); [pew(s*x,y,2.35,22) for s in(-1,1) for x in(2.7,5.5) for y in(-6.6,-4.6,-2.6,-.6,1.4,3.4)]; pulpit(-6.7,6.6,22,55); candelabra('c0',-2.4,y2-1.8); candelabra('c1',2.4,y2-1.8); runner(0,y0+.6,y2-3.2,1.3,19); font(5.4,6.6); carpet('k0',6.6,y1,1.,1.1,1.9,55,10) if 0 else None
+    altar('plain',y2-1.4); [pew(s*x,y,2.35,22) for s in(-1,1) for x in(2.7,5.5) for y in(-6.6,-4.6,-2.6,-.6,1.4,3.4)]; pulpit(-6.7,6.6,22,55); candelabra('c0',-2.4,y2-1.8); candelabra('c1',2.4,y2-1.8); runner(0,y0+.6,y2-3.2,1.3,19); font(5.4,6.6); mural('ap6',.0,y1,0,0,0,0,0) if 0 else None
 if WHO=='crit':
-    altar('baroque',y2-1.4); [pew(s*x,y,2.7,56 if s<0 else 59,True) for s in(-1,1) for x in(3.05,6.2) for y in(-7,-5,-3,-1,1.)]; pulpit(7.4,6.4,22,10); font(-6.4,6.2); candelabra('c0',-3.2,y2-1.8); candelabra('c1',3.2,y2-1.8); runner(0,y0+.6,y2-3.2,1.6,8); [carpet(f'k{i}',x,y1,.9,1.15,1.9,k,k2) for i,(x,k,k2) in enumerate(((-7.9,55,56),(-6.0,42,10),(6.0,55,10)))]
+    altar('baroque',y2-1.4); [pew(s*x,y,2.7,22) for s in(-1,1) for x in(3.05,6.2) for y in(-7,-5,-3,-1,1.)]; pulpit(7.4,6.4,22,10); font(-6.4,6.2); candelabra('c0',-3.2,y2-1.8); candelabra('c1',3.2,y2-1.8); runner(0,y0+.6,y2-3.2,1.6,8); [carpet(f'k{i}',x,y1,.9,1.15,1.9,k,k2) for i,(x,k,k2) in enumerate(((-7.9,55,56),(-6.0,42,10),(6.0,55,10)))]
 if WHO=='saschiz':
     altar('triptych',y2-1.3,1.15); [pew(s*x,y,2.6,22) for s in(-1,1) for x in(4.6,7.8) for y in(-8,-6,-4,-2,0.,2.)]; pier('p0',0,5.2,.42,PLASTER,5.6); pier('p1',0,-1.6,.42,PLASTER,5.6); font(-2.2,-8.6); candelabra('c0',-3.9,y2-1.8); candelabra('c1',3.9,y2-1.8); runner(-1.5,y0+1.2,y1-1.2,1.1,42); runner(1.5,y0+1.2,y1-1.2,1.1,42); pulpit(-9.2,7.6,22,10)
 if WHO=='apold':
@@ -80,31 +58,20 @@ if WHO=='apold':
     for x,y in((-9.4,-3.6),(0,4.6),(9.4,-3.6)): m.box(V(x,Yy(y)),X_,Y_,Z,(-.75,-1.3,0),(.75,1.3,.05),FLAT,20); m.box(V(x,Yy(y)),X_,Y_,Z,(-.06,-.7,.05),(.06,.8,.06),FLAT,0); m.box(V(x,Yy(y)),X_,Y_,Z,(-.35,.25,.05),(.35,.37,.06),FLAT,0)
     m.out(904); GRP[0]=''
 if WHO=='biertan':
-    altar('triptych',y2-1.4,1.6); [pier(f'p{i}',x,y,.55,PLASTER,6.2) for i,(x,y) in enumerate((x,y) for y in(6.6,-2.6) for x in(-11.,-4.6,4.6,11.))]
-    [pew(s*x,y,3.4,22) for s in(-1,1) for x in(7.8,) for y in(-6.4,-8.4,-10.2)]; font(-3.6,10.4); pulpit(4.6,4.9,22,10); [candelabra(f'c{i}',x,y2-1.8) for i,x in enumerate((-4.4,4.4))]; candelabra('c2',-13.6,10.6); candelabra('c3',13.6,10.6); runner(0,y0+.6,y2-3.4,1.9,8)
-    for i,(x,k,k2) in enumerate(((-9.7,55,10),(-7.0,56,10),(9.7,55,56))): carpet(f'k{i}',x,y1,.9,1.3,1.7,k,k2)
+    altar('triptych',y2-1.4,1.6); [pier(f'p{i}',x,y,.55,PLASTER,4.5) for i,(x,y) in enumerate((x,y) for y in(6.6,-2.6) for x in(-11.,-4.6,4.6,11.))]
+    [pew(s*x,y,3.4,22) for s in(-1,1) for x in(7.8,) for y in(-6.4,-8.4,-10.2)]; font(-3.6,10.4); pulpit(4.6,4.9,22,10); [candelabra(f'c{i}',x,y2-1.8) for i,x in enumerate((-4.4,4.4))]; candelabra('c2',-13.6,10.6); candelabra('c3',9.9,10.9); runner(0,y0+.6,y2-3.4,1.9,8)
+    for i,(x,k,k2) in enumerate(((-9.7,55,10),(-7.0,56,10),(6.75,55,56))): carpet(f'k{i}',x,y1,.9,1.3,1.7,k,k2)
     for s in(-1,1):   # carved stalls along the walls
         GRP[0]=f'stall{s}'; m=Mesh('pew'); 
         for j in range(5): v=-3.4+j*1.5; x=s*14.5; B(m,x,v,0,(-.42,0,0),(.42,1.4,.5),22); B(m,x+s*.3,v,0,(-.08,0,0),(.08,1.4,1.7),21); B(m,x,v,0,(-.42,-.06,0),(.42,.06,1.15),9)
         m.out(); GRP[0]=''
     # the sacristy door of 1515 and its nineteen bolts
-    GRP[0]='door1515'; m=Mesh('hang'); x=12.9; f=lambda pts,e,k:m.poly([V(x+u,Yy(y1)-e,z) for u,z in pts],FLAT,k); f(((-1.25,0),(1.25,0),(1.25,2.7),(.7,3.3),(0,3.5),(-.7,3.3),(-1.25,2.7)),.03,18); f(((-1.05,0),(1.05,0),(1.05,2.6),(.6,3.1),(0,3.3),(-.6,3.1),(-1.05,2.6)),.05,9); f(((-.98,.05),(.98,.05),(.98,2.55),(.55,3.02),(0,3.2),(-.55,3.02),(-.98,2.55)),.06,21)
-    m.lathe(V(x,Yy(y1)-.08,1.0),[(0,0),(.32,.02),(.34,.06),(0,.62)],FLAT,4,10)
-    for i in range(19): a=2*math.pi*i/19; r1=.42 if i%2 else .5; r2=.86+.05*(i%3); m.cyl(V(x+r1*math.cos(a),Yy(y1)-.09,1.55+r1*1.25*math.sin(a)),V(x+r2*math.cos(a),Yy(y1)-.09,1.55+r2*1.25*math.sin(a)),.035,FLAT,40,5)
-    f([(.44*math.cos(t),1.55+.55*math.sin(t)) for t in np.linspace(0,6.283,15)[:-1]],.10,4); f([(.3*math.cos(t),1.55+.38*math.sin(t)) for t in np.linspace(0,6.283,13)[:-1]],.11,40); m.out(); GRP[0]=''
-def mural(n,x,y,z,w,h,k0,seed):   # an old wall painting: a frame of ochre, a row of saints, half of it gone
-    GRP[0]=n; m=Mesh('hang'); gg=np.random.default_rng(seed); q=lambda pts,e,k:m.poly([V(x+u,Yy(y)-e,z+v) for u,v in pts],FLAT,k); q(((-w/2,0),(w/2,0),(w/2,h),(-w/2,h)),.03,18); q(((-w/2+.08,.08),(w/2-.08,.08),(w/2-.08,h-.08),(-w/2+.08,h-.08)),.035,60); q(((-w/2+.08,.08),(w/2-.08,.08),(w/2-.08,.08+h*.22),(-w/2+.08,.08+h*.22)),.04,20)
-    c=max(1,int(w/.62))
-    for i in range(c):
-        u=-w/2+.12+(i+.5)*(w-.24)/c; k=(55,56,71,48,42)[(i*2+k0)%5]; b=h*.62; q(((u-.20,.16),(u+.20,.16),(u+.13,b),(u-.13,b)),.045,k); q(((u-.03,.2),(u+.09,.2),(u+.05,b-.05),(u,b-.05)),.05,(9,18)[i%2])
-        q([(u+.17*math.cos(t),b+.14+.17*math.sin(t)) for t in np.linspace(0,6.283,13)[:-1]],.05,10); q([(u+.085*math.cos(t),b+.13+.10*math.sin(t)) for t in np.linspace(0,6.283,9)[:-1]],.055,15)
-    for _ in range(3):   # where the plaster has come away
-        a,b=gg.uniform(-w/2+.2,w/2-.2),gg.uniform(.1,h-.2); r=gg.uniform(.12,.3); q([(a+r*gg.uniform(.6,1.2)*math.cos(t),b+r*.8*gg.uniform(.6,1.2)*math.sin(t)) for t in np.linspace(0,6.283,9)[:-1]],.06,6)
-    m.out(); GRP[0]=''
+    ART.append(['mural:door',12.9,y1,0])
+def mural(n,x,y,z,w,h,k0,seed): ART.append(['mural:'+n,x,y,z])
 if WHO=='hill':
-    altar('triptych',y2-1.4,1.5); [pier(f'p{i}',x,y,.6,PLASTER,6.2) for i,(x,y) in enumerate((x,y) for y in(9.,-1.,-9.6) for x in(-7.4,7.4))]
-    [pew(s*x,y,3.4,22) for s in(-1,1) for x in(11.2,) for y in(4.6,2.8,-4.2,-6.)]; font(12.6,-11.4); pulpit(6.0,12.2,22,10); [candelabra(f'c{i}',x,y2-1.8) for i,x in enumerate((-4.6,4.6))]; candelabra('c2',-13.6,13.2); candelabra('c3',13.6,13.2); runner(0,y0+.6,y2-3.6,1.7,8)
-    mural('mu0',-13.4,y1,1.1,1.5,2.6,0,1); mural('mu1',-10.1,y1,1.0,1.7,2.8,2,2); mural('mu2',9.8,y1,1.0,1.7,2.8,1,3); mural('mu3',13.2,y1,1.1,1.5,2.6,3,4); mural('mu4',-.0,y2,4.9,3.0,1.6,4,5)
+    altar('triptych',y2-1.4,1.5); [pier(f'p{i}',x,y,.6,PLASTER,4.3) for i,(x,y) in enumerate((x,y) for y in(9.4,-.6,-9.6) for x in(-7.4,7.4))]
+    [pew(s*x,y,3.4,22) for s in(-1,1) for x in(11.2,) for y in(4.6,2.8,-4.2,-6.)]; font(12.6,-11.4); pulpit(4.9,12.6,22,10); [candelabra(f'c{i}',x,y2-1.8) for i,x in enumerate((-4.6,4.6))]; candelabra('c2',-13.6,13.2); candelabra('c3',13.6,13.2); runner(0,y0+.6,y2-3.6,1.7,8)
+    mural('george1',-10.55,y1,1.75,0,0,0,0); mural('michael3',10.55,y1,1.75,0,0,0,0); mural('ap4',-14.6,y1,1.75,0,0,0,0); mural('ap7',14.6,y1,1.75,0,0,0,0)
     GRP[0]='slabs'; m=Mesh('rags')   # the lids over the crypt under the choir, an iron ring in each
     for x,y in((-11.4,8.4),(-4.2,1.4),(4.2,1.4),(11.4,8.4),(-3.6,-8.2),(3.6,-8.2)):
         m.box(V(x,Yy(y)),X_,Y_,Z,(-.8,-1.3,0),(.8,1.3,.05),FLAT,20); [m.poly([V(x+.2*math.cos(a)*r,Yy(y)+.3*math.sin(a)*r,.056+.004*(r<1)) for a in np.linspace(0,6.283,11)[:-1]],FLAT,k) for r,k in((1,4),(.6,20))]; m.box(V(x,Yy(y)),X_,Y_,Z,(-.5,.55,.05),(.5,.65,.056),FLAT,0); m.box(V(x,Yy(y)),X_,Y_,Z,(-.4,.8,.05),(.4,.9,.056),FLAT,0)
@@ -114,4 +81,4 @@ if WHO=='hill':
         for j in range(4): v=y1+.8+j*1.35; x=s*5.8; B(m,x,v,0,(-.42,0,0),(.42,1.3,.5),22); B(m,x+s*.3,v,0,(-.08,0,0),(.08,1.3,1.9),21); B(m,x,v,0,(-.42,-.06,0),(.42,.06,1.15),9)
         m.out(); GRP[0]=''
     GRP[0]='rope'; m=Mesh('hang'); m.cyl(V(-13.2,Yy(-11.6),1.0),V(-13.2,Yy(-11.6),6.6),.05,FLAT,18,6); m.lathe(V(-13.2,Yy(-11.6),.55),[(0,0),(.11,.1),(.09,.4),(.05,.5)],FLAT,8,7); m.out(); GRP[0]=''
-json.dump(dict(dy=dy,W=W_,H=H_,y0=y0,y1=y1,y2=y2),open(f'hall_{WHO}_dim.json','w')); print('dims',W_,H_,dy); finish('hall_'+WHO,W_,H_,amb=.30)
+json.dump(dict(art=ART,dy=dy,W=W_,H=H_,y0=y0,y1=y1,y2=y2),open(f'hall_{WHO}_dim.json','w')); print('dims',W_,H_,dy); finish('hall_'+WHO,W_,H_,amb=.46 if WHO=='hill' else .30)

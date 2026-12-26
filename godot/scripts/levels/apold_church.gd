@@ -11,8 +11,8 @@ func build() -> void:
 	graves = [m(-9.4, -3.6), m(0, 5.4), m(9.4, -3.6)]   # the three slabs in the floor
 	add_torch(m(0, 14.0), 380.0, Color(1, 0.7, 0.4), 0.55)
 	add_torch(m(0, 0), 680.0, Color(1, 0.75, 0.5), 0.28)
-	lore("drums", "Stone drums", m(-6.0, -1.6), ["Round pillars as thick as an ox, the stone still marked by the mason's chisel. They were here before the walls round the church, before the tower, before anyone bothered to write the village down."])
-	lore("altar_stone", "Stone altar", m(0, 13.6), ["A block of stone and a bare cross. Whoever built this church wanted nothing between a man and the one thing he came to say."])
+	lore("drums", "Stone drums", m(-6.0, -1.6), ["(Two men couldn't get their arms round one. The mason's cut his mark on it at the height of a man on his knees.)"])
+	lore("altar_stone", "Stone altar", m(0, 13.6), ["(A stone, a cloth, and Him. It's older than the wall. Somebody's put a wooden box in front, with a lock. The lock's been tried.)"])
 	if G.side_has("ap_night") and not G.side_has("ap_dawn"):
 		quest = ApQuest.new()   # the night's objective and pointer
 		_night_setup()

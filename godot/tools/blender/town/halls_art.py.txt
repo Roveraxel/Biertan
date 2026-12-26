@@ -1,0 +1,30 @@
+# Lays the painted things (altar, pulpit, rugs, wall paintings; .ai/style/altars) into a finished hall picture, before cexport.py. usage: halls_art.py base who
+import cv2,numpy as np,json,sys
+base,who=sys.argv[1:3]; D=json.load(open(('hall_%s_dim.json'%who) if who!='dracul' else 'dracul_dim.json')); A='/tmp/w/altar/'; pic=cv2.imread(base+'.png'); H,W=pic.shape[:2]; I=np.load(base+'_i.npy'); J=json.load(open(base+'.json')); NM={int(k):v for k,v in J['names'].items()}
+ID={}
+for k,v in NM.items(): ID.setdefault(v.split('|')[1],k)
+def spr(n): i=cv2.imread(A+n+'.png',-1); a=i[...,3]>127; ys,xs=np.where(a); return i[ys.min():ys.max()+1,xs.min():xs.max()+1]
+def cutrows(i,a,b): return np.vstack([i[:a],i[b:]])
+ALT={'biertan':('biertan',None),'hill':('hill',None),'saschiz':('saschiz',None),'crit':('crit',None),'viscri':('viscri',(-46,-18)),'apold':('apold',(-42,-20))}
+PUL={'viscri':'pwd','crit':'pwd','saschiz':'pwd','biertan':'pst','hill':'pst'}
+PICK=json.load(open(A+'pick.json')); n_rug=0
+def lay(i,cx,foot,wall,grp=None,lit=1.):
+    h,w=i.shape[:2]; x0=int(round(cx-w/2)); y0=int(round(foot-h)); 
+    if y0<0: i=i[-y0:]; h=i.shape[0]; y0=0
+    a=i[...,3]>127; c=i[...,:3].astype(np.float32)
+    if wall: g=c.mean(-1,keepdims=True); c=c*.86+g*.10+np.float32([10,12,14]); 
+    under=cv2.GaussianBlur(pic,(0,0),9)[y0:y0+h,x0:x0+w].astype(np.float32).mean(-1)/150.; under=np.clip(np.round(under*5)/5,.72,1.12)[...,None] if wall else 1.
+    P=pic[y0:y0+h,x0:x0+w]; 
+    if not wall and grp!='altar':   # the shadow at its foot
+        yy,xx=np.mgrid[0:H,0:W]; s=(((xx-cx)/(w*.44))**2+((yy-foot+2)/9.)**2<1); pic[s]=(pic[s]*.6).astype(np.uint8)
+    P[a]=np.clip(c*under*lit,0,255).astype(np.uint8)[a]
+    if grp and grp in ID: I[y0:y0+h,x0:x0+w][a]=ID[grp]
+for n,x,y,z in sorted(D['art'],key=lambda q:(q[0]=='altar',-q[2])):
+    cx=W/2+x*39.6; foot=H/2-((y+D['dy'])*.5+z*.8660254)*39.6
+    if n=='altar':
+        f,cr=ALT[who]; i=spr(f); i=cutrows(i,i.shape[0]+cr[0],i.shape[0]+cr[1]) if cr else i; i=i[:,5:-5] if who=='biertan' else i; lay(i,cx,foot+6,False,'altar',.94)
+    elif n=='pulpit': lay(spr('pst3' if who=='hill' else PUL[who]+str(PICK[PUL[who]])),cx,foot+8,False,'pulpit',.92)
+    elif n=='rug': lay(spr('rug%d'%PICK['rugs'][n_rug%len(PICK['rugs'])]),cx,foot,True); n_rug+=1
+    elif n=='mural:door': lay(spr('mdoor'),cx,foot+3,False,'altar',.95)
+    else: lay(cv2.imread(A+'m'+n.split(':')[1]+'.png',-1),cx,foot,True)
+cv2.imwrite(base+'.png',pic); np.save(base+'_i.npy',I); print('art laid',len(D['art']))
