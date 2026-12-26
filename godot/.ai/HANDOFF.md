@@ -302,3 +302,9 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Houses made tidy (no fallen plaster, small sag, no missing tiles). `.ai/style/tex/` holds the PixelLab textures (made in the style of people160.png) and the two redrawn houses.
 - Order: tools/blender/sighisoara_corner.py.txt (render: colour, depth, normal, index, diffuse colour + objs.json), textures.py.txt (grows seamless sheets), dress_pixellab.py.txt (`dress.py .5 out.png`: one texel per screen pixel in house coordinates, light in four steps, ink lines, people by depth).
 - Not in the game yet; waiting for his verdict. The web viewer still shows the older model.
+
+## 26 Dec, afternoon: the whole citadel in Blender, on a plan of slots
+- `tools/blender/town/`: slots.py (the plan: every house = two front feet in points of the old 2720 map, depth, heights, options), lib.py (house(), openings, dormers, ivy; each corner carries texel + material), tower.py (Clock Tower after the owner's Gemini picture), town.py (everything in ONE scene; `town.py all [11 12 ..]` renders sheets 4x3), dress.py (texels, light in steps, ink), stitch.py, folk.py (test people by depth), ground_plan.py (class.png: 0 grass 1 earth 2 street 3 bed). Work folder was /tmp/w/town; needs tex/, T_stone.png, T_wood.png, T_roof.png from .ai/style/tex.
+- Result `.ai/style/town/city.png`, 5440x3060, no people. Scale: 1 px of picture = 1 px of a character sprite; old map point x2 = new pixel. A house is therefore twice as large against the hunter as in the game today.
+- Slots and streets were moved a little against the old map (south row lower, north lane), so walk_mask.png must be redone from the plan. Depth per sheet (tile_*_z.npy) can give the occluders.
+- NOT in the game, not deployed. Waiting for the owner's word.

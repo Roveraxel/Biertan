@@ -1,0 +1,115 @@
+from lib import *
+def clocktower(a,b,D,z=0.):
+    A,ex,ey,L=frame(a,b,z); m=Mesh('clock_wall'); x=Mesh('clock_parts'); t=Mesh('clock_roof'); C=lambda u,v,q:A+ex*u+ey*v+Z*q; mid=L/2; g=np.random.default_rng(5)
+    def flat(o,dx,n,u0,z0,u1,z1,k,d=.02,mesh=None): (mesh or x).poly([o+dx*u0+Z*z0+n*d,o+dx*u1+Z*z0+n*d,o+dx*u1+Z*z1+n*d,o+dx*u0+Z*z1+n*d],FLAT,k)
+    def bricks(o,dx,n,u,zc,w,h):   # the plaster is off, the brick shows
+        for j in range(int(h/.13)):
+            uu=u-w/2*(1-abs(j/(h/.13)-.5))*g.uniform(.6,1.1)
+            while uu<u+w/2*(1-abs(j/(h/.13)-.5))*g.uniform(.6,1.1): q=g.uniform(.20,.34); flat(o,dx,n,uu,zc-h/2+j*.13,uu+q-.03,zc-h/2+j*.13+.10,int(g.choice([30,31,31,32]))); uu+=q
+    def mould(o,dx,n,w,zz,prof):   # a cornice in steps
+        for dz,h,out,k in prof: x.box(o+Z*(zz+dz),dx,n,Z,(-out,-.05,0),(w+out,out,h),FLAT,k)
+    def framed(o,dx,n,u0,z0,u1,z1):
+        flat(o,dx,n,u0-.17,z0-.17,u1+.17,z1+.17,5,.03); flat(o,dx,n,u0,z0,u1,z1,1,.05); flat(o,dx,n,u0,z0,u0+.13,z1,33,.055); flat(o,dx,n,u0-.17,z0-.22,u1+.17,z0-.12,7,.09)
+    SC=.32
+    for k,o,dx,n,w in (('f',A,ex,-ey,L),('r',A+ex*L,ey,ex,D),('l',A+ey*D,-ey,-ex,D),('b',A+ex*L+ey*D,-ex,ey,L)):
+        sd={'f':0,'r':133,'l':251,'b':380}[k]; hs=[(mid-1.7,0.,mid+1.7,4.0,'pass',1.4)] if k=='f' else []
+        face(m,o,dx,n,w,12.1,hs,RUBBLE,1,sd)
+        if k=='f': framed(o,dx,n,mid-2.55,6.0,mid-1.95,7.0); framed(o,dx,n,mid+.45,5.7,mid+1.25,7.2); [bricks(o,dx,n,*q) for q in((1.3,8.4,1.5,.4),(3.6,8.0,1.8,.4),(5.4,7.7,1.5,.4),(2.6,5.2,1.3,.4),(6.3,5.4,1.2,.5),(5.6,4.4,.9,.3),(.7,3.4,.8,.4),(4.6,6.1,.6,.3))]
+        elif k!='b': framed(o,dx,n,w*.5-.28,6.0,w*.5+.28,7.0); bricks(o,dx,n,w*.6,8.2,1.6,.5); bricks(o,dx,n,w*.3,4.6,1.4,.4)
+        # tall tapering slots between the corbels, and the marks the rain left under them
+        o2=o-dx*SC+n*SC; w2=w+2*SC; N=8 if k in'fb' else 7; pt=w2/(N+.50); 
+        flat(o,dx,n,0,9.3,w,12.05,49,.012)
+        for i in range(N+1):
+            u=i*pt; tw=.50*pt; b0=u-.14*pt if i else u; b1=u+tw+.20*pt if i<N else u+tw; f=lambda uu:(uu-SC)*w/(w2-2*SC) if 0 else min(max(uu-SC,0),w)
+            lo=[o+dx*f(b0)+Z*9.05+n*.015,o+dx*f(b1)+Z*9.05+n*.015]; hi=[o2+dx*u+Z*12.05,o2+dx*(u+tw)+Z*12.05]; md=[o+dx*(f(b0)*.45+(u-SC)*.55)+Z*10.9+n*.17,o+dx*(f(b1)*.45+(u+tw-SC)*.55)+Z*10.9+n*.17]
+            ux=max(abs(dx[0]),abs(dx[1])*SE)*P; uv=lambda q:[(((p-o)@dx)*ux+sd,p[2]*P*CE) for p in q]
+            for q in([lo[0],lo[1],md[1],md[0]],[md[0],md[1],hi[1],hi[0]]): m.poly(q,RUBBLE,1,uv(q))
+            for s in(0,1): bk=lambda p:p-n*((p-o)@n-.01); q=[lo[s],md[s],hi[s],bk(hi[s]),bk(md[s])]; x.poly(q,FLAT,49 if s else 35)
+            if i<N: c=f((b1+u+pt-.14*pt)/2); flat(o,dx,n,c-.06,8.45,c+.07,8.85,34,.02); flat(o,dx,n,c-.03,7.9+g.uniform(0,.3),c+.03,8.45,36,.018)
+        x.poly([o2+Z*12.06,o2+dx*w2+Z*12.06,o2+dx*w2+Z*12.06-n*SC,o2+Z*12.06-n*SC],FLAT,1)
+        # the clock storey
+        mould(o2,dx,n,w2,12.02,((0,.12,.05,35),(.12,.14,.16,5),(.26,.07,.10,7)))
+        face(m,o2+Z*12.1,dx,n,w2,2.7,[],PLASTER,4,17.+sd,12.1)
+        if k!='b':
+            for u,zc in((.45,12.95),(.45,14.2),(w2-.5,12.95),(w2-.5,14.2)):   # iron anchors
+                for q in((0,.12,.16,.17),(0,.07,.05,.12),(.11,-.05,.16,.07),(0,-.10,.16,-.05),(0,-.17,.05,-.10)): flat(o2,dx,n,u+q[0]-.08,zc+q[1],u+q[2]-.08,zc+q[3],4,.05)
+        if k=='f': bricks(o2,dx,n,w2*.80,13.45,1.5,1.2); bricks(o2,dx,n,1.02,13.7,.42,.95)
+        elif k=='r': framed(o2,dx,n,w2*.5-.18,13.1,w2*.5+.18,13.9); bricks(o2,dx,n,w2*.3,13.2,1.1,.5)
+        if k=='f':
+            cc=o2+dx*(w2*.305)+Z*13.42; ring=lambda r,d,N_=24:[cc+n*d+dx*r*math.cos(2*math.pi*i/N_)+Z*r*math.sin(2*math.pi*i/N_) for i in range(N_)]
+            x.prism(ring(1.12,.0),ring(1.12,.10),FLAT,1); x.poly(ring(1.06,.11),FLAT,37); x.poly(ring(1.0,.12),FLAT,11); x.poly(ring(.60,.125),FLAT,38)
+            NUM=[1,2,3,3,1,2,3,3,2,1,2,3]; V_={5,6,7,8,10,11,9,4}
+            for i in range(12):
+                aa=math.pi/2-math.pi*(i+1)/6; dv=dx*math.cos(aa)+Z*math.sin(aa); pv=-dx*math.sin(aa)+Z*math.cos(aa); c_=NUM[i]; wd=.10*c_
+                for j in range(c_):
+                    s=(j-(c_-1)/2)*.095; sl=.05 if (i+1) in V_ and j==0 else 0; p0=cc+n*.14+dv*.68+pv*(s-sl); p1=cc+n*.14+dv*.92+pv*(s+sl); x.poly([p0-pv*.026,p1-pv*.026,p1+pv*.026,p0+pv*.026],FLAT,37)
+            for aa,ln,wd in((math.radians(137),.80,.045),(math.radians(-38),.52,.07)): dv=dx*math.cos(aa)+Z*math.sin(aa); pv=-dx*math.sin(aa)+Z*math.cos(aa); p0=cc+n*.17-dv*.14; x.poly([p0-pv*wd,p0+dv*(ln*.75)-pv*wd*1.1,p0+dv*(ln+.14),p0+dv*(ln*.75)+pv*wd*1.1,p0+pv*wd],FLAT,37)
+            # the niche: ochre reveals, a dark arched frame, the figure behind its little balustrade
+            c=w2*.585; flat(o2,dx,n,c-1.0,12.40,c+1.0,14.35,1,.02); [flat(o2,dx,n,c+s*.80-.20,12.42,c+s*.80+.20,14.30,39,.05) for s in(-1,1)]
+            arch=lambda hw,z0,zt,d:[o2+dx*(c-hw)+Z*z0+n*d,o2+dx*(c+hw)+Z*z0+n*d]+[o2+dx*(c+hw*math.cos(q))+Z*(zt+hw*.42*math.sin(q))+n*d for q in np.linspace(0,math.pi,9)]
+            x.prism(arch(.62,12.38,14.1,.0),arch(.62,12.38,14.1,.16),FLAT,1); x.poly(arch(.50,12.45,14.05,.18),FLAT,40); x.poly(arch(.36,12.5,13.9,.19),FLAT,1)
+            flat(o2,dx,n,c-.20,13.05,c+.20,13.55,41,.20); flat(o2,dx,n,c-.12,13.55,c+.12,13.80,15,.20); flat(o2,dx,n,c-.20,13.74,c+.20,13.84,34,.21); flat(o2,dx,n,c+.05,13.15,c+.13,13.5,37,.21)
+            x.box(o2+Z*12.36,dx,n,Z,(c-.66,0,0),(c+.66,.34,.10),FLAT,42)
+            for i in range(8): x.box(o2+Z*12.46,dx,n,Z,(c-.60+i*.155,.24,0),(c-.60+i*.155+.07,.31,.46),FLAT,42)
+            x.box(o2+Z*12.92,dx,n,Z,(c-.66,.20,0),(c+.66,.35,.08),FLAT,42)
+        # the gallery: framed parapet, posts with braces, plaster behind in the dusk
+        mould(o2,dx,n,w2,14.72,((0,.10,.06,35),(.10,.15,.20,43),(.25,.06,.26,44)))
+        G=.17; o3=o2-dx*G+n*G; w3=w2+2*G; z0=15.03; ph=.98; top=17.30
+        flat(o2,dx,n,0,14.9,w2,top,50,-.55); flat(o2,dx,n,0,top-.55,w2,top,34,-.53); x.poly([o2+Z*z0-n*.55,o2+dx*w2+Z*z0-n*.55,o3+dx*w3+Z*z0,o3+Z*z0],FLAT,35)
+        flat(o3,dx,n,0,z0,w3,z0+ph,46,0.); N=7 if k in'fb' else 6; ps=w3/N
+        x.box(o3+Z*(z0+ph-.03),dx,n,Z,(-.05,-.10,0),(w3+.05,.08,.12),FLAT,43); x.box(o3+Z*z0,dx,n,Z,(-.05,-.05,0),(w3+.05,.05,.09),FLAT,43)
+        for i in range(N+1):
+            u=min(max(i*ps,.09),w3-.09); x.box(o3+Z*z0,dx,n,Z,(u-.085,-.12,0),(u+.085,.05,top-z0),FLAT,43)
+            if i<N: x.box(o3+Z*z0,dx,n,Z,(u+ps/2-.035,-.02,.08),(u+ps/2+.035,.035,ph),FLAT,44)
+            for s in(-1,1):   # curved braces under the plate
+                if 0<=u+s*.5<=w3:
+                    for (p,q),(r,v) in zip(((.0,.95),(.10,.62),(.24,.40)),((.10,.62),(.24,.40),(.48,.26))): x.poly([o3+dx*(u+s*p)+Z*(top-q),o3+dx*(u+s*r)+Z*(top-v),o3+dx*(u+s*r)+Z*(top-v+.0)+Z*.10,o3+dx*(u+s*p)+Z*(top-q+.17)],FLAT,43)
+        x.box(o3+Z*(top-.10),dx,n,Z,(-.06,-.14,0),(w3+.06,.09,.16),FLAT,43)
+    # ---- the roof: square at the eaves, eight-sided at the neck, light ribs on the edges
+    c0=C(L/2,D/2,0); hx,hy=L/2+SC+.17+.20,D/2+SC+.17+.20; nk=1.62; prof=[(17.36,1.,1.),(17.52,.90,.93),(17.85,.76,.82),(18.6,.60,.68),(19.5,.44,.56),(20.5,.27,.47),(21.5,.10,.43),(22.0,0.,.414)]
+    def ring(q,k,tt):
+        a,b=nk+(hx-nk)*k,nk+(hy-nk)*k; return [c0+ex*i+ey*j+Z*q for i,j in((-a*tt,-b),(a*tt,-b),(a,-b*tt),(a,b*tt),(a*tt,b),(-a*tt,b),(-a,b*tt),(-a,-b*tt))]
+    vv=np.zeros(8)
+    for p0,p1 in zip(prof,prof[1:]):
+        r0,r1=ring(*p0),ring(*p1)
+        for i in range(8):
+            a0,a1,b1,b0=r0[i],r0[(i+1)%8],r1[(i+1)%8],r1[i]; base=b1-b0; dx=base/np.linalg.norm(base); ux=max(abs(dx[0]),abs(dx[1])*SE)*P; nn=np.cross(dx,(b0+b1-a0-a1)/2); sl=np.linalg.norm(nn); nn/=sl; vy=max(.45*P,min(P*1.05,abs(-nn[1]*CE+nn[2]*SE)*P*P/ux)); md=(a0+a1)/2; w0=np.linalg.norm(a1-a0); q=[a0,a1,b1,b0] if w0>.02 else [a0,b1,b0]
+            t.poly(q,GLAZED,0,[(((p-md)@dx)*ux+512+i*90,vv[i]+((p-md)@np.cross(nn,dx))*vy) for p in q]); vv[i]+=sl*vy
+        for i in range(8): t.cyl(r0[i],r1[i],.055,FLAT,47,5)
+    r0=ring(*prof[0]); t.poly(r0[::-1],WOOD,1)
+    for i in range(8): 
+        a_,b_=r0[i],r0[(i+1)%8]; 
+        if np.linalg.norm(b_-a_)>.1: t.poly([a_-Z*.13,b_-Z*.13,b_,a_],FLAT,44)
+    def tin(name,c,s,z0,steps):   # sheet metal turned in eight panels, a seam on every edge
+        q=Mesh(name); 
+        for r0_,h0,r1_,h1,k in steps:
+            for i in range(8):
+                a0,a1=[math.pi/8+math.pi/4*(i+j) for j in(0,1)]; pt=lambda r,h,a:np.array([c[0]+r*s*math.cos(a),c[1]+r*s*math.sin(a),z0+h*s]); q.poly([p for p in(pt(r0_,h0,a0),pt(r0_,h0,a1),pt(r1_,h1,a1),pt(r1_,h1,a0))],METAL,k,[(i*16,h0*30),(i*16+16,h0*30),(i*16+16,h1*30),(i*16,h1*30)])
+        return q
+    path=lambda L_,k=0:[(a[0],a[1],b[0],b[1],k) for a,b in zip(L_,L_[1:])]
+    def lantern(q,c,s,z0,r,h0,h1,arched):
+        q.lathe((c[0],c[1],z0),[(r*.72*s,h0*s),(r*.72*s,h1*s)],FLAT,1)
+        for i in range(8):
+            for j in((0,.5) if arched else (0,)): an=math.pi/8+math.pi/4*(i+j); rr=r*(1 if j==0 else .925); p=np.array([c[0]+math.cos(an)*rr*s,c[1]+math.sin(an)*rr*s,z0]); q.cyl(p+Z*h0*s,p+Z*h1*s,(.085 if j==0 else .05)*s**.5,METAL,2 if j==0 else 1,5)
+    def cap(name,c,z0,s,big):
+        q=tin(name,c,s,z0,path([(1.62,-.10),(1.78,-.04),(1.78,.10),(1.52,.22),(1.52,.30)],0)); lantern(q,c,s,z0,1.42,.30,1.62,True)
+        q2=tin(name+'_bulb',c,s,z0,path([(1.50,1.58),(1.66,1.66),(1.76,1.76),(1.76,1.86),(1.54,2.02),(1.44,2.22),(1.50,2.45),(1.64,2.75),(1.72,3.1),(1.70,3.45),(1.56,3.85),(1.32,4.25),(1.06,4.65),(.86,5.05),(.76,5.4),(.74,5.6)],0)+path([(.74,5.6),(.94,5.66),(.96,5.80),(.70,5.86)],1)); lantern(q2,c,s,z0,.66,5.84,6.72,False)
+        q3=tin(name+'_spire',c,s,z0,path([(.70,6.70),(.95,6.76),(.97,6.90),(.74,7.02),(.74,7.12),(.90,7.38),(.94,7.62),(.84,7.92),(.62,8.3),(.44,8.8),(.34,9.5),(.25,10.6),(.16,11.9),(.08,13.2),(.05,13.9)],0))
+        tp=np.array([c[0],c[1],z0+13.8*s]); k_=.17 if big else .13; q3.lathe(tp,[(0,0),(k_*.8,k_*.3),(k_,k_),(k_*.8,k_*1.7),(0,k_*2)],FLAT,48,7); q3.cyl(tp,tp+Z*(1.5 if big else .95),.03,METAL,1,4)
+        f=tp+Z*(1.0 if big else .72); q3.poly([f,f+np.array([.62,0,.05]),f+np.array([.44,0,.14]),f+np.array([.62,0,.24]),f+np.array([0,0,.24])],FLAT,4); q3.poly([f+Z*.1,f+np.array([-.28,0,.06]),f+np.array([-.28,0,.16])],FLAT,4); q.out(); q2.out(); q3.out()
+    cap('clock_lantern',c0,22.05,1.0,True)
+    for sx in(-1,1):
+        for sy in(-1,1):
+            p=c0+ex*sx*(hx-1.0)+ey*sy*(hy-1.0); q=Mesh('clock_turret'); prev=None; 
+            for zq,wq in((17.5,.92),(17.9,.72),(18.9,.55),(20.0,.42)):
+                r=[p+ex*i*wq+ey*j*wq+Z*zq for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]
+                if prev: 
+                    q.prism(prev,r,GLAZED,0,cap=False,seed=300+sx*40+sy*90); [q.cyl(prev[i],r[i],.045,FLAT,47,4) for i in range(4)]
+                prev=r
+            for w_,h_,k_ in((.52,.0,0),(.46,.12,2)): q.box(p+Z*(20.0+h_),ex,ey,Z,(-w_,-w_,0),(w_,w_,.12),METAL,k_)
+            q.box(p+Z*20.24,ex,ey,Z,(-.24,-.24,0),(.24,.24,.72),FLAT,1)
+            for i in(-1,1):
+                for j in(-1,1): q.box(p+Z*20.24+ex*i*.31+ey*j*.31,ex,ey,Z,(-.07,-.07,0),(.07,.07,.72),METAL,2)
+            q.out(); cap2=tin('clock_turret_top',p,.40,20.9,path([(1.0,.1),(1.30,.18),(1.32,.42),(1.02,.55),(.92,.8),(1.12,1.2),(1.26,1.65),(1.18,2.1),(.90,2.7),(.58,3.4),(.36,4.3),(.22,5.6),(.10,7.2),(.06,8.0)],0))
+            tp=p+Z*(20.9+3.15); cap2.lathe(tp,[(0,0),(.11,.05),(.13,.13),(.10,.22),(0,.27)],FLAT,48,6); cap2.cyl(tp,tp+Z*1.0,.025,METAL,1,4); f=tp+Z*.68; cap2.poly([f,f+np.array([.5,0,.03]),f+np.array([.36,0,.11]),f+np.array([.5,0,.20]),f+Z*.20],FLAT,4); cap2.out()
+    m.out(); x.out(); t.out()

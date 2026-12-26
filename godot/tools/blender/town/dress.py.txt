@@ -1,0 +1,92 @@
+# Gives every pixel its texel, its step of light and its ink. usage: dress.py base out.png [classmap.png]
+import OpenEXR,numpy as np,cv2,json,math,sys
+base,OUT=sys.argv[1:3]; J=json.load(open(base+'.json')); NM={int(k):v for k,v in J['names'].items()}
+def load(p):
+    d={}
+    for q in OpenEXR.File(p).parts:
+        c=q.channels; k=q.name().split('.',1)[1]; d[k]=np.squeeze(np.stack([c[i].pixels for i in c],-1) if len(c)>1 else next(iter(c.values())).pixels).astype(np.float32)
+    return d
+d=load(base+'_d.exr'); l=load(base+'_l.exr'); LS=load(base+'_s.exr')['Combined'][...,:3].mean(-1); tk=[k for k in d if 'tex' in k][0]; T=d[tk][...,:3]; Z=d['Depth']; N=d['Normal']; I=np.rint(d['Object Index']).astype(int); H,W=Z.shape; L=l['Combined'][...,:3].mean(-1)
+kr=np.rint(T[...,2]).astype(int); K=kr%64; R=kr//64; u,v=T[...,0],T[...,1]; K[I==0]=0
+P=39.6; CE,SE=math.cos(math.radians(30)),.5; X,Y=np.meshgrid(np.arange(W)+.5-W/2,np.arange(H)+.5-H/2); mx=J['cx']+X/2; my=J['cy']+Y/2   # place on the old map
+hb=lambda s:np.array([int(s[i:i+2],16) for i in(5,3,1)],np.float32); ramp=lambda *c:np.array([hb(q) for q in c])
+rg=np.random.default_rng(11); LT=rg.random((512,512)).astype(np.float32); cell=lambda a,b,s=0:LT[(np.floor(a).astype(int)*7+s*31)%512,(np.floor(b).astype(int)*13+s*17)%512]
+def n2(a,b,s):
+    a=a/s+91.7; b=b/s+47.3; i=np.floor(a).astype(int); j=np.floor(b).astype(int); f=a-i; h=b-j; f=f*f*(3-2*f); h=h*h*(3-2*h); G=lambda x,y:LT[x%512,y%512]
+    return (G(i,j)*(1-f)+G(i+1,j)*f)*(1-h)+(G(i,j+1)*(1-f)+G(i+1,j+1)*f)*h
+INK=np.array([20,14,26],np.float32); col=np.zeros((H,W,3),np.float32); fu,fv=np.floor(u).astype(int),np.floor(v).astype(int)
+def tiled(c1,c2,shp=(10,9)):   # one row of tiles after another, each tile its own shade
+    tw,th=shp; j=np.floor_divide(fv,th); y=th-1-np.mod(fv,th); xo=fu+(j%2)*(tw//2); i=np.floor_divide(xo,tw); x=np.mod(xo,tw); t=cell(i,j); pt=n2(i*1.,j*1.,5.); k=np.where(t<.18,0,np.where(t<.62,1,np.where(t<.93,2,3))); k=np.where(pt<.33,np.maximum(k-1,0),k); m=c1[k]; m=np.where(((pt>.72)&(t>.5))[...,None],c2[(t*97%1*len(c2)).astype(int)],m)
+    s=np.ones((H,W),np.float32); s[y<=1]=.70; s[y==2]=.86; s[x==0]*=.74; s[(y>=th-3)&(y<th-1)&(x>1)&(x<tw-2)]=1.16; o=m*s[...,None]; ink=(y==th-1)|((y==th-2)&((x==0)|(x==tw-1))); return np.where(ink[...,None],m*.0+INK*1.5,o)
+def sheet(n): return cv2.imread(n)[...,:3].astype(np.float32)
+Tst,Twd=sheet('T_stone.png'),sheet('T_wood.png')
+def half(t):
+    h,w=t.shape[0]//2*2,t.shape[1]//2*2; b=t[:h,:w].reshape(h//2,2,w//2,2,3).transpose(0,2,1,3,4).reshape(h//2,w//2,4,3); s=b.sum(-1); k=np.argsort(s,2); q=np.where((s<150).sum(2)>=3,k[...,0],k[...,3]); return np.take_along_axis(b,q[...,None,None],2)[:,:,0]
+Tst=half(Tst); smp=lambda t,a,b:t[np.mod(b,t.shape[0]),np.mod(a,t.shape[1])]
+PL=[ramp('#6f8a5e','#7d9a69','#8aa673'),ramp('#a0705f','#b2806b','#bf917a'),ramp('#a27a3e','#b58b49','#c29b5a'),ramp('#6f8390','#7f94a0','#90a5ae'),ramp('#a99c84','#baad93','#c8bca2'),ramp('#9a6a4c','#ad7a57','#bb8b66'),ramp('#8f8468','#a09576','#afa587'),ramp('#a3553f','#b4654a','#c07558')]
+def plaster(rp,foot=True):
+    a=n2(u,v,34)*.6+n2(u,v,13)*.4; t=np.where(a>.60,2,np.where(a<.34,0,1)); t=np.where((v<26+16*n2(u,u*0,17)),0,t); c=rp[t]; cr=(np.abs(n2(u*1.6,v*.55,19)-.5)<.011)&(n2(u+400,v,40)>.80); c=np.where(cr[...,None],rp[0]*.62,c); c=np.where((cell(fu,fv,3)>.9985)[...,None],rp[0]*.7,c)
+    if foot:
+        top=16+9*np.floor(3*cell(fu//17,fu*0+5)); f=v<top; s=smp(Tst,fu,Tst.shape[0]-1-fv)*1.02+np.array([4,6,8]); c=np.where(f[...,None],s,c); c=np.where(((v>=top)&(v<top+1.2))[...,None],rp[0]*.5,c)
+    return c
+def rubble():   # old lime over field stones, the stones come through in patches
+    a=n2(u,v,46)*.6+n2(u,v,17)*.4; lm=ramp('#988b75','#a99c84','#b8ab91'); b=n2(u+90,v+31,27); c=lm[np.where(b>.62,2,np.where(b<.36,0,1))]; j=fv//7; xo=fu+(j%2)*7+(LT[j%512,9]*9).astype(int); i=xo//13; x=xo%13; y=fv%7; t=cell(i,j,2); st=ramp('#80745f','#918470','#9d8a6c','#9a6f55')[np.where(t<.4,0,np.where(t<.75,1,np.where(t<.94,2,3)))]; jn=(x==0)|(y==0); show=(a>.63)|(t>.93)|(v<14+10*n2(u,u*0,23)); c=np.where((show&~jn)[...,None],st,c); return np.where((show&jn&(a>.60))[...,None],lm[0]*.66,c)
+def planks(c4,horiz=False,w=8):
+    a,b=(fv,fu) if horiz else (fu,fv); i=a//w; x=a%w; t=cell(i,i*0+3,4); m=c4[(t*3.99).astype(int)]; g=(n2(a*1.,b*.13,2.2)>.72); m=np.where(g[...,None],m*.80,m); nail=(x==w//2)&(b%31==5); return np.where((x==0)[...,None],m*.38,np.where(nail[...,None],m*.45,m))
+def leaves(rp,s1=5.,s2=2.6): a=n2(u,v,s1*2.4)*.45+n2(u,v,s2)*.55; return rp[np.where(a>.66,3,np.where(a>.50,2,np.where(a>.33,1,0)))]
+FL={1:'#17151c',2:'#a89c84',3:'#8c8069',4:'#32313e',5:'#8c8069',6:'#7c705c',7:'#a19988',8:'#5e2c22',9:'#5c3324',10:'#b08a3a',11:'#211d26',12:'#7a3a2c',13:'#4d5f6e',14:'#8a7a3c',15:'#c79a78',16:'#2a1c1c',17:'#6d6a4a',18:'#c9bd9f',19:'#8f4a35',20:'#6c6357',21:'#594838',22:'#6a5743',23:'#4b3c30',24:'#77604a',30:'#8d5a3e',31:'#a06b49',32:'#b07d57',33:'#8f8570',34:'#3b332d',35:'#7d725f',36:'#9a8e79',37:'#b5a677',38:'#2b2a24',39:'#ab8a48',40:'#555c61',41:'#6b5d4c',42:'#49545b',43:'#6b5540',44:'#4d3c2e',45:'#6f6a66',46:'#b8a684',47:'#c0b18c',48:'#d8c98c',49:'#5a4e44',50:'#85807a'}
+mk=lambda k:K==k
+def put(k,c): m=mk(k); col[m]=c[m]
+rt=ramp('#6b3022','#7c3c2a','#8a4731','#985438'); rn=ramp('#9b4a33','#8d3b2b','#a2583c')
+put(TILES:=2,tiled(rt,rn)); 
+for i,(c1,c2) in {2:(('#5a3227','#6b3d2e','#7a4836','#885440'),('#8d3b2b','#7a4a38')),3:(('#74402c','#884d35','#9a5b40','#a9694b'),('#a86a4c','#8a4731')),4:(('#5f2b22','#70342a','#7f3f32','#8d4a3b'),('#6a4a3a','#95503c'))}.items(): m=mk(2)&(R==i); col[m]=tiled(ramp(*c1),ramp(*c2))[m]
+m=mk(2)&(R==1); rl=fu//10; col[m]=np.where((fu%10==0)[...,None],INK*1.6,np.where((rl%2==0)[...,None],hb('#8a4731'),hb('#7c3c2a')))[m]
+put(5,tiled(ramp('#4a3c33','#58483c','#665546','#75624f'),ramp('#6b5a4a','#53463c'),(8,8))); put(6,tiled(ramp('#3c4149','#474d55','#525961','#5e656c'),ramp('#58554f','#4b5560'),(9,7))); G_=ramp('#58462f','#6b5538','#7e6642','#805640','#8e6446','#5e6345','#6f724d','#9a8857'); gj=np.floor_divide(fv,5); gi=np.floor_divide(fu+(gj%2)*3,6); ga=n2(gi*1.,gj*1.,5.5); gb=n2(gi+70.,gj+20.,3.2); gc=cell(gi,gj,9); gk=np.where(ga>.62,np.where(gb>.5,5,6),np.where(ga<.36,np.where(gb>.55,4,3),np.where(gb>.55,2,np.where(gb<.35,0,1)))); gk=np.where(gc>.88,7,np.where(gc<.12,0,gk)); gx_=np.mod(fu+(gj%2)*3,6); gy_=4-np.mod(fv,5); gm_=G_[gk]*np.where(gy_==0,.78,np.where((gy_==3)&(gx_>0),1.10,1.))[...,None]; put(10,np.where(((gy_==4)|((gx_==0)&(gy_>1)))[...,None],gm_*.52,gm_))
+th=ramp('#5e4c30','#75613c','#8a744a','#9c8658'); a=n2(u,v*.10,1.6)*.6+n2(u,v*.35,7)*.4; b=(np.mod(v+5*n2(u,u*0,6),26)<2.2); put(12,np.where(b[...,None],th[0]*.7,th[np.where(a>.64,3,np.where(a>.48,2,np.where(a>.30,1,0)))]))
+for i,rp in enumerate(PL): m=mk(1)&(R==i); 
+for i in np.unique(R[mk(1)]) if mk(1).any() else []: m=mk(1)&(R==i); col[m]=plaster(PL[i])[m]
+rb=rubble(); put(9,rb); m=mk(9)&(R==0); s=smp(Tst,fu,Tst.shape[0]-1-fv)*1.02+np.array([4,6,8]); col[m]=s[m]; put(3,s)
+wd=ramp('#3a2a22','#493529','#594232','#684e3a'); put(4,planks(wd,True)); put(14,planks(wd)); m=mk(14)&(R==1); col[m]=planks(ramp('#54402f','#624b37','#6f573f','#5a4533'),False,6)[m]
+sl=fv%4; put(13,np.where((sl==0)[...,None],hb('#3a1c1c'),np.where((sl==1)[...,None],hb('#8a5636'),hb('#6d3c28'))))
+br=(fv%6==0)|((fu+(fv//6%2)*5)%10==0); put(18,np.where(br[...,None],hb('#4a2a22'),ramp('#7a4433','#8a5039','#955c42')[(cell((fu+(fv//6%2)*5)//10,fv//6,6)*2.99).astype(int)]))
+LV=[ramp('#2f3d22','#405229','#566a33','#6e7f3f'),ramp('#33401f','#4a5a2a','#647236','#7f8544'),ramp('#2a3a26','#38502f','#4b6638','#5f7a42'),ramp('#54401e','#735a26','#8f7430','#a88c3f'),ramp('#4b3f22','#66562a','#7f6e33','#97853f')]
+for i in np.unique(R[mk(7)]) if mk(7).any() else []: m=mk(7)&(R==i); col[m]=leaves(LV[min(i,4)])[m]
+for i in np.unique(R[mk(8)]) if mk(8).any() else []: col[mk(8)&(R==i)]=hb(FL[int(i)])
+mt=ramp('#474a49','#5f6260','#777a75','#92948b','#a9aa9e'); sn=N@(np.array([-.80,-.45,.95])/1.3219); q_=np.clip(np.digitize(sn+(n2(u,v,11)-.5)*.10,[.05,.34,.60,.86]),0,4); c_=mt[q_]; e_=np.mod(fu,16); c_=np.where((e_==0)[...,None],mt[0]*.62,np.where((e_==1)[...,None],np.minimum(c_*1.22,190),c_)); put(11,c_); m=mk(11)&(R==1); col[m]=mt[1]; m=mk(11)&(R==2); col[m]=mt[3]
+rk=ramp('#4c463f','#5d564c','#6e665a','#7f7668'); a=n2(u,v*.6,16)*.6+n2(u,v*.7,6)*.4; put(17,rk[np.where(a>.68,3,np.where(a>.5,2,np.where(a>.32,1,0)))])
+cb=ramp('#5d564e','#6f685c','#80776a','#8d8069'); put(16,cb[np.clip(R,0,3)])
+# --- ground by class: 0 grass, 1 earth, 2 street (earth between the stones), 3 garden bed
+gm=mk(15); wx,wy=mx*2,my*4
+cl=np.ones((H,W),int)
+if len(sys.argv)>3:
+    cm=cv2.imread(sys.argv[3],0); j=n2(wx,wy,22)*9-4.5; cl=cm[np.clip(np.floor(my*2+j*.5),0,cm.shape[0]-1).astype(int),np.clip(np.floor(mx*2+j),0,cm.shape[1]-1).astype(int)]
+a=n2(wx,wy,150)*.55+n2(wx,wy,46)*.3+n2(wx,wy,14)*.15; ea=ramp('#684e39','#75593f','#806448')[np.digitize(a,[.40,.60])]
+b=n2(wx+50,wy,120)*.45+n2(wx,wy,38)*.3+n2(mx*2,my*3.2,5)*.25; gr=ramp('#4a5530','#566236','#636e3c','#737a45')[np.digitize(b,[.38,.54,.68])]
+GX,GY=np.floor(mx*2+6000).astype(int),np.floor(my*2+6000).astype(int); bl=(cell(GX//3,GY//4,8)>.93)&(GY%4<3)&(GX%3<1); gr=np.where(bl[...,None],gr*1.16,gr); gr=np.where((np.roll(bl,1,1)&~bl)[...,None],gr*.80,gr)
+S=[]
+for n in('earth0','earth1'):
+    s=cv2.imread(f'tex/{n}.png')[3:-4,3:-4,:3]; bs=cv2.medianBlur(s,11).astype(int); S.append((s,np.abs(s.astype(int)-bs).sum(-1)>42))
+deco=np.zeros((1200,1600,4),np.float32)
+for _ in range(330):
+    s,dd=S[int(rg.integers(2))]; yy,xx=rg.integers(0,s.shape[0]-22),rg.integers(0,s.shape[1]-22); n_,lb,st,_c=cv2.connectedComponentsWithStats(dd[yy:yy+22,xx:xx+22].astype(np.uint8),connectivity=8); Y0,X0=int(rg.integers(0,1178)),int(rg.integers(0,1578))
+    for i in range(1,n_):
+        q=st[i]
+        if q[0]>0 and q[1]>0 and q[0]+q[2]<22 and q[1]+q[3]<22 and 3<q[4]<45: mm=lb==i; Tt=deco[Y0:Y0+22,X0:X0+22]; Tt[mm,:3]=s[yy:yy+22,xx:xx+22][mm]*np.array([.95,.9,.84]); Tt[mm,3]=1
+gx,gy=np.floor(mx*2+4000).astype(int)%1600,np.floor(my*2+4000).astype(int)%1200; dd=deco[gy,gx]; ea=np.where(dd[...,3:]>0,dd[...,:3],ea)
+bed=ramp('#4a3528','#5a4231')[(np.mod(np.floor(mx+my*2),9)<4).astype(int)]
+g=np.where((cl==0)[...,None],gr,np.where((cl==3)[...,None],bed,ea)); g=np.where((cl==2)[...,None],ea*.88,g); col[gm]=g[gm]
+# --- light: which faces the sun reaches, how deep the corners are
+sun=np.array([-.80,-.45,.95]); sun/=np.linalg.norm(sun); ndl=(N*sun).sum(-1); amb=.7*.98; lit=cv2.medianBlur(((LS>.9*.668*ndl)&(ndl>.05)).astype(np.uint8),3)>0; ao=cv2.medianBlur(np.clip(L/amb*100,0,255).astype(np.uint8),5)/100.
+TN=np.array([[.50,.43,.45],[.66,.59,.61],[.88,.85,.86],[1,1,1]],np.float32); step=np.where(lit,np.where(ndl>.30,3,2),np.where(ao<.42,0,1)); step=np.where((K==11)&lit,3,step); lf=(K==7)&np.char.not_equal('a','b'); 
+if lf.any(): j=ndl*1.0+(n2(u,v,3.)-.5)*.5; step=np.where(lf,np.where(lit&(j>.55),3,np.where(lit&(j>.15),2,np.where(j>-.35,1,0))),step)
+o=col*TN[step]
+# --- ink
+gd=np.isin(K,(15,16)); sil=np.zeros((H,W),bool); inn=np.zeros((H,W),bool); s16=K==16
+for dy,dx in((0,1),(1,0),(0,-1),(-1,0)):
+    r_=lambda a:np.roll(a,(dy,dx),(0,1)); z2,i2,g2,k2=r_(Z),r_(I),r_(gd),r_(K); dz=Z-z2; nd=(r_(N)*N).sum(-1)
+    sil|=(dz>.5)&(i2!=I)&~g2&~((K==7)&(k2==7)&(dz<1.2)); sil|=(i2==I)&(dz>.9)&~gd&(K!=7); inn|=(i2!=I)&~(gd&g2)&(dz>=0)&(dz<=.5)&~((K==7)&(k2==7)); inn|=(i2==I)&~gd&(K!=7)&(dz>.10); inn|=(i2==I)&~gd&(K!=7)&(nd<.6)&(np.abs(dz)<=.10)&(dz>=0)&~np.isin(K,(8,17,11,10))
+    inn|=(i2!=I)&gd&~g2&(dz<0)&(dz>-.35); inn|=(K==15)&r_(s16)&(np.abs(dz)<.4); inn|=(K==7)&(i2==I)&(dz>.35)&(dz<9)
+    inn|=(K==17)&(i2==I)&(nd<.75)&(dz>=0)
+o[inn]*=.42; o[sil]=INK*.4; o=np.clip(o,0,255).astype(np.uint8); o[I==0]=(58,44,40); o[:,:1]=o[:,1:2]; o[:,-1:]=o[:,-2:-1]
+np.save(base+'_z.npy',Z.astype(np.float32)); np.save(base+'_s.npy',step.astype(np.uint8))
+cv2.imwrite(OUT,o)

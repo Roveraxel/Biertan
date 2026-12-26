@@ -1,0 +1,12 @@
+import cv2,numpy as np,json,math,sys
+P=39.6; CE,SE=math.cos(math.radians(30)),.5
+def people(base,img,who,out):   # who: name, old-map x,y, direction
+    J=json.load(open(base+'.json')); Z=np.load(base+'_z.npy'); st=np.load(base+'_s.npy'); o=cv2.imread(img)[...,:3]; H,W=o.shape[:2]
+    for n,x,y,d in who:
+        s=cv2.imread(f'/home/claude/bg/sprites/Pixel/{n}/rotation_{d}.png',-1); a=s[...,3]>127; ys,xs=np.where(a); s=s[ys.min():ys.max()+1,xs.min():xs.max()+1]; a=s[...,3]>127; h,w=a.shape; sx,sy=int(W/2+(x-J['cx'])*2),int(H/2+(y-J['cy'])*2)
+        dep=250-(y-J['cy'])*2/P/SE*CE; m=np.zeros((H,W),np.uint8); cv2.line(m,(sx,sy-2),(sx+34,sy-10),1,int(w*.4)); m&=(abs(Z-dep)<2.5).astype(np.uint8)&(st==3).astype(np.uint8); o[m>0]=(o[m>0]*np.array([.66,.59,.61])).astype(np.uint8)
+        for j in range(h):
+            for i in range(w):
+                Y_,X_=sy-h+2+j,sx-w//2+i
+                if a[j,i] and 0<=Y_<H and 0<=X_<W and Z[Y_,X_]>dep-.6: o[Y_,X_]=s[j,i,:3]
+    cv2.imwrite(out,o)

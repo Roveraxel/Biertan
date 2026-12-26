@@ -1,0 +1,78 @@
+# The town plan. Every slot: name, front-left foot, front-right foot (points of the old map), depth in metres, eaves height, options.
+S=lambda *a,**k:(a,k)
+SLOTS=[
+# the square, east side: one bent row, eaves to the square
+S('sq_e1',(1640,638),(1732,680),7,5.4,r=9.4,ramp=5,win=4,gate=None,door=.25,dorm=1,seed=1),
+S('sq_e2',(1732,680),(1857,737),7.6,5.7,r=10.2,ramp=0,win=4,gate=.72,dorm=2,seed=2),
+S('sq_e3',(1857,737),(1978,792),8,5.7,ramp=2,win=4,gate=.24,dorm=1,seed=3),
+S('sq_e4',(1978,792),(2083,840),7.6,5.4,ramp=4,win=4,gate=.17,dorm=2,seed=4),
+S('sq_e5',(2085,902),(2215,957),5.2,6.2,ramp=6,win=4,seed=5),
+S('sq_e6',(2030,975),(2165,1035),6.3,5.8,ramp=1,win=4,seed=6),
+S('sq_e7',(1948,1070),(2075,1127),7.6,6.1,ramp=5,win=4,door=.42,dorm=2,seed=7),
+S('sq_e8',(2078,1128),(2185,1175),5.4,5.0,ramp=2,win=3,door=.2,seed=8,ivy=('r',.3,4.6,5.4)),
+S('sq_e9',(2238,866),(2322,868),5.2,4.9,ramp=0,win=3,gate=.36,seed=9),
+# the square, west side: the merchants
+S('sq_w1',(1020,915),(1152,848),6.2,6.8,ramp=5,win=4,gate=.82,dorm=2,seed=11),
+S('sq_w2',(1154,847),(1272,787),9,6.6,ramp=3,win=4,door=.72,gable=True,seed=12),
+S('sq_w3',(1274,786),(1385,730),8,6.2,ramp=4,win=4,gate=.84,dorm=2,seed=13),
+S('sq_w4',(1387,729),(1470,687),8,5.8,ramp=7,win=3,door=.8,dorm=1,seed=14),
+S('sq_w5',(1472,686),(1530,657),8,5.6,ramp=0,win=2,gable=True,seed=15),
+# behind them, under the hill
+S('hill_1',(1140,612),(1240,655),4.6,5.2,ramp=3,win=4,seed=21),
+S('hill_2',(1052,592),(1160,538),5,5.4,ramp=2,win=4,dorm=1,seed=22),
+S('hill_3',(945,628),(1040,581),4,4.6,ramp=4,win=3,door=.6,seed=23),
+S('hill_4',(958,722),(1035,756),4.2,3.4,ramp=5,win=2,seed=24),
+S('hill_5',(785,702),(865,742),4.4,4.5,ramp=6,win=3,seed=25),
+# the north lane
+S('north_1',(1213,445),(1272,471),4.6,4.9,ramp=4,win=2,door=.4,seed=31),
+S('north_2',(1272,471),(1355,508),4.6,5.2,ramp=0,win=3,gate=.78,seed=32),
+S('north_3',(1355,508),(1443,547),4.8,5.5,ramp=1,win=3,door=.3,dorm=1,seed=33),
+S('north_4',(1443,547),(1535,588),4.2,5.5,ramp=2,win=4,dorm=2,seed=34),
+S('lane_1',(1584,538),(1640,509),4.4,4.7,ramp=3,win=2,door=.6,seed=35),
+S('lane_2',(1642,508),(1714,471),5.0,5.0,ramp=3,win=3,gate=.7,seed=36),
+S('lane_3',(1722,414),(1814,367),6.4,5.8,ramp=2,win=4,gate=.2,dorm=2,seed=37),
+S('lane_4',(1868,512),(1946,472),6,4.8,ramp=6,win=3,seed=38),
+S('lane_5',(1950,470),(2003,486),5,4.2,ramp=6,win=1,door=.4,gable=True,chim=0,seed=39),
+# the north-east yards
+S('barn_1',(2058,552),(2135,586),4.4,2.9,ramp=4,win=2,door=.55,roof=5,chim=0,seed=41),
+S('barn_2',(2188,658),(2240,696),4.8,3.6,ramp=4,win=2,roof=5,chim=0,gable=False,seed=42),
+S('barn_3',(2375,652),(2462,612),3.4,3.4,ramp=6,win=2,chim=0,seed=43),
+S('barn_4',(2226,492),(2270,512),1.9,2.4,ramp=6,win=0,chim=0,seed=44),
+S('barn_5',(2412,882),(2520,888),7.6,4.0,ramp=6,win=3,door=.8,gable=True,chim=1,seed=45),
+S('thatch_1',(2535,988),(2600,998),4.6,2.4,ramp=6,wall=14,win=0,door=.5,gable=True,roof=12,chim=0,seed=46),
+S('thatch_2',(2470,1108),(2532,1120),4.6,2.4,ramp=6,wall=14,win=0,door=.5,gable=True,roof=12,chim=0,seed=47),
+S('shed_e',(2305,1160),(2365,1172),2.8,2.2,ramp=0,wall=14,win=0,door=.5,roof=5,chim=0,seed=48),
+S('barn_n1',(1168,302),(1255,300),6.4,3.0,ramp=6,wall=14,win=0,gate=.5,gable=True,roof=5,chim=0,seed=51),
+S('barn_n2',(1352,228),(1432,229),2.8,2.4,ramp=0,wall=14,win=0,door=.35,roof=5,chim=0,seed=52),
+S('shed_n3',(1952,318),(2005,330),3.4,2.6,ramp=0,wall=14,win=0,door=.5,roof=5,chim=0,seed=53),
+# the street under the church hill
+S('west_1',(365,923),(540,924),6,6.0,ramp=2,win=6,gate=.80,dorm=2,seed=61),
+S('west_2',(540,924),(648,925),6.2,5.6,ramp=4,win=3,gate=.24,dorm=2,seed=62),
+S('west_3',(648,925),(805,918),5.8,5.4,ramp=0,win=5,gate=.16,dorm=2,seed=63,bay=(3.6,2.3,2.7)),
+S('west_4',(318,855),(362,855),4.6,2.8,ramp=0,wall=14,win=0,gate=.5,roof=5,gable=True,chim=0,seed=64),
+S('butchers',(172,752),(358,752),3.6,4.6,ramp=6,win=0,chim=0,seed=65,front='arcade'),
+# the lower row, with gardens to the lower street
+S('south_1',(292,1153),(447,1146),6.2,4.6,r=8.3,ramp=5,win=4,door=.75,dorm=1,seed=71),
+S('south_2',(449,1146),(595,1146),6.4,4.9,r=8.7,ramp=4,win=4,door=.82,dorm=3,seed=72),
+S('south_3',(597,1149),(682,1149),5.4,4.4,r=7.6,ramp=3,win=3,door=.2,seed=73),
+S('south_4',(684,1153),(780,1153),6.4,4.8,r=8.6,ramp=4,win=2,door=.52,gable=True,seed=74),
+S('south_5',(783,1140),(900,1140),6.0,4.8,r=8.4,ramp=1,win=4,door=.25,dorm=2,seed=75),
+S('south_6',(902,1130),(990,1130),5.2,4.4,r=7.4,ramp=6,win=2,door=.6,seed=76),
+S('dracul',(994,1128),(1195,1200),8.4,6.3,ramp=2,win=5,gate=.36,dorm=1,seed=77,ivy=('r',.8,4.5,6.0)),
+# against the south wall
+S('wall_1',(305,1322),(422,1330),4.2,2.4,ramp=6,win=0,door=.4,roof=12,chim=0,seed=81),
+S('wall_2',(795,1352),(885,1352),6.4,3.0,ramp=0,wall=14,win=0,gable=True,roof=5,chim=0,seed=82),
+S('wall_3',(887,1352),(963,1352),5.4,3.0,ramp=6,win=0,roof=5,chim=0,seed=83),
+S('wall_4',(965,1350),(1062,1350),6.2,4.2,ramp=1,win=2,seed=84),
+S('wall_5',(1064,1350),(1168,1350),7.6,4.2,ramp=5,win=2,gable=True,seed=85),
+# the gate
+S('gate_l',(1190,1490),(1316,1458),4.5,5.6,ramp=2,win=3,gate=.6,seed=3,chim=0,shut=0),
+S('gate_r',(1440,1495),(1520,1522),7,5.0,ramp=4,win=1,door=.6,seed=4,chim=0,hip=.7),
+]
+TOWERS=[('clock',(1318,1458),(1466,1480),6.6,0,0),('t_nw',(98,772),(168,740),4.4,11,6.4),('t_sw',(82,1195),(162,1190),4.6,10,5.6),('t_s',(506,1490),(626,1488),5.8,10,6.8),('t_n',(1880,276),(1984,266),5.0,11,6.6),('t_e',(2604,662),(2692,624),4.6,10.5,6.6),('t_se',(2142,1466),(2238,1440),5.2,10,6.4)]
+CHURCHES=[('hill_church',(460,480),(680,372),11,9.6,17.6),('monastery',(1752,1366),(2050,1252),8.6,7.6,14.6),('chapel_n',(906,214),(968,190),4.4,4.6,8.0),('ossuary',(850,466),(894,444),3.8,4.0,6.4)]
+# town wall, foot on the side we see; h height
+WALL=[((1190,1478),(626,1478)),((506,1478),(290,1420)),((290,1420),(186,1368)),((186,1368),(104,1215)),((80,1080),(62,960)),((62,960),(58,860)),((57,760),(58,860)),
+((962,206),(1300,200)),((1300,200),(1600,200)),((1600,200),(1880,224)),((1984,250),(2200,292)),((2200,292),(2345,376)),((2345,376),(2480,476)),((2480,476),(2606,586)),
+((2702,665),(2700,870)),((2700,870),(2640,1040)),((2640,1040),(2550,1190)),((2550,1190),(2420,1300)),((2420,1300),(2238,1398)),((2142,1444),(1840,1492)),((1840,1492),(1522,1508))]
+HILL=[(330,212),(230,262),(128,335),(126,415),(208,500),(268,536),(360,560),(465,562),(595,540),(670,512),(760,474),(850,434),(940,400),(1012,300),(1012,205),(962,150),(850,104),(560,60),(420,110)]

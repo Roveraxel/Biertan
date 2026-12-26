@@ -1,0 +1,27 @@
+import cv2,numpy as np,math,sys
+from slots import *
+P=39.6; f=lambda a:np.array([(a[0]-1360)*2/P,(765-a[1])*4/P]); g=lambda w:np.array([w[0]*P/2+1360,765-w[1]*P/4])
+def foot(a,b,D):
+    A,B=f(a),f(b); e=(B-A)/np.linalg.norm(B-A); n=np.array([-e[1],e[0]]); return np.array([g(A),g(B),g(B+n*D),g(A+n*D)])
+if __name__=='__main__':
+    c=cv2.imread('class.png',0)[::2,::2]; img=np.array([[126,168,150],[150,184,204],[176,190,196],[120,150,176]],np.uint8)[c]; k=2; im=cv2.resize(img,None,fx=k,fy=k,interpolation=0); ink=(38,28,32)
+    def poly(q,col,w=3): q=(np.array(q)*k).astype(np.int32); cv2.fillPoly(im,[q],col); cv2.polylines(im,[q],True,ink,w,cv2.LINE_AA)
+    h=(np.array(HILL)*k).astype(np.int32); cv2.polylines(im,[h],True,ink,4,cv2.LINE_AA)
+    for a,b in WALL: a,b=[tuple(int(v*k) for v in q) for q in(a,b)]; cv2.line(im,a,b,ink,22,cv2.LINE_AA); cv2.line(im,a,b,(150,170,184),14,cv2.LINE_AA)
+    pol=[]; n=0; key=[]
+    for(a,o) in SLOTS: n+=1; q=foot(a[1],a[2],a[3]); pol.append((a[0],q)); poly(q,(214,228,236)); c_=q.mean(0)*k; key.append((n,a[0],c_))
+    for t in TOWERS: q=foot(*t[1:4]); pol.append((t[0],q)); poly(q,(60,46,140)); 
+    for t in CHURCHES: q=foot(*t[1:4]); q=q if t[0] in('monastery',) else q; pol.append((t[0],q)); poly(q,(150,120,96))
+    for n,_,c_ in key:
+        s=str(n); (w,hh),_=cv2.getTextSize(s,cv2.FONT_HERSHEY_DUPLEX,1.1,2); cv2.putText(im,s,(int(c_[0]-w/2),int(c_[1]+hh/2)),cv2.FONT_HERSHEY_DUPLEX,1.1,ink,2,cv2.LINE_AA)
+    # does anything stand on anything
+    M=[]
+    for nm,q in pol: z=np.zeros((1530,2720),np.uint8); cv2.fillPoly(z,[q.astype(np.int32)],1); M.append(z)
+    w=cv2.resize(cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/walk_mask.png',0),(2720,1530),interpolation=0)>127
+    for i in range(len(M)):
+        for j in range(i):
+            s=int((M[i]&M[j]).sum())
+            if s>.05*min(M[i].sum(),M[j].sum()): print('overlap',pol[i][0],pol[j][0],round(s/min(M[i].sum(),M[j].sum()),2))
+        s=(M[i]&w).sum()/M[i].sum()
+        if s>.10: print('on the street',pol[i][0],round(float(s),2))
+    cv2.imwrite('plan.png',im); cv2.imwrite('plan_s.png',cv2.resize(im,None,fx=.34,fy=.34,interpolation=cv2.INTER_AREA))

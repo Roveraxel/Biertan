@@ -1,0 +1,20 @@
+import cv2,numpy as np
+import people as p_, json, sys
+# people into the whole picture, by depth, sheet by sheet
+o=cv2.imread('city.png'); Z=np.zeros((3060,5440),np.float32); S=np.zeros((3060,5440),np.uint8)
+for r in range(3):
+    for c in range(4): Z[r*1020:(r+1)*1020,c*1360:(c+1)*1360]=np.load(f'tile_{r}{c}_z.npy')[4:1024,4:1364]-250-(-(255+r*510)*2/39.6/.5*.8660254)*-1*0; S[r*1020:(r+1)*1020,c*1360:(c+1)*1360]=np.load(f'tile_{r}{c}_s.npy')[4:1024,4:1364]
+C=.8660254
+for r in range(3): Z[r*1020:(r+1)*1020]+=-(0) # depth is taken per sheet below
+W=[('hunter',1560,905,'south'),('npc_azorel',1590,915,'south'),('npc_butcher',1345,935,'south'),('npc_ilinca',1440,755,'south-west'),('npc_katharina',1650,690,'south'),('npc_konrad',1735,990,'south'),('npc_hannes',1860,870,'south-west'),('npc_rozalia',1950,945,'south'),('npc_priest',1500,1010,'north'),('npc_hans',420,962,'south'),('npc_butcherwife',250,790,'south'),('npc_child',1180,900,'south'),('npc_vasile',700,1258,'east'),('npc_ioana',1690,512,'north'),('npc_veta',2352,850,'south'),('npc_matei',1385,1510,'south')]
+for n,x,y,d in W:
+    s=cv2.imread(f'/home/claude/bg/sprites/Pixel/{n}/rotation_{d}.png',-1)
+    if s is None: print('no',n); continue
+    a=s[...,3]>127; ys,xs=np.where(a); s=s[ys.min():ys.max()+1,xs.min():xs.max()+1]; a=s[...,3]>127; h,w=a.shape; sx,sy=x*2,y*2
+    dep=lambda Y:-(y-(255+(min(Y,3059)//1020)*510))*2/39.6/.5*C
+    m=np.zeros(S.shape,np.uint8); cv2.line(m,(sx,sy-2),(sx+34,sy-10),1,int(w*.4)); m&=((S==3)&(abs(Z-dep(sy))<2.5)).astype(np.uint8); o[m>0]=(o[m>0]*np.array([.66,.59,.61])).astype(np.uint8)
+    for j in range(h):
+        for i in range(w):
+            Y,X=sy-h+2+j,sx-w//2+i
+            if 0<=Y<3060 and 0<=X<5440 and a[j,i] and Z[Y,X]>dep(Y)-.7: o[Y,X]=s[j,i,:3]
+cv2.imwrite('city_folk.png',o); cv2.imwrite('city_s.png',cv2.resize(o,None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA))

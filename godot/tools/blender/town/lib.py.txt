@@ -1,0 +1,218 @@
+# Town builder: every building is geometry; each corner carries its texel (u,v) and what it is made of (kind+64*ramp).
+import bpy,numpy as np,math,json
+P=39.6; EL=math.radians(30); CE,SE=math.cos(EL),math.sin(EL); K=2.0; CX,CY=1360,765
+bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
+PLASTER,TILES,STONE,WOOD,SHINGLE,SLATE,LEAF,FLAT,RUBBLE,GLAZED,METAL,THATCH,SHUTTER,PLANKV,GROUND,COBBLE,ROCK,BRICK=range(1,19)
+def W(px,py,z=0.): return np.array([(px-CX)*K/P,((CY-py)*K/P-z*CE)/SE,z])   # a point of the old map, at height z
+mat=bpy.data.materials.new('m'); mat.use_nodes=True; nt=mat.node_tree; nt.nodes.clear()
+d=nt.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value=(.7,.7,.7,1); o=nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(d.outputs[0],o.inputs[0])
+at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='t'; ao=nt.nodes.new('ShaderNodeOutputAOV'); ao.aov_name='tex'; nt.links.new(at.outputs['Color'],ao.inputs['Color'])
+IDX=[1]; NAMES={}; NV=[0]
+class Mesh:
+    def __init__(s,name): s.n=name; s.V=[]; s.F=[]; s.T=[]; s.smooth=False
+    def poly(s,pts,kind,ramp=0,uv=None,seed=0.):
+        P3=np.asarray(pts,float); n=len(s.V)
+        if uv is None:
+            nn=np.zeros(3)
+            for i in range(len(P3)): a,b=P3[i],P3[(i+1)%len(P3)]; nn+=np.cross(a,b)
+            ln=np.linalg.norm(nn); 
+            if ln<1e-9: return
+            nn/=ln
+            if abs(nn[2])>.97: uv=np.c_[P3[:,0]*P,P3[:,1]*P*SE]
+            else:
+                h=np.array([-nn[1],nn[0],0]); h/=np.linalg.norm(h); sl=np.cross(nn,h); sl*=1 if sl[2]>=0 else -1
+                if h[0]<0: h=-h
+                ux=max(abs(h[0]),abs(h[1])*SE,.3)*P; vy=min(P*1.05,max(.45*P,abs(nn[1]*CE*-1+nn[2]*SE*1)*P*P/ux))
+                if abs(nn[2])<.02: vy=P*CE
+                uv=np.c_[P3@h*ux,P3@sl*vy] if abs(nn[2])<.02 else np.c_[P3@h*ux,(P3-P3[np.argmin(P3@sl)])@sl*vy]
+        for p,q in zip(P3,np.asarray(uv,float)): s.V.append(p); s.T.append((q[0]+seed,q[1],kind+64*ramp))
+        s.F.append(list(range(n,n+len(P3))))
+    def box(s,o,ex,ey,ez,a,b,kind,ramp=0,seed=0.,top=None):   # box in a frame
+        a=np.array(a,float); b=np.array(b,float); c=[]
+        for z in(0,1):
+            for x,y in((0,0),(1,0),(1,1),(0,1)): c.append(o+ex*(b if x else a)[0]+ey*(b if y else a)[1]+ez*(b if z else a)[2])
+        for f in((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)): s.poly([c[i] for i in f],(top if top and f[0]==4 else kind),ramp,seed=seed)
+    def prism(s,ring0,ring1,kind,ramp=0,cap=True,seed=0.,capk=None):
+        n=len(ring0)
+        for i in range(n):
+            q=[ring0[i],ring0[(i+1)%n],ring1[(i+1)%n],ring1[i]]
+            s.poly(q,kind,ramp,seed=seed)
+        if cap: s.poly(ring1,capk or kind,ramp)
+    def cyl(s,p,q,r,kind,ramp=0,n=9,r2=None):
+        p=np.array(p,float); q=np.array(q,float); ax=(q-p)/np.linalg.norm(q-p); u=np.cross(ax,[0,0,1.] if abs(ax[2])<.9 else [1.,0,0]); u/=np.linalg.norm(u); v=np.cross(ax,u); r2=r if r2 is None else r2; A=[2*math.pi*i/n for i in range(n)]
+        s.prism([p+(u*math.cos(t)+v*math.sin(t))*r for t in A],[q+(u*math.cos(t)+v*math.sin(t))*r2 for t in A],kind,ramp)
+    def blob(s,c,r,ramp,g,kind=7,sq=.86,n=10,rough=.16):   # a lump of leaves or rock
+        k=len(s.V); R=n//2+1; off=g.uniform(0,6,4)
+        for j in range(R+1):
+            t=math.pi*j/R
+            for i in range(n):
+                a=2*math.pi*(i+.5*(j%2))/n; q=r*(1+rough*(math.sin(3*a+off[0]+2*t)+math.sin(5*a+off[1]-3*t)*.6)*math.sin(t)); p=np.array([c[0]+q*math.sin(t)*math.cos(a),c[1]+q*math.sin(t)*math.sin(a),c[2]+q*sq*math.cos(t)]); s.V.append(p); s.T.append((p[0]*P,(p[2]*CE+p[1]*SE)*P,kind+64*ramp))
+        s.F+=[[k+j*n+i,k+(j+1)*n+i,k+(j+1)*n+(i+1)%n,k+j*n+(i+1)%n] for j in range(R) for i in range(n)]
+    def lathe(s,c,prof,kind,ramp=0,n=8,rot=math.pi/8):
+        R=[[np.array([c[0]+r*math.cos(rot+2*math.pi*i/n),c[1]+r*math.sin(rot+2*math.pi*i/n),c[2]+z]) for i in range(n)] for r,z in prof]
+        for a,b in zip(R,R[1:]):
+            for i in range(n): s.poly([a[i],a[(i+1)%n],b[(i+1)%n],b[i]],kind,ramp)
+    def out(s,index=None):
+        if not len(s.V): return
+        me=bpy.data.meshes.new(s.n); V=np.array(s.V,np.float32); L=np.concatenate([np.array(f,np.int32) for f in s.F]); st=np.cumsum([0]+[len(f) for f in s.F[:-1]]).astype(np.int32)
+        me.vertices.add(len(V)); me.vertices.foreach_set('co',V.ravel()); me.loops.add(len(L)); me.loops.foreach_set('vertex_index',L); me.polygons.add(len(s.F)); me.polygons.foreach_set('loop_start',st); me.polygons.foreach_set('use_smooth',[s.smooth]*len(s.F)); me.update(calc_edges=True)
+        a=me.attributes.new('t','FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',np.array(s.T,np.float32).ravel()); me.materials.append(mat); ob=bpy.data.objects.new(s.n,me); S.collection.objects.link(ob); IDX[0]+=1; ob.pass_index=index or IDX[0]; NAMES[ob.pass_index]=s.n; NV[0]+=len(V)
+Z=np.array([0,0,1.])
+def face(m,o,ex,n,w,h,holes,kind,ramp,seed,base=None):
+    """A wall face with real openings. o: foot left corner, ex: along, n: outward. holes: (u0,z0,u1,z1,type,rise)"""
+    us=sorted({0.,w,*[q for a in holes for q in(a[0],a[2])]}); zs=sorted({0.,h,*[q for a in holes for q in(a[1],a[3])]})
+    pt=lambda u,z,dd=0.:o+ex*u+Z*z+n*dd; ux=max(abs(ex[0]),abs(ex[1])*SE,.3)*P; vy=P*CE; sg=1 if ex[0]>=0 else -1
+    def q(p2,dd=0.,k=kind,r=ramp): m.poly([pt(u,z,dd) for u,z in p2],k,r,[(sg*u*ux+seed,(z+(base or 0))*vy) for u,z in p2])
+    for a,b in zip(us,us[1:]):
+        for c,e in zip(zs,zs[1:]):
+            um,zm=(a+b)/2,(c+e)/2
+            if any(H[0]<um<H[2] and H[1]<zm<H[3] for H in holes): continue
+            q([(a,c),(b,c),(b,e),(a,e)])
+    for u0,z0,u1,z1,t,rise in holes:
+        dp={'win':.20,'slit':.3,'gate':.40,'door':.32,'pass':3.,'dark':.5,'lancet':.35,'arcade':2.2}[t]; zz=z1-rise
+        top=[(u1-(u1-u0)*k,zz+rise*(math.sin(math.pi*k)**(.75 if t!='lancet' else 1.) if t!='lancet' else 1-abs(2*k-1)**1.7)) for k in np.linspace(0,1,9)] if rise else [(u1,z1),(u0,z1)]
+        if rise:   # what is left over the arch
+            for i,((x0,y0),(x1,y1)) in enumerate(zip(top,top[1:])): q([(x1,y1),(x0,y0),(x0,z1),(x1,z1)])
+        out=[(u0,z0),(u1,z0)]+top
+        for (x0,y0),(x1,y1) in zip(out,out[1:]+out[:1]): 
+            if y0==y1==0. and z0==0.: continue
+            if abs(x0-x1)+abs(y0-y1)>1e-6: m.poly([pt(x0,y0),pt(x1,y1),pt(x1,y1,-dp),pt(x0,y0,-dp)],kind if t!='pass' else RUBBLE,ramp if t!='pass' else 0)
+        bk=lambda k,r=0:m.poly([pt(x,y,-dp) for x,y in out],k,r,[(x*ux+seed,y*vy) for x,y in out])
+        if t in('gate','door'): bk(PLANKV)
+        elif t=='pass': bk(FLAT,1)
+        elif t=='arcade': bk(RUBBLE,1)
+        elif t in('win','lancet','slit','dark'): bk(FLAT,1)
+        if t=='win':
+            fr=lambda a,b,c,e:m.poly([pt(a,b,-dp+.06),pt(c,b,-dp+.06),pt(c,e,-dp+.06),pt(a,e,-dp+.06)],FLAT,2); b_=.055
+            fr(u0,z0,u0+b_,z1); fr(u1-b_,z0,u1,z1); fr(u0,z0,u1,z0+b_); fr(u0,z1-b_,u1,z1); c=(u0+u1)/2; fr(c-.03,z0,c+.03,z1); fr(u0,z0+(z1-z0)*.58,u1,z0+(z1-z0)*.58+.05)
+            m.box(pt(u0-.09,z0-.11),ex,n,Z,(0,-.05,0),(u1-u0+.18,.12,.10),FLAT,3)
+        if t=='lancet':
+            c=(u0+u1)/2; m.poly([pt(c-.05,z0,-dp+.08),pt(c+.05,z0,-dp+.08),pt(c+.05,z1-.25,-dp+.08),pt(c-.05,z1-.25,-dp+.08)],FLAT,3)
+            for zq in np.arange(z0+.6,zz,.62): m.poly([pt(u0,zq,-dp+.05),pt(u1,zq,-dp+.05),pt(u1,zq+.05,-dp+.05),pt(u0,zq+.05,-dp+.05)],FLAT,4)
+            m.box(pt(u0-.12,z0-.16),ex,n,Z,(0,-.05,0),(u1-u0+.24,.14,.14),FLAT,3)
+        if t in('gate','door','pass','lancet') and rise:   # dressed stones round it
+            wd=.24 if t!='lancet' else .13; pr=.10 if t!='lancet' else .05
+            tt=np.linspace(0,1,13 if t!='door' else 9); cc=[(u1-(u1-u0)*k,zz+rise*((math.sin(math.pi*k)**.75) if t!='lancet' else 1-abs(2*k-1)**1.7)) for k in tt]; mid=((u0+u1)/2,zz-.15)
+            for i,(a,b) in enumerate(zip(cc,cc[1:])):
+                oa,ob_=[(p[0]+(p[0]-mid[0])/math.hypot(p[0]-mid[0],p[1]-mid[1])*wd,p[1]+(p[1]-mid[1])/math.hypot(p[0]-mid[0],p[1]-mid[1])*wd) for p in(a,b)]
+                g=.012; r0=[pt(*a,-.05),pt(*b,-.05),pt(*ob_,-.05),pt(*oa,-.05)]; r1=[pt(*a,pr),pt(*b,pr),pt(*ob_,pr),pt(*oa,pr)]; m.prism(r0,r1,FLAT,5+i%3)
+            if t!='lancet':
+                zq=z0; i=0
+                while zq<zz-.05:
+                    k=min(zz-zq,.30+.16*((i*7+int(seed))%3)/2)
+                    for sd in(0,1): e=wd+.07*((i+sd)%2); m.box(pt(u0-e if sd==0 else u1,zq),ex,n,Z,(0,-.05,0),(e,pr,k-.02),FLAT,5+(i+sd)%3)
+                    zq+=k; i+=1
+        if t=='gate':
+            for zq in(z0+.5,z0+1.5): m.poly([pt(u0+.05,zq,-dp+.05),pt(u1-.05,zq,-dp+.05),pt(u1-.05,zq+.09,-dp+.05),pt(u0+.05,zq+.09,-dp+.05)],FLAT,4)
+def shutters(m,o,ex,n,H,ang):
+    u0,z0,u1,z1=H[:4]; w=(u1-u0)*.5
+    for sd in(-1,1):
+        h=o+ex*(u0-.02 if sd<0 else u1+.02)+n*.04; dr=ex*sd*math.cos(ang)+n*math.sin(ang); th=np.cross(dr,Z)*(.04 if sd<0 else -.04); a,b=h,h+dr*w; ring=[a,b,b+n*.05,a+n*.05]
+        m.prism([p+Z*z0 for p in ring],[p+Z*z1 for p in ring],SHUTTER,0)
+def roofslab(m,pts,kind,ramp,seed,th=.14):   # pts: eave left, eave right, top right, top left (or a triangle)
+    pts=[np.array(p,float) for p in pts]; nn=np.cross(pts[1]-pts[0],pts[-1]-pts[0]); nn/=np.linalg.norm(nn); nn*=1 if nn[2]>=0 else -1
+    m.poly(pts,kind,ramp,seed=seed); lo=[p-nn*th for p in pts]; m.poly(lo[::-1],WOOD,1)
+    for i in range(len(pts)): m.poly([lo[i],lo[(i+1)%len(pts)],pts[(i+1)%len(pts)],pts[i]],FLAT,8 if kind in(TILES,GLAZED,SLATE) else 9)
+def ridge(m,a,b,kind,ramp=0,r=.13):
+    m.cyl(a,b,r,kind,ramp,8)
+def frame(a,b,z=0.):
+    A,B=W(*a,z),W(*b,z); L=np.linalg.norm(B-A); ex=(B-A)/L; ey=np.array([-ex[1],ex[0],0]); return A,ex,ey,L
+def dormer(m,p,ex,ey,slope,seed):   # a plain louvre: planked cheeks, a dark hatch, its own little tiled roof
+    w,hh=1.1,1.0; p=p+Z*.12; back=hh/slope+.9; f=p-ey*.02
+    c=lambda x,y,z:f+ex*x+ey*y+Z*z
+    m.poly([c(0,0,-.05),c(w,0,-.05),c(w,0,hh),c(0,0,hh)],PLANKV,0); m.poly([c(.17,-.03,.10),c(w-.17,-.03,.10),c(w-.17,-.03,hh-.10),c(.17,-.03,hh-.10)],FLAT,1); m.box(c(.12,-.05,.02),ex,ey,Z,(0,0,0),(w-.24,.05,.07),FLAT,2)
+    for x in(.12,w-.18): m.box(c(x,-.05,.06),ex,ey,Z,(0,0,0),(.06,.05,hh-.14),FLAT,2)
+    for x,sg in((0,-1),(w,1)): m.poly([c(x,0,-.05),c(x,0,hh),c(x,back,hh+back*slope*.42),c(x,(hh)/slope,hh)],PLANKV,0)
+    k=slope*.42; roofslab(m,[c(-.16,-.28,hh-.28*k+.05),c(w+.16,-.28,hh-.28*k+.05),c(w+.16,back*1.35,hh+back*1.35*k+.05),c(-.16,back*1.35,hh+back*1.35*k+.05)],TILES,0,seed,.09)
+def chimney(m,p,ex,ey,z0,z1):
+    m.box(p,ex,ey,Z,(0,0,z0),(.72,.62,z1),BRICK,0); m.box(p,ex,ey,Z,(-.09,-.09,z1),(.81,.71,z1+.13),FLAT,6); m.box(p,ex,ey,Z,(.14,.14,z1+.13),(.58,.48,z1+.15),FLAT,1)
+def house(name,a,b,D,h,ramp=0,r=None,gable=False,roof=TILES,wall=PLASTER,z=0.,win=None,gate=None,door=None,dorm=0,chim=1,bay=None,seed=0,shut=.8,front=None,sides=None,hip=0.,over=.55,arcade=0,ivy=None,left=None,right=None):
+    g=np.random.default_rng(seed+100); m=Mesh(name+'_wall'); t=Mesh(name+'_roof'); x=Mesh(name+'_parts'); A,ex,ey,L=frame(a,b,z); sd=float(seed*37%512); span=L if gable else D; r=r or h+span*.5*g.uniform(1.28,1.5)
+    fl=2 if h>4.2 else 1; H=[]; tr_=int(g.choice([0,2,3,4])) if roof==TILES else 0; zu=h-2.1 if fl==2 else 1.05
+    if front=='arcade': H=[(L*(i+.5)/5-.70,0.,L*(i+.5)/5+.70,2.35,'arcade',.70) for i in range(5)]
+    elif front is not None: H=list(front)
+    else:
+        used=[]
+        if gate: c=gate*L; gw=min(1.45,L*.24); gh=min(3.0,h*.56 if fl==2 else h*.82); H.append((c-gw,0.,c+gw,gh,'gate',.75 if wall!=WOOD and wall!=PLANKV else 0.)); used.append((c-gw-.5,c+gw+.5))
+        if door: c=door*L; H.append((c-.55,0.,c+.55,min(2.1,h-.25),'door',.3 if wall!=PLANKV else 0.)); used.append((c-1.0,c+1.0))
+        n=win if win is not None else max(1,int(round((L-1.2)/2.25))); xs=[(i+.5)/n*L+g.uniform(-.18,.18) for i in range(n)]
+        if fl==2:
+            for i,c in enumerate(xs): w=g.uniform(.42,.48); H.append((c-w,zu,c+w,zu+1.25,'win',0.))
+        for c in xs:
+            if all(c+.5<u0 or c-.5>u1 for u0,u1 in used): H.append((c-.36,.95,c+.36,1.75,'win' if g.random()<.6 or fl==1 else 'slit',0.))
+    face(m,A,ex,-ey,L,h,H,wall,ramp,sd)
+    for q in H:
+        if q[4]=='win' and q[1]>2 and g.random()<shut: shutters(x,A,ex,-ey,q,g.uniform(.05,.16))
+    for s,(o,dx,nn) in enumerate(((A+ex*L,ey,ex),(A+ey*D,-ey,-ex))):   # the right side, the left side
+        hs=[]
+        if (sides is None or sides[s]) and D>4 and nn[1]<.25:
+            for c in(D*.3,D*.7):
+                if fl==2 and g.random()<.75: hs.append((c-.4,zu,c+.4,zu+1.15,'win',0.))
+                if g.random()<.5: hs.append((c-.28,1.,c+.28,1.6,'slit',0.))
+        ov_=(right,left)[s]; hs=ov_ if ov_ is not None else hs
+        face(m,o,dx,nn,D,h,hs,wall,ramp,sd+97+s*61)
+    m.poly([A+ey*D+ex*L,A+ey*D,A+ey*D+Z*h,A+ey*D+ex*L+Z*h],wall,ramp)
+    o=over; kick=.0; kw=dict(seed=sd)
+    if not gable:
+        mid=D/2; sl=(r-h)/mid; e=h-o*sl*.80; c=lambda u,v,q:A+ex*u+ey*v+Z*q; hp=hip*(D*.5)
+        for u,dx,nn in((L,ey,ex),(0,-ey,-ex)):
+            if hip: tr=[c(u,0,h),c(u,D,h),c(u,mid,h+.1)]
+            else: tr=[c(u,0,h),c(u,D,h),c(u,mid,r)]
+            tr=tr if u else tr[::-1]; ux=max(abs(ey[0]),abs(ey[1])*SE,.3)*P; m.poly(tr,wall,ramp,[(((p-A)@ey)*ux*(1 if ey[0]>=0 else -1)+sd+97,(p[2]-z)*P*CE) for p in tr])
+        G=.28; r1=r+.08
+        roofslab(t,[c(-G,-o,e),c(L+G,-o,e),c(L+G-hp-(G if hip else 0),mid,r1),c(-G+hp+(G if hip else 0),mid,r1)],roof,tr_,sd); roofslab(t,[c(L+G,D+o,e),c(-G,D+o,e),c(-G+hp+(G if hip else 0),mid,r1),c(L+G-hp-(G if hip else 0),mid,r1)],roof,tr_,sd+9)
+        if hip: roofslab(t,[c(L+G,-o,e),c(L+G,D+o,e),c(L-hp,mid,r1)],roof,tr_,sd); roofslab(t,[c(-G,D+o,e),c(-G,-o,e),c(hp,mid,r1)],roof,tr_,sd)
+        ridge(t,c(-G+hp,mid,r1+.02),c(L+G-hp,mid,r1+.02),roof,1)
+        for i in range(dorm): u=L*(i+.5)/dorm+g.uniform(-.4,.4); v=mid*.34; dormer(x,c(u-.5,v,h+v*sl),ex,ey,sl,sd+i*31)
+        if not hip and chim is not None:
+            for u,nn in((L,ex),(0,-ex)):   # hatch in the gable
+                q=c(u,mid,h+(r-h)*.40)+nn*.03; x.poly([q-ey*.3,q+ey*.3,q+ey*.3+Z*.7,q-ey*.3+Z*.7],FLAT,1); x.box(q-ey*.4,ey,nn,Z,(0,-.05,-.12),(.8,.07,0),FLAT,3)
+        if chim:
+            for i in range(chim): u=L*(.18 if i==0 else .8)+g.uniform(-.3,.3); chimney(x,c(u,mid+.5,0),ex,ey,r-1.6,r+1.0)
+        n=max(3,int(L/.75))
+        for i in range(n): x.box(c(L*(i+.3)/n,0,0),ex,ey,Z,(0,-o+.08,e-.13),(.12,.05,e+.02),FLAT,9)
+    else:
+        mid=L/2; sl=(r-h)/mid; e=h-o*sl*.80; c=lambda u,v,q:A+ex*u+ey*v+Z*q; ux=max(abs(ex[0]),abs(ex[1])*SE,.3)*P
+        tr=[c(0,0,h),c(L,0,h),c(mid,0,r)]; m.poly(tr,wall,ramp,[((p-A)@ex*ux+sd,(p[2]-z)*P*CE) for p in tr]); m.poly([c(L,D,h),c(0,D,h),c(mid,D,r)],wall,ramp); G=.3; r1=r+.08
+        roofslab(t,[c(-o,D+G,e),c(-o,-G,e),c(mid,-G,r1),c(mid,D+G,r1)],roof,tr_,sd); roofslab(t,[c(L+o,-G,e),c(L+o,D+G,e),c(mid,D+G,r1),c(mid,-G,r1)],roof,tr_,sd+9); ridge(t,c(mid,-G,r1+.02),c(mid,D+G,r1+.02),roof,1)
+        if r-h>1.8:
+            q=c(mid,0,h+(r-h)*.30)-ey*.03; x.poly([q-ex*.32,q+ex*.32,q+ex*.32+Z*.8,q-ex*.32+Z*.8],PLANKV,0); x.box(q-ex*.44,ex,-ey,Z,(0,-.05,-.12),(.88,.08,0),FLAT,3)
+        if chim: chimney(x,c(mid+.6,D*.55,0),ex,ey,r-1.8,r+1.)
+    if bay:   # a small oriel on corbels
+        u,w,z0=bay; q=Mesh(name+'_bay'); f=A+ex*u; d_=.95; zt=h-.12; n=-ey
+        face(q,f+n*d_,ex,n,w,zt-z0,[(w/2-.45,.85,w/2+.45,zt-z0-.35,'win',0.)],PLASTER,ramp,sd+11,z0) if 0 else None
+        o2=f+n*d_+Z*z0; face(q,o2,ex,n,w,zt-z0,[(w/2-.45,.8,w/2+.45,min(zt-z0-.3,2.05),'win',0.)],PLASTER,ramp,sd+11,z0)
+        face(q,o2+ex*w,ey,ex,d_,zt-z0,[],PLASTER,ramp,sd+44,z0); face(q,f+Z*z0,-ey,-ex,d_,zt-z0,[],PLASTER,ramp,sd+77,z0)
+        q.box(f+Z*z0,ex,n,Z,(-.08,-.05,-.16),(w+.08,d_+.08,.0),FLAT,5); q.box(f+Z*z0,ex,n,Z,(-.05,0,.62),(w+.05,d_+.05,.70),FLAT,5); q.box(f+Z*(z+zt),ex,n,Z,(-.06,0,-.10-z),(w+.06,d_+.06,-z+.02),FLAT,5)
+        for k in(w*.12,w*.88-.24):
+            for i in range(4): q.box(f+Z*z0,ex,n,Z,(k,-.05,-.16-.2*(i+1)),(k+.24,d_*(1-.24*i)-.05,-.16-.2*i),FLAT,5+i%3)
+        q.out()
+    if ivy: ivyon(name,A+ex*L if ivy[0]=='r' else A,ey if ivy[0]=='r' else ex,ex if ivy[0]=='r' else -ey,ivy[1],ivy[2],ivy[3],seed)
+    m.out(); t.out(); x.out(); return A,ex,ey,L
+def ivyon(name,o,dx,n,u0,w,hh,seed):   # stems climb and wander, leaves thicken low down
+    g=np.random.default_rng(seed+7); m=Mesh(name+'_ivy')
+    for s in range(int(w*3.2)):
+        u=u0+g.uniform(0,w); z=0.; hi=hh*g.uniform(.35,1.)*(1-.55*abs((u-u0)/w-.45)); dr=g.uniform(-.25,.25)
+        while z<hi:
+            z+=.12; dr+=g.uniform(-.13,.13); dr*=.93; u+=dr*.12; k=1-z/hh*.55
+            for _ in range(int(3.2*k)+1):
+                q=.16+.05*g.random(); a=g.uniform(0,6.28); uu=u+g.normal(0,.26*k+.05); zz=max(.05,z+g.normal(0,.12)); c=o+dx*uu+Z*zz+n*(.05+.12*g.random()*k); e1=(dx*math.cos(a)+Z*math.sin(a))*q; e2=(-dx*math.sin(a)+Z*math.cos(a))*q*.8; e2=e2+n*.05*g.uniform(-1,1)
+                m.poly([c-e1,c-e2,c+e1,c+e2],LEAF,int(g.integers(0,3)))
+    m.out()
+def setup(tile,res,scale=1.):
+    v=S.view_layers[0]; v.use_pass_z=True; v.use_pass_normal=True; v.use_pass_object_index=True; a=v.aovs.add(); a.name='tex'; a.type='COLOR'
+    sun=bpy.data.lights.new('sun','SUN'); sun.energy=3.; sun.angle=.004; so=bpy.data.objects.new('sun',sun); S.collection.objects.link(so)
+    from mathutils import Vector
+    so.rotation_euler=(-Vector((-.80,-.45,.95))).to_track_quat('-Z','Y').to_euler()
+    wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1); wd.node_tree.nodes['Background'].inputs[1].default_value=1.
+    cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; co=bpy.data.objects.new('c',cam); S.collection.objects.link(co); S.camera=co; cam.clip_end=600; co.rotation_euler=(math.pi/2-EL,0,0)
+    S.render.engine='CYCLES'; S.cycles.use_denoising=False; S.cycles.pixel_filter_type='BOX'; S.cycles.max_bounces=1; S.cycles.use_auto_tile=False; S.render.use_persistent_data=True; S.view_settings.view_transform='Standard'
+    S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='32'; return cam,co
+def shoot(cam,co,cx,cy,w,h,path,spp=20):   # cx,cy: centre in old-map px; w,h: picture size
+    from mathutils import Vector
+    fw=Vector((0,CE,-SE)); t=Vector(W(cx,cy)); co.location=t-fw*250; cam.ortho_scale=max(w,h)/P; S.render.resolution_x=w; S.render.resolution_y=h
+    S.cycles.samples=1; S.cycles.filter_width=.01; S.render.filepath=path+'_d.exr'; bpy.ops.render.render(write_still=True)
+    bg=S.world.node_tree.nodes['Background'].inputs[1]; bg.default_value=0.; S.cycles.max_bounces=0; S.render.filepath=path+'_s.exr'; bpy.ops.render.render(write_still=True); bg.default_value=1.; S.cycles.max_bounces=1; bpy.data.lights['sun'].energy=0.
+    S.cycles.samples=spp; S.cycles.filter_width=1.; S.render.filepath=path+'_l.exr'; bpy.ops.render.render(write_still=True)
+    bpy.data.lights['sun'].energy=3.
+    json.dump(dict(names=NAMES,cx=cx,cy=cy,w=w,h=h),open(path+'.json','w'))

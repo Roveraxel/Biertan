@@ -1,0 +1,10 @@
+import cv2,numpy as np,subprocess,sys,os
+o=np.zeros((3060,5440,3),np.uint8)
+def one(rc):
+    r,c=rc; b=f'tile_{r}{c}'; q=subprocess.run(['python3','dress.py',b,b+'.png','class.png'],capture_output=True,text=True); 
+    if q.returncode: print(q.stderr[-600:])
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(2) as e: list(e.map(one,[(r,c) for r in range(3) for c in range(4)]))
+for r in range(3):
+    for c in range(4): t=cv2.imread(f'tile_{r}{c}.png'); o[r*1020:(r+1)*1020,c*1360:(c+1)*1360]=t[4:1024,4:1364]
+cv2.imwrite('city.png',o); cv2.imwrite('city_s.png',cv2.resize(o,None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA))

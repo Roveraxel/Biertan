@@ -1,0 +1,18 @@
+# What the ground is, read from the old map: 0 grass, 1 earth, 2 street, 3 garden bed. Buildings are filled from their surroundings.
+import cv2,numpy as np
+m=cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/src/nano_2720x1530.png'); h=cv2.cvtColor(m,cv2.COLOR_BGR2HSV); b=cv2.blur(m,(15,15)); hb=cv2.cvtColor(b,cv2.COLOR_BGR2HSV); w=cv2.resize(cv2.imread('/home/claude/bg/sprites/Scenes/sig_city/walk_mask.png',0),(2720,1530),interpolation=0)>127
+H,S,V=cv2.split(hb); c=np.full(H.shape,255,np.uint8); gr=(H>27)&(H<60)&(S>85); st=(S<78)&(V>60); ea=(H>8)&(H<=27)&(S>=78)
+c[gr]=0; c[ea]=1; c[st]=2; c[~w]=255
+# streets by hand where roofs and trees stood over them, and what he walks on
+def P(k,*p): cv2.fillPoly(c,[np.array(p,np.int32)],k)
+P(2,(1500,740),(1640,620),(1980,800),(2050,850),(2000,960),(1960,1070),(1880,1060),(1560,980),(1470,960),(1420,900))   # the square
+for q in((1280,760,1500,760,1420,905),(1460,990,1870,1090,1560,1160),(1160,880,1350,960,1270,900)): P(0,*[tuple(q[i:i+2]) for i in(0,2,4)])
+f=np.array([[x,y] for y in range(1530) for x in range(0)],np.int32)
+k=(c!=255).astype(np.uint8); d,lb=cv2.distanceTransformWithLabels(1-k,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); mp=np.zeros(lb.max()+1,np.uint8); mp[lb[k>0]]=c[k>0]; g=mp[lb]
+far=(d>42); g[far]=0
+for _ in range(3): g=cv2.medianBlur(g,21)
+for q in([(190,935),(200,1060),(262,1180),(400,1268),(700,1280),(1000,1268),(1262,1215),(1300,1060)],[(120,960),(400,958),(800,955),(1000,940)]): cv2.polylines(g,[np.array(q,np.int32)],False,2,58)
+cv2.fillPoly(g,[np.array([(292,1140),(985,1118),(1190,1195),(1030,1218),(945,1218),(480,1228),(330,1194)],np.int32)],0); cv2.fillPoly(g,[np.array([(2418,890),(2560,890),(2560,1125),(2362,1078),(2410,1000)],np.int32)],0); cv2.fillPoly(g,[np.array([(1000,1135),(1185,1200),(1030,1216),(950,1216)],np.int32)],1)
+for q in(((1445,340),(1480,300),(1600,345),(1560,400)),((1510,215),(1640,240),(1620,275),(1500,262)),((2295,420),(2360,400),(2400,430),(2330,460)),((2310,480),(2370,460),(2400,520),(2330,545)),((2420,975),(2480,965),(2490,1000),(2430,1010)),((2410,1010),(2475,1005),(2480,1040),(2410,1045)),((2395,1050),(2455,1050),(2450,1085),(2395,1080)),((560,715),(620,715),(625,745),(560,745)),((640,1160),(690,1160),(690,1195),(640,1195)),((805,1165),(860,1165),(860,1195),(805,1195)),((880,1130),(925,1130),(930,1190),(885,1190))): cv2.fillPoly(g,[np.array(q,np.int32)],3)
+cv2.imwrite('class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))
+v=np.array([[60,110,80],[70,100,140],[130,130,130],[40,60,90]],np.uint8)[g]; cv2.imwrite('class_v.png',cv2.resize(cv2.addWeighted(v,.7,m,.3,0),None,fx=.6,fy=.6))
