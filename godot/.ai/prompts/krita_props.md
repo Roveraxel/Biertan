@@ -1,73 +1,58 @@
-# Prompt for Antigravity: draw game props in Krita
+Draw one object in Krita: the market stall of a butcher in Sighișoara, year 1521. Draw it yourself with shapes and pixels. Use no image generator.
 
-Attach to the first message: `piata_pamant.png` and `referinta_piata.png`. Paste everything below the line.
+`schita_taraba.png` is the construction, with the coordinates on it. `piata_pamant.png` is the place where the stall will stand: match its light and its outlines. Coordinates below are x,y in pixels, from the top left corner.
 
----
+## Canvas and pen
+- 160 x 176 px, transparent. Draw at real size, view at 600 %. Never scale the drawing.
+- Pixel brush, 1 px, hard. Every pixel is fully opaque or fully empty.
+- Slanted edges climb 1 px for every 2 px across. Posts are perfectly vertical.
+- Flat areas of colour, three tones per material: light on top, middle on the side facing left, dark on the side facing right. The sun is at the upper left.
 
-You are the prop artist for "Biertan", a 2D isometric game set in Sighișoara in 1521. You work in Krita on my Mac. You draw by placing shapes and pixels yourself.
+## Colours
+- wood: `#945032` light, `#6b4a30` middle, `#2e221b` dark
+- linen: `#e3d3ac` light, `#c3ac81` middle, `#948262` dark
+- iron: `#ad9775` light, `#7c705c` middle, `#494037` dark
+- meat: `#b5564a` light, `#8a3a34` middle, `#5a2624` dark, fat `#e6cfae`
+- outline: `#1a1410`
+- shadow on the ground: `#2a2433`
 
-**Never call an image-generation model, a diffusion plugin or a stock asset, for any step, including references and textures.** Everything on the canvas comes from drawing commands you can explain.
+## Draw from back to front, one layer each
 
-## The two attached pictures
-- `piata_pamant.png`: the target. Match its buildings, its outline weight, its light and the size of its people.
-- `referinta_piata.png`: use it only for the drawing style of houses and roofs. The parasols, café tables, chairs, flower tubs and stalls in it are what I am replacing. Do not copy them.
+1. **Shadow.** One shape with a hard edge: 24,118 / 96,154 / 124,160 / 156,144 / 84,108 / 56,102.
 
-## Step 0: connect to Krita, then stop
-1. Check the Krita version and that Python 3.10 or newer is installed.
-2. Preferred route: KritaPilot, an MIT-licensed MCP server for Krita (pypi.org/project/kritapilot). It is made by one person and its author tests it on Windows, so read its README and source first and tell me in three lines what it installs and what it can access. Wait for my yes.
-3. After my yes: install it in its own virtual environment or with pipx, close Krita, run `kritapilot install`, open Krita, run `kritapilot doctor`. Copy the client configuration from the "AI Bridge (MCP)" docker in Krita into Antigravity's MCP settings.
-4. If it does not work on this Mac: write one small Krita Python plugin that adds a menu entry "Run Biertan job". It reads a job script from the project folder and draws through Krita's own API (Document, Node, setPixelData). No network access. Find Krita's resource folder through Settings > Manage Resources > Open Resource Folder, because on macOS it can sit inside an app container.
-5. Prove it works: a 32 x 32 document, one 2 px diagonal line at the 2:1 slope, saved as .kra and .png. Show me the PNG and stop.
+2. **Back posts.** 5 px wide. Left one from 54,14 down to 54,102. Right one from 126,50 down to 126,138. The right-hand 2 px are dark. Make one post slightly crooked in the middle, by 1 px.
 
-## Fixed rules
-- **Canvas:** 160 x 144 px, transparent, RGB 8 bit. One canvas pixel is one game pixel. Never scale the art. For showing me, export a second copy at 8x with nearest neighbour.
-- **Brush:** hard pixels only. No antialiasing, soft brush, blur, gradient, blending mode, texture brush, noise or partial opacity. Alpha is 0 or 255.
-- **Camera:** 2:1 isometric, 30 degrees above the horizon. Horizontal edges go 2 px across for 1 px down. Vertical edges stay vertical. A circle on the ground is twice as wide as it is high.
-- **Scale:** a man is 64 px tall. Table top at 28, stall with awning 110, barrel 34, bench 18, door 80.
-- **Light:** warm sun from the upper left. Three flat tones per material: light on top, base on the left face, shade on the right face.
-- **Outline:** 2 px `#1a1410` around the outside. Inside, 1 px in a darker tone of the same material, only where two planes meet.
-- **Smallest detail:** 3 px. If a thing cannot be read at 3 px, leave it out.
-- **Colours, and only these:**
-  - wood `#945032` `#6b4a30` `#2e221b`
-  - linen `#e3d3ac` `#c3ac81` `#948262`
-  - clay and dull red `#a8432c` `#703c2a` `#552d24`
-  - stone and iron `#ad9775` `#7c705c` `#494037`
-  - meat `#b5564a` `#8a3a34` `#5a2624`, fat `#e6cfae`
-  - outline `#1a1410`
-- **Layers, bottom to top:** shadow, structure, goods, awning, outline, notes. The shadow is one hard shape in `#2a2433`, falling to the lower right, exported as its own PNG.
-- **Period:** 1521. Wood, linen, wool, iron, clay, wicker. Pegged joints. No glass, painted signs, written words, screws or folding legs.
+3. **Pail under the table.** Opening is an oval 14 x 6 centred at 62,109, dark inside. Sides narrow to 10 px at 62,121. One iron hoop, 1 px, at two thirds of its height.
 
-## What makes a prop good here
-- It belongs to somebody, and you can tell who from the object.
-- It has one sign of use that comes from work: a cut edge, a patch, a darker spot where hands go.
-- Nothing is mirrored or copied. Two legs are never identical.
-- Few things, clearly separated. Leave empty space on the table.
+4. **Table.** Top face: 24,90 / 96,126 / 128,110 / 56,74, light wood. Front edge 5 px high below 24,90 to 96,126, middle tone. Right edge 5 px high below 96,126 to 128,110, dark.
+   - Three planks run along the long side. Separate them with two 1 px lines in the middle tone, at unequal widths.
+   - One plank is 3 px shorter at the right end.
+   - The front edge is worn pale from 58,108 to 80,119. Break this pale strip in two places.
 
-## The first job: one prop, the butcher's stall of Meister Thomas
-His bacon is being stolen every night, and that is the player's first case. The stall has to show it.
-- A heavy plank table on four legs, all four visible, front facing lower left.
-- A linen awning on two poles at the back and two at the front. It sags on one side and has one patch.
-- A rail under the awning with five iron hooks. One holds a string of three sausages, one holds a ham. Three are empty.
-- On the table: a chopping block with a cleaver standing in it. Nothing else.
-- The table edge in front of the block is worn lighter.
-- Under the table: one wooden pail.
+5. **Chopping block.** A round log standing on the table. Top is an oval 20 x 10 centred at 78,92, linen middle tone. Sides go down 9 px. The right quarter is dark. Three short cuts, 3 to 5 px, on the top.
 
-## Work in this order. Stop after each step and wait for me
-1. **Three silhouettes**, solid black, each with a different structure. I pick one.
-2. **Construction lines** of the chosen one, on the isometric grid, next to a 64 px man.
-3. **Flat colours**, one tone per material.
-4. **Light and shade**, then the outline.
-5. **In place:** the finished prop pasted at 1:1 into `piata_pamant.png` next to the butcher on the left, saved as a separate file.
+6. **Cleaver.** Stuck in the block. Blade is a leaning rectangle: 76,82 / 86,87 / 86,94 / 76,89, light iron, with a 1 px dark lower edge. Handle 6 px long to the upper left, dark wood.
 
-## Check yourself before you show me anything
-Write a small script that opens the PNG and reports:
-- the number of colours, and any colour outside the list
-- any pixel with alpha other than 0 or 255
-- any single stray pixel with no neighbour of its own colour
-- the height of the prop in pixels
+7. **Front posts.** 5 px wide. Left one from 24,38 to 24,118. Right one from 94,74 to 94,154. The right-hand 2 px are dark. On the right post, a darker patch 8 px high at hand height, around y 105.
 
-Fix every failure first. Then look at the picture at 1:1 and answer honestly in one line: which part is hardest to read? Improve that part once, then show me.
+8. **Rail and hooks.** Iron rail 2 px thick from 26,57 to 94,91. Five hooks, 5 px long, at x 34, 46, 58, 70 and 84. Bend the hook at x 70 the other way.
+   - Hook 1: three sausages in a string, each about 7 x 6 px, not in a straight line.
+   - Hook 2: one ham, 12 x 14 px, narrow at the top, with a pale spot of fat on its left side.
+   - Hooks 3, 4 and 5 stay empty. His bacon was stolen. Leave clear space around them.
 
-Show me one picture and at most three sentences per step. If I say something looks wrong, change that one thing and leave the rest alone.
+9. **Awning.** Top face: 56,12 / 128,48 / 88,76 / 16,40, light linen.
+   - The long front border hangs 8 px, middle tone. Its lower edge sags 2 px in the middle and has one small tear, 3 px wide.
+   - The right border hangs 5 to 8 px, dark tone.
+   - One square patch at 76,54, middle tone, with four single stitches in the dark tone.
+   - One long fold across the cloth, a 2 px band in the middle tone, from the back left post towards the front border.
 
-Save files in `godot/sprites/Props/src/` as `thomas_stall.kra`, `thomas_stall.png` and `thomas_stall_shadow.png`. Do not touch any other file in the project, do not commit and do not push.
+10. **Outline.** 2 px `#1a1410` around the whole stall. Where two parts of the same material meet inside, use a 1 px line in that material's dark tone. No black lines inside the cloth.
+
+## While drawing
+- Nothing smaller than 3 px, except hooks, cuts and stitches.
+- No two posts, planks or sausages are the same.
+- No gradients, blur, noise, dithering, glow, highlights in white, or wood grain drawn as many thin lines.
+- Add nothing that is not listed: no baskets, signs, flowers, cloth on the table or extra goods.
+- After step 4 and again after step 9, look at it at 100 %. Table, legs, block, ham and the three empty hooks must be recognisable at a glance. If one is not, make it simpler and larger, and take something away next to it.
+
+Show me the stall after step 4, after step 9 and after step 10.
