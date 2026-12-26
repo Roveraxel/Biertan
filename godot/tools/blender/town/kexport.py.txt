@@ -16,7 +16,7 @@ def foot(gn):
     m=np.zeros((H,W),np.uint8)
     for mesh,zm,polys in LOW[gn]:
         pts=[p for q in polys for p in q]
-        if not pts or mesh.endswith(SKIP) or mesh in('tree','rails') : continue
+        if not pts or mesh.endswith(SKIP) or mesh in('tree','rails') or mesh=='hang' and not gn.startswith('vines'): continue
         if gn.startswith(('tree','spruce')): cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1); continue
         if mesh in KEEP or mesh in('gw_wall','gatewall','wall','well','barrel','hay','logs','bench','grave','bush','anvil','chopping','rock') or mesh.endswith('_wall') and mesh!='garden_wall': cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1); continue
         for q in polys: cv2.polylines(m,[T(q)],True,1,5)
@@ -44,7 +44,7 @@ M=(lb==sp).astype(np.uint8); cv2.imwrite(OUT+'walk.png',M*255)
 os.makedirs(OUT+'occ',exist_ok=True); [os.remove(p) for p in glob.glob(OUT+'occ/*')]
 W1=cv2.resize(M,(mw*C,mh*C),interpolation=0)[:H,:W]; occ=[]; area=0
 for gn,i in sorted(IDS.items()):
-    if gn not in feet or gn.startswith(('rock','bridge','cross_')): continue
+    if gn not in feet or gn.startswith(('rock','bridge','cross_','fern')): continue
     m=I==i
     if m.sum()<60: continue
     ys,xs=np.where(m); x0,x1=xs.min(),xs.max()+1; c=np.where(feet[gn].any(0))[0]

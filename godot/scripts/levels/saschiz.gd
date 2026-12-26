@@ -1,7 +1,7 @@
-## Saschiz (Keisd), from the real village: the church with the clock tower the neighbours envy, the painted
-## houses, the path up to the giants' fortress on the wooded hill. Quest: The Missing Children.
-extends Village
-
+## Saschiz (Keisd): the great church with its boarded fighting floor, the clock tower the neighbours envy, the inn, the
+## potters' street, vineyards, and the path up to the giants' fortress on the wooded hill. Built in Blender,
+## tools/blender/town/saschiz.py. Quest: The Missing Children.
+extends ModelledVillage
 
 var mob_at := Vector2.ZERO
 var brawlers: Array[Enemy] = []
@@ -11,79 +11,52 @@ func build() -> void:
 	subtitle = "Keisd · The Missing Children"
 	quest = SxQuest.new()
 	arrive_flag = "sx_arrive"
-	standard("saschiz", 1347)
-	compact_k = 0.72; trim_k = 0.35
-	for c in m.boxes("churches"): add_church(c, 78.0 if c.area > 250.0 else 56.0, c.area > 250.0, 0.75, 190.0)
-	for b in m.boxes("houses"):
-		if b.name == "Turn cu Ceas":   # the clock tower the neighbours envy
-			add_block_rotated(b.c, b.size, b.angle, "clocktower", 210.0)
-			continue
-		var sz: Vector2 = b.size
-		var tries := 0
-		while tries < 3 and blocks_street(b.c, sz, b.angle, 1.35):
-			sz *= 0.8; tries += 1
-		if blocks_street(b.c, sz, b.angle, 1.35): continue
-		if blocked(b.c, minf(sz.x, sz.y) * 0.8 + 40.0) or near_church(b.c, 120.0): continue
-		add_block_rotated(b.c, sz, b.angle, "house", 60.0 if b.style == "barn" else 44.0 + rng.f() * 12.0)
-	# Hanul Cetății: the house nearest the square is the inn, long and white, with its sign out
-	var sqc := centre_spot()
-	var inn: Dictionary = {}
-	var best := INF
-	for b in blocks:
-		if b.style == "house" and b.c.distance_to(sqc) < best: best = b.c.distance_to(sqc); inn = b
-	if not inn.is_empty():
-		inn["inn"] = true
-		add_decor(free_spot(inn.c + Vector2(90, 70), 30.0), "guild_sign")
-		add_decor(free_spot(inn.c + Vector2(-60, 90), 30.0), "feast_table", 30.0)
-	add_yard_walls()
-	spawn = free_spot(Vector2(6600, 15500), 120.0)   # the road from Criț comes in from the south
-	add_graves(90, 80.0, 100.0, false)
-	var road_exits: Array = _road_exits()
-	road_exits.append_array([Vector2(0, 2850), Vector2(320, 2850), Vector2(4400, 0), Vector2(4400, 300), Vector2(6600, size.y), Vector2(6600, 15500)])   # the fortress path, the road west and the road from Criț
-	tree_gaps = road_exits   # the roads out stay open, the wood walls them in
-	plant_trees(400.0, 280.0, 0.55, 130.0, Vector2(6600, 15500))
-	_quest_things()
-	edge_walls()
-	forest_belt(road_exits)   # the wood closes round the village, open where the two roads leave
-	add_street_dressing()
-	plant_gardens(9001, garden_ok)
+	rng = NetRandom.new(1347)
+	by_hour = true; pace = 1.15
+	cam_size = 860.0 * Fx.S
+	lay("saschiz")
+	ground = Color("4a5a34")
+	spawn = at(2112, 1385)   # the road from Criț comes in from the south
+	spots["shop"] = at(1395, 800); spots["shop_painted"] = true   # Michael the potter, between the two stalls
+	spots["cart"] = at(1230, 880)
+	_lights()
+	_people()
+	_clues()
+	_ways()
 
-func _quest_things() -> void:
-	var ilinca := free_spot(Vector2(6900, 6600), 130.0)
+func _people() -> void:
+	var ilinca := at(1660, 790)
 	add_prop("npc", "ilinca", "Ilinca · Potter", ilinca, "E   Speak with Ilinca", Color("5a6a8a"))
-	add_decor(ilinca + Vector2(70, -20), "crate", 20.0)
-	add_torch(ilinca + Vector2(0, -50), 220.0, Color(1, 0.6, 0.3), 0.6)
-	mob_at = free_spot(Vector2(6150, 5900), 60.0)
+	mob_at = at(985, 775)
 	if not G.side_has("sx_brawl"):
 		add_prop("npc", "mob", "Hannes the smith", mob_at, "E   Speak with Hannes", Color("6a3a30"))
-		for o in [Vector2(-80, 40), Vector2(90, 30), Vector2(20, 90)]: add_decor(free_spot(mob_at + o, 20.0), "lantern")
+		for o in [Vector2(-90, 40), Vector2(95, 30), Vector2(20, 95)]: add_decor(mob_at + o, "lantern")
 	add_torch(mob_at, 260.0, Color(1, 0.55, 0.25), 0.7)
-	add_prop("clue", "tracks", "Footprints", free_spot(Vector2(4200, 6900), 30.0), "E   Look at the footprints")
-	add_prop("clue", "clayhorse", "Clay horse", free_spot(Vector2(3600, 8200), 30.0), "E   Look at the clay figure")
-	var stones := free_spot(Vector2(2300, 6300), 80.0)
-	for k in 3: add_decor(stones + Vector2(k * 14.0 - 14.0, -k * 30.0), "forest_boulder", 30.0 if k == 0 else 0.0, k % 2 == 1)   # the giant's toy: boulders stacked like bricks
-	add_prop("clue", "stones", "Stacked stones", stones + Vector2(0, 60), "E   Look at the stones")
-	var carts := free_spot(Vector2(10000, 4000), 90.0)
-	add_decor(carts, "haycart", 55.0); add_decor(carts + Vector2(160, 40), "haycart", 55.0, true); add_decor(carts + Vector2(70, 120), "handcart", 30.0)
-	add_decor(free_spot(mob_at + Vector2(-140, -60), 30.0), "anvil", 16.0)
-	add_decor(free_spot(mob_at + Vector2(-220, -40), 30.0), "blacksmith_forge", 22.0)
-	var sq := centre_spot()
-	add_decor(free_spot(sq + Vector2(-180, 90), 30.0), "market_counter", 20.0)
-	add_decor(free_spot(sq + Vector2(-110, 110), 25.0), "market_produce", 18.0)
-	add_decor(free_spot(sq + Vector2(-240, 120), 25.0), "market_textiles", 14.0)
-	add_decor(free_spot(sq + Vector2(-140, 160), 20.0), "pig", 12.0)
-	add_decor(free_spot(sq + Vector2(140, 120), 20.0), "wicker_baskets", 12.0)
-	add_prop("task", "carts", "The neighbours' carts", carts + Vector2(60, 70), "E   Look at the carts")
-	var hill := free_spot(Vector2(320, 2850), 40.0)
-	SxQuest.hill_path = hill
-	add_decor(hill + Vector2(-45, -20), "lantern", 12.0)
-	add_torch(hill + Vector2(-45, -20), 220.0, Color(1, 0.65, 0.35), 0.7)
-	add_prop("task", "hill", "Path to the fortress", hill, "E   Climb to the fortress")
-	add_trigger(Rect2(0, hill.y - 260.0, 70, 520), func(): if G.side_has("sx_brawl"): Loader.goto_level("uriasi"))
-	add_prop("task", "road", "The road west", free_spot(Vector2(4400, 300), 40.0), "E   Take the road west")
-	add_troita(centre_spot())
+	var ch := add_prop("task", "church_door", "The church door", at(1253, 680), "E   Go into the church")
+	ch.set_meta("goto", "saschiz_church"); ch.set_meta("back", at(1253, 704))
+	add_prop("troita", "troita", "Troiță", at(1500, 862), "E   Pray at the troiță")
 	if G.side_has("sx_giant"):   # the giant has set the children down on the square
-		for i in 3: add_prop("npc", "kid%d" % (i + 1), ["Paul", "Ioana", "Andrei"][i], free_spot(ilinca + Vector2(-160 + i * 80, 120), 25.0), "E   Speak", Color("6a5a40"))
+		for i in 3: add_prop("npc", "kid%d" % (i + 1), ["Paul", "Ioana", "Andrei"][i], ilinca + Vector2(-190 + i * 80, 110), "E   Speak", Color("6a5a40"))
+
+func _clues() -> void:
+	add_prop("clue", "tracks", "Footprints", at(612, 1062), "E   Look at the footprints")
+	add_prop("clue", "clayhorse", "Clay horse", at(300, 1150), "E   Look at the clay figure")
+	add_prop("clue", "stones", "Stacked stones", at(330, 660), "E   Look at the stones")
+	add_prop("task", "carts", "The neighbours' carts", at(2280, 842), "E   Look at the carts")
+
+func _ways() -> void:
+	var hill := at(92, 352)
+	SxQuest.hill_path = hill
+	add_decor(at(130, 350), "lantern", 12.0)
+	add_torch(at(130, 350), 220.0, Color(1, 0.65, 0.35), 0.7)
+	add_prop("task", "hill", "Path to the fortress", hill, "E   Climb to the fortress")
+	add_trigger(area(0, 215, 34, 380), func(): if G.side_has("sx_brawl"): Loader.goto_level("uriasi"))
+	var road := add_prop("task", "road", "The road west", at(50, 1034), "E   Take the road west")
+	add_trigger(area(0, 960, 14, 1110), func(): quest.use(road))
+
+func _lights() -> void:
+	smoking([Vector2(526, 658), Vector2(311, 695), Vector2(1668, 542), Vector2(1863, 532), Vector2(1764, 879), Vector2(1937, 937), Vector2(2154, 913), Vector2(311, 1071), Vector2(721, 1063), Vector2(1145, 1058), Vector2(2392, 1195)])
+	lit([Vector2(279, 882), Vector2(337, 879), Vector2(497, 861), Vector2(537, 858), Vector2(662, 855), Vector2(701, 853), Vector2(1636, 729), Vector2(1692, 726), Vector2(1829, 716), Vector2(1884, 713), Vector2(2030, 701), Vector2(2070, 697), Vector2(2113, 695), Vector2(1670, 1058), Vector2(1722, 1072), Vector2(1832, 1109), Vector2(1884, 1125), Vector2(2129, 1097), Vector2(2187, 1095), Vector2(2283, 1087), Vector2(2326, 1082), Vector2(2371, 1079), Vector2(264, 1266), Vector2(322, 1263), Vector2(461, 1259), Vector2(500, 1255), Vector2(541, 1253), Vector2(679, 1253), Vector2(737, 1251), Vector2(887, 1245), Vector2(949, 1243), Vector2(1101, 1239), Vector2(1157, 1238), Vector2(1322, 1254), Vector2(1379, 1258), Vector2(1525, 1279), Vector2(1563, 1283), Vector2(1603, 1287), Vector2(2355, 1386), Vector2(2413, 1382), Vector2(1739, 793)])
 
 func brawl() -> void:
 	Audio.sfx("hit", -4.0, 0.8)
@@ -92,7 +65,7 @@ func brawl() -> void:
 		if p.id == "mob": remove_prop(p)
 	var left := [4]
 	for o in [Vector2(-120, 0), Vector2(120, 20), Vector2(0, 120), Vector2(40, -110)]:
-		var e := spawn_enemy("brawler", free_spot(mob_at + o, 20.0))
+		var e := spawn_enemy("brawler", mob_at + o)
 		brawlers.append(e)
 		e.died.connect(func(_e):
 			left[0] -= 1
@@ -104,16 +77,3 @@ func _end_brawl() -> void:
 		if is_instance_valid(e): e.queue_free()
 	brawlers.clear()
 	quest.after_brawl()
-
-## Where the drawn roads run off the map: the wood stays open there.
-func _road_exits() -> Array:
-	var out: Array = []
-	for rl in m.lines("roads"):
-		if rl.size() < 2: continue
-		for e in [rl[0], rl[rl.size() - 1]]:
-			if e.x > 0 and e.y > 0 and e.x < size.x and e.y < size.y and minf(minf(e.x, size.x - e.x), minf(e.y, size.y - e.y)) < 1500.0:
-				var dup := false
-				for o in out:
-					if o.distance_to(e) < 500.0: dup = true
-				if not dup: out.append(e)
-	return out

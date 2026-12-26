@@ -1,0 +1,62 @@
+# Cetatea Uriasilor: the ruined ring on the wooded hill above Saschiz, boulders set one on another like a child's blocks.
+import vkit; from vkit import *
+CL=cv2.imread('uriasi_class.png',0); C1=CL[::2,::2]; M=(1288,690)
+pt=lambda a,rx=730,ry=404:(M[0]+rx*math.cos(math.radians(a)),M[1]+ry*math.sin(math.radians(a)))
+gap=lambda a:78<a<102 or 205<a<222 or 318<a<330
+A_=list(range(0,360,12)); i_=0
+for a in A_:
+    b=a+12
+    lo,hi=a,b
+    if gap((a+b)/2) or gap(a+2) and gap(b-2): continue
+    for g0,g1 in((78,102),(205,222),(318,330)):
+        if lo<g1 and hi>g0: lo,hi=(lo,g0) if g0-lo>hi-g1 else (g1,hi)
+    if hi-lo<3: continue
+    south=0<(lo+hi)/2<180; ruin(f'ring{i_}',pt(lo),pt(hi),(1.0,2.3) if south else (1.6,4.4),1.4,i_+3); i_+=1
+@grp
+def tower_ruin(name,x,y,w,h,seed):   # a square tower, one corner standing high, the rest fallen in
+    c=W(x,y); gg=np.random.default_rng(seed); m=Mesh('wall'); th=1.0
+    for k,(o,e,n) in enumerate(((c+V3(-w/2,0),X3,Y3),(c+V3(w/2,0),Y3,-X3),(c+V3(-w/2,w),X3,-Y3),(c+V3(-w/2,0),Y3,X3))):
+        u=0; H_=h*(.45,.55,1.,.85)[k]
+        while u<w-.02: d=min(w-u,gg.uniform(.6,1.2)); f=u/w; z=H_*(1-.45*(f if k in(2,1) else 1-f)*(k!=2)-.35*(f if k==2 else 0))+gg.uniform(-.5,.4); m.box(o,e,n,Z,(u,0,0),(u+d,th,max(1.,z)),RUBBLE,1,u*31.+k*90); u+=d
+    f=c+V3(-w/2+1.,w-th-.02); 
+    for z in(1.6,4.6): 
+        if z<h*.8: m.poly([f+V3(.7,-.0,z),f+V3(1.2,0,z),f+V3(1.2,0,z+1.0),f+V3(.95,0,z+1.35),f+V3(.7,0,z+1.0)],FLAT,1)
+    m.out()
+tower_ruin('tw',560,700,6.5,9.,5); tower_ruin('te',2010,760,6.,7.5,6); tower_ruin('tn',1440,330,7.,10.5,7)
+@grp
+def pillar(name,x,y,h): c=W(x,y); m=Mesh('wall'); m.box(c,X3,Y3,Z,(-.9,0,0),(.9,1.7,h),RUBBLE,1,x); m.box(c,X3,Y3,Z,(-1.0,-.1,h),(1.0,1.8,h+.25),FLAT,5); m.out()
+pillar('gp0',1132,1098,3.4); pillar('gp1',1444,1098,2.6)
+for q in((950,590,1.5,4),(1605,530,1.4,3),(1090,910,1.3,3),(1690,860,1.5,4),(1290,420,1.2,3),(800,760,1.,2),(1820,640,1.,2)): stack(*q)
+@grp
+def ring_of(name,x,y,r,n,k): 
+    m=Mesh('stand'); gg=np.random.default_rng(k); [m.blob(W(x,y)+V3(r*math.cos(t),r*math.sin(t),.25),gg.uniform(.35,.6),0,gg,ROCK,.85,8,.14) for t in np.linspace(0,6.283,n+1)[:-1]]; m.out()
+ring_of('toyring',850,860,1.7,7,2)
+for q in((760,500,1.4),(1830,480,1.5),(700,900,1.3),(1890,900,1.4),(1180,350,1.2),(1500,1000,1.1),(1030,1010,1.2),(1740,700,.9),(900,430,1.),(1200,1250,1.),(1400,1180,1.1),(640,620,1.),(1950,560,1.2),(1330,560,.7)): rock(*q)
+def free(x,y):
+    if 1090<x<1490 and y>900: return y>9999
+    d=((x-M[0])/(845 if y<M[1] else 830))**2+((y-M[1])/(455 if y<M[1] else 590))**2
+    return d>1
+forest([[(-60,-40),(2660,-40),(2660,1620),(-60,1620)]],62,(.22,.12,.18,.10,.22,.16),(0,2,3,4,5,6),9000,.26,1.12,free,False)
+for q in((880,600,.8,5),(1720,600,.75,3),(1650,960,.8,6),(960,850,.7,4)): tree(*q)
+@grp
+def fern(x,y,k):
+    c=W(x,y); m=Mesh('hang'); gg=np.random.default_rng(k)
+    for i in range(9):
+        a=i*.7+gg.uniform(-.2,.2); d=V3(math.cos(a),math.sin(a)*.8); n=V3(-d[1],d[0]); p=[c+d*r*gg.uniform(.9,1.1)+Z*z for r,z in((.05,.05),(.35,.42),(.7,.45),(.95,.22))]
+        for (q0,q1),(w0,w1) in zip(zip(p,p[1:]),((.05,.13),(.13,.10),(.10,.01))): m.poly([q0-n*w0,q0+n*w0,q1+n*w1,q1-n*w1],LEAF,(2,0,3)[k%3])
+    m.out()
+for k in range(230):
+    a=g.uniform(0,6.283); r=g.uniform(.62,1.22); x,y=M[0]+730*r*math.cos(a),M[1]+404*r*math.sin(a)
+    if 1180<x<1400 and y>800 or ((x-1288)/330)**2+((y-700)/170)**2<1: continue
+    fern(round(x),round(y),k)
+m_=(C1==7).astype(np.uint8); ct,_=cv2.findContours(1-m_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); hedge=[]
+for c_ in ct:
+    for x,y in c_[:,0][::7]:
+        if 6<x<2570 and 8<y<1440 and min([math.hypot(x-a,(y-b)*1.7) for a,b in hedge] or [1e9])>34: hedge.append((x,y)); bush(float(x)+g.uniform(-4,4),float(y)+g.uniform(-3,3),g.uniform(.8,1.3),int(g.choice([2,2,3,5,6])))
+@grp
+def hearth(x,y):   # where he warmed the children: a ring of stones, ash, three small beds of leaves
+    c=W(x,y); m=Mesh('hang'); gg=np.random.default_rng(3); [m.blob(c+V3(1.1*math.cos(t),1.1*math.sin(t),.12),.24,0,gg,ROCK,.8,7,.1) for t in np.linspace(0,6.283,11)[:-1]]; m.lathe(c,[(0,.05),(.9,.04)],FLAT,11,12); m.lathe(c,[(0,.10),(.4,.07)],FLAT,64,8)
+    for a in(.4,1.6,2.9): d=V3(math.cos(a),math.sin(a)); m.cyl(c-d*.6+Z*.12,c+d*.6+Z*.2,.09,FLAT,68,6)
+    m.out(904)
+hearth(1450,500)
+render('uriasi')

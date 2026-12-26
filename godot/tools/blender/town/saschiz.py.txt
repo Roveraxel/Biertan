@@ -1,0 +1,75 @@
+# Saschiz (Keisd): the great church with its boarded fighting floor, the clock tower the neighbours envy, the square, the
+# inn, the potters, the road that climbs through the houses, vineyards, the path up to the giants' fortress.
+import vkit; from vkit import *
+CL=cv2.imread('saschiz_class.png',0)
+def saxon(n,a,b,D,ramp,seed,h=4.0,**k): house(n,a,b,D,h,ramp,gable=True,jerkin=k.pop('jerkin',.36),win=2,seed=seed,shut=1.,over=.5,**k)
+def long(n,a,b,D,ramp,seed,h=3.6,**k): house(n,a,b,D,h,ramp,win=k.pop('win',3),seed=seed,shut=1.,chim=1,**k)
+def wood(n,a,b,D,h,seed,roof=SHINGLE,**k): house(n,a,b,D,h,chim=0,wall=PLANKV,win=0,roof=roof,seed=seed,**k)
+# the church: a wall of buttresses, and under the eaves the floor from which it was defended
+church('s_church',(1096,664),(1470,640),11,10.2,19.4,0.,TILES,(8.6,6.8,9.2,15.6),6)
+@grp
+def fighting_floor(name):
+    A,ex,ey,L=frame((1096,664),(1470,640)); m=Mesh(name+'_floor_parts'); h0,h1=8.0,10.15; o=A-ey*1.05-ex*.3; w=L+.6
+    m.poly([o+Z*h0,o+ex*w+Z*h0,o+ex*w+Z*h1,o+Z*h1],PLANKV,1); m.box(o+Z*(h0-.12),ex,-ey,Z,(-.05,-1.0,0),(w+.05,.06,.14),FLAT,21); m.box(o+Z*h1,ex,-ey,Z,(-.05,-.05,-.12),(w+.05,.08,.04),FLAT,21)
+    k=int(w/1.5)
+    for i in range(k): u=(i+.5)*w/k; m.poly([o+ex*(u-.2)-ey*.015+Z*(h0+.85),o+ex*(u+.2)-ey*.015+Z*(h0+.85),o+ex*(u+.2)-ey*.015+Z*(h0+1.5),o+ex*(u-.2)-ey*.015+Z*(h0+1.5)],FLAT,1); m.cyl(A+ex*(u-.3)+Z*(h0-1.0),o+ex*(u-.3)+Z*h0,.07,FLAT,21,5)
+    s=o+Z*0; m.poly([s+Z*h0,s+ey*3+Z*h0,s+ey*3+Z*h1,s+Z*h1][::-1],PLANKV,0); m.out()
+fighting_floor('s_church')
+# the clock tower, with the four little turrets that mean the town may judge its own
+keep('clocktower',(872,664),(1028,654),7.6,15.6,9.2,2.2,door=0,rk=GLAZED)
+@grp
+def turrets(name,a,b,D,h):
+    A,ex,ey,L=frame(a,b); c0=A+ex*L/2+ey*D/2; t=Mesh(name+'_t_roof'); m=Mesh(name+'_t_parts')
+    for i,j in((-1,1),(1,1),(-1,-1),(1,-1)):
+        c=c0+ex*i*(L/2+.1)+ey*j*(D/2+.1)+Z*h; R=lambda w,v:[c+ex*p*w+ey*q*w+Z*v for p,q in((-1,-1),(1,-1),(1,1),(-1,1))]; m.prism(R(.62,-.2),R(.62,1.6),PLANKV,1); 
+        for dx,n_ in((ex,-ey),(ey,-ex)): f=c+n_*.635+Z*.6; m.poly([f-dx*.18,f+dx*.18,f+dx*.18+Z*.7,f-dx*.18+Z*.7],FLAT,1)
+        t.prism(R(.85,1.5),R(.03,4.6),GLAZED,0); m.cyl(c+Z*4.5,c+Z*5.3,.03,METAL,1,4); m.lathe(c+Z*4.75,[(0,0),(.11,.1),(0,.22)],FLAT,10,6)
+    f=A+ex*L/2-ey*.06+Z*11.4; n=26   # the clock: a black ring, gilt hours, one hand
+    P2=lambda r,t,e:f+ex*r*math.sin(t)+Z*r*math.cos(t)-ey*e
+    m.poly([P2(1.35,2*math.pi*i/n,0) for i in range(n)][::-1],FLAT,18); 
+    for i in range(n): t0,t1=2*math.pi*i/n,2*math.pi*(i+1)/n; m.poly([P2(1.42,t0,.02),P2(1.0,t0,.02),P2(1.0,t1,.02),P2(1.42,t1,.02)],FLAT,11)
+    for i in range(12): t0=2*math.pi*i/12; e=P2(1.21,t0,.04); d=P2(1.,t0,0)-f; k=np.cross(d,ey); m.poly([e-d*.14-k*.045,e+d*.14-k*.045,e+d*.14+k*.045,e-d*.14+k*.045],FLAT,10)
+    d=P2(1.,2.2,0)-f; k=np.cross(d,ey); m.poly([f-d*.2-k*.07-ey*.05,f+d*1.05-ey*.05,f-d*.2+k*.07-ey*.05],FLAT,10); m.out(); t.out()
+turrets('clocktower',(872,664),(1028,654),7.6,17.6)
+# the inn and the west road
+long('inn',(478,886),(724,876),8,4,71,h=4.2,win=6,door=.5,dorm=2); gatewall('g1',(366,898),(476,888),2.9,(410,894),4,open_=True,seed=1); saxon('w1',(250,908),(364,900),9.5,3,72); long('w2',(70,928),(188,916),7,2,73); wood('barnw',(60,700),(190,690),5.5,3.2,74,roof=THATCH,gate=.5)
+@grp
+def sign(x,y): c=W(x,y); m=Mesh('sign'); m.cyl(c,c+Z*3.,.08,FLAT,21,6); m.box(c,X3,Y3,Z,(0,-.04,2.75),(1.1,.04,2.85),FLAT,21); m.out(); h=Mesh('hang'); h.box(c,X3,Y3,Z,(.25,-.04,1.9),(1.05,.04,2.6),FLAT,55); h.box(c,X3,Y3,Z,(.33,-.06,1.98),(.97,-.04,2.52),FLAT,10); h.out()
+sign(744,906)
+for i,(x,y) in enumerate(((560,914),(660,908))):
+    GRP[0]=f'itable{i}'; m=Mesh('chopping'); c=W(x,y); m.box(c,X3,Y3,Z,(-.9,-.35,.68),(.9,.35,.78),FLAT,22); [m.box(c,X3,Y3,Z,(u,-.25,0),(u+.12,.25,.68),FLAT,21) for u in(-.7,.58)]; [m.lathe(c+V3(u,.05,.78),[(.07,0),(.09,.1),(.07,.22)],FLAT,k,7) for u,k in((-.5,56),(0,24),(.45,56))]; m.out(); GRP[0]=''
+    bench(x,y+14)
+# potters' street: Ilinca's blue house, her kiln and her shelves
+saxon('ilinca',(1610,756),(1714,750),9.5,3,81); gatewall('g2',(1716,748),(1800,744),2.8,(1757,746),3,seed=2); saxon('p2',(1802,742),(1912,736),9.5,7,82); gatewall('g3',(1914,734),(2010,728),2.8,(1960,731),7,open_=True,seed=3); long('p3',(2012,726),(2134,718),7,2,83); wood('barne',(1650,600),(1790,592),5.5,3.4,84,gate=.5); wood('shede',(1935,590),(2010,584),4,2.6,85,door=.5)
+@grp
+def shelf_pots(x,y):
+    c=W(x,y); m=Mesh('stall'); [m.box(c,X3,Y3,Z,(u,-.2,0),(u+.08,.25,1.7),FLAT,21) for u in(-1.2,1.12)]; [m.box(c,X3,Y3,Z,(-1.2,-.25,z),(1.2,.28,z+.06),FLAT,22) for z in(.35,.95,1.55)]
+    for z in(.41,1.01,1.61): [pot(m,c+V3(-1.0+i*.29,0,z),1.05,i+int(z*7)) for i in range(8)]
+    m.out()
+shelf_pots(1575,788)
+GRP[0]='kiln'; m=Mesh('chopping'); c=W(1740,790); m.lathe(c,[(1.05,0),(1.1,.7),(.95,1.3),(.55,1.75),(.3,1.95),(.3,2.5),(.24,2.5)],BRICK,0,14); m.poly([c+V3(u,-1.1,z) for u,z in((-.32,.1),(.32,.1),(.32,.55),(0,.8),(-.32,.55))],FLAT,1); m.poly([c+V3(u,-1.115,z) for u,z in((-.2,.12),(.2,.12),(0,.5))],FLAT,52); m.out(); GRP[0]=''
+# the road climbing through the houses
+saxon('r1',(1640,1074),(1750,1104),9.5,2,86); gatewall('g4',(1752,1105),(1802,1122),2.7,None,2,seed=4); saxon('r2',(1804,1123),(1912,1162),9.5,1,87); saxon('r3',(2100,1126),(2212,1116),9.5,0,88); gatewall('g5',(2214,1115),(2262,1111),2.7,None,0,seed=5); long('r4',(2264,1110),(2392,1096),7,4,89,roof=SHINGLE)
+# south row
+saxon('t1',(240,1290),(354,1288),9.5,5 if 0 else 1,91); gatewall('g6',(356,1288),(440,1285),2.8,(398,1286),1,open_=True,seed=6); long('t2',(442,1285),(566,1281),7,3,92)
+saxon('t3',(650,1278),(764,1276),9.5,0,93); gatewall('g7',(766,1275),(860,1271),2.8,(812,1273),2,open_=True,seed=7); saxon('t4',(862,1270),(976,1268),9.5,2,94,jerkin=0.); saxon('t5',(1072,1264),(1184,1264),9.5,4,95)
+saxon('t6',(1292,1276),(1404,1284),9.5,7,96); gatewall('g8',(1406,1285),(1500,1298),2.8,(1452,1291),7,seed=8); long('t7',(1502,1300),(1626,1314),7,2,97); wood('sheds',(1000,1130),(1070,1128),4,2.5,98,gable=True,gate=.5)
+saxon('u1',(2330,1412),(2446,1404),9,3,99)
+# vineyards on the slope, orchards, the churchyard
+vines(1760,372,2150,498,6); vines(560,470,760,560,5,6)
+props.ZH=0.
+for k,q in enumerate(((1060,560),(1100,540),(1500,560),(1530,590),(1560,556),(1590,600) if 0 else (1500,600),(1450,520))): grave(*q,k)
+gwall([(1040,470),(1300,420),(1590,470)],1.5,True,4,PLASTER)
+stack(326,636,1.15,3); stack(372,650,.6,2); troita(1330,872) if 0 else None; well(1230,800); troita(1500,846)
+cart(2210,806,.08,1); cart(2330,826,-.2,1); cart(2420,786,.15,2); cart(700,990,.1,0) if 0 else None; stall(1345,770,True); stall(1420,800,False)
+bench(1180,726); barrel(1040,700); barrel(1056,708); logs(1700,1120,5,4) if 0 else None; logs(240,930,5,4); barrel(2150,740); bench(1870,752); barrel(1600,776); haystack(100,860,1.) if 0 else None
+GRP[0]='anvil'; m=Mesh('anvil'); c=W(925,712); m.cyl(c,c+Z*.55,.28,FLAT,22,9); m.box(c,X3,Y3,Z,(-.30,-.11,.55),(.34,.11,.75),FLAT,4); m.box(c,X3,Y3,Z,(.34,-.06,.64),(.55,.06,.75),FLAT,4); m.out(); GRP[0]=''
+bridge((604,1412),(604,1350),1.4) if 0 else None
+for q in((120,980,1.),(1180,1090,1.05),(1030,800,.0),(1560,1010,1.1),(1480,1080,1.),(1250,1040,.0),(2000,1060,1.),(2320,1240,1.15),(1960,1240,1.05),(880,1090,1.),(560,1190,.9),(180,1330,.9),(1000,1330,.0),(1750,1290,1.1),(2230,1330,1.),(2480,1040,1.2),(2240,900,1.),(2100,980,1.1),(700,420,1.1),(860,360,1.2),(520,700,.9),(300,820,.9),(420,1390,.0),(1380,330,1.1),(1640,480,1.1),(80,560,1.2),(200,600,1.),(2420,650,1.1),(2280,600,1.)): tree(q[0],q[1],q[2],int(g.choice([3,4,5,6,0]))) if q[2] else None
+for i in range(4):
+    for j in range(2): tree(2200+i*70+j*24,420+j*66,.76,int(g.choice([7,3,5])))
+for q in((420,700,1.2),(700,700,1.),(560,840,.8),(1600,680,1.),(1440,960,1.1),(1900,900,1.3),(2100,900,1.2),(1300,1100,1.),(760,1040,1.) ,(60,1100,1.3),(360,1070,1.1),(460,1080,1.2),(1200,1350,.9),(1750,1400,1.4),(1950,1420,1.3),(2520,1400,1.4),(300,1360,1.)): bush(*q,int(g.choice([3,4,5,6,2])))
+for q in((500,520,1.1),(250,560,1.),(880,480,1.2),(1700,900,1.),(2500,860,.9),(160,1080,.9)): rock(*q)
+fence([(14,716),(178,706)]); fence([(124,1150),(236,1140)]); fence([(640,1030),(750,1028)]); fence([(944,1030),(1066,1030)]); fence([(2284,890),(2486,880),(2506,986)]); fence([(2436,1240),(2560,1230)]); fence([(1752,360),(2160,356)]); fence([(2136,716),(2190,640)]) 
+forest([[(-60,-60),(1000,-60),(960,90),(800,160),(620,230),(400,250),(180,180),(-60,200)],[(-60,380),(40,400),(20,640),(-60,650)],[(1000,-60),(1700,-60),(1640,200),(1450,240),(1200,250),(1030,180)],[(1700,-60),(2660,-60),(2660,560),(2520,520),(2420,360),(2100,280),(1760,260)],[(2480,560),(2660,560),(2660,690),(2520,690)],[(-60,1450),(-60,1430),(200,1430),(200,1500),(-60,1500)]],80)
+beds(CL); SPEC['skip']+=['barnw','barne','shede','sheds','r4']; render('saschiz')

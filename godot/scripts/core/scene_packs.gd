@@ -4,10 +4,10 @@
 class_name ScenePacks
 extends RefCounted
 
-const OF := {"sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit"}
+const OF := {"sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz"}
 ## Which folders of sprites/Scenes each pack holds.
-const HOLDS := {"sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"]}
-const AHEAD := {"stana": "sig_city", "sighisoara": "viscri", "viscri": "crit"}
+const HOLDS := {"sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"], "saschiz": ["saschiz", "uriasi"]}
+const AHEAD := {"stana": "sig_city", "sighisoara": "viscri", "viscri": "crit", "crit": "saschiz"}
 
 static var _have := {}
 static var _busy := {}

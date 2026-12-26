@@ -327,3 +327,6 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Game side: `ModelledVillage` (scripts/core/modelled_village.gd): `lay(name)`, `at(x, y)` in plan points, `area()`, `lit()`, `smoking()`, `arrive_flag`. `crit.gd` and `critforest.gd` use it.
 - PACKS: the big pictures are no longer in index.pck (GitHub refuses files over 100 MB). `ScenePacks` fetches `scene_<name>.pck` the first time and one place ahead. A new modelled place must be added to `ScenePacks.OF/HOLDS/AHEAD` and to `exclude_filter`. Always build with `tools/export_web.sh`.
 - Viscri: he hides in the modelled haystack by the barn (`hide_hunter`, `hay_peep`), no second haystack appears.
+- Saschiz (`saschiz.gd`) and the giants' fortress (`uriasi.gd`) are modelled and in the game too; pack `scene_saschiz.pck`. Kit got `cart`, `pot`, `ruin`, `vines`, `stack`, `keep(rk=GLAZED)`; ground class 8 = dark earth he can walk on.
+- STORY PASS, walk tests of Viscri, Criț, the Criț forest, Saschiz and the fortress: 0 unreachable. NOT deployed (live is 22 Dec).
+- Next in the row, still the old block-built levels: sapartoc, apold (+church), cris (+forest), malancrav (+crypt), richisvillage (+forest, ieleridge), biertanfort, sacristy, gorge, vineyard, forest, tunnel; and the small church halls.

@@ -7,7 +7,7 @@ func _run() -> void:
 	await process_frame
 	G.state = G.State.PLAY
 	var where := "sighisoara" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
-	G.side_add("sig_cellar"); G.side_add("vis_crypt"); G.side_add("cr_roses")   # no spiriduși in the cellars: they would stop him
+	G.side_add("sig_cellar"); G.side_add("vis_crypt"); G.side_add("cr_roses"); G.side_add("sx_giant")   # no spiriduși in the cellars: they would stop him
 	Loader.enter(where)
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player

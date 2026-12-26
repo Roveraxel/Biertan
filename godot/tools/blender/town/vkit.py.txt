@@ -15,7 +15,7 @@ def gatewall(name,a,b,h,gate=None,ramp=0,kind=PLASTER,open_=False,gw=1.35,seed=5
 def saxon(n,a,b,D,ramp,seed,h=4.0,**k): house(n,a,b,D,h,ramp,gable=True,jerkin=.36,win=2,seed=seed,shut=1.,over=.5,**k)
 def low(n,a,b,D,h,**k): house(n,a,b,D,h,chim=0,**k)
 @grp
-def keep(name,a,b,D,h,rh,gal=2.1,door=None,ramp=4,win=1,passage=False):   # a defence tower: white walls, a boarded fighting floor, a steep hood of tiles
+def keep(name,a,b,D,h,rh,gal=2.1,door=None,ramp=4,win=1,passage=False,rk=TILES):   # a defence tower: white walls, a boarded fighting floor, a steep hood of tiles
     SPEC['keep'].append(name)
     if passage: SPEC['open'].append([name,a,b,((a[0]+b[0])/2,(a[1]+b[1])/2),1.2,-.4,D+.6])
     A,ex,ey,L=frame(a,b); m=Mesh(name); t=Mesh(name+'_roof'); q=Mesh(name+'_parts')
@@ -32,7 +32,7 @@ def keep(name,a,b,D,h,rh,gal=2.1,door=None,ramp=4,win=1,passage=False):   # a de
     R=lambda k,v:[c0-ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k-ey*hy*k+Z*v,c0+ex*hx*k+ey*hy*k+Z*v,c0-ex*hx*k+ey*hy*k+Z*v]
     for (k0,v0),(k1,v1) in zip(prof,prof[1:]):
         r0,r1=R(k0,v0),R(k1,v1)
-        for i in range(4): a0,a1,b1,b0=r0[i],r0[(i+1)%4],r1[(i+1)%4],r1[i]; dx=(a1-a0)/np.linalg.norm(a1-a0); ux=max(abs(dx[0]),abs(dx[1])*SE)*P; md=(a0+a1)/2; H=(v1-v0)*P*CE; t.poly([a0,a1,b1,b0],TILES,2 if ramp else 0,[((p-md)@dx*ux+512,vv+(H if j>1 else 0)) for j,p in enumerate((a0,a1,b1,b0))]); t.cyl(r0[i],r1[i],.09,TILES,1,6)
+        for i in range(4): a0,a1,b1,b0=r0[i],r0[(i+1)%4],r1[(i+1)%4],r1[i]; dx=(a1-a0)/np.linalg.norm(a1-a0); ux=max(abs(dx[0]),abs(dx[1])*SE)*P; md=(a0+a1)/2; H=(v1-v0)*P*CE; t.poly([a0,a1,b1,b0],rk,2 if ramp else 0,[((p-md)@dx*ux+512,vv+(H if j>1 else 0)) for j,p in enumerate((a0,a1,b1,b0))]); t.cyl(r0[i],r1[i],.09,TILES,1,6)
         vv+=(v1-v0)*P*CE
     t.poly(R(1.,h+gal-.1)[::-1],WOOD,1); q.cyl(c0+Z*(h+gal+rh-.1),c0+Z*(h+gal+rh+1.),.05,METAL,1,5); q.lathe(c0+Z*(h+gal+rh+.35),[(0,0),(.16,.15),(0,.32)],METAL,0,6); m.out(); t.out(); q.out()
 @grp
@@ -99,6 +99,48 @@ def cross(x,y,k=0,mound=True):   # a wooden cross with its little roof, over an 
     m.box(c,ex,ey,up,(-.06,-.05,0),(.06,.05,h),FLAT,w); m.box(c,ex,ey,up,(-.36,-.05,h*.62),(.36,.05,h*.62+.12),FLAT,w); m.out()
     if k%3==0: t=Mesh('grave_roof'); [t.poly([c+up*(h+.16)+ey*v+ex*0 for v in(-.16,.16)]+[c+up*(h*.74)+ex*s*.42+ey*v for v in(.16,-.16)],FLAT,24) for s in(-1,1)]; t.out()
     if mound: q=Mesh('mound'); q.smooth=True; q.lathe(c-ey*1.1,[(1.0,0),(.75,.14),(.3,.24),(0,.26)],21,0,10); q.out(904)
+@grp
+def cart(x,y,ang=0.,load=0,s=1.):   # a farm cart, shafts on the ground; load 1 = hay, 2 = pots
+    c=W(x,y); e=V3(math.cos(ang),math.sin(ang)); n=V3(-e[1],e[0]); m=Mesh('chopping'); P_=lambda u,v,z:c+e*u*s+n*v*s+Z*z*s
+    m.box(c,e*s,n*s,Z*s,(-1.3,-.55,.72),(1.3,.55,.82),FLAT,22)
+    for v in(-.6,.6):
+        for z in(.95,1.25): m.box(c,e*s,n*s,Z*s,(-1.4,v-.03,z),(1.4,v+.03,z+.08),FLAT,21)
+        for u in(-1.3,-.65,0,.65,1.25): m.box(c,e*s,n*s,Z*s,(u,v-.04,.75),(u+.07,v+.04,1.45),FLAT,9)
+        m.cyl(P_(1.3,v*.6,.7),P_(3.0,v*.55,.12),.045,FLAT,22,5)
+        for u,r in((-.8,.52),(.85,.45)):
+            q=P_(u,v*1.18,r)
+            for i in range(12): t0,t1=2*math.pi*i/12,2*math.pi*(i+1)/12; m.cyl(q+(e*math.cos(t0)+Z*math.sin(t0))*r*s,q+(e*math.cos(t1)+Z*math.sin(t1))*r*s,.05,FLAT,21,5)
+            for i in range(3): t0=math.pi*i/3+.3; d=(e*math.cos(t0)+Z*math.sin(t0))*r*s; m.cyl(q-d,q+d,.03,FLAT,22,4)
+    m.out()
+    if load==1: h=Mesh('hay_load_roof'); gg=np.random.default_rng(int(x)); h.lathe(P_(0,0,.8),[(1.0*s,0),(1.15*s,.5*s),(.8*s,1.1*s),(.2,1.35*s)],THATCH,0,10); h.out()
+    if load==2:
+        h=Mesh('hang'); gg=np.random.default_rng(int(x))
+        for i in range(9): pot(h,P_(-1.05+.26*i,gg.uniform(-.3,.3),.82),gg.uniform(.8,1.2)*s,i)
+        h.out()
+def pot(m,c,s=1.,k=0):   # blue and white Saschiz ware
+    a=(56,18,55,13,56)[k%5]; m.lathe(c,[(.09*s,0),(.16*s,.10*s),(.17*s,.22*s),(.09*s,.34*s),(.12*s,.40*s)],FLAT,a,9); m.lathe(c,[(.168*s,.15*s),(.178*s,.19*s),(.172*s,.22*s)],FLAT,18 if a!=18 else 56,9)
+@grp
+def ruin(name,a,b,h=(1.2,3.4),th=1.3,seed=1):   # field stone, the top fallen in steps
+    p,q=(a,b) if a[0]<b[0] else (b,a); A,ex,ey,L=frame(p,q); gg=np.random.default_rng(seed); m=Mesh('wall'); u=0; z=gg.uniform(*h)
+    while u<L-.05:
+        w=min(L-u,gg.uniform(.5,1.3)); m.box(A,ex,ey,Z,(u,0,0),(u+w,th,z),RUBBLE,1,u*31.+seed*17.); 
+        if gg.random()<.6: m.box(A,ex,ey,Z,(u+w*.1,.15,z),(u+w*.7,th-.2,z+gg.uniform(.15,.4)),RUBBLE,1,u*7.)
+        u+=w; z=min(h[1],max(h[0],z+gg.uniform(-.9,.9)))
+    m.out()
+@grp
+def vines(x0,y0,x1,y1,rows,k=5):
+    m=Mesh('hang'); m.smooth=True; st=Mesh('hang'); gg=np.random.default_rng(int(x0))
+    for r in range(rows):
+        y=y0+(y1-y0)*r/max(1,rows-1); n=int((x1-x0)/17)
+        for i in range(n):
+            c=W(x0+i*17+gg.uniform(-2,2),y+gg.uniform(-1,1)); st.cyl(c,c+Z*1.45,.03,FLAT,22,4)
+            for j in range(3): m.blob(c+V3(gg.uniform(-.3,.3),gg.uniform(-.1,.1),.5+j*.38),gg.uniform(.22,.36),int(gg.choice([k,3,4,6])),gg,LEAF,.9,7,.14)
+    m.out(); st.out()
+@grp
+def stack(x,y,s=1.,n=3):   # boulders set one on another, as a child sets blocks
+    c=W(x,y); m=Mesh('rock_stack'); gg=np.random.default_rng(int(x)); z=0
+    for i in range(n): r=(.85-.2*i)*s; m.blob(c+V3(gg.uniform(-.1,.1),0,z+r*.72),r,0,gg,ROCK,.78,9,.10); z+=r*1.42
+    m.out()
 def render(name,n=(3,4)):
     q=Mesh('ground'); q.poly([W(-400,1900),W(3000,1900),W(3000,-400),W(-400,-400)],GROUND); q.out(900)
     print('verts',NV[0],'objects',IDX[0]); json.dump(dict(low=LOW,mark=MARK,spec=SPEC),open(name+'_low.json','w'),default=float); cam,co=setup(None,None); sel=sys.argv[1:]

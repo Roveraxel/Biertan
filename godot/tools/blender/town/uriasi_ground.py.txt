@@ -1,0 +1,8 @@
+import cv2,numpy as np
+W0,H0=2576,1450; g=np.full((H0,W0),7,np.uint8); E=lambda k,c,r:cv2.ellipse(g,c,r,0,0,360,k,-1); L=lambda k,t,*p:cv2.polylines(g,[np.array(p,np.int32)],False,k,t)
+E(6,(1288,690),(880,520)); cv2.rectangle(g,(1130,1050),(1450,1449),6,-1)
+E(0,(1288,690),(700,392)); rg=np.random.default_rng(2)
+for _ in range(26): a=rg.uniform(0,6.28); r=rg.uniform(.2,.95)**.5; cv2.ellipse(g,(int(1288+640*r*np.cos(a)),int(690+350*r*np.sin(a))),(int(rg.uniform(40,120)),int(rg.uniform(14,40))),0,0,360,int(rg.choice([6,6,1])),-1)
+E(1,(1288,700),(300,150)); E(1,(1200,740),(230,110)); L(1,56,(1288,820),(1270,960),(1288,1100),(1262,1230),(1288,1480))
+for x,y,a in((1010,560,30),(1090,500,40),(1560,860,-20),(1660,810,-25),(1500,540,10)): cv2.ellipse(g,(x,y),(34,17),a,0,360,8,-1); [cv2.circle(g,(int(x-34+7*i),int(y-16+6*i*.5)),5,8,-1) for i in range(4)]
+cv2.imwrite('uriasi_class.png',cv2.resize(g,None,fx=2,fy=2,interpolation=0))
