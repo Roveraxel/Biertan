@@ -308,3 +308,11 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Result `.ai/style/town/city.png`, 5440x3060, no people. Scale: 1 px of picture = 1 px of a character sprite; old map point x2 = new pixel. A house is therefore twice as large against the hunter as in the game today.
 - Slots and streets were moved a little against the old map (south row lower, north lane), so walk_mask.png must be redone from the plan. Depth per sheet (tile_*_z.npy) can give the occluders.
 - NOT in the game, not deployed. Waiting for the owner's word.
+
+## 26 Dec, evening: the modelled maps are IN THE GAME
+- Sighișoara (`sighisoara.gd`, now a PaintedLevel) is the modelled citadel, 5440x3060, K 1.025 map units per picture px (one picture px = one px of a figure). `PaintedLevel.crisp`: pixel-true shader (`sharp_picture`, `sharp_cutout`), cut-outs from `occ.json` set in DEPTH at their foot line, so they cover everybody behind and nobody in front; no veil, no ACES, no glow over them. `export.py` writes walk mask, cut-outs, tiles, chimneys. Clock Tower: the wheel of the seven days (`wheel.png`, 28 frames) turns when the bell strikes. Level loads in 1.5 s (was 6.7).
+- Walls: no random blotches (owner: "petele se vad aleatoriu"): one coat of lime, rain marks only under sills and eaves, damp at the foot.
+- Children (`npc_child`) stand 0.64 m tall in the figure table, half a man.
+- Butchers' cellar, three floors from scratch: `clib.py` (cut-open rooms, lamps), `cellar1..3.py`, `cexport.py`. Light in steps, `dress.py --cave`. Level scripts keep the numbers of the old drawings through `to_picture()`.
+- HUD in play is `scripts/ui/pixel_hud.gd`: small canvas of whole pixels (wood, iron, blood, Gothic letters without smoothing), portraits cut from the figures. Printed pages (title, map, journal, cards) stay PrintPage.
+- STORY PASS, walk tests 0 unreachable. NOT deployed.

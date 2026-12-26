@@ -124,7 +124,7 @@ func _physics_process(dt: float) -> void:
 		dodge_t -= dt
 		vel = dodge_dir * (600.0 if charm_dodge else 540.0)
 	else:
-		var sp := speed * (0.55 if slow_t > 0.0 else 1.0) * (1.25 if haste_t > 0.0 else 1.0)
+		var sp := speed * (0.55 if slow_t > 0.0 else 1.0) * (1.25 if haste_t > 0.0 else 1.0) * (G.level.pace if is_instance_valid(G.level) else 1.0)
 		vel = vel.move_toward(dir * sp + pull, 2800.0 * dt)
 		pull = Vector2.ZERO
 		if Input.is_action_just_pressed("dodge") and dodge_cd <= 0.0:

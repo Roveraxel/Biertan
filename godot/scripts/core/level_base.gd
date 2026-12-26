@@ -4,6 +4,7 @@
 class_name Level
 extends Node3D
 
+var pace := 1.0   # the hunter's stride here: a town drawn to the size of its people is a long walk
 var id := ""
 var title := ""
 var subtitle := ""

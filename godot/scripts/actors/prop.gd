@@ -14,9 +14,9 @@ const FIGURES := {
 	"market2": ["npc_hans", 1.25], "solomonar": ["npc_hermit", 1.35], "finpriest": ["npc_priest", 1.25], "vybaba": ["npc_anna", 1.15],
 	"vyw1": ["npc_sofia", 1.2], "vyw2": ["npc_katharina", 1.2], "vyw3": ["npc_ileana", 1.2], "market3": ["npc_andreas", 1.25],
 	"azorel": ["npc_azorel", 1.1], "distiller": ["npc_vasile", 1.25], "millwife": ["npc_katharina", 1.2],
-	"hamkeeper": ["npc_veta", 1.15], "storeman": ["npc_konrad", 1.25], "fortkid": ["npc_child", 0.95],
-	"vsmith": ["npc_hannes", 1.3], "child": ["npc_child", 1.0], "matei": ["npc_matei", 1.05],
-	"kid1": ["npc_child", 0.95], "kid2": ["npc_ioana", 0.95], "kid3": ["npc_child", 0.95],
+	"hamkeeper": ["npc_veta", 1.15], "storeman": ["npc_konrad", 1.25], "fortkid": ["npc_child", 0.64],
+	"vsmith": ["npc_hannes", 1.3], "child": ["npc_child", 0.64], "matei": ["npc_matei", 1.05],
+	"kid1": ["npc_child", 0.64], "kid2": ["npc_ioana", 0.68], "kid3": ["npc_child", 0.64],
 	"ilinca": ["npc_ilinca", 1.2], "ana": ["npc_ana_ghost", 1.2], "dumitru": ["npc_dumitru", 1.25],
 	"granny": ["npc_veta", 1.15], "baker": ["npc_anna", 1.2], "costache": ["npc_costache", 1.25],
 	"pubcostache": ["npc_costache", 1.25], "pubghost": ["shade", 1.25], "traveller": ["npc_priest", 1.12],
@@ -25,12 +25,12 @@ const FIGURES := {
 	"gerda": ["npc_sofia", 1.18], "rada": ["npc_rozalia", 1.12], "baba_ana": ["npc_veta", 1.15], "baba_safta": [["npc_safta", "npc_rozalia"], 1.12], "baba_veta": ["npc_anna", 1.15],
 	"mother": [["npc_floarea_mother", "npc_sofia"], 1.18], "captain": ["spiridus_cap", 0.95], "oakman": ["npc_vasile", 1.25],
 	"henwoman": ["npc_floarea", 1.2], "goose1": ["npc_hans", 1.25], "goose2": ["npc_horia", 1.25],
-	"farmer": ["npc_konrad", 1.25], "towerkid": ["npc_child", 1.0], "muma": ["npc_muma", 1.3],
+	"farmer": ["npc_konrad", 1.25], "towerkid": ["npc_child", 0.64], "muma": ["npc_muma", 1.3],
 	"feaster": ["npc_sofia", 1.2], "ieledancer": ["iele", 1.12], "spouse1": ["npc_hans", 1.25],
 	"spouse2": ["npc_katharina", 1.2], "ally_fox": ["ally_fox", 0.9], "ally_deer": ["ally_deer", 1.4],
 	"ally_owl": ["ally_owl", 0.8], "mbear": ["snare_bear", 2.1], "msexton": ["npc_sexton", 1.25],
-	"orchard": [["npc_orchard", "npc_horia"], 1.25], "mbaker": ["npc_anna", 1.2], "mchild": ["npc_child", 1.0],
-	"kidsa": ["npc_child", 1.0], "kidsb": ["npc_child", 1.0], "mgranny": ["npc_veta", 1.15], "brawl1": ["npc_konrad", 1.25],
+	"orchard": [["npc_orchard", "npc_horia"], 1.25], "mbaker": ["npc_anna", 1.2], "mchild": ["npc_child", 0.64],
+	"kidsa": ["npc_child", 0.64], "kidsb": ["npc_child", 0.64], "mgranny": ["npc_veta", 1.15], "brawl1": ["npc_konrad", 1.25],
 }
 
 var kind := "npc"

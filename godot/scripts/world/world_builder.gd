@@ -167,6 +167,7 @@ static func _ground() -> void:
 			b.commit(holder, "G", false)
 			z += step
 		x += step
+	if L.get("crisp") == true: return   # the picture is lit as drawn, nothing is laid over it
 	if Mats.is_village(L.id) or L.id in ["stana", "forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "hills", "vineyard", "walls", "biertanfort", "arena", "hollow"]:
 		_macro_veil(Vector2(x1 - x0, z1 - z0), Vector3((x0 + x1) / 2.0, Fx.layer("veil"), (z0 + z1) / 2.0))
 

@@ -212,6 +212,10 @@ func set_light(moon_col: Color, moon_e: float, shadow: float, sky: Color, eq: Co
 	env.ambient_light_energy = 1.05
 	env.fog_light_color = fog_c
 	env.fog_density = fog_d * fog_d * 27.0
+	var crisp: bool = is_instance_valid(G.level) and G.level.get("crisp") == true   # pixel pictures keep the colours they were drawn in
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if crisp else Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.2 if crisp else 1.3
+	env.glow_enabled = not crisp
 
 var force_ortho := false
 

@@ -58,7 +58,7 @@ S('south_3',(597,1149),(682,1149),5.4,4.4,r=7.6,ramp=3,win=3,door=.2,seed=73),
 S('south_4',(684,1153),(780,1153),6.4,4.8,r=8.6,ramp=4,win=2,door=.52,gable=True,seed=74),
 S('south_5',(783,1140),(900,1140),6.0,4.8,r=8.4,ramp=1,win=4,door=.25,dorm=2,seed=75),
 S('south_6',(902,1130),(990,1130),5.2,4.4,r=7.4,ramp=6,win=2,door=.6,seed=76),
-S('dracul',(994,1128),(1195,1200),8.4,6.3,ramp=2,win=5,gate=.36,dorm=1,seed=77,ivy=('r',.8,4.5,6.0)),
+S('dracul',(994,1128),(1195,1200),8.4,6.3,ramp=2,win=5,gate=.36,dorm=1,seed=77,right=[(6.1,0.,7.5,2.6,'gate',.6),(1.5,4.0,2.3,5.2,'win',0.),(5.2,4.0,6.0,5.2,'win',0.)],ivy=('r',.8,4.5,6.0)),
 # against the south wall
 S('wall_1',(305,1322),(422,1330),4.2,2.4,ramp=6,win=0,door=.4,roof=12,chim=0,seed=81),
 S('wall_2',(795,1352),(885,1352),6.4,3.0,ramp=0,wall=14,win=0,gable=True,roof=5,chim=0,seed=82),

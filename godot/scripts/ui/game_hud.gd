@@ -47,6 +47,9 @@ class Canvas extends Control:
 	func _draw() -> void: hud.draw()
 
 var cv: Canvas
+var pixel: PixelHud
+var _small: SubViewport
+var _glass: TextureRect
 var font: Font
 var bold: Font
 var gothic: Font              # names, titles, the wax seal
@@ -97,6 +100,19 @@ func _ready() -> void:
 	cv.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cv)
+	_small = SubViewport.new()   # the HUD of the game itself: whole pixels, enlarged (PixelHud)
+	_small.disable_3d = true; _small.transparent_bg = true
+	_small.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_small)
+	pixel = PixelHud.new(); pixel.hud = self
+	_small.add_child(pixel)
+	_glass = TextureRect.new()
+	_glass.texture = _small.get_texture()
+	_glass.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glass.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_glass)
+	move_child(_glass, 0)   # under the printed pages
 	var top := CanvasLayer.new()
 	top.layer = 20
 	add_child(top)
@@ -203,6 +219,11 @@ func _process(dt: float) -> void:
 		last_state = G.state
 	if G.state != G.State.TITLE and G.state != G.State.BESTIARY: play_time += dt
 	cv.queue_redraw()
+	var scr := cv.size
+	pixel.u = maxi(1, roundi(scr.y / 380.0))
+	var ss := Vector2i((scr / pixel.u).ceil())
+	if _small.size != ss: _small.size = ss; pixel.size = Vector2(ss)
+	_glass.size = Vector2(ss * pixel.u)
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -431,146 +452,14 @@ func _draw_title() -> void:
 		ink(Rect2(cr.position.x + 120 * s, cr.position.y, cr.size.x, cr.size.y), parts[1] if parts.size() > 1 else "", 29 * s, INKED, gothic, ML)
 
 func _draw_hud(p: Player) -> void:
-	var W := cv.size.x; var H := cv.size.y; var k := H / 720.0
-	var R := func(x: float, y: float, w: float, h: float) -> Rect2: return Rect2(x * k, y * k, w * k, h * k)
+	var W := cv.size.x; var H := cv.size.y
 	var full := Rect2(0, 0, W, H)
 	if p.hurt_flash > 0.0: box(full, Color(0.7, 0.05, 0.05, p.hurt_flash * 0.8))
 	if G.current == "hollow" and p.madness > p.max_hp:
 		var mk := (p.madness - p.max_hp) / p.max_hp
 		box(full, Color(0.3, 0.1, 0.4, maxf(0.0, 0.12 * mk + 0.05 * mk * sin(t * 5.0))))
 	if p.vamp_t > 0.0: box(full, Color(0.4, 0, 0.05, 0.12))
-	# strength, ruled and hatched, and what is in the pocket
-	var extra: Array = []   # [share, words]
-	if G.current in ["forest", "hills", "vineyard"]: extra = [G.dusk, "dusk" if G.dusk < 0.85 else ("night falls" if G.dusk < 1.0 else "midnight")]
-	elif G.current == "hollow": extra = [p.madness / (p.max_hp * 2.0), "madness"]
-	elif G.current == "church": extra = [p.vamp_t / 18.0, "tinctures burn"] if p.vamp_t > 0.0 else [p.blood / 5.0, "blood"]
-	var top: Rect2 = R.call(14, 12, 292, 84 if not extra.is_empty() else 64)
-	PrintPage.sheet(cv, top, k)
-	PrintPage.measure(cv, R.call(28, 23, 264, 17), p.hp / p.max_hp, k)
-	var pocket := "%d coin%s     %d tincture%s" % [p.coins, "" if p.coins == 1 else "s", p.potions, "" if p.potions == 1 else "s"]
-	if p.salt_unlocked: pocket += "     %d salt" % p.salt
-	if p.haste_t > 0.0: pocket += "     swift"
-	ink(R.call(28, 43, 270, 24), pocket, 18 * k, INKED, font, ML)
-	if not extra.is_empty():
-		PrintPage.measure(cv, R.call(28, 72, 150, 9), extra[0], k, INKED)
-		ink(R.call(190, 66, 110, 20), extra[1], 16 * k, WAX, font, ML)
-	# the job in hand
-	var ql := _short_objective(Quests.objective())
-	if ql != "":
-		var qr := Rect2(14 * k, top.end.y + 8 * k, _w(font, ql, 21 * k) + 52 * k, 34 * k)
-		slip(qr, k)
-		PrintPage.lozenge(cv, Vector2(qr.position.x + 20 * k, qr.get_center().y), 8 * k)
-		ink(Rect2(qr.position.x + 38 * k, qr.position.y, qr.size.x, qr.size.y), ql, 21 * k, INKED, font, ML)
-	if show_pointer and G.state == G.State.PLAY:
-		var tg := Quests.target()
-		if not tg.is_empty(): _draw_pointer(p, tg[0], tg[1], k)
-	for i in toasts.size():
-		var ta := minf(1.0, toasts[i][1])
-		var tw := _w(font, toasts[i][0], 19 * k) + 30 * k
-		var tr := Rect2(W - tw - 18 * k, (18 + i * 36) * k, tw, 30 * k)
-		slip(tr, k, ta)
-		ink(tr, toasts[i][0], 19 * k, Color(INKED, ta), font, MC)
-	if banner_t > 0.0:
-		var a := minf(1.0, banner_t) * minf(1.0, (3.6 - banner_t) * 3.0)
-		var gw := maxf(PrintPage.width(gothic, banner_text, 50 * k), _w(font, banner_sub, 22 * k)) + 110 * k
-		var gr := Rect2(W / 2.0 - gw / 2.0, 108 * k, gw, (104 if banner_sub != "" else 76) * k)
-		PrintPage.sheet(cv, gr, k, a)
-		var nw := PrintPage.width(gothic, banner_text, 50 * k)
-		PrintPage.rubric(cv, Vector2(W / 2.0 - nw / 2.0, gr.position.y + 8 * k), banner_text, 50 * k, a)
-		ink(Rect2(gr.position.x, gr.position.y + 68 * k, gw, 28 * k), banner_sub, 22 * k, Color(WAX, a), font, MC)
-	var bs = G.boss
-	if bs != null and is_instance_valid(bs) and bs.max_hp > 0.0:
-		var hint: String = bs.hud_hint()
-		var br := Rect2(W / 2.0 - 300 * k, 12 * k, 600 * k, (92 if hint != "" else 68) * k)
-		PrintPage.sheet(cv, br, k)
-		var title: String = bs.hud_name()
-		if title == title.to_upper(): title = title.capitalize()
-		PrintPage.rubric(cv, Vector2(W / 2.0 - PrintPage.width(gothic, title, 27 * k) / 2.0, br.position.y + 3 * k), title, 27 * k)
-		var r := Rect2(W / 2.0 - 280 * k, br.position.y + 41 * k, 560 * k, 16 * k)
-		bar(r, bs.hp / bs.max_hp, WAX, k)
-		for u: float in [0.33, 0.66]: box(Rect2(r.position.x + r.size.x * u - k, r.position.y, 2 * k, r.size.y), INKED)
-		if hint != "": ink(Rect2(br.position.x, br.position.y + 61 * k, br.size.x, 24 * k), hint, 18 * k, WAX, font, MC)
-	if G.state == G.State.PLAY:
-		var near := Interact.nearest(p.pos)
-		if near and not (near is Prop and near.id == "azorel"): _draw_prompt(near, k)   # he is always at your heel: E still works, no tag
-	if G.state == G.State.DIALOGUE and G.dlg_idx < G.dlg_lines.size(): _draw_dialogue(W, H, k)
-	if G.state == G.State.DEAD:
-		box(full, Color(0.1, 0, 0, 0.6))
-		var dr := Rect2(W / 2.0 - 260 * k, H / 2.0 - 76 * k, 520 * k, 152 * k)
-		PrintPage.sheet(cv, dr, k)
-		PrintPage.rubric(cv, Vector2(W / 2.0 - PrintPage.width(gothic, "You have fallen", 58 * k) / 2.0, dr.position.y + 18 * k), "You have fallen", 58 * k)
-		ink(Rect2(dr.position.x, dr.position.y + 98 * k, dr.size.x, 30 * k), "E   get up in " + G.home_name(), 23 * k, WAX, font, MC)
-	if play_time < 25.0 and G.state == G.State.PLAY:
-		var ha := clampf(25.0 - play_time, 0.0, 1.0)
-		var help := "WASD  walk     click  strike     Space  dodge     E  speak, take     Q  tincture     L  journal     M  map"
-		var hr := Rect2(14 * k, H - 48 * k, _w(font, help, 18 * k) + 32 * k, 34 * k)
-		PrintPage.sheet(cv, hr, k, ha)
-		ink(hr, help, 18 * k, Color(INKED, ha), font, MC)
-
-## The quest pointer: an arrow beside the hunter turning toward where the job sends him next, with the
-## place's name and how far it is. T turns it off for players who would rather find their way.
-func _draw_pointer(p: Player, at: Vector2, _label_text: String, k: float) -> void:
-	var d := at - p.pos
-	var metres := d.length() * Fx.S
-	if metres < 2.5 or Fx.cam == null: return
-	var c := cv.size / 2.0
-	var world := Fx.to3(p.pos, 0.7)
-	if not Fx.cam.is_position_behind(world): c = Fx.cam.unproject_position(world)
-	var dir := (_road_aim(p.pos, at) - p.pos).normalized()
-	var pos := c + dir * 92.0 * k
-	var side := dir.orthogonal()
-	for o in [[1.32, PAPER], [1.0, WAX]]:
-		var u: float = 13.0 * k * o[0]
-		cv.draw_colored_polygon(PackedVector2Array([pos + dir * u, pos - dir * u + side * u * 0.75, pos - dir * u * 0.55, pos - dir * u - side * u * 0.75]), o[1])
-
-## A small wooden tag over whatever E would act on.
-func _draw_prompt(near: Node, k: float) -> void:
-	var s: String = near.prompt_text()
-	if s == "": return
-	var key := s.begins_with("E  ")
-	if key: s = s.substr(1).strip_edges()
-	var at := Vector2(cv.size.x / 2.0, cv.size.y - 90.0 * k)
-	var tall := 1.75 if near is Prop and near.kind == "npc" else 1.2
-	if Fx.cam != null and not Fx.cam.is_position_behind(Fx.to3(near.pos, tall)): at = Fx.cam.unproject_position(Fx.to3(near.pos, tall))
-	var w := _w(font, s, 21 * k) + (54.0 if key else 28.0) * k
-	var r := Rect2(clampf(at.x - w / 2.0, 8 * k, cv.size.x - w - 8 * k), clampf(at.y - 36 * k, 170 * k, cv.size.y - 60 * k), w, 34 * k)
-	slip(r, k)
-	var x := r.position.x + 14 * k
-	if key:
-		cv.draw_string(gothic, Vector2(x, r.position.y + 26 * k), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(27 * k), WAX)
-		x += 27 * k
-	ink(Rect2(x, r.position.y, w, r.size.y), s, 21 * k, INKED, font, ML)
-
-## The framed parchment. A line that starts with "> " is the hunter speaking; a line in brackets is what happens.
-func _draw_dialogue(W: float, H: float, k: float) -> void:
-	var line: String = G.dlg_lines[G.dlg_idx]
-	var who: String = G.dlg_speaker
-	var mine := line.begins_with("> ")
-	if mine: line = line.substr(2)
-	var act := line.begins_with("(") and line.ends_with(")") and line.count("(") == 1
-	if act: line = line.substr(1, line.length() - 2)
-	var person := mine or _is_person(who)
-	var r := Rect2(W / 2.0 - 410 * k, H - 208 * k, 820 * k, 190 * k)
-	PrintPage.sheet(cv, r, k)
-	var x := r.position.x + 40 * k
-	if person:
-		PrintPage.block(cv, Rect2(r.position + Vector2(28, 28) * k, Vector2(134, 134) * k), "H" if mine else _name_of(who).substr(0, 1).to_upper(), INKED if mine else WAX, k)
-		x = r.position.x + 192 * k
-	PrintPage.rules(cv, r, k, [x - 14 * k, r.end.x - 40 * k], [])
-	var tw := r.end.x - x - 56 * k
-	PrintPage.rubric(cv, Vector2(x, r.position.y + 14 * k), "The hunter" if mine else _name_of(who), 40 * k)
-	ink(Rect2(x, r.position.y + 66 * k, tw, 110 * k), line, (23.0 if line.length() > 170 else 27.0) * k, INK_SOFT if act else INKED, font, UL, true)
-	if G.choosing_now():
-		var n: int = G.dlg_choices.size()
-		var cs := Rect2(r.position.x, r.position.y - (n * 36.0 + 30.0) * k, r.size.x, (n * 36.0 + 20.0) * k)
-		PrintPage.sheet(cv, cs, k)
-		_choice_rects.clear()
-		for i in n:
-			var cr := Rect2(cs.position.x + 28 * k, cs.position.y + (10.0 + i * 36.0) * k, cs.size.x - 56 * k, 36 * k)
-			_choice_rects.append(cr)
-			if i == G.dlg_sel: PrintPage.lozenge(cv, Vector2(cr.position.x + 10 * k, cr.get_center().y), 9 * k)
-			ink(Rect2(cr.position.x + 34 * k, cr.position.y, cr.size.x - 40 * k, cr.size.y), G.dlg_choices[i], 24 * k, WAX if i == G.dlg_sel else INKED, font, ML)
-	else: PrintPage.lozenge(cv, Vector2(r.end.x - 20 * k, r.end.y - 26 * k), 9 * k)
+	if G.state == G.State.DEAD: box(full, Color(0.1, 0, 0, 0.6))
 
 ## Aim down the road rather than through the houses.
 func _road_aim(from: Vector2, at: Vector2) -> Vector2:

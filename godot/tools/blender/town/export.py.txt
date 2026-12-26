@@ -1,0 +1,85 @@
+# From the model to the game: picture tiles, walk mask, cut-outs that lie over the hunter, chimneys.
+import cv2,numpy as np,json,os,math,glob
+from slots import *; from plan import foot,f,g as gp
+OUT='/home/claude/bg/sprites/Scenes/sig_city/'; W,H=5440,3060; C=6; P=39.6
+D=json.load(open('low.json')); LOW=D['low']; IDS={}; NM={}
+I=np.zeros((H,W),np.int32)
+for r in range(3):
+    for c in range(4): 
+        nm={int(k):v for k,v in json.load(open(f'tile_{r}{c}.json'))['names'].items()}; t=np.zeros(max(nm)+1,np.int32)   # sheets can come from different runs
+        for k,v in nm.items(): g_=v.split('|')[1]; IDS.setdefault(g_,len(IDS)+1); t[k]=IDS[g_]
+        I[r*1020:(r+1)*1020,c*1360:(c+1)*1360]=t[np.load(f'tile_{r}{c}_i.npy')[4:1024,4:1364]]
+city=cv2.imread('city.png')
+# --- the ground a body cannot stand on (new px)
+sol=np.zeros((H,W),np.uint8); T=lambda q:(np.array(q,float)*2).round().astype(np.int32); feet={}
+HULL=('stall','well','barrel','logs','bench','grave','tree','bush')
+def dress(gn):
+    m=np.zeros((H,W),np.uint8)
+    for mesh,zm,polys in LOW[gn]:
+        if gn.startswith(('hill_gate','stair')) and gn!='hill_gate': continue
+        pts=[p for q in polys for p in q]
+        if not pts: continue
+        if gn.startswith(HULL):
+            if mesh in('bush','tree','stall_cloth','well_roof'): 
+                if mesh!='bush': continue
+            cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1)
+        elif mesh.endswith('_wall') and not gn.startswith(('wall_','gwall','clock')) or mesh=='wall':
+            cv2.fillConvexPoly(m,cv2.convexHull(T(pts)),1)
+        elif mesh.endswith(('_roof','_bulb','_spire','_lantern','_turret_top','_turret','_cap','_gable','_bay')) or mesh in('flag','clock_parts'): continue
+        else:
+            for q in polys: cv2.polylines(m,[T(q)],True,1,5)
+    return m
+for gn in LOW:
+    if gn=='yard': 
+        m=np.zeros((H,W),np.uint8)
+        for mesh,zm,polys in LOW[gn]:
+            if mesh in('hearth','salt'): cv2.fillConvexPoly(m,cv2.convexHull(T([p for q in polys for p in q])),1)
+    else: m=dress(gn)
+    if gn=='clock':   # the way through under the tower
+        q=foot(TOWERS[0][1],TOWERS[0][2],TOWERS[0][3]); cv2.fillConvexPoly(m,T(q),1); a,b=[f(p) for p in TOWERS[0][1:3]]; L=np.linalg.norm(b-a); e=(b-a)/L; n=np.array([-e[1],e[0]]); mid=a+e*L/2; cv2.fillConvexPoly(m,T([gp(mid+e*s*1.62+n*t) for s,t in((-1,-.6),(1,-.6),(1,7.4),(-1,7.4))]),0)
+    feet[gn]=m; sol|=m
+# --- where there is ground at all: inside the walls, on the church hill, up the covered stair, before the gate
+walk=np.zeros((H,W),np.uint8); inner=[(1190,1478),(626,1478),(506,1478),(290,1420),(186,1368),(104,1215),(80,1080),(62,960),(58,860),(57,760),(168,740),(360,742),(620,742),(780,560),(1005,300),(1000,205),(1300,202),(1600,202),(1880,226),(1984,252),(2200,294),(2345,378),(2480,478),(2606,588),(2702,665),(2700,870),(2640,1040),(2550,1190),(2420,1300),(2238,1398),(2142,1444),(1840,1492),(1522,1508),(1316,1470)]
+cv2.fillPoly(walk,[T(inner)],1); hill=T(HILL); down=hill+[0,190]; hm=np.zeros_like(walk); cv2.fillPoly(hm,[hill],1)
+for k in range(0,191,10): cv2.fillPoly(walk,[hill+[0,k]],0)
+yardtop=cv2.erode(hm,np.ones((25,25),np.uint8)); walk|=yardtop
+a,b=np.array((628,556.)),np.array((800,776.)); d=b-a; n=np.array([1.,.0]); w=17
+def corridor(m,v): cv2.fillConvexPoly(m,T([a-n*w-d*.13,a+n*w-d*.13,b+n*w*1.5+d*.02,b-n*w*1.5+d*.02]),v)
+cv2.fillPoly(walk,[T([(1296,1470),(1500,1476),(1440,1500),(1448,1530),(1262,1530),(1200,1500)])],1)
+walk&=1-sol
+corridor(walk,1); cv2.fillConvexPoly(walk,T([(772,772),(822,768),(925,870),(850,905)]),1); walk&=1-(feet['sq_w1']|feet['west_3']|feet['hill_5'])
+for gn in LOW:
+    if gn.startswith('gwall'): walk&=1-feet[gn]
+# the gatehouse at the top lets him through
+hg=np.array((628,533.)); cv2.fillConvexPoly(walk,T([hg+(-15,20),hg+(15,20),hg+(15,-52),hg+(-15,-52)]),1)
+mh,mw=H//C,math.ceil(W/C); wk=cv2.resize(walk*255,(W,H)); M=np.zeros((mh,mw),np.uint8)
+for y in range(mh):
+    row=walk[y*C:(y+1)*C]; M[y,:W//C]=row[:,:W//C*C].reshape(C,W//C,C).mean((0,2))>.6
+M=cv2.morphologyEx(M,cv2.MORPH_OPEN,np.ones((2,2),np.uint8))
+k,lb=cv2.connectedComponents(M,connectivity=4); sp=lb[950*2//C,1560*2//C]; assert sp>0; keep=(lb==sp); st=[(int((lb==i).sum()),i) for i in range(1,k) if i!=sp]; print('ground cells',int(keep.sum()),'left out:',[(n_,tuple(int(v*C/2) for v in np.argwhere(lb==i)[0][::-1])) for n_,i in sorted(st)[::-1][:12]])
+M=keep.astype(np.uint8); cv2.imwrite(OUT+'walk_mask.png',M*255)
+# --- cut-outs
+os.makedirs(OUT+'occ',exist_ok=True); [os.remove(p) for p in glob.glob(OUT+'occ/*')]
+W1=cv2.resize(M,(mw*C,mh*C),interpolation=0)[:H,:W]; occ=[]; grp={}
+for v,i in IDS.items(): grp[v]=[i]
+area=0
+for gn,ids in sorted(grp.items()):
+    if gn in('ground','hill_top','stones','beds','flour','rock','hill_wall') or gn not in feet: continue
+    m=np.isin(I,ids); 
+    if m.sum()<60: continue
+    ys,xs=np.where(m); x0,x1=xs.min(),xs.max()+1; ft=feet[gn] if gn!='stair' else None
+    if gn=='stair': fx=np.arange(x0,x1); base=np.interp(fx,[a[0]*2-60,b[0]*2+60],[a[1]*2+70,b[1]*2+90])
+    else:
+        c=np.where(ft.any(0))[0]
+        if len(c)==0: continue
+        my=np.array([np.where(ft[:,x])[0].max() for x in c]); base=np.interp(np.arange(x0,x1),c,my)
+    behind=W1[:,x0:x1]&(np.arange(H)[:,None]<base[None]-1).astype(np.uint8); y0,y1=ys.min(),min(H,ys.max()+80)
+    sub=np.zeros((H,x1-x0),np.uint8); sub[y0:y1]=cv2.dilate(behind[y0:y1],np.ones((64,30),np.uint8),anchor=(15,2)); hit=sub.astype(bool)&m[:,x0:x1]
+    if hit.sum()<40: continue
+    hy,hx=np.where(hit); X0,X1,Y0,Y1=x0+hx.min(),x0+hx.max()+1,hy.min(),hy.max()+1; X0,Y0=max(X0-2,x0),max(Y0-2,0)
+    cut=np.dstack([city[Y0:Y1,X0:X1],(m[Y0:Y1,X0:X1]*255).astype(np.uint8)]); cut[cut[...,3]==0]=0; cv2.imwrite(OUT+f'occ/{gn}.png',cut); area+=cut.size/4
+    st_=8; bx=list(range(X0,X1,st_))+[X1-1]; occ.append([gn,int(X0),int(Y0),int(X1),int(Y1),[int(base[v-x0]) for v in bx]])
+json.dump(occ,open(OUT+'occ/occ.json','w')); print('cut-outs',len(occ),'area',round(area/1e6,1),'Mpx')
+for n_,x,y in(('tl',0,0),('tr',1,0),('bl',0,1),('br',1,1)): cv2.imwrite(OUT+f'tiles/sig_city_{n_}.png',city[y*1530:(y+1)*1530,x*2720:(x+1)*2720])
+json.dump(dict(chimneys=[[round(v) for v in p] for p in D['mark']['chimneys']],spire=[round(v) for v in D['mark']['spire']]),open(OUT+'occ/marks.json','w'))
+v=city.copy(); v[W1>0]=(v[W1>0]*.55+np.array([200,120,0])*.45).astype(np.uint8); cv2.imwrite('mask_v.png',cv2.resize(v,None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA))

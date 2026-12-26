@@ -1,40 +1,12 @@
-## Sighișoara: the whole upper citadel as one painted map (Nano Banana render 2720x1530, upscaled 2x with Real-ESRGAN x4plus, 2026-12-19,
-## sprites/Scenes/sig_city/). Orthographic camera on the picture. Walkable ground is a mask over the map
-## (sprites/Scenes/sig_city/walk_mask.png, one cell = 6 painting pixels, white = walkable); everything else is solid.
-## Tall things (Clock Tower, churches, the covered stair, trees) are cut out of the same picture and laid half
-## see-through over the hunter when he walks behind them.
+## Sighișoara: the whole upper citadel, built house by house in Blender on a plan of slots (tools/blender/town, 2026-12-26)
+## and dressed in pixel textures at the size of the figures: 5440x3060 px, one texel = one pixel of a sprite.
+## Walkable ground is a mask over the picture (sprites/Scenes/sig_city/walk_mask.png, one cell = 6 px, white = walkable);
+## buildings are cut-outs standing at the depth of their feet (occ/), all exported from the model by export.py.
 ## Act I: the bacon thieves (SigQuest). Act III: the last night and the wedding of the dead (FinQuest).
-## The old generated town is kept in tools/old_levels/.
-extends Level
+extends PaintedLevel
 
-const PAINTING := "res://sprites/Scenes/sig_city/sig_city.png"
-const MASK := "res://sprites/Scenes/sig_city/walk_mask.png"
-const PW := 2720.0
-const PH := 1530.0
-const CELL := 6.0
-const SX := 1.6                       # map pixels per painting pixel, across
-var SY := SX / sin(deg_to_rad(Fx.PITCH))   # and down the picture
-var painted := true
-var reach_by_mask := true
-var cam_size := 792.0 * Fx.S          # the screen shows 792 map pixels of height; the camera follows the hunter
-
-## Things the hunter can walk behind: outline in the painting and the line where it stands on the ground.
-const OCCLUDERS := [
-	{"id": "clock_tower", "base": 1425.0, "poly": [Vector2(1395, 800), Vector2(1420, 800), Vector2(1440, 960), Vector2(1520, 1080), Vector2(1520, 1425), Vector2(1300, 1425), Vector2(1300, 1080), Vector2(1370, 960)]},
-	{"id": "monastery", "base": 1230.0, "poly": [Vector2(1717, 1096), Vector2(1884, 1078), Vector2(1880, 1045), Vector2(1896, 950), Vector2(1906, 950), Vector2(1921, 1045), Vector2(1918, 1090), Vector2(2010, 1068), Vector2(2064, 1138), Vector2(2072, 1300), Vector2(1760, 1374), Vector2(1688, 1330), Vector2(1686, 1180)]},   # base: he is behind it only north of this; the lane by the wall runs in front
-	{"id": "stair_roof", "base": 775.0, "poly": [Vector2(585, 480), Vector2(650, 470), Vector2(820, 700), Vector2(810, 775), Vector2(740, 775), Vector2(575, 545)]},
-	{"id": "sq_tree", "base": 760.0, "poly": [Vector2(1620, 560), Vector2(1780, 560), Vector2(1800, 680), Vector2(1730, 760), Vector2(1660, 760), Vector2(1610, 680)]},
-	{"id": "church_tree", "base": 1240.0, "poly": [Vector2(1550, 1040), Vector2(1720, 1040), Vector2(1730, 1160), Vector2(1660, 1240), Vector2(1600, 1240), Vector2(1545, 1160)]},
-	{"id": "dracul", "base": 1190.0, "poly": [Vector2(990, 900), Vector2(1190, 890), Vector2(1270, 1000), Vector2(1270, 1190), Vector2(1000, 1190)]},
-	{"id": "south_tower", "base": 1300.0, "poly": [Vector2(548, 1166), Vector2(566, 1195), Vector2(646, 1285), Vector2(640, 1300), Vector2(500, 1300), Vector2(494, 1288), Vector2(532, 1195)]},
-	{"id": "east_tower", "base": 1272.0, "poly": [Vector2(2165, 1138), Vector2(2182, 1160), Vector2(2246, 1250), Vector2(2240, 1272), Vector2(2090, 1272), Vector2(2084, 1250), Vector2(2148, 1160)]},
-	{"id": "west_south_row", "base": 1195.0, "poly": [Vector2(240, 965), Vector2(280, 930), Vector2(430, 922), Vector2(600, 932), Vector2(690, 918), Vector2(760, 912), Vector2(990, 902), Vector2(1110, 898), Vector2(1280, 1000), Vector2(1280, 1195), Vector2(300, 1195), Vector2(240, 1110)]},
-	{"id": "west_gate", "base": 1458.0, "poly": [Vector2(1170, 1305), Vector2(1235, 1262), Vector2(1325, 1262), Vector2(1330, 1458), Vector2(1180, 1458)]},
-	{"id": "north_row", "base": 645.0, "poly": [Vector2(1600, 470), Vector2(1700, 428), Vector2(1860, 470), Vector2(1870, 645), Vector2(1600, 645)]},
-	{"id": "north_west_row", "base": 705.0, "poly": [Vector2(1280, 430), Vector2(1350, 440), Vector2(1560, 480), Vector2(1610, 600), Vector2(1580, 705), Vector2(1280, 705)]},
-	{"id": "north_lane_row", "base": 500.0, "poly": [Vector2(1150, 330), Vector2(1330, 340), Vector2(1330, 500), Vector2(1150, 500)]},
-	{"id": "hill_church", "base": 470.0, "poly": [Vector2(300, 40), Vector2(740, 40), Vector2(740, 470), Vector2(290, 470)]},
-]
+const DIR := "res://sprites/Scenes/sig_city/"
+const K := 1.025    # map units per picture pixel: a figure is drawn 0.0205 m to the pixel, a map unit is 0.02 m
 
 static var dracul_door := Vector2.ZERO   # the door of Casa Vlad Dracul; draculhouse puts the hunter back here
 static var cellar_door := Vector2.ZERO   # the cellar under the Butchers' Tower; the cellar puts him back here
@@ -43,10 +15,6 @@ static var crate_hole := Vector2.ZERO   # where the spiriduși's stair from the 
 var butcher: Prop
 var butcher_at_tower := Vector2.ZERO
 var _escort := false
-var _occ: Array = []   # [{base, x0, x1, top, node}]
-var _paint_mats: Array = []
-var _glows: Array = []   # StandardMaterial3D of each lantern glow
-var _lit := -1.0
 var _birds: Array = []   # [node, kind, phase, speed]: pigeons round the spire, and a flock now and then
 var _flock_t := 6.0
 var _crow: Node3D   # the crow on its post by the Clock Tower, until shooed
@@ -63,38 +31,49 @@ var bell_cd := 0.0
 var _fin_t := 0.0
 const DAWN_AFTER := 100.0
 
-## A point of the painting, in map pixels.
-func pp(x: float, y: float) -> Vector2: return Vector2(x * SX, y * SY)
-
-## Where things stand, in painting pixels.
-const SQUARE := Vector2(1650, 900)
+## Where things stand, in picture pixels.
+const SQUARE := Vector2(3300, 1800)
 const AT := {
-	"spawn": Vector2(1560, 950), "azorel": Vector2(1503, 963), "notice": Vector2(1480, 780), "stall": Vector2(1345, 925),
-	"keys": Vector2(1203, 900), "crow": Vector2(1600, 1010), "dracul": Vector2(1233, 1222), "vlad": Vector2(1378, 1490),
-	"travel": Vector2(1378, 1430),
-	# the butchers' quarter at the Butchers' Tower, in the north-west
-	"thomas_tower": Vector2(305, 830), "wife": Vector2(278, 800), "hearth": Vector2(248, 780), "mihai": Vector2(225, 957),
-	"flour": Vector2(205, 826), "grating": Vector2(162, 798), "hook": Vector2(192, 780), "smoke": Vector2(232, 845),
-	"cellar": Vector2(158, 786), "sign": Vector2(160, 780), "crate": Vector2(140, 812),
-	# act III
-	"captain": Vector2(262, 850), "tower": Vector2(2547, 621), "bell": Vector2(1470, 1010), "priest": Vector2(1450, 830),
-	"joimarita": Vector2(1875, 975), "baron": Vector2(1797, 861), "lorena": Vector2(1700, 985), "stair": Vector2(813, 777),
+	"spawn": Vector2(3120, 1900),
+	"azorel": Vector2(3006, 1926),
+	"notice": Vector2(2960, 1560),
+	"stall": Vector2(2690, 1912),
+	"keys": Vector2(2406, 1810),
+	"crow": Vector2(3200, 2020),
+	"dracul": Vector2(2582, 2320),
+	"vlad": Vector2(2710, 3012),
+	"travel": Vector2(2792, 2968),
+	"thomas_tower": Vector2(584, 1676),
+	"wife": Vector2(572, 1600),
+	"hearth": Vector2(530, 1544),
+	"mihai": Vector2(476, 1904),
+	"flour": Vector2(410, 1680),
+	"grating": Vector2(344, 1632),
+	"hook": Vector2(418, 1540),
+	"smoke": Vector2(476, 1732),
+	"cellar": Vector2(280, 1552),
+	"sign": Vector2(316, 1544),
+	"crate": Vector2(240, 1648),
+	"captain": Vector2(524, 1732),
+	"tower": Vector2(5112, 1320),
+	"bell": Vector2(2940, 2020),
+	"priest": Vector2(2900, 1680),
+	"joimarita": Vector2(3750, 1950),
+	"baron": Vector2(3594, 1722),
+	"lorena": Vector2(3400, 1970),
+	"stair": Vector2(1628, 1584),
 }
-## Lanterns and lit doors that glow on the painting after dark: painting point and reach.
+## Lanterns and lit doors that glow after dark: picture point and reach.
 const GLOWS := [
-	[Vector2(1233, 1215), 90], [Vector2(250, 790), 80], [Vector2(2547, 615), 90], [Vector2(1470, 1005), 80], [Vector2(1378, 1440), 100],
-	[Vector2(1340, 870), 70], [Vector2(1730, 890), 70], [Vector2(1950, 885), 70], [Vector2(1650, 930), 110], [Vector2(1700, 1335), 70],
-	[Vector2(370, 450), 80], [Vector2(1910, 285), 70], [Vector2(600, 938), 70], [Vector2(300, 945), 70], [Vector2(700, 1228), 70],
-	[Vector2(1000, 1218), 70], [Vector2(2330, 860), 70], [Vector2(2250, 1060), 70], [Vector2(200, 825), 70], [Vector2(805, 770), 60],
+	[Vector2(2560, 2290), 180], [Vector2(530, 1530), 160], [Vector2(5120, 1300), 180], [Vector2(2940, 2010), 160], [Vector2(2790, 2930), 200],
+	[Vector2(2690, 1790), 140], [Vector2(3470, 1880), 140], [Vector2(3900, 1810), 140], [Vector2(3300, 1860), 220], [Vector2(3500, 2660), 140],
+	[Vector2(760, 900), 160], [Vector2(3830, 560), 140], [Vector2(1180, 1840), 140], [Vector2(560, 1890), 140], [Vector2(1400, 2290), 140],
+	[Vector2(2130, 2310), 140], [Vector2(4640, 1760), 140], [Vector2(4300, 2280), 140], [Vector2(3790, 1460), 140], [Vector2(1620, 1560), 120],
 ]
 ## The Butchers' Tower's smoke mouths: the smoke comes down into the yard instead of going up (the fourth clue).
-const SMOKE_MOUTHS := [Vector2(62, 680), Vector2(128, 672)]
-## Chimneys that smoke (painting points, where the chimney tops are).
-const CHIMNEYS := [Vector2(348, 948), Vector2(465, 938), Vector2(513, 943), Vector2(855, 930), Vector2(918, 940), Vector2(1022, 1250),
-	Vector2(1147, 1253), Vector2(1733, 186), Vector2(1860, 378), Vector2(1438, 350), Vector2(1988, 538), Vector2(2100, 638), Vector2(2490, 703)]
-const OCC_ALPHA := 0.62   # how much of a building stays when the hunter is behind it
-const SPIRE := Vector2(1408, 830)   # the top of the Clock Tower's spire: pigeons circle it
-const FOLK := [Vector2(1580, 830), Vector2(1905, 819), Vector2(1250, 1230)]
+const SMOKE_MOUTHS := [Vector2(270, 1290), Vector2(330, 1270)]
+const FOLK := [Vector2(3160, 1660), Vector2(3800, 1690), Vector2(2520, 2480)]
+var spire := Vector2(2850, 1640)   # the top of the Clock Tower's spire: pigeons circle it (from the model, marks.json)
 
 func build() -> void:
 	title = "SIGHIȘOARA"
@@ -102,73 +81,38 @@ func build() -> void:
 	finale = FinQuest.on()
 	quest = FinQuest.new() if finale else SigQuest.new()
 	if finale: subtitle = "The citadel on the hill · The wedding of the dead"
-	size = Vector2(PW * SX, PH * SY)
+	crisp = true; by_hour = true; pace = 1.1
+	cam_size = 860.0 * Fx.S
+	paint_setup("", DIR + "walk_mask.png", 5440, 3060, K)
+	for t in [["tl", 0, 0], ["tr", 1, 0], ["bl", 0, 1], ["br", 1, 1]]:   # four textures: one that large is past what a browser will take
+		tiles.append([DIR + "tiles/sig_city_%s.png" % t[0], Rect2(t[1] * PW / 2.0, t[2] * PH / 2.0, PW / 2.0, PH / 2.0)])
+	occ_dir = DIR + "occ/"
+	glows = GLOWS
 	spawn = pp(AT.spawn.x, AT.spawn.y)
-	ground = Color("6b6258")
-	tile = ""
 	rng = NetRandom.new(1191)
 	add_block(Rect2(-200, -200, size.x + 400, 200), "hidden", 0.0)
 	add_block(Rect2(-200, size.y, size.x + 400, 200), "hidden", 0.0)
 	add_block(Rect2(-200, 0, 200, size.y), "hidden", 0.0)
 	add_block(Rect2(size.x, 0, 200, size.y), "hidden", 0.0)
-	_walls_from_mask()
-	add_block(Rect2(pp(100, 765), pp(30, 22)), "hidden", 0.0)   # the painted salt crate by the Butchers' Tower
 	cellar_door = P("cellar")
 	crate_hole = P("crate") + Vector2(40, 50)
 	dracul_door = P("dracul")
-	spots["church"] = pp(700, 640)
-	spots["shop"] = pp(1725, 975)   # Meister Georg the cutler, at the striped stall painted in the square
+	spots["church"] = pp(1428, 1332)
+	spots["shop"] = pp(3470, 1950)   # Meister Georg the cutler, at the striped stall painted in the square
 	spots["shop_painted"] = true
 	if not finale:   # the church on the hill is open from the start; in the last act the stair waits for the wedding
-		add_trigger(Rect2(pp(590, 495), pp(50, 18)), to_church)
-		add_trigger(Rect2(pp(335, 440), pp(70, 14)), to_church)
+		add_trigger(Rect2(pp(1210, 1000), pp(92, 36)), to_church)
+		add_trigger(Rect2(pp(700, 900), pp(130, 40)), to_church)
 	if finale: _finale()
 	else: _tutorial()
 
 func P(k: String) -> Vector2: return pp(AT[k].x, AT[k].y)
 
 ## By the cellar door in the Butchers' Tower yard: up from the cellar, or waking after a fall in it.
-static func yard_spot() -> Vector2: return Vector2(AT["cellar"].x * SX, AT["cellar"].y * SX / sin(deg_to_rad(Fx.PITCH))) + Vector2(0, 60)
+static func yard_spot() -> Vector2: return PaintedLevel.spot(AT["cellar"].x, AT["cellar"].y, K) + Vector2(0, 60)
 
 ## Where the hunter stands when he comes back down from the church.
-static func church_spot() -> Vector2: return Vector2(700.0 * SX, 640.0 * SX / sin(deg_to_rad(Fx.PITCH)))
-
-## Solid ground everywhere the mask is black, as a shell of rectangles two cells thick round the walkable ground.
-func _walls_from_mask() -> void:
-	var img := (load(MASK) as Texture2D).get_image()
-	var w := img.get_width(); var h := img.get_height()
-	var open := PackedByteArray(); open.resize(w * h)
-	for y in h:
-		for x in w: open[y * w + x] = 1 if img.get_pixel(x, y).r > 0.5 else 0
-	var shell := PackedByteArray(); shell.resize(w * h)
-	for y in h:
-		for x in w:
-			if open[y * w + x] == 1: continue
-			var near := false
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					var nx := x + dx; var ny := y + dy
-					if nx >= 0 and ny >= 0 and nx < w and ny < h and open[ny * w + nx] == 1: near = true
-			if near: shell[y * w + x] = 1
-	var prev: Dictionary = {}   # "x0:x1" -> start row; runs along each row, runs of one width stacked into one box
-	for y in h + 1:
-		var cur: Dictionary = {}
-		if y < h:
-			var x := 0
-			while x < w:
-				if shell[y * w + x] == 1:
-					var x0 := x
-					while x < w and shell[y * w + x] == 1: x += 1
-					cur["%d:%d" % [x0, x]] = prev.get("%d:%d" % [x0, x], y)
-				else: x += 1
-		for k in prev:
-			if not cur.has(k):
-				var p: PackedStringArray = k.split(":")
-				var r0: int = prev[k]
-				var b := add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
-				b.shape.free(); b.erase("shape")   # kept for the pathfinder and is_free(); MaskWalls is what stops feet
-		prev = cur
-	MaskWalls.lay(self, open, w, h, pp(CELL, CELL))
+static func church_spot() -> Vector2: return PaintedLevel.spot(1428.0, 1332.0, K)
 
 # ------------------------------------------------------------------ act I: the bacon thieves
 
@@ -195,7 +139,7 @@ func _tutorial() -> void:
 	add_prop("npc", "child", "Mihai", P("mihai"), "E   Speak with Mihai", Color("6a5a40"))
 	# the hearth, the smoking hook, the cellar grating, the cellar door, the ox-head sign, the salt crate and the flour prints are painted into the map
 	add_prop("task", "hearth", "Hearth", P("hearth"), "E   Look at the hearth")
-	add_torch(pp(248, 735), 160.0, Color(1, 0.55, 0.25), 0.6)
+	add_torch(pp(530, 1500), 200.0, Color(1, 0.55, 0.25), 0.6)
 	for c in ["flour", "grating", "hook"]:
 		add_prop("clue", c, "", P(c), "E   Examine")
 	var breath := Node3D.new()   # the painted cellar grating breathes out into the yard
@@ -316,49 +260,12 @@ func _prop(pid: String) -> Prop:
 # ------------------------------------------------------------------ the painting
 
 func on_enter() -> void:
-	# The painting is stored as 2x2 tiles (each a quarter of the picture, 4x the painting coordinates), since one
-	# texture that large is past what a browser will take. Falls back to the single picture.
-	var tiles := []
-	for t in [["tl", 0, 0], ["tr", 1, 0], ["bl", 0, 1], ["br", 1, 1]]:
-		var path := "res://sprites/Scenes/sig_city/tiles/sig_city_%s.png" % t[0]
-		if not ResourceLoader.exists(path): tiles.clear(); break
-		tiles.append([load(path), Rect2(t[1] * PW / 2.0, t[2] * PH / 2.0, PW / 2.0, PH / 2.0)])
-	if tiles.is_empty(): tiles = [[load(PAINTING), Rect2(0, 0, PW, PH)]]
-	for t in tiles:
-		var r: Rect2 = t[1]
-		var q := MeshInstance3D.new()
-		var pm := PlaneMesh.new(); pm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
-		q.mesh = pm
-		q.position = Fx.to3(pp(r.get_center().x, r.get_center().y), 0.002)
-		q.material_override = _flat(t[0], false)
-		_paint_mats.append(q.material_override)
-		add_child(q)
-	_add_glows()
-	_add_smoke()
-	_add_life()
-	var all_occ: Array = OCCLUDERS.duplicate()
-	# roofs over the far side of a street (tools/sig_city_grow_under_roofs.py.txt): the ground under them is walkable
-	var aj := FileAccess.get_file_as_string("res://sprites/Scenes/sig_city/occ/auto.json")
-	if aj != "":
-		for a in JSON.parse_string(aj):
-			var poly := PackedVector2Array()
-			for v in a.poly: poly.append(Vector2(v[0], v[1]))
-			all_occ.append({"id": a.id, "base": float(a.base), "poly": poly})
-	for o in all_occ:   # cut out ahead of time by tools/sig_city_occluders.py.txt
-		var baked := "res://sprites/Scenes/sig_city/occ/%s.png" % o.id
-		if not ResourceLoader.exists(baked): continue
-		var poly := PackedVector2Array(o.poly)
-		var r := Rect2(poly[0], Vector2.ZERO)
-		for v in poly: r = r.expand(v)
-		var ri := Rect2i(int(r.position.x), int(r.position.y), int(ceil(r.size.x)), int(ceil(r.size.y))).intersection(Rect2i(0, 0, int(PW), int(PH)))
-		var m := MeshInstance3D.new()
-		var cm := PlaneMesh.new(); cm.size = Vector2(ri.size.x * SX * Fx.S, ri.size.y * SY * Fx.S)
-		m.mesh = cm
-		m.position = Fx.to3(pp(ri.position.x + ri.size.x / 2.0, ri.position.y + ri.size.y / 2.0), 0.004)
-		m.material_override = _flat(load(baked), true)
-		m.visible = false
-		add_child(m)
-		_occ.append({"base": o.base, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m, "rect": Rect2(ri), "shade": true})
+	super()
+	var marks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(occ_dir + "marks.json"))
+	spire = Vector2(marks.spire[0], marks.spire[1])
+	_add_mouths()
+	_add_life(marks.chimneys)
+	_add_wheel()
 
 ## Shooed: the crow takes off over the Clock Tower and is gone.
 func crow_flies() -> void:
@@ -369,8 +276,9 @@ func crow_flies() -> void:
 	tw.tween_callback(_crow.queue_free)
 
 ## The town breathing: chimney smoke, pigeons round the Clock Tower spire, a flock crossing now and then.
-func _add_life() -> void:
-	for c in CHIMNEYS:
+func _add_life(chimneys: Array) -> void:
+	for i in range(0, chimneys.size(), 3):   # every third house has a fire in
+		var c := Vector2(chimneys[i][0], chimneys[i][1])
 		var n := Node3D.new()
 		n.position = Fx.to3(pp(c.x, c.y), 0.01)
 		add_child(n)
@@ -383,6 +291,30 @@ func _add_life() -> void:
 		sm.color_ramp = g
 	for i in 5:
 		_birds.append([_bird(), "pigeon", TAU * i / 5.0 + randf() * 0.4, 0.55 + randf() * 0.25])
+
+## The seven wooden figures of the Clock Tower, one for each day, on their turning wheel: at the stroke the next one comes
+## round to the front. wheel.png holds 28 pictures of the niche, four to a day.
+const NICHE := Rect2(2784, 2420, 64, 112)
+const WHEEL := 28
+var _wheel: ShaderMaterial
+var _wheel_at := 0
+
+func _add_wheel() -> void:
+	var m := MeshInstance3D.new()
+	var line := PackedFloat32Array(); line.resize(9); line.fill(2990.0)   # a little before the tower's own cut-out
+	m.mesh = _standing(NICHE, line)
+	_wheel = _sharp(load(DIR + "wheel.png"), true)
+	_wheel.render_priority = -4
+	_wheel.set_shader_parameter("part", Vector4(0, 0, 1.0 / WHEEL, 1))
+	_mats.append(_wheel)
+	m.material_override = _wheel
+	add_child(m)
+
+func _turn_wheel() -> void:
+	for i in 4:
+		_wheel_at = (_wheel_at + 1) % WHEEL
+		_wheel.set_shader_parameter("part", Vector4(float(_wheel_at) / WHEEL, 0, 1.0 / WHEEL, 1))
+		await get_tree().create_timer(0.35).timeout
 
 ## One small dark bird, a flat sprite on the picture; its wings beat by squashing it.
 func _bird() -> MeshInstance3D:
@@ -411,7 +343,7 @@ func _life_step(dt: float) -> void:
 		var m: MeshInstance3D = b[0]
 		if b[1] == "pigeon":   # a loose ring round the spire, a little above it on the picture
 			var a: float = b[2] + t * b[3]
-			m.position = Fx.to3(pp(SPIRE.x + cos(a) * 55.0, SPIRE.y - 20.0 + sin(a) * 24.0), 0.02)
+			m.position = Fx.to3(pp(spire.x + cos(a) * 95.0, spire.y + 40.0 + sin(a) * 40.0), 0.02)
 		else:   # a flock bird crossing the screen
 			b[2] += dt
 			m.position += Vector3(b[3], 0, -b[3] * 0.18) * dt
@@ -430,39 +362,13 @@ func _life_step(dt: float) -> void:
 	if _bell_t <= 0.0:   # the Clock Tower strikes; the crows answer
 		_bell_t = 75.0 + randf() * 30.0
 		Audio.sfx("bell", -16.0, 0.9)
+		_turn_wheel()
 	_caw_t -= dt
 	if _caw_t <= 0.0:
 		_caw_t = 20.0 + randf() * 25.0
 		Audio.sfx("crow", -20.0, 0.9 + randf() * 0.2)
 
-## Warm pools of light, added onto the painting; they only show once the light goes.
-func _add_glows() -> void:
-	var gt := GradientTexture2D.new()
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 64; gt.height = 64
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	g.colors = PackedColorArray([Color(1, 0.78, 0.45, 1), Color(1, 0.6, 0.3, 0.45), Color(1, 0.5, 0.2, 0)])
-	gt.gradient = g
-	for gl in GLOWS:
-		var m := MeshInstance3D.new()
-		var pm := PlaneMesh.new(); pm.size = Vector2(gl[1] * 2.0 * SX * Fx.S, gl[1] * 2.0 * SY * Fx.S)
-		m.mesh = pm
-		m.position = Fx.to3(pp(gl[0].x, gl[0].y), 0.003)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = gt
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.disable_fog = true
-		mat.albedo_color = Color(1, 1, 1, 0)
-		m.material_override = mat
-		m.visible = false
-		add_child(m)
-		_glows.append(m)
-
-func _add_smoke() -> void:
+func _add_mouths() -> void:
 	for at in SMOKE_MOUTHS:
 		var n := Node3D.new()
 		n.position = Fx.to3(pp(at.x, at.y), 0.01)
@@ -479,61 +385,10 @@ func _add_smoke() -> void:
 		g.colors = PackedColorArray([Color(0.42, 0.4, 0.38, 0), Color(0.38, 0.37, 0.36, 0.7), Color(0.32, 0.32, 0.34, 0)])
 		p.color_ramp = g
 
-## The painting and its glows follow the hour the level asks for (day, dusk, midnight, dawn).
-func _light_painting() -> void:
-	var a := ambient()
-	var lum := a.r * 0.3 + a.g * 0.59 + a.b * 0.11
-	if absf(lum - _lit) < 0.002 and _lit >= 0.0: return
-	_lit = lum
-	var t := Color(minf(a.r * 1.5, 1.0), minf(a.g * 1.5, 1.0), minf(a.b * 1.5, 1.0)) if lum < 0.95 else Color.WHITE
-	for pm in _paint_mats: pm.albedo_color = t
-	for o in _occ: o.node.material_override.albedo_color = Color(t.r, t.g, t.b, o.node.material_override.albedo_color.a)
-	var glow := clampf((0.75 - lum) / 0.45, 0.0, 1.0)
-	for m in _glows:
-		m.visible = glow > 0.01
-		m.material_override.albedo_color = Color(1, 1, 1, glow * 0.85)
-
-## An unlit picture on the ground: the screen shows its colours as painted, with no sun, shade or haze on them.
-func _flat(t: Texture2D, over: bool) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = t
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # a painted picture: smooth when magnified, no stair-stepped pixels
-	mat.disable_fog = true
-	mat.disable_receive_shadows = true
-	mat.texture_repeat = false   # tile edges sample their own border, so the four quarters meet without a seam
-	if over:   # drawn after the hunter, without the depth test, a little see-through
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.no_depth_test = true
-		mat.render_priority = 20
-		mat.albedo_color = Color(1, 1, 1, OCC_ALPHA)
-	return mat
-
-## The camera keeps the picture filling the screen: it never shows past its edges.
-func clamp_cam(t: Vector3, half: Vector2) -> Vector3:
-	var w := size.x * Fx.S; var d := size.y * Fx.S
-	t.x = w / 2.0 if half.x * 2.0 >= w else clampf(t.x, half.x, w - half.x)
-	t.z = d / 2.0 if half.y * 2.0 >= d else clampf(t.z, half.y, d - half.y)
-	return t
-
 func _process(dt: float) -> void:
 	super(dt)
-	_light_painting()
 	_life_step(dt)
 	_escort_step()
-	if is_instance_valid(G.player):
-		var h: Vector2 = G.player.pos
-		var hx := h.x / SX; var hy := h.y / SY
-		var best = null   # behind it: feet above where it stands, and inside its width. One piece at a time (the
-		var best_a := 0.0   # largest that fits), so two never stack into a darker patch over the hunter
-		for o in _occ:
-			o.node.visible = false
-			if hy < o.base and hy > o.top - 6.0 and hx > o.x0 - 4.0 and hx < o.x1 + 4.0:
-				var a: float = (o.x1 - o.x0) * (o.base - o.top)
-				if a > best_a: best_a = a; best = o
-		if best != null:
-			best.node.visible = true
-			best.node.material_override.albedo_color.a = Behind.alpha()   # every frame: it follows how far behind he is
 	if not finale or not is_instance_valid(G.player): return
 	var pl: Player = G.player
 	if not G.side_has("fin_arrive") and G.state == G.State.PLAY and not G.transitioning:

@@ -1,5 +1,14 @@
 from lib import *
-def clocktower(a,b,D,z=0.):
+def wheel(c,dx,n):   # the seven days of the week on their turning wheel, each with the sign of its planet over the head
+    w=Mesh('clock_wheel'); w.lathe(c,[(0,.0),(.60,.0),(.60,.09),(.0,.10)],FLAT,9,14); w.cyl(c,c+Z*1.35,.05,FLAT,43,6)
+    for i,(robe,trim,sign,head) in enumerate(((56,7,57,4),(55,10,55,57),(13,18,52,13),(58,10,7,10),(59,18,59,8),(34,24,24,4),(39,55,52,52))):
+        a=2*math.pi*i/7; d=n*math.cos(a)+dx*math.sin(a); p=c+d*.40+Z*.10; sd_=np.cross(Z,d)
+        w.lathe(p,[(.17,0),(.13,.30),(.11,.52),(.15,.62),(.05,.70)],FLAT,robe,7); w.lathe(p,[(.175,.0),(.178,.07)],FLAT,trim,7); w.lathe(p+Z*.68,[(.04,0),(.09,.06),(.09,.17),(.05,.22),(0,.23)],FLAT,15,7); w.lathe(p+Z*.86,[(.105,0),(.09,.06),(.03,.13)],FLAT,head,7)
+        for s in(-1,1): w.cyl(p+sd_*s*.15+Z*.57,p+sd_*s*.13+d*.12+Z*.36,.035,FLAT,robe,5)
+        w.poly([p+Z*1.08+sd_*.09*math.cos(t)+Z*.09*math.sin(t)+d*.02 for t in np.linspace(0,6.283,9)[:-1]],FLAT,sign)
+    w.out()
+@grp
+def clocktower(name,a,b,D,z=0.):
     A,ex,ey,L=frame(a,b,z); m=Mesh('clock_wall'); x=Mesh('clock_parts'); t=Mesh('clock_roof'); C=lambda u,v,q:A+ex*u+ey*v+Z*q; mid=L/2; g=np.random.default_rng(5)
     def flat(o,dx,n,u0,z0,u1,z1,k,d=.02,mesh=None): (mesh or x).poly([o+dx*u0+Z*z0+n*d,o+dx*u1+Z*z0+n*d,o+dx*u1+Z*z1+n*d,o+dx*u0+Z*z1+n*d],FLAT,k)
     def bricks(o,dx,n,u,zc,w,h):   # the plaster is off, the brick shows
@@ -12,7 +21,7 @@ def clocktower(a,b,D,z=0.):
         flat(o,dx,n,u0-.17,z0-.17,u1+.17,z1+.17,5,.03); flat(o,dx,n,u0,z0,u1,z1,1,.05); flat(o,dx,n,u0,z0,u0+.13,z1,33,.055); flat(o,dx,n,u0-.17,z0-.22,u1+.17,z0-.12,7,.09)
     SC=.32
     for k,o,dx,n,w in (('f',A,ex,-ey,L),('r',A+ex*L,ey,ex,D),('l',A+ey*D,-ey,-ex,D),('b',A+ex*L+ey*D,-ex,ey,L)):
-        sd={'f':0,'r':133,'l':251,'b':380}[k]; hs=[(mid-1.7,0.,mid+1.7,4.0,'pass',1.4)] if k=='f' else []
+        sd={'f':0,'r':133,'l':251,'b':380}[k]; hs=[(mid-1.7,0.,mid+1.7,4.0,'open',1.4)] if k=='f' else [(mid-1.7,0.,mid+1.7,4.0,'open',1.4)] if k=='b' else []; OPEN_D[0]=D if k=='f' else .3
         face(m,o,dx,n,w,12.1,hs,RUBBLE,1,sd)
         if k=='f': framed(o,dx,n,mid-2.55,6.0,mid-1.95,7.0); framed(o,dx,n,mid+.45,5.7,mid+1.25,7.2); [bricks(o,dx,n,*q) for q in((1.3,8.4,1.5,.4),(3.6,8.0,1.8,.4),(5.4,7.7,1.5,.4),(2.6,5.2,1.3,.4),(6.3,5.4,1.2,.5),(5.6,4.4,.9,.3),(.7,3.4,.8,.4),(4.6,6.1,.6,.3))]
         elif k!='b': framed(o,dx,n,w*.5-.28,6.0,w*.5+.28,7.0); bricks(o,dx,n,w*.6,8.2,1.6,.5); bricks(o,dx,n,w*.3,4.6,1.4,.4)
@@ -29,7 +38,7 @@ def clocktower(a,b,D,z=0.):
         x.poly([o2+Z*12.06,o2+dx*w2+Z*12.06,o2+dx*w2+Z*12.06-n*SC,o2+Z*12.06-n*SC],FLAT,1)
         # the clock storey
         mould(o2,dx,n,w2,12.02,((0,.12,.05,35),(.12,.14,.16,5),(.26,.07,.10,7)))
-        face(m,o2+Z*12.1,dx,n,w2,2.7,[],PLASTER,4,17.+sd,12.1)
+        nc=w2*.585; OPEN_D[0],od=1.45,OPEN_D[0]; face(m,o2+Z*12.1,dx,n,w2,2.7,[(nc-.60,.42,nc+.60,2.35,'open',.45)] if k=='f' else [],PLASTER,4,17.+sd,12.1); OPEN_D[0]=od
         if k!='b':
             for u,zc in((.45,12.95),(.45,14.2),(w2-.5,12.95),(w2-.5,14.2)):   # iron anchors
                 for q in((0,.12,.16,.17),(0,.07,.05,.12),(.11,-.05,.16,.07),(0,-.10,.16,-.05),(0,-.17,.05,-.10)): flat(o2,dx,n,u+q[0]-.08,zc+q[1],u+q[2]-.08,zc+q[3],4,.05)
@@ -45,10 +54,16 @@ def clocktower(a,b,D,z=0.):
                     s=(j-(c_-1)/2)*.095; sl=.05 if (i+1) in V_ and j==0 else 0; p0=cc+n*.14+dv*.68+pv*(s-sl); p1=cc+n*.14+dv*.92+pv*(s+sl); x.poly([p0-pv*.026,p1-pv*.026,p1+pv*.026,p0+pv*.026],FLAT,37)
             for aa,ln,wd in((math.radians(137),.80,.045),(math.radians(-38),.52,.07)): dv=dx*math.cos(aa)+Z*math.sin(aa); pv=-dx*math.sin(aa)+Z*math.cos(aa); p0=cc+n*.17-dv*.14; x.poly([p0-pv*wd,p0+dv*(ln*.75)-pv*wd*1.1,p0+dv*(ln+.14),p0+dv*(ln*.75)+pv*wd*1.1,p0+pv*wd],FLAT,37)
             # the niche: ochre reveals, a dark arched frame, the figure behind its little balustrade
-            c=w2*.585; flat(o2,dx,n,c-1.0,12.40,c+1.0,14.35,1,.02); [flat(o2,dx,n,c+s*.80-.20,12.42,c+s*.80+.20,14.30,39,.05) for s in(-1,1)]
-            arch=lambda hw,z0,zt,d:[o2+dx*(c-hw)+Z*z0+n*d,o2+dx*(c+hw)+Z*z0+n*d]+[o2+dx*(c+hw*math.cos(q))+Z*(zt+hw*.42*math.sin(q))+n*d for q in np.linspace(0,math.pi,9)]
-            x.prism(arch(.62,12.38,14.1,.0),arch(.62,12.38,14.1,.16),FLAT,1); x.poly(arch(.50,12.45,14.05,.18),FLAT,40); x.poly(arch(.36,12.5,13.9,.19),FLAT,1)
-            flat(o2,dx,n,c-.20,13.05,c+.20,13.55,41,.20); flat(o2,dx,n,c-.12,13.55,c+.12,13.80,15,.20); flat(o2,dx,n,c-.20,13.74,c+.20,13.84,34,.21); flat(o2,dx,n,c+.05,13.15,c+.13,13.5,37,.21)
+            c=w2*.585; arch=lambda hw,z0,zt,d:[o2+dx*(c-hw)+Z*z0+n*d,o2+dx*(c+hw)+Z*z0+n*d]+[o2+dx*(c+hw*math.cos(q))+Z*(zt+hw*.42*math.sin(q))+n*d for q in np.linspace(0,math.pi,9)]
+            for i in range(12):   # a stone frame round the opening
+                pa=[(c+hw*math.cos(q),14.0+hw*.75*math.sin(q)) for q in(math.pi*i/12,math.pi*(i+1)/12) for hw in(.60,.76)]; q4=[pa[0],pa[1],pa[3],pa[2]]; x.prism([o2+dx*u+Z*v_ for u,v_ in q4],[o2+dx*u+Z*v_+n*.12 for u,v_ in q4],FLAT,5+i%3)
+            for s in(-1,1): x.box(o2+dx*(c+s*.68)+Z*12.4,dx,n,Z,(-.08,-.02,0),(.08,.12,1.6),FLAT,5)
+            for s in(-1,1):   # its two doors stand open, planks on iron hinges
+                h=o2+dx*(c+s*.76)+n*.10; dr=dx*s*math.cos(.62)+n*math.sin(.62); w_=.50
+                for kk in range(3): p0=h+dr*(w_*kk/3+.008); p1=h+dr*(w_*(kk+1)/3-.008); x.prism([p0+Z*12.46,p1+Z*12.46,p1+n*.05+Z*12.46,p0+n*.05+Z*12.46],[p0+Z*14.18,p1+Z*14.18,p1+n*.05+Z*14.18,p0+n*.05+Z*14.18],FLAT,(21,22,21)[kk])
+                for zz in(12.72,13.80): p0=h+n*.055; p1=h+dr*w_*.92+n*.055; x.poly([p0+Z*zz,p1+Z*zz,p1+Z*(zz+.09),p0+Z*(zz+.09)],FLAT,4)
+            bk=lambda u,z_,d_:o2+dx*(c+u)+Z*z_-n*d_
+            x.poly([bk(-.62,12.4,1.44),bk(.62,12.4,1.44),bk(.62,14.6,1.44),bk(-.62,14.6,1.44)],FLAT,1); wheel(o2+dx*c-n*.66+Z*12.56,dx,n)
             x.box(o2+Z*12.36,dx,n,Z,(c-.66,0,0),(c+.66,.34,.10),FLAT,42)
             for i in range(8): x.box(o2+Z*12.46,dx,n,Z,(c-.60+i*.155,.24,0),(c-.60+i*.155+.07,.31,.46),FLAT,42)
             x.box(o2+Z*12.92,dx,n,Z,(c-.66,.20,0),(c+.66,.35,.08),FLAT,42)
@@ -97,7 +112,7 @@ def clocktower(a,b,D,z=0.):
         q3=tin(name+'_spire',c,s,z0,path([(.70,6.70),(.95,6.76),(.97,6.90),(.74,7.02),(.74,7.12),(.90,7.38),(.94,7.62),(.84,7.92),(.62,8.3),(.44,8.8),(.34,9.5),(.25,10.6),(.16,11.9),(.08,13.2),(.05,13.9)],0))
         tp=np.array([c[0],c[1],z0+13.8*s]); k_=.17 if big else .13; q3.lathe(tp,[(0,0),(k_*.8,k_*.3),(k_,k_),(k_*.8,k_*1.7),(0,k_*2)],FLAT,48,7); q3.cyl(tp,tp+Z*(1.5 if big else .95),.03,METAL,1,4)
         f=tp+Z*(1.0 if big else .72); q3.poly([f,f+np.array([.62,0,.05]),f+np.array([.44,0,.14]),f+np.array([.62,0,.24]),f+np.array([0,0,.24])],FLAT,4); q3.poly([f+Z*.1,f+np.array([-.28,0,.06]),f+np.array([-.28,0,.16])],FLAT,4); q.out(); q2.out(); q3.out()
-    cap('clock_lantern',c0,22.05,1.0,True)
+    cap('clock_lantern',c0,22.05,1.0,True); MARK['spire']=topx(c0+Z*33)
     for sx in(-1,1):
         for sy in(-1,1):
             p=c0+ex*sx*(hx-1.0)+ey*sy*(hy-1.0); q=Mesh('clock_turret'); prev=None; 

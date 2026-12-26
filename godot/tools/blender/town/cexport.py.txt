@@ -1,0 +1,45 @@
+# Underground rooms -> game: picture, walk mask, cut-outs. cexport.py base outdir name
+import cv2,numpy as np,json,os,sys,glob,math
+base,OUT,name=sys.argv[1:4]; J=json.load(open(base+'.json')); w,h=J['w'],J['h']; C=6; low=J['low']; NM={int(k):v for k,v in J['names'].items()}; I=np.load(base+'_i.npy'); pic=cv2.imread(base+'.png')[...,:3]
+T=lambda q:np.array([((x-1360)*2+w/2,(y-765)*2+h/2) for x,y in q]).round().astype(np.int32)
+FREE=('candle','nest','heap','rope','ropes','bed','rubble','web','trail','stash','hang','torch','steps','oldstair','bridge','rags','burrow','hood_x','sign')
+walk=np.zeros((h,w),np.uint8); feet={}; br=np.zeros_like(walk)
+for g,ms in low.items():
+    for mesh,z,ps in ms:
+        if mesh in('floor','steps','oldstair'):
+            for q in ps: cv2.fillPoly(walk,[T(q)],1)
+        if mesh=='bridge':
+            q=np.vstack([T(q) for q in ps]); cv2.fillConvexPoly(br,cv2.convexHull(q+[0,12]),1)
+EXTRA=J['spots'].get('walk',[])
+for q in EXTRA: cv2.fillPoly(walk,[np.array(q,np.int32)],1)
+walk=cv2.morphologyEx(walk,cv2.MORPH_CLOSE,np.ones((11,11),np.uint8)); walk=cv2.erode(walk,np.ones((9,9),np.uint8)); sol=np.zeros_like(walk)
+for g,ms in low.items():
+    m=np.zeros_like(walk)
+    for mesh,z,ps in ms:
+        if mesh in FREE or mesh in('floor','carved') or not ps: continue
+        if mesh=='hood_wall': [cv2.fillConvexPoly(m,cv2.convexHull(T(q)),1) for q in ps]; continue
+        if mesh=='trap' or mesh=='hole': continue
+        cv2.fillConvexPoly(m,cv2.convexHull(np.vstack([T(q) for q in ps])),1)
+    if m.any(): feet[g]=m; 
+    if g!='wall': sol|=m
+br=cv2.erode(br,np.ones((15,7),np.uint8)); walk&=1-(sol&(1-br)); walk|=br&walk|br
+mh,mw=h//C,math.ceil(w/C); M=np.zeros((mh,mw),np.uint8); a=walk[:mh*C,:w//C*C].reshape(mh,C,w//C,C).mean((1,3))>.55; M[:,:w//C]=a
+k,lb,st,_=cv2.connectedComponentsWithStats(M,connectivity=4); i=1+st[1:,4].argmax(); print(name,'cells',st[i,4],'left out',[(int(s[4]),int(s[0]*C),int(s[1]*C)) for n,s in enumerate(st) if n not in(0,i) and s[4]>12]); M=(lb==i).astype(np.uint8)
+os.makedirs(OUT+name,exist_ok=True); [os.remove(p) for p in glob.glob(OUT+name+'/*.png')]
+cv2.imwrite(OUT+name+'/picture.png',pic); cv2.imwrite(OUT+name+'/walk.png',M*255); W1=cv2.resize(M,(mw*C,mh*C),interpolation=0)[:h,:w]
+if W1.shape[0]<h: W1=np.vstack([W1,np.zeros((h-W1.shape[0],w),np.uint8)])
+grp={}; occ=[]
+for n_,v in NM.items():
+    me,g=v.split('|')
+    if me not in('floor',)+FREE: grp.setdefault(g,[]).append(n_)
+for n_,v in NM.items():
+    me,g=v.split('|')
+    if g=='bridge' and me=='ropes': feet.setdefault('bridge',None)
+for g,ids in sorted(grp.items()):
+    if g not in feet or feet[g] is None: continue
+    m=np.isin(I,ids)
+    if m.sum()<40: continue
+    ys,xs=np.where(m); x0,x1=xs.min(),xs.max()+1; ft=feet[g]; c=np.where(ft.any(0))[0]; my=np.array([np.where(ft[:,x])[0].max() for x in c]); b=np.interp(np.arange(x0,x1),c,my); bh=W1[:,x0:x1]&(np.arange(h)[:,None]<b[None]-1).astype(np.uint8); sub=cv2.dilate(bh,np.ones((64,30),np.uint8),anchor=(15,2)); hit=sub.astype(bool)&m[:,x0:x1]
+    if hit.sum()<20: continue
+    hy,hx=np.where(hit); X0,X1,Y0,Y1=x0+hx.min(),x0+hx.max()+1,hy.min(),hy.max()+1; id_=f'o{len(occ)}_{g}'; cut=np.dstack([pic[Y0:Y1,X0:X1],(m[Y0:Y1,X0:X1]*255).astype(np.uint8)]); cut[cut[...,3]==0]=0; cv2.imwrite(OUT+name+f'/{id_}.png',cut); occ.append([id_,int(X0),int(Y0),int(X1),int(Y1),[int(b[v-x0]) for v in list(range(X0,X1,8))+[X1-1]]])
+json.dump(occ,open(OUT+name+'/occ.json','w')); v=pic.copy(); v[W1>0]=(v[W1>0]*.6+np.array([200,120,0])*.4).astype(np.uint8); cv2.imwrite(base+'_v.png',v); print('cut-outs',len(occ))

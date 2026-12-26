@@ -1,0 +1,171 @@
+# Rooms under the ground, cut open: back walls stand, front walls are cut low. Metres, y to the north, origin = middle of the picture.
+from lib import *; import lib
+FLAGS,EARTH,WATER=19,15,20
+X_,Y_=np.array([1.,0,0]),np.array([0,1.,0]); LIGHTS=[]; NF=[0]; SPOTS={}
+def V(x,y,z=0.): return np.array([x,y,z],float)
+def lamp(x,y,z,e,col=(1,.55,.22),r=.12):
+    l=bpy.data.lights.new('l','POINT'); l.energy=e; l.color=col; l.shadow_soft_size=r; o=bpy.data.objects.new('l',l); S.collection.objects.link(o); o.location=(x,y,z); LIGHTS.append(o)
+@grp
+def floor(name,pts,kind=FLAGS,ramp=0,z=0.):
+    NF[0]+=1; z=z-.012*NF[0]; m=Mesh('floor'); m.poly([V(x,y,z) for x,y in pts],kind,ramp); m.out(900)
+@grp
+def backwall(name,x0,x1,y,h,holes=(),kind=STONE,ramp=0,seed=0.,th=.7,z0=0.):
+    m=Mesh('bw_wall'); face(m,V(x0,y,z0),X_,-Y_,x1-x0,h,list(holes),kind,ramp,seed); m.box(V(x0,y,z0),X_,Y_,Z,(0,0,h),(x1-x0,th,h+.12),STONE,0,seed,top=STONE); m.out()
+@grp
+def lowwall(name,x0,x1,y,h=.45,th=.6,z0=0.):   # the cut front wall
+    m=Mesh('lw_wall'); m.box(V(x0,y,z0),X_,Y_,Z,(0,-th,-.6),(x1-x0,0,h),STONE,0,x0*31.); m.out()
+@grp
+def sidewall(name,x,y0,y1,h,th=.7,z0=0.):
+    m=Mesh('sw_wall'); m.box(V(x,y0,z0),X_,Y_,Z,(0,0,-.6 if h<1 else 0),(th,y1-y0,h),STONE,0,y0*17.+x); m.out()
+@grp
+def pillar(name,x,y,h=2.6,w=.36,z0=0.):
+    m=Mesh('pillar'); c=V(x,y,z0); m.box(c,X_,Y_,Z,(-w-.12,-w-.12,0),(w+.12,w+.12,.28),FLAT,5); zz=.28; i=0
+    while zz<h-.3: m.box(c,X_,Y_,Z,(-w,-w,zz),(w,w,min(zz+.42,h-.3)-.02),FLAT,(20,6,20,5)[i%4]); zz+=.42; i+=1
+    m.box(c,X_,Y_,Z,(-w-.1,-w-.1,h-.3),(w+.1,w+.1,h),FLAT,5); m.out()
+def cy(m,c,prof,k,r=0,n=9): m.lathe(c,prof,k,r,n)
+@grp
+def barrel(name,x,y,s=1.,top=9,z=0.,lie=False):
+    m=Mesh('barrel'); c=V(x,y,z)
+    if lie:
+        for a,b,r0,r1 in((-.5,-.2,.30,.38),(-.2,.2,.38,.38),(.2,.5,.38,.30)): m.cyl(c+Y_*a*s+Z*.38*s,c+Y_*b*s+Z*.38*s,r0*s,PLANKV,1,10,r1*s)
+        m.poly([c-Y_*.505*s+Z*.38*s+(X_*math.cos(t)+Z*math.sin(t))*.29*s for t in np.linspace(0,6.283,11)[:-1]],FLAT,8); m.poly([c-Y_*.51*s+Z*.2*s+(X_*math.cos(t)+Z*math.sin(t))*.05*s for t in np.linspace(0,6.283,7)[:-1]],FLAT,1)
+        for v in(-.42,.36): m.cyl(c+Y_*v*s+Z*.38*s,c+Y_*(v+.06)*s+Z*.38*s,.355*s,FLAT,4,10)
+    else:
+        cy(m,c,[(.27*s,0),(.36*s,.3*s),(.36*s,.62*s),(.28*s,.95*s)],PLANKV,1,10); cy(m,c,[(0,.90*s),(.265*s,.91*s)],FLAT,top,10)
+        for v in(.18,.70): cy(m,c,[(.345*s,v*s),(.368*s,(v+.05)*s),(.345*s,(v+.1)*s)],FLAT,4,10)
+    m.out()
+@grp
+def crate(name,x,y,s=.8,a=0.,z=0.):
+    m=Mesh('crate'); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e); c=V(x,y,z); h=s/2; m.box(c,e,f,Z,(-h,-h,0),(h,h,s*.9),WOOD,0,x*40)
+    for zz in(0,s*.76): m.box(c,e,f,Z,(-h-.03,-h-.03,zz),(h+.03,h+.03,zz+s*.14),FLAT,22)
+    for u in(-h-.02,h-.10): m.box(c,e,f,Z,(u,-h-.03,0),(u+.12,h+.03,s*.9),FLAT,21)
+    m.out()
+@grp
+def sack(name,x,y,s=1.,k=60,open_=None,z=0.):
+    m=Mesh('sack'); c=V(x,y,z); cy(m,c,[(.0,0),(.34*s,.03*s),(.38*s,.22*s),(.30*s,.48*s),(.13*s,.62*s),(.17*s,.72*s)] if open_ is None else [(.0,0),(.34*s,.03*s),(.38*s,.25*s),(.33*s,.55*s),(.36*s,.60*s)],FLAT,k,9)
+    if open_ is not None: cy(m,c,[(0,.60*s),(.31*s,.55*s)],FLAT,open_,9)
+    m.out()
+def ham(m,p,s=1.,k=53): m.cyl(p,p+Z*.35,.018,FLAT,4,4); cy(m,p-Z*.62*s,[(0,0),(.13*s,.05*s),(.18*s,.2*s),(.11*s,.42*s),(.035*s,.6*s)],FLAT,k,7); cy(m,p-Z*.62*s,[(.182*s,.12*s),(.184*s,.2*s),(.165*s,.28*s)],FLAT,61,7)
+def sausage(m,p,n=4,k=12):
+    for i in range(n): cy(m,p-Z*(.16*(i+1)),[(0,0),(.05,.03),(.055,.08),(.05,.13),(0,.155)],FLAT,k,6)
+def bacon(m,p,s=1.): 
+    for i,k in enumerate((12,18,12,18)): m.box(p,X_,Y_,Z,(-.16*s+i*.08*s,-.05,-.8*s),(-.16*s+(i+1)*.08*s,.05,0),FLAT,k)
+@grp
+def rail(name,x0,x1,y,z,seq,seed=1,step=.52):   # a pole with what hangs from it
+    g=np.random.default_rng(seed); m=Mesh('hang'); m.cyl(V(x0,y,z),V(x1,y,z),.05,FLAT,9,6); u=x0+.3; i=0
+    while u<x1-.2:
+        t=seq[i%len(seq)]; p=V(u,y-.02,z-.05)
+        if t=='h': ham(m,p-Z*.1,g.uniform(.9,1.15),int(g.choice([53,62])))
+        elif t=='s': sausage(m,p,int(g.integers(3,6)),int(g.choice([12,63])))
+        elif t=='b': bacon(m,p,g.uniform(.85,1.05))
+        elif t=='k': m.cyl(p,p-Z*.35,.02,FLAT,4,4); m.cyl(p-Z*.35,p-Z*.42+X_*.10,.02,FLAT,4,4)
+        u+=step*g.uniform(.85,1.2); i+=1
+    m.out()
+@grp
+def fire(name,x,y,s=1.,ring=True,z=0.):
+    m=Mesh('fire'); c=V(x,y,z); g=np.random.default_rng(int(abs(x*10)))
+    if ring:
+        for i in range(12): a=2*math.pi*i/12; m.blob(c+V(math.cos(a)*.95*s,math.sin(a)*.95*s,.12),.24*s,0,g,ROCK,.9,6,.15)
+    for i in range(6): a=i*1.05; m.cyl(c+V(math.cos(a)*.6*s,math.sin(a)*.6*s,.08),c+V(-math.cos(a)*.1,-math.sin(a)*.1,.34*s),.085*s,FLAT,16,6)
+    for i in range(9): a=i*2.4; q=.42*s*math.sqrt(i/9); h=(.95-.55*i/9)*s; p=c+V(math.cos(a)*q,math.sin(a)*q-.02*i,.12); m.poly([p-X_*.15*s,p+X_*.15*s,p+X_*.05*s+Z*h*.6,p+Z*h,p-X_*.09*s+Z*h*.55],FLAT,(51,64,52)[i%3])
+    m.out(); lamp(x,y-.1,z+.9*s,700*s*s)
+@grp
+def torch(name,x,y,z=1.9,e=150):
+    m=Mesh('torch'); c=V(x,y,z); m.cyl(c,c-Y_*.30+Z*.42,.045,FLAT,9,6); m.box(c,X_,Y_,Z,(-.07,-.05,-.08),(.07,.03,.12),FLAT,4); t=c-Y_*.30+Z*.40; cy(m,t,[(.05,0),(.09,.10),(.08,.16)],FLAT,4,7)
+    for u,h,k in((0,.46,51),(-.05,.30,64),(.05,.26,52)): m.poly([t+X_*(u-.08)-Y_*.05+Z*.12,t+X_*(u+.08)-Y_*.05+Z*.12,t+X_*(u*.4)-Y_*.05+Z*(.12+h)],FLAT,k)
+    m.out(); lamp(x,y-.75,z+.5,e*1.8)
+@grp
+def candle(name,x,y,z=0.,n=2,e=26):
+    m=Mesh('candle'); g=np.random.default_rng(int(abs(x*37+y*11)))
+    for i in range(n): c=V(x+i*.16-.08*(n-1),y+g.uniform(-.06,.06),z); h=g.uniform(.14,.34); m.cyl(c,c+Z*h,.05,FLAT,18,6); cy(m,c,[(.09,0),(.05,.03)],FLAT,18,6); m.poly([c+X_*-.035+Z*(h+.01),c+X_*.035+Z*(h+.01),c+Z*(h+.16)],FLAT,52)
+    m.out(); lamp(x,y-.2,z+.55,e*1.8)
+@grp
+def woodpile(name,x,y,w,n,z=0.):
+    m=Mesh('logs'); g=np.random.default_rng(int(abs(x*9))); c=V(x,y,z)
+    for j in range(n):
+        for i in range(w-j): p=c+V((i+j*.5)*.26-w*.13,0,.12+j*.22); m.cyl(p,p+V(.05,.9,0),.12,FLAT,int(g.choice([21,22,24])),7); m.poly([p-Y_*.01+(X_*math.cos(t)+Z*math.sin(t))*.09 for t in np.linspace(0,6.283,7)[:-1]],FLAT,15)
+    m.out()
+@grp
+def table(name,x,y,w=1.8,d=.9,a=0.,h=.82,things=()):
+    m=Mesh('table'); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e); c=V(x,y); m.box(c,e,f,Z,(-w/2,-d/2,h-.1),(w/2,d/2,h),PLANKV,1,top=PLANKV)
+    for u in(-w/2+.08,w/2-.20):
+        for v in(-d/2+.06,d/2-.18): m.box(c,e,f,Z,(u,v,0),(u+.12,v+.12,h-.1),FLAT,21)
+    for t,u,v in things:
+        p=c+e*u+f*v+Z*h
+        if t=='cleaver': m.box(p,e,f,Z,(-.2,-.1,.0),(.12,.1,.03),FLAT,57); m.box(p,e,f,Z,(.12,-.03,.0),(.36,.03,.04),FLAT,9)
+        if t=='meat': cy(m,p,[(.26,0),(.28,.08),(.2,.2),(0,.24)],FLAT,12,8)
+        if t=='bowl': cy(m,p,[(.08,0),(.16,.09),(.15,.10)],FLAT,24,8); cy(m,p,[(0,.07),(.14,.08)],FLAT,14,8)
+        if t=='jug': cy(m,p,[(.07,0),(.12,.12),(.06,.26),(.08,.3)],FLAT,40,8)
+        if t=='cup': cy(m,p,[(.05,0),(.06,.12)],FLAT,57,6)
+        if t=='bread': cy(m,p,[(.17,0),(.19,.06),(.1,.14),(0,.15)],FLAT,24,8)
+    m.out()
+@grp
+def shelf(name,x,y,w=1.7,h=1.9,things='sjpjsb',seed=2):
+    m=Mesh('shelf'); g=np.random.default_rng(seed); c=V(x,y)
+    for u in(0,w-.09): m.box(c,X_,Y_,Z,(u,-.5,0),(u+.09,-.02,h),FLAT,21)
+    i=0
+    for zz in(.25,.85,1.45):
+        if zz>h-.2: break
+        m.box(c,X_,Y_,Z,(0,-.52,zz),(w,-.02,zz+.07),FLAT,22); u=.25
+        while u<w-.2:
+            t=things[i%len(things)]; p=c+X_*u-Y_*.3+Z*(zz+.07); i+=1
+            if t=='j': cy(m,p,[(.08,0),(.13,.1),(.12,.24),(.07,.3),(.09,.33)],FLAT,int(g.choice([40,6,12])),8)
+            if t=='s': cy(m,p,[(0,0),(.17,.02),(.19,.14),(.08,.28),(.1,.33)],FLAT,60,8)
+            if t=='p': cy(m,p,[(.14,0),(.16,.18),(.15,.2)],FLAT,4,8)
+            if t=='b': m.box(p,X_,Y_,Z,(-.13,-.14,0),(.13,.12,.24),FLAT,24)
+            u+=g.uniform(.34,.46)
+    m.out()
+@grp
+def tub(name,x,y,r=.55,liq=65):
+    m=Mesh('tub'); c=V(x,y); cy(m,c,[(r*.85,0),(r,.42),(r*.95,.42)],PLANKV,1,12); cy(m,c,[(0,.33),(r*.94,.34)],FLAT,liq,12); cy(m,c,[(r*.93,.12),(r*.97,.16),(r*.96,.2)],FLAT,4,12); m.out()
+@grp
+def cobweb(name,x,y,z,s=.8,sg=1):
+    m=Mesh('web'); c=V(x,y,z)
+    for a in(0,.35,.75,1.15,1.5): m.cyl(c,c+X_*sg*math.cos(a)*s-Z*math.sin(a)*s,.008,FLAT,57,3)
+    m.out(904)
+@grp
+def rubble(name,x,y,w,d,n=10,seed=1,k=0):
+    m=Mesh('rubble'); g=np.random.default_rng(seed)
+    for _ in range(n): m.blob(V(x+g.normal(0,w/2),y+g.normal(0,d/2),.02),g.uniform(.07,.24),0,g,ROCK,.7,6,.2)
+    m.out(905)
+def finish(name,w,h,amb=.14,spp=48):
+    v=S.view_layers[0]; cam,co=setup(None,None); bpy.data.lights['sun'].energy=0.; S.world.node_tree.nodes['Background'].inputs[1].default_value=0.
+    from mathutils import Vector
+    fw=Vector((0,CE,-SE)); co.location=-fw*250; cam.ortho_scale=max(w,h)/P; S.render.resolution_x=w; S.render.resolution_y=h; b='/tmp/w/town/'+name
+    S.cycles.samples=1; S.cycles.filter_width=.01; S.render.filepath=b+'_d.exr'; bpy.ops.render.render(write_still=True)
+    S.world.node_tree.nodes['Background'].inputs[1].default_value=amb; S.cycles.samples=spp; S.cycles.filter_width=1.; S.cycles.max_bounces=2; S.render.filepath=b+'_l.exr'; bpy.ops.render.render(write_still=True)
+    json.dump(dict(names=NAMES,low=LOW,cx=1360,cy=765,w=w,h=h,spots=SPOTS),open(b+'.json','w'),default=float)
+def px(x,y,z=0.,w=0,h=0): return x*P+w/2,h/2-(y*SE+z*CE)*P
+EARTHW=21
+def capsule(M,ax,ay,pts,r):   # pts: way points, r: half width; burnt into the raster M
+    q=[(int((x-ax)/G_),int((y-ay)/G_)) for x,y in pts]
+    for a,b in zip(q,q[1:]): cv2.line(M,a,b,1,max(1,int(2*r/G_)))
+    for a in q: cv2.circle(M,a,int(r/G_),1,-1)
+import cv2
+G_=.15
+def ground_shape(w,h): return np.zeros((int(h/G_),int(w/G_)),np.uint8),-w/2,-h/2
+@grp
+def carved(name,M,ax,ay,H=2.7,kind=EARTHW,ramp=0,seed=1,rough=.35,skip=None,fkind=EARTH,reach=2.2):
+    """The floor M, and the ground round it left standing: as high as it can be without hiding any floor behind it."""
+    g=np.random.default_rng(seed); ny,nx=M.shape; no=cv2.resize(g.random((ny//5+2,nx//5+2)).astype(np.float32),(nx,ny),interpolation=cv2.INTER_CUBIC); n3=cv2.resize(g.random((ny//2+2,nx//2+2)).astype(np.float32),(nx,ny),interpolation=cv2.INTER_CUBIC)
+    d=np.full(M.shape,99.,np.float32); cur=np.full(nx,99.,np.float32)
+    for y in range(ny-1,-1,-1): cur=np.where(M[y]>0,0.,cur+G_); d[y]=cur   # how far north the next floor lies
+    d=cv2.erode(d,np.ones((1,5),np.uint8)); out=cv2.distanceTransform(1-M,cv2.DIST_L2,5)*G_; hh=np.minimum(H,.28+.577*d)*(1-rough*.5+rough*no*.9)+(n3-.5)*.22; hh=np.maximum(hh,.12); hh=hh*np.clip(1.25-out/reach*.45,.35,1); keep=(out<reach)
+    if skip is not None: keep&=skip==0
+    z=np.where(M>0,0,hh); m=Mesh('carved'); X,Y=np.meshgrid(ax+(np.arange(nx)+.5)*G_,ay+(np.arange(ny)+.5)*G_); jx=X+(n3-.5)*.10*(M==0); jy=Y+(no-.5)*.10*(M==0); idx=-np.ones(M.shape,int); use=(M>0)|keep; ys,xs=np.where(use); idx[ys,xs]=np.arange(len(ys))
+    m.V=np.c_[jx[ys,xs],jy[ys,xs],z[ys,xs]]; f=(M[ys,xs]>0); 
+    F=[]; T=np.zeros((len(ys),3)); wallv=np.c_[jx[ys,xs]*P+4000,z[ys,xs]*P*CE+jy[ys,xs]*6+3000,np.full(len(ys),kind+64*ramp)]; T[:]=wallv
+    for y in range(ny-1):
+        for x in range(nx-1):
+            q=(idx[y,x],idx[y,x+1],idx[y+1,x+1],idx[y+1,x])
+            if min(q)<0: continue
+            if M[y,x]&M[y,x+1]&M[y+1,x+1]&M[y+1,x]: continue
+            F.append(list(q))
+    m.F=F; m.T=T; m.smooth=False; m.out()
+    fl=Mesh('floor'); b=cv2.dilate(M,np.ones((3,3),np.uint8))
+    if skip is not None: b=b*(skip==0)
+    for y in range(ny):
+        r=np.where(np.diff(np.r_[0,b[y],0]))[0]
+        for a,c in zip(r[::2],r[1::2]): x0,x1=ax+a*G_,ax+c*G_; y0=ay+y*G_; fl.poly([V(x0,y0,-.01),V(x1,y0,-.01),V(x1,y0+G_,-.01),V(x0,y0+G_,-.01)],fkind)
+    fl.out(900)
+def old(X,Y): return ((X-1288)*.0172,(760-Y)*.0262)

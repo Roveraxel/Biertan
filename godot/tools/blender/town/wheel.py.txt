@@ -1,0 +1,7 @@
+# The wheel of the days, 7 figures x 4 steps: small pictures that lie exactly over the niche in the big one.
+from lib import *; import lib; from tower import clocktower; from mathutils import Matrix,Vector
+clocktower('clock',(1318,1458),(1466,1480),6.6)
+g=Mesh('ground'); g.poly([W(0,1600),W(2720,1600),W(2720,0),W(0,0)],GROUND); g.out(900)
+A,ex,ey,L=frame((1318,1458),(1466,1480)); w2=L+.64; c=A-ex*.32-ey*.32+ex*(w2*.585)+ey*.66
+cam,co=setup(None,None); X,Y=topx(c+Z*13.4); X,Y=round(X),round(Y); print('NICHE',X,Y); ob=[o for o in bpy.data.objects if o.name.startswith('clock_wheel')][0]; v=Vector(c)
+for i in range(28): ob.matrix_world=Matrix.Translation(v)@Matrix.Rotation(-2*math.pi*i/28,4,'Z')@Matrix.Translation(-v); bpy.context.view_layer.update(); shoot(cam,co,X,Y,64,112,f'/tmp/w/town/wh_{i:02d}',24)

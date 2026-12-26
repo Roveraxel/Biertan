@@ -136,6 +136,7 @@ func _build() -> void:
 		_shadow_mesh = PlaneMesh.new()
 		_shadow_mesh.size = Vector2(0.9, 0.6)
 		_shadow_mat = Mats.unlit(Color(0, 0, 0, 0.45), Fx.circle_tex())
+		_shadow_mat.render_priority = -10   # under the buildings cut out of a painted map
 	shadow = MeshInstance3D.new()
 	shadow.mesh = _shadow_mesh
 	shadow.material_override = _shadow_mat

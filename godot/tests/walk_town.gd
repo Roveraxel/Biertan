@@ -7,6 +7,7 @@ func _run() -> void:
 	await process_frame
 	G.state = G.State.PLAY
 	var where := "sighisoara" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	G.side_add("sig_cellar")   # no spiriduși in the cellars: they would stop him
 	Loader.enter(where)
 	for i in 5: await physics_frame
 	var L = G.level; var p = G.player
@@ -31,8 +32,9 @@ func _run() -> void:
 		if L.spots[k] is Vector2: goals.append(["spot " + k, L.spots[k]])
 	# and a scatter over every street
 	var i0 := 0
-	for y in range(4, grid.region.size.y, 14):
-		for x in range(4, grid.region.size.x, 14):
+	var gap := 30 if grid.region.size.x > 700 else 14
+	for y in range(4, grid.region.size.y, gap):
+		for x in range(4, grid.region.size.x, gap):
 			if not grid.is_point_solid(Vector2i(x, y)): goals.append(["street", Vector2((x + 0.5) * W.CELL * W.SX, (y + 0.5) * W.CELL * W.SY)]); i0 += 1
 	var bad := 0
 	for g in goals:
@@ -42,7 +44,7 @@ func _run() -> void:
 			if G.current != where: print("left town on the way to ", g); quit(); return
 			if G.state == G.State.DIALOGUE: G.advance_dialogue(); continue
 			var path := grid.get_point_path(_cell(W, p.pos), to)
-			if path.size() <= 3: ok = true; break
+			if path.size() <= (6 if gap == 30 else 3): ok = true; break
 			var q: Vector2 = path[mini(3, path.size() - 1)]
 			_keys((Vector2((q.x + 0.5) * W.CELL * W.SX, (q.y + 0.5) * W.CELL * W.SY) - p.pos).normalized())
 			still = still + 1 if p.pos.distance_to(last) < 0.3 else 0

@@ -1,0 +1,45 @@
+from clib import *; W_,H_=1960,900
+g=np.random.default_rng(1); dy=-1.2   # everything sits a little low in the picture: the walls rise
+Yy=lambda y:y+dy
+def room(n,x0,y0,x1,y1,h,holes=(),lw=True,**k): floor('floor',[(x0-.8,Yy(y0)),(x1+.8,Yy(y0)),(x1+.8,Yy(y1)),(x0-.8,Yy(y1))]); backwall(n+'_back',x0-.7,x1+.7,Yy(y1),h,holes,seed=x0*13.,**k); lowwall(n+'_front',x0-.7,x1+.7,Yy(y0))
+P0,P1=-1.25,1.25
+def side(n,x,y0,y1,h,door=True):   # a wall between two rooms, broken by the way through
+    sidewall(n+'_n',x,Yy(P1),Yy(y1),h); sidewall(n+'_s',x,Yy(y0),Yy(P0),.45)
+    backwall(n+'_j',x-.02,x+.72,Yy(P1)-.04,h,th=.02)
+# the stairs down from the yard
+floor('floor',[(-23.6,Yy(-1.7)),(-17.6,Yy(-1.7)),(-17.6,Yy(2.2)),(-23.6,Yy(2.2))]); backwall('stair_back',-24.2,-18.2,Yy(2.2),3.2,seed=3.); lowwall('stair_front',-24.2,-18.2,Yy(-1.7)); sidewall('stair_w',-24.4,Yy(-1.7),Yy(2.2),.45)
+GRP[0]='steps'; m=Mesh('steps')
+for i in range(9): m.box(V(-20.3-.42*i,Yy(-.9)),X_,Y_,Z,(-.42 if i<8 else -.8,0,0),(0,3.05,.23*(i+1)),FLAT,5+i%3,top=FLAT)
+m.out(); GRP[0]=''; torch('t1',-19.6,Yy(2.15),1.8,170)
+side('w1',-18.2,-5.5,4.6,3.2)
+# the cold store
+room('cold',-17.5,-5.5,-7.5,4.6,3.2,[(1.2,.0,3.7,2.35,'blind',1.1),(4.45,.0,6.95,2.35,'blind',1.1),(7.7,.0,10.2,2.35,'blind',1.1),(5.1,2.5,6.3,3.05,'grate',0.)])
+for i,(x0,x1,sq) in enumerate(((-16.9,-14.6,'hhs'),(-13.6,-11.4,'bkb'),(-10.4,-8.1,'shh'))): rail(f'r{i}',x0,x1,Yy(4.15),2.0,sq,i+3)
+pillar('p1',-14.6,Yy(2.0)); pillar('p2',-10.4,Yy(2.0)); lamp(-12.5,Yy(3.3),2.8,330,(.62,.80,1.),.35)
+barrel('b1',-16.9,Yy(3.6),1.05,66); barrel('b2',-16.0,Yy(3.75),.95,66); barrel('b3',-16.8,Yy(-4.6)); barrel('b4',-15.9,Yy(-4.9),.9,66); barrel('b5',-16.9,Yy(-3.6),.9); tub('salt1',-14.4,Yy(-4.7),.62,66); tub('brine',-8.6,Yy(-4.6),.68,65); table('block',-11.2,Yy(-4.4),2.1,1.0,0.,.84,(('cleaver',.4,.1),('meat',-.45,.0))); sack('ss',-8.3,Yy(3.6),1.1,60,18); barrel('b6',-8.2,Yy(-3.3),.9)
+side('w2',-7.4,-5.5,4.6,3.2)
+# the storeroom
+room('store',-6.6,-4.2,2.4,3.6,3.0,[]); shelf('sh1',-1.0,Yy(3.55),2.2); shelf('sh2',-6.2,Yy(3.55),1.7,1.9,'bsjbjs',5); torch('t2',-2.4,Yy(3.55),2.0,190)
+crate('c1',-3.6,Yy(3.0),.95,.1); crate('c2',-2.9,Yy(2.7),.7,-.3); sack('s1',1.7,Yy(3.0),1.1,60,18); sack('s2',1.0,Yy(3.2),1.); barrel('b7',1.8,Yy(-3.4)); barrel('b8',.95,Yy(-3.6),.9); crate('c3',-6.0,Yy(-3.6),1.,.05); crate('c4',-5.0,Yy(-3.75),.8,-.1); crate('c5',-5.9,Yy(-3.5),.7,.4,.92); sack('s3',-4.1,Yy(-3.6),1.05); sack('s4',-.2,Yy(-3.6),1.,60,14)
+side('w3',2.5,-6.6,5.6,3.6)
+# the smokehouse
+room('smoke',3.3,-6.6,13.3,5.6,3.8,[]); GRP[0]='hood'; m=Mesh('hood_wall'); c=V(8.3,Yy(5.55)); m.prism([c+V(-1.7,-1.5,2.35),c+V(1.7,-1.5,2.35),c+V(1.7,0,2.35),c+V(-1.7,0,2.35)],[c+V(-.7,-.55,4.4),c+V(.7,-.55,4.4),c+V(.7,0,4.4),c+V(-.7,0,4.4)],BRICK,0); m.box(c,X_,Y_,Z,(-1.8,-1.6,2.2),(1.8,0,2.38),FLAT,9)
+for u in(-1.72,1.52): m.box(c,X_,Y_,Z,(u,-1.55,0),(u+.2,-1.35,2.2),FLAT,9)
+m.out(); GRP[0]=''; fire('hearth',8.3,Yy(4.2),1.15); lamp(8.3,Yy(2.6),1.6,260)
+rail('r5',3.7,6.4,Yy(5.0),2.7,'hhbh',7); rail('r6',10.2,12.9,Yy(5.0),2.7,'shhb',8); rail('r7',3.7,6.4,Yy(4.0),2.15,'shs',9); rail('r8',10.2,12.9,Yy(4.0),2.15,'hsh',11)
+woodpile('w1',4.4,Yy(1.9),5,3) if 0 else woodpile('wp1',12.2,Yy(2.2),5,4); woodpile('wp2',4.5,Yy(-5.9),7,4); woodpile('wp3',12.2,Yy(-5.7),6,3); tub('ash',4.3,Yy(3.0),.5,67); barrel('b9',12.8,Yy(-3.9),.95); torch('t3',3.36,Yy(2.0),1.9,90) if 0 else None
+side('w4',13.4,-6.6,5.6,3.4)
+# the corner where the wall has been dug through
+floor('floor',[(13.4,Yy(-4.2)),(22.9,Yy(-4.2)),(22.9,Yy(3.9)),(13.4,Yy(3.9))]); backwall('corner_back',13.5,22.9,Yy(3.9),3.0,[(4.6,.35,6.6,1.95,'burrow',.9)],seed=211.); lowwall('corner_front',13.5,22.9,Yy(-4.2)); sidewall('corner_e',22.2,Yy(-4.2),Yy(3.9),3.0) if 0 else sidewall('corner_e',22.2,Yy(-4.2),Yy(3.9),.45)
+torch('t4',16.3,Yy(3.85),1.9,170); GRP[0]='hole'; m=Mesh('hole'); c=V(19.3,Yy(.9)); rr=[1.25+.18*math.sin(3*t)+.12*math.sin(5*t+1) for t in np.linspace(0,6.283,17)[:-1]]; q=[c+V(r_*math.cos(t),r_*.95*math.sin(t),.02) for r_,t in zip(rr,np.linspace(0,6.283,17)[:-1])]; m.poly(q,FLAT,1); gg=np.random.default_rng(8)
+for p in q[::1]: m.blob(p+(p-c)*.12,gg.uniform(.13,.26),0,gg,ROCK,.7,6,.2)
+for s in(-.22,.22): m.box(c+V(.55+s,.55,0),X_,Y_,Z,(-.05,-.05,-.2),(.05,.05,1.0),FLAT,22)
+for z_ in(.15,.5,.85): m.box(c+V(.55,.52,0),X_,Y_,Z,(-.3,-.03,z_),(.3,.03,z_+.07),FLAT,21)
+m.out(906); GRP[0]=''; lamp(19.3,Yy(.4),-.0+.5,35,(1,.45,.18)); rubble('rb',18.6,Yy(2.9),2.6,.7,16,3); rubble('rb2',20.6,Yy(-.6),2.,1.5,9,4); sack('s5',14.5,Yy(3.2),1.1); sack('s6',15.3,Yy(3.3),.95); crate('c6',14.4,Yy(-3.4),.95,.1); sack('s7',15.4,Yy(-3.5),1.05); sack('s8',16.2,Yy(-3.6),.95); barrel('b10',21.4,Yy(-3.4)); crate('c7',20.5,Yy(-3.5),.8,-.2); cobweb('cw',-6.7,Yy(3.5),2.9,1.)
+GRP[0]='trail'; m=Mesh('trail')
+for i in range(5): c=V(17.2+i*.42,Yy(-.2+.3*math.sin(i*1.7)),.05); m.cyl(c,c+V(.22,.10*(-1)**i,0),.05,FLAT,(12,63)[i%2],6)
+m.out(905); GRP[0]=''
+for x_ in(-17.85,-7.05,2.85,13.75): lamp(x_,Yy(-.9),1.5,75,(1,.72,.45),.3)
+SPOTS.update(size=[W_,H_],dy=dy)
+for x_,y_,e_ in((-20.3,-.4,130),(-12.5,-3.2,330),(-2.1,-2.,330),(8.3,-3.8,330),(18.2,-2.2,330)): lamp(x_,Yy(y_),3.2,e_,(1,.80,.60),.6)
+finish('cel1',W_,H_)

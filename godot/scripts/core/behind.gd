@@ -4,6 +4,12 @@ class_name Behind
 
 const DARK := Color(0.03, 0.03, 0.07)
 
+## The line a building stands on, at x on the picture: a slanted front has a slanted line (crisp maps), else one height.
+static func foot(o: Dictionary, x: float) -> float:
+	if not o.has("line"): return o.base
+	var l: PackedFloat32Array = o.line
+	return l[clampi(int((x - float(o.x0)) / 8.0), 0, l.size() - 1)]
+
 ## 0 = in the open, 1 = wholly behind. pos in map units, tall = the figure's height in metres.
 static func cover(L: Object, pos: Vector2, tall: float) -> float:
 	var list = L.get("_occ"); var sx = L.get("SX"); var sy = L.get("SY")
@@ -12,9 +18,12 @@ static func cover(L: Object, pos: Vector2, tall: float) -> float:
 	var h := tall / Fx.S / float(sx)   # his height on the picture, in its px
 	var most := 0.0
 	for o in list:
-		if not o.node.visible or not o.get("shade", false) or f.y >= o.base + 24.0: continue   # the dog a pace nearer is under the cut-out too
+		if not o.node.visible or not o.get("shade", false): continue
+		if o.has("line"):
+			if f.x < o.x0 - 20.0 or f.x > o.x1 + 20.0 or f.y - h > (o.rect as Rect2).end.y or f.y < o.top or f.y >= foot(o, f.x): continue
+		elif f.y >= o.base + 24.0: continue   # the dog a pace nearer is under the cut-out too
 		if not o.has("img"):
-			var im: Image = (o.node.material_override.albedo_texture as Texture2D).get_image()
+			var im: Image = (o.tex if o.has("tex") else o.node.material_override.albedo_texture as Texture2D).get_image()
 			if im.is_compressed(): im.decompress()
 			im.clear_mipmaps()
 			im.resize(maxi(1, im.get_width() / 4), maxi(1, im.get_height() / 4), Image.INTERPOLATE_NEAREST)

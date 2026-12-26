@@ -23,6 +23,8 @@ var occ_alpha := 0.42   # plain rectangles only (OCC); baked cut-outs go by Behi
 var by_hour := false     # the picture darkens with the level's ambient light (dusk, night); indoors `tint` is set once
 var smokes: Array = []   # chimneys: [Vector2 px, thickness 0..1]
 var glows: Array = []    # windows and fires: [Vector2 px, radius px]; they show only once the light goes (by_hour)
+var crisp := false       # a pixel picture at the size of the figures (one texel = one pixel of a sprite), made by tools/blender
+var tiles: Array = []    # crisp: [path, Rect2 of picture px] for a picture in several textures; empty = `painting` alone
 var _glow_nodes: Array = []
 var _occ: Array = []
 var _nav := AStarGrid2D.new()   # floor cells a creature's body fits on
@@ -43,21 +45,23 @@ func paint_setup(pic: String, walk: String, w: float, h: float, sx: float) -> vo
 	ground = Color("1e1a16")
 	var img := (load(mask) as Texture2D).get_image()
 	if img.is_compressed(): img.decompress()
+	img.clear_mipmaps()
+	img.convert(Image.FORMAT_L8)
+	var raw := img.get_data()
 	var mw := img.get_width(); var mh := img.get_height()
-	CELL = PW / mw
+	CELL = PW / mw if not crisp else 6.0
 	var open := PackedByteArray(); open.resize(mw * mh)
-	for y in mh:
-		for x in mw: open[y * mw + x] = 1 if img.get_pixel(x, y).r > 0.5 else 0
-	var shell := PackedByteArray(); shell.resize(mw * mh)
+	var shell := PackedByteArray(); shell.resize(mw * mh)   # solid cells within two of the floor
+	for i in raw.size(): open[i] = 1 if raw[i] > 127 else 0
 	for y in mh:
 		for x in mw:
-			if open[y * mw + x] == 1: continue
-			var near := false
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					var nx := x + dx; var ny := y + dy
-					if nx >= 0 and ny >= 0 and nx < mw and ny < mh and open[ny * mw + nx] == 1: near = true
-			if near: shell[y * mw + x] = 1
+			var c := y * mw + x
+			if open[c] == 0: continue
+			if x > 0 and y > 0 and x < mw - 1 and y < mh - 1 and open[c - 1] + open[c + 1] + open[c - mw] + open[c + mw] == 4: continue
+			for dy in range(maxi(-2, -y), mini(2, mh - 1 - y) + 1):
+				for dx in range(maxi(-2, -x), mini(2, mw - 1 - x) + 1):
+					var q := c + dy * mw + dx
+					if open[q] == 0: shell[q] = 1
 	var prev: Dictionary = {}   # runs along each row; runs of one width stacked into one box
 	for y in mh + 1:
 		var cur: Dictionary = {}
@@ -67,24 +71,22 @@ func paint_setup(pic: String, walk: String, w: float, h: float, sx: float) -> vo
 				if shell[y * mw + x] == 1:
 					var x0 := x
 					while x < mw and shell[y * mw + x] == 1: x += 1
-					cur["%d:%d" % [x0, x]] = prev.get("%d:%d" % [x0, x], y)
+					cur[x0 * 4096 + x] = prev.get(x0 * 4096 + x, y)
 				else: x += 1
 		for k in prev:
-			if not cur.has(k):
-				var p: PackedStringArray = k.split(":")
-				var r0: int = prev[k]
-				var b := add_block(Rect2(pp(p[0].to_float() * CELL, r0 * CELL), pp((p[1].to_float() - p[0].to_float()) * CELL, (y - r0) * CELL)), "hidden", 0.0)
-				b.shape.free(); b.erase("shape")   # kept for the pathfinder and is_free(); MaskWalls is what stops feet
+			if cur.has(k): continue
+			var r0: int = prev[k]; var x0: int = k / 4096; var x1: int = k % 4096
+			var box := Rect2(pp(x0 * CELL, r0 * CELL), pp((x1 - x0) * CELL, (y - r0) * CELL))
+			blocks.append({"c": Vector2(box.get_center().x, box.end.y), "size": box.size, "h": 0.0, "style": "hidden", "angle": 0.0, "solid": true})   # for the pathfinder and is_free(); MaskWalls is what stops feet
 		prev = cur
 	_nav.region = Rect2i(0, 0, mw, mh)
 	_nav.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_nav.update()
 	for y in mh:
 		for x in mw:
-			for d in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 2), Vector2i(0, -2)]:
-				var q: Vector2i = Vector2i(x, y) + d
-				if q.x < 0 or q.y < 0 or q.x >= mw or q.y >= mh or open[q.y * mw + q.x] == 0:
-					_nav.set_point_solid(Vector2i(x, y)); break
+			var c := y * mw + x
+			if open[c] == 0 or x < 3 or y < 2 or x >= mw - 3 or y >= mh - 2 or open[c - 3] + open[c + 3] + open[c - 2 * mw] + open[c + 2 * mw] < 4:
+				_nav.set_point_solid(Vector2i(x, y))
 	MaskWalls.lay(self, open, mw, mh, pp(CELL, CELL))
 
 func _nav_cell(p: Vector2) -> Vector2i:
@@ -121,6 +123,9 @@ func chase_dir(e: Enemy) -> Vector2:
 	return ((w[1] as Vector2) - e.pos).normalized()
 
 func on_enter() -> void:
+	if crisp:
+		_lay_crisp()
+		return
 	var tex := load(painting) as Texture2D
 	if tex == null: return
 	var q := MeshInstance3D.new()
@@ -144,6 +149,73 @@ func on_enter() -> void:
 		var r := Rect2(lies.position + Vector2(ri.position) / k, Vector2(ri.size) / k)   # whole pixels of the picture
 		var cut := img.get_region(ri)
 		_cut_out(ImageTexture.create_from_image(cut), r, float(o[3]))
+
+## The picture and its cut-outs (occ.json: [id, x0, y0, x1, y1, [foot line, one picture y every 8 px]]).
+func _lay_crisp() -> void:
+	for t in (tiles if not tiles.is_empty() else [[painting, Rect2(0, 0, PW, PH)]]):
+		var r: Rect2 = t[1]
+		var q := MeshInstance3D.new()
+		var pm := PlaneMesh.new(); pm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
+		q.mesh = pm
+		q.position = Fx.to3(pv(r.get_center()), 0.002)
+		q.material_override = _sharp(load(t[0]), false)
+		_mats.append(q.material_override)
+		add_child(q)
+	_add_smoke(); _add_glows()
+	if occ_dir == "": return
+	for o in JSON.parse_string(FileAccess.get_file_as_string(occ_dir + "occ.json")):
+		var tex: Texture2D = load(occ_dir + str(o[0]) + ".png")
+		var r := Rect2(o[1], o[2], o[3] - o[1], o[4] - o[2])
+		var line := PackedFloat32Array(o[5])
+		var m := MeshInstance3D.new()
+		m.mesh = _standing(r, line)
+		m.material_override = _sharp(tex, true)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+		_occ.append({"base": Array(o[5]).max(), "line": line, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m, "tex": tex, "rect": r, "shade": true})
+
+const STEP := 8.0          # picture px between two points of a foot line
+const FIGURE_LEAN := 0.42  # metres a figure's picture stands nearer the camera than its feet
+
+## The cut-out, drawn where it lies in the picture and pulled along the camera's line of sight to the depth of its foot:
+## the depth test then covers everybody who stands behind the foot line and nobody in front of it.
+func _standing(r: Rect2, line: PackedFloat32Array) -> ArrayMesh:
+	var a := deg_to_rad(Fx.PITCH)
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var ix := PackedInt32Array()
+	for i in line.size() - 1:
+		var xa := r.position.x + i * STEP; var xb := minf(xa + STEP, r.end.x)
+		if i == line.size() - 2: xb = r.end.x
+		var foot := maxf(line[i], line[i + 1])
+		var n := v.size()
+		for c in [Vector2(xa, r.position.y), Vector2(xb, r.position.y), Vector2(xb, r.end.y), Vector2(xa, r.end.y)]:
+			var p := Fx.to3(pv(c), 0.0)
+			var pull: float = maxf(0.0, (foot - c.y) * SY * Fx.S * cos(a)) + FIGURE_LEAN
+			v.append(p + Vector3(0, sin(a), cos(a)) * pull)
+			uv.append((c - r.position) / r.size)
+		ix.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	var arr := []; arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v; arr[Mesh.ARRAY_TEX_UV] = uv; arr[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
+
+static var _sharp_picture: Shader = preload("res://scripts/core/sharp_picture.gdshader")
+static var _sharp_cutout: Shader = preload("res://scripts/core/sharp_cutout.gdshader")
+func _sharp(t: Texture2D, over: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = _sharp_cutout if over else _sharp_picture
+	mat.set_shader_parameter("tex", t)
+	mat.render_priority = -5 if over else 0   # before the effects, which then show over the walls
+	return mat
+
+func _crisp_step() -> void:
+	for m in _mats: m.set_shader_parameter("tint", tint)
+	var at := Vector2(-1e6, 0)
+	if is_instance_valid(G.player): at = Vector2(G.player.pos.x / SX, G.player.pos.y / SY)
+	var a := Behind.alpha()
+	for o in _occ:   # solid for everybody, a little less so where it hides the hunter
+		var hides: bool = (o.rect as Rect2).grow(20.0).has_point(at - Vector2(0, 25)) and at.y < Behind.foot(o, at.x)
+		o.node.material_override.set_shader_parameter("tint", Color(tint.r, tint.g, tint.b, a if hides else 1.0))
 
 func _add_smoke() -> void:
 	for sm in smokes:
@@ -206,6 +278,9 @@ func _process(dt: float) -> void:
 		for m in _glow_nodes:
 			m.visible = gl > 0.01
 			m.material_override.albedo_color = Color(1, 1, 1, gl * 0.85)
+	if crisp:
+		_crisp_step()
+		return
 	for pm in _mats: pm.albedo_color = tint
 	if not is_instance_valid(G.player): return
 	var hx: float = G.player.pos.x / SX; var hy: float = G.player.pos.y / SY

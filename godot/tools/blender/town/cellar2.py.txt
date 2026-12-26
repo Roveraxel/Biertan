@@ -1,0 +1,59 @@
+from clib import *; W_,H_=1960,1000
+M,ax,ay=ground_shape(52,34); O=old; C=lambda pts,r:capsule(M,ax,ay,[O(*p) for p in pts],r)
+C([(205,800),(170,830),(250,820)],2.1); C([(250,800),(470,800)],1.35)   # the shaft, and in
+C([(800,800),(935,805)],1.3)
+ring=[(945,800),(985,665),(1110,545),(1270,540),(1390,640),(1440,790),(1390,930),(1270,1040),(1110,1050),(990,940),(945,800)]; C(ring,1.25)
+C([(1095,540),(1075,380),(1010,355),(1110,370)],1.35); C([(1330,580),(1390,430),(1420,405)],1.3); C([(1040,1000),(985,1190),(945,1235),(1030,1240)],1.35); C([(1320,1010),(1370,1190),(1430,1240),(1330,1235)],1.35)
+C([(1420,790),(1280,790),(1210,805)],1.15); C([(1440,795),(1660,800)],1.3)
+cx,cy_=O(1840,835); a_=np.linspace(0,6.283,30); q=np.array([[int((cx+4.9*math.cos(t)-ax)/G_),int((cy_+7.9*math.sin(t)-ay)/G_)] for t in a_],np.int32); cv2.fillPoly(M,[q],1); C([(2050,800),(2240,800)],1.3); C([(2320,800),(2380,850),(2280,860)],2.5)
+bx0,by0=-14.9,-7.0; bx1,by1=-7.6,1.6; r_=np.zeros_like(M); I_=lambda x,a:int((x-a)/G_); r_[I_(by0-.9,ay):I_(by1+.9,ay),I_(bx0-.7,ax):I_(bx1+.7,ax)]=1; M[r_>0]=0
+carved('burrow',M,ax,ay,2.9,skip=r_,seed=4)
+# the forgotten wine cellar, brick
+floor('floor',[(bx0-.7,by0),(bx1+.7,by0),(bx1+.7,by1),(bx0-.7,by1)]); backwall('wine_back',bx0-.7,bx1+.7,by1,3.1,[(.9,.0,3.6,2.3,'blind',1.1),(5.1,.0,7.8,2.3,'blind',1.1)],BRICK,0,31.); lowwall('wine_front',bx0-.7,bx1+.7,by0)
+P1,P0=.30,-2.35
+for x in(bx0-.7,bx1): sidewall('sw',x,P1,by1,3.1); sidewall('sw',x,by0,P0,.45); backwall('sj',x-.02,x+.72,P1-.04,3.1,(),BRICK,th=.02)
+for x,y in((-13.7,.7),(-12.5,.65),(-10.4,.7),(-9.1,.65)): barrel('w',x,y,1.55,lie=True)
+barrel('w5',-14.0,-5.6,1.2); barrel('w6',-8.7,-5.4,1.35,lie=True); rubble('br',-13.,-6.2,2.2,.6,12,5); cobweb('c1',bx0,by1-.05,3.0,1.3); cobweb('c2',bx1,by1-.05,3.0,1.3,-1); table('t',-10.9,-6.1,1.5,.8,.1,.8,(('jug',-.3,0),('cup',.2,.1),('cup',.45,-.1))); candle('cn',-10.7,-6.1,.8,1,40); torch('tw',-11.27,by1-.05,1.95,170)
+# entry: earth fallen under the hole, grey light, a rope
+x,y=O(180,790); g=np.random.default_rng(3); GRP[0]='heap'; m=Mesh('heap')
+for i in range(9): m.blob(V(x+g.normal(0,.7),y+g.normal(0,.4),.05),g.uniform(.3,.7),0,g,EARTHW,.45,8,.2)
+m.out(905); m=Mesh('rope'); m.cyl(V(x,y+.9,.2),V(x,y+.9,5.),.045,FLAT,24,5); m.out(904); GRP[0]=''; lamp(x,y+.6,3.6,430,(.66,.82,1.),.4); x,y=O(285,740); tub('bk',x,y,.36,67)
+def nest(n,X,Y): 
+    x,y=O(X,Y); GRP[0]=n; m=Mesh('nest'); g=np.random.default_rng(int(X)); 
+    for i in range(46): a=g.uniform(0,6.28); r=g.uniform(.25,.75); c=V(x+math.cos(a)*r,y+math.sin(a)*r*.9,.05+g.uniform(0,.1)); b=a+1.57+g.normal(0,.35); m.cyl(c,c+V(math.cos(b)*.42,math.sin(b)*.42,g.uniform(-.02,.08)),.022,FLAT,int(g.choice([24,60,69])),4)
+    m.lathe(V(x,y,.02),[(0,.1),(.42,.08),(.55,.02)],FLAT,int(g.choice([12,55,56])),9); m.out(905); GRP[0]=''
+nest('n1',1020,345); nest('n2',960,1240); nest('n3',1225,800); nest('n4',1395,1235); nest('n5',1100,385)
+def door(n,X,Y,s=1.):   # a door no higher than a knee
+    x,y=O(X,Y); GRP[0]=n; m=Mesh('tiny_door'); c=V(x,y); out=[(-.42,0),(.42,0)]+[(.42*math.cos(t),.75+.42*math.sin(t)) for t in np.linspace(0,math.pi,8)]; m.poly([c+X_*u*s*1.25+Z*v*s*1.12-Y_*.02 for u,v in out],FLAT,5); m.poly([c+X_*u*s+Z*v*s-Y_*.06 for u,v in out],PLANKV,0); m.poly([c+X_*(.2+.05*math.cos(t))*s+Z*(.55+.05*math.sin(t))*s-Y_*.1 for t in np.linspace(0,6.28,7)[:-1]],FLAT,10); m.out(); GRP[0]=''
+door('d1',1215,500); door('d2',1425,355,.9); door('d3',1190,985,.9)
+for i,(X,Y) in enumerate(((1130,560),(1010,900),(1400,720),(1290,1035),(1060,1210),(1560,775),(1420,1200))): x,y=O(X,Y); candle(f'k{i}',x,y+.5,0.,2,62)
+for i,(X,Y) in enumerate(((1000,690),(1180,1090),(1360,560))): x,y=O(X,Y); lamp(x,y,1.6,130,(1,.72,.42),.4)
+# what they carried off, piled by the ring
+x,y=O(1230,752); crate('st1',x-.5,y+.35,.6,.2); sack('st2',x+.35,y+.4,.8); GRP[0]='stash'; m=Mesh('stash'); g=np.random.default_rng(9)
+for i in range(30): c=V(x+g.normal(0,.45),y-.25+g.normal(0,.2),.02); k=int(g.choice([10,10,57,12,56])); m.lathe(c,[(.07,0),(.07,.03),(0,.035)],FLAT,k,6)
+m.cyl(V(x+.7,y-.1,.03),V(x+1.3,y+.1,.03),.03,FLAT,24,5); m.lathe(V(x+1.36,y+.12,.0),[(0,0),(.1,.02),(.09,.06)],FLAT,24,7); m.out(905); GRP[0]=''
+# the cistern and its rope bridge
+GRP[0]='cistern'; m=Mesh('water'); rr=[(cx+3.05*math.cos(t)*(1+.05*math.sin(3*t)),cy_+4.7*math.sin(t)*(1+.04*math.sin(5*t))) for t in np.linspace(0,6.283,37)[:-1]]; m.poly([V(x,y,.012) for x,y in rr],WATER); m.out(907); m=Mesh('kerb'); g=np.random.default_rng(6)
+for i,(x,y) in enumerate(rr): 
+    if abs(y-cy_-.55)<1.0: continue
+    a=2*math.pi*i/36; e=V(-math.sin(a),math.cos(a)); n=V(math.cos(a),math.sin(a)); m.box(V(x,y),e,n,Z,(-.36,-.1,0),(.36,.34,g.uniform(.2,.3)),FLAT,int(g.choice([5,6,20])))
+m.out(908); GRP[0]='bridge'; m=Mesh('bridge'); by=cy_+.55
+for i in range(22): u=-3.4+i*.31; sag=-.16*math.sin(math.pi*(i+.5)/22); m.box(V(cx+u,by,.30+sag),X_,Y_,Z,(0,-.8+g.uniform(-.05,.05),0),(.26,.8+g.uniform(-.05,.05),.06),FLAT,int(g.choice([21,22,24,23])))
+m.out(909); m=Mesh('ropes')
+for s in(-.8,.8):
+    p=[V(cx-3.5+i*.5,by+s,1.15-.30*math.sin(math.pi*i/14)) for i in range(15)]
+    for a,b in zip(p,p[1:]): m.cyl(a,b,.03,FLAT,24,4)
+    for i in range(0,15,2): m.cyl(p[i]-Z*(p[i][2]-.3),p[i],.018,FLAT,24,4)
+    for x in(cx-3.6,cx+3.6): m.cyl(V(x,by+s,0),V(x,by+s,1.3),.08,FLAT,9,6)
+m.out(); GRP[0]=''
+x,y=O(1840,575); rail('ra',x-3.0,x+3.0,y+.4,2.35,'hsbhs',4,.5); lamp(cx,cy_+4.6,2.4,420,(1,.62,.30),.5); lamp(cx,cy_-4.4,2.2,300,(1,.68,.4),.5)
+for i,(X,Y) in enumerate(((1960,560),(1650,900),(1960,1060))): x,y=O(X,Y); candle(f'q{i}',x,y,0.,3,110)
+for n,X,Y,f in(('cb',2055,640,1.),('cc',2070,1010,.95),('cd',1650,1020,.85)): x,y=O(X,Y); barrel(n,x,y,f)
+x,y=O(1720,1110); crate('ce',x,y,.85,.2); x,y=O(2000,1080); crate('cf',x,y,.8,-.2); x,y=O(1670,640); sack('cg',x,y,1.)
+# the last chamber, a way further down
+x,y=O(2320,825); GRP[0]='trap'; m=Mesh('trap'); m.poly([V(x-1.1,y-.85,.03),V(x+1.1,y-.85,.03),V(x+1.1,y+.85,.03),V(x-1.1,y+.85,.03)],FLAT,1)
+for a,b in(((-1.3,-1.05),(1.3,-.85)),((-1.3,.85),(1.3,1.05)),((-1.3,-1.05),(-1.1,1.05)),((1.1,-1.05),(1.3,1.05))): m.box(V(x,y),X_,Y_,Z,(*a,0),(*b,.16),FLAT,22)
+for s in(.2,.75): m.box(V(x+s,y+.6),X_,Y_,Z,(-.05,-.05,-.2),(.05,.05,1.3),FLAT,24)
+for z_ in(.2,.55,.9,1.2): m.box(V(x+.475,y+.58,z_),X_,Y_,Z,(-.33,-.03,0),(.33,.03,.07),FLAT,21)
+m.out(910); GRP[0]=''; lamp(x,y-.3,.5,45,(1,.45,.18)); lamp(x+.6,y+1.6,2.2,300,(1,.66,.36),.3); x2,y2=O(2190,735); sack('ch',x2,y2,.95); x2,y2=O(2435,900); crate('ci',x2,y2,.75,.3)
+finish('cel2',W_,H_)

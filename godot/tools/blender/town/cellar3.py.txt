@@ -1,0 +1,55 @@
+from clib import *; W_,H_=1960,1000
+O=old; M,ax,ay=ground_shape(52,36); I_=lambda x,a:int((x-a)/G_)
+hall=[(690,560),(760,470),(900,410),(1100,390),(1620,390),(1820,410),(1960,480),(2030,570),(2050,700),(2050,980),(1990,1130),(1850,1230),(1600,1275),(1100,1275),(850,1230),(720,1130),(665,980),(665,700)]
+S_=np.zeros_like(M); cv2.fillPoly(S_,[np.array([[I_(O(*p)[0],ax),I_(O(*p)[1],ay)] for p in hall],np.int32)],1)
+W2=np.zeros_like(M)
+def cap(D,pts,r): capsule(D,ax,ay,[O(*p) for p in pts],r)
+cap(M,[(230,640),(200,740),(330,760)],2.0); cap(S_,[(420,775),(700,775)],1.5); cap(S_,[(2030,775),(2330,775)],1.5); x0,y0=O(2310,830); x1,y1=O(2470,330); S_[I_(y0,ay):I_(y1,ay),I_(x0,ax):I_(x1,ax)]=1; cap(M,[(330,765),(450,775)],1.4); M[S_>0]=0
+# earth only west of the hall, dressed stone everywhere else
+both=((M|S_)>0).astype(np.uint8); w=I_(O(440,0)[0],ax); se=np.zeros_like(M); se[:,w:]=1; ss=1-se
+carved('hall',both,ax,ay,3.5,STONE,0,2,.05,skip=ss,fkind=FLAGS,reach=1.3); carved('dug',both,ax,ay,2.7,seed=5,skip=se,fkind=EARTH)
+x,y=O(300,655); GRP[0]='ladder'; m=Mesh('ladder'); 
+for s in(-.3,.3): m.cyl(V(x+s,y,.0),V(x+s+.1,y+.7,2.9),.05,FLAT,24,5)
+for i in range(9): t=i/9; m.cyl(V(x-.3+.2*t,y+.9*t,.25+3.4*t),V(x+.3+.2*t,y+.9*t,.25+3.4*t),.035,FLAT,21,5)
+m.out(); GRP[0]=''; lamp(x,y-.4,3.0,150,(1,.62,.34),.4); lamp(*O(500,780),1.9,130,(1,.7,.4),.4)
+for i,(X,Y) in enumerate(((1105,690),(1620,690),(1105,1060),(1620,1060))): pillar(f'p{i}',*O(X,Y),2.9,.42)
+# the throne: a mound of stolen hams, a copper pot for a seat, the red cap over all
+tx,ty=O(1362,545); GRP[0]='throne'; m=Mesh('throne_base'); g=np.random.default_rng(12)
+for r,h0,h1 in((2.3,0,.22),(1.75,.22,.44)): m.box(V(tx,ty),X_,Y_,Z,(-r,-r*.62,h0),(r,1.4,h1),FLAT,5 if h0==0 else 7,top=FLAT)
+for j in range(6):
+    for i in range(9-j): 
+        u=(i-(8-j)/2)*.40; c=V(tx+u,ty+.95-.02*j,.44+j*.40); k=int(g.choice([53,62,12,63])); a=g.uniform(-.5,.5); d=V(math.sin(a)*.32,-.18,math.cos(a)*.32); m.cyl(c-d,c+d*.55,.20,FLAT,k,7,.11); m.cyl(c+d*.55,c+d*1.15,.05,FLAT,18,5)
+for s in(-1,1):
+    for i in range(7): m.cyl(V(tx+s*(1.55-.06*i),ty+.55,.6+i*.36),V(tx+s*(1.45-.10*i),ty+.6,.9+i*.36),.075,FLAT,(12,63)[i%2],6)
+m.lathe(V(tx,ty-.05,.44),[(.45,0),(.62,.15),(.68,.42),(.60,.62),(.66,.68),(.60,.70)],FLAT,69,12); m.lathe(V(tx,ty-.05,.44),[(0,.60),(.60,.64)],FLAT,70,12)
+for s in(-1,1): m.cyl(V(tx+s*.66,ty-.05,.95),V(tx+s*.86,ty-.05,.90),.05,FLAT,69,6)
+m.cyl(V(tx+1.5,ty-.2,.44),V(tx+1.75,ty+.1,2.5),.06,FLAT,24,6); m.lathe(V(tx+1.76,ty+.1,2.45),[(0,0),(.2,.08),(.24,.25),(.14,.42),(0,.46)],FLAT,24,8)
+m.out(); m=Mesh('cap'); m.lathe(V(tx,ty+.6,2.75),[(.38,0),(.42,.08),(.34,.2),(.2,.5),(.06,.78)],FLAT,55,9); m.lathe(V(tx,ty+.6,2.73),[(.40,0),(.45,.06),(.40,.12)],FLAT,18,9); m.lathe(V(tx+.03,ty+.6,3.5),[(0,0),(.1,.05),(.09,.14),(0,.17)],FLAT,18,7); m.out(); GRP[0]=''
+for i,(X,Y) in enumerate(((1180,545),(1545,545),(820,470),(700,1010),(2020,1010),(1130,1255),(1450,1258))): candle(f'c{i}',*O(X,Y),0.,3,105)
+for i,(X,Y) in enumerate(((1105,400),(1620,400))): x,y=O(X,Y); torch(f'to{i}',x,y-.12,2.2,300)
+# the cauldron
+x,y=O(1880,590); fire('cauldron',x,y,.95); GRP[0]='pot'; m=Mesh('pot'); c=V(x,y,.62); m.lathe(c,[(.0,-.05),(.55,.05),(.85,.42),(.80,.85),(.88,.95),(.80,.97)],FLAT,4,14); m.lathe(c,[(0,.86),(.80,.90)],FLAT,64,14)
+for a in(.5,2.6,4.7): e=V(math.cos(a),math.sin(a)); m.cyl(c+e*.5+Z*.1,c+e*.75-Z*.6,.05,FLAT,4,5)
+for u,v in((-.3,.1),(.25,-.2),(.1,.3)): m.lathe(c+V(u,v,.88),[(0,0),(.12,.0),(.08,.06),(0,.07)],FLAT,69,7)
+m.out(); GRP[0]=''; lamp(x,y-1.6,1.3,300)
+def bed(n,X,Y,k,a=0.): 
+    x,y=O(X,Y); GRP[0]=n; m=Mesh('bed'); g=np.random.default_rng(int(X+Y)); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e)
+    for i in range(40): c=V(x,y,.04)+e*g.uniform(-1.05,1.05)+f*g.uniform(-.6,.6); b=g.uniform(0,6.28); m.cyl(c,c+V(math.cos(b)*.4,math.sin(b)*.4,.04),.02,FLAT,int(g.choice([24,60,69])),4)
+    for i in range(4):
+        for j in range(3): m.box(V(x,y,.10)+e*(-.75+i*.38)+f*(-.42+j*.28),e,f,Z,(0,0,0),(.37,.27,.05+.02*((i+j)%2)),FLAT,(k,18,56,12,59)[(i*2+j)%5])
+    m.box(V(x,y,.1),e,f,Z,(.78,-.35,0),(1.08,.35,.16),FLAT,18); m.out(905); GRP[0]=''
+bed('b1',900,480,55,.15); bed('b2',760,640,13,1.2); bed('b3',790,1130,12,-.5); bed('b4',1000,1225,56,-.1)
+table('tb',*O(1840,1130),3.0,1.1,.35,.8,(('bowl',-1.1,.1),('jug',-.5,.2),('bread',0.,-.1),('cup',.45,.25),('bowl',.8,-.1),('cup',1.2,.2)))
+for n,X,Y in(('x1',740,700),('x2',1990,1110),('x3',1530,1240)): barrel(n,*O(X,Y),1.05)
+woodpile('x4',*O(1990,690),5,4)
+GRP[0]='rags'; m=Mesh('rags'); y=O(0,398)[1]-.1; g=np.random.default_rng(2)
+for xa,xb in((O(1150,0)[0],O(1260,0)[0]),(O(1470,0)[0],O(1590,0)[0])): 
+    m.cyl(V(xa,y,2.5),V(xb,y,2.5),.02,FLAT,24,4); u=xa+.15
+    while u<xb-.3: w=g.uniform(.25,.4); m.poly([V(u,y-.03,2.5),V(u+w,y-.03,2.47),V(u+w*.9,y-.05,2.5-g.uniform(.4,.7)),V(u+w*.1,y-.05,2.5-g.uniform(.4,.7))],FLAT,int(g.choice([12,18,56,55,59]))); u+=w+.08
+m.out(); GRP[0]=''
+# the old stair up to the yard
+GRP[0]='oldstair'; m=Mesh('oldstair'); x0,yb=O(2310,650); x1,_=O(2470,650)
+for i in range(11): m.box(V(x0,yb+i*.62),X_,Y_,Z,(0,0,-.2),(x1-x0,.66,.19*(i+1)),FLAT,5+i%3,top=FLAT)
+m.out(911); GRP[0]=''; torch('ts',O(2230,0)[0],O(0,690)[1]-.1,2.1,200) if 0 else None; lamp(*O(2220,740),2.3,230,(1,.66,.36),.3); lamp((x0+x1)/2,yb+4.5,4.6,320,(.70,.84,1.),.5)
+for x_,y_,e_ in((O(1360,900)[0],O(0,900)[1],620),(O(900,850)[0],O(0,850)[1],330),(O(1850,900)[0],O(0,900)[1],330)): lamp(x_,y_,3.6,e_,(1,.78,.56),.8)
+finish('cel3',W_,H_)
