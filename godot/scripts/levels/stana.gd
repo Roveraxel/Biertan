@@ -26,8 +26,6 @@ var azorel_coming := false
 var wolves_come := false
 var gate_open := false
 var _gap: Array = []          # the wattle hurdles that make the shut gate
-var _cow_path := {}
-var _cow_t := {}
 
 func build() -> void:
 	if G.side_has("test_morning"): get_tree().create_timer(6.0).timeout.connect(func(): _morning())   # testing: ?flags=test_morning plays the descent at once
@@ -182,14 +180,7 @@ func _process(dt: float) -> void:
 			if not roused.has(c): continue
 			# with the gate shut they gather in front of it; open, they walk in. A route round the fence, never through it.
 			var dest := gate_in if gate_open else gate_out + Vector2(-60, 0)
-			_cow_t[c] = _cow_t.get(c, 0.0) - dt
-			var path: Array = _cow_path.get(c, [])
-			if _cow_t[c] <= 0.0 or path.is_empty():
-				path = find_path(cp, dest, 16.0, null, 260.0)
-				if gate_open and dest == gate_in: path.append(mid)
-				_cow_path[c] = path; _cow_t[c] = 1.5
-			while path.size() > 1 and cp.distance_to(path[0]) < 28.0: path.pop_front()
-			var g: Vector2 = path[0] if not path.is_empty() else dest
+			var g: Vector2 = _way_to(cp, dest)
 			if cp.distance_to(dest) < 40.0 and not gate_open: continue   # waits at the gate
 			var v := (g - cp).normalized() * 105.0
 			var away := cp - pp
@@ -204,6 +195,16 @@ func _process(dt: float) -> void:
 		if not any:
 			step = 3
 			_morning()
+
+## The way a cow takes to the gate: round the corner of the rails with room to spare, never along them.
+func _way_to(cp: Vector2, dest: Vector2) -> Vector2:
+	if absf(cp.y - GATE.y) < 45.0 or cp.x < GATE.x - 60.0 and dest.x < GATE.x: return dest
+	if cp.x < GATE.x - 60.0: return Vector2(GATE.x - 130.0, GATE.y)   # square on to the gap first
+	var south := cp.y > GATE.y
+	var clear := FOLD.end.y + 120.0 if south else FOLD.position.y - 120.0
+	if (cp.y < clear - 20.0) if south else (cp.y > clear + 20.0):
+		return Vector2(GATE.x - 200.0, cp.y) if cp.x < GATE.x + 40.0 else Vector2(cp.x - 40.0, clear)   # past the corner already: straight on west
+	return Vector2(GATE.x - 130.0, clear)
 
 func _hints(dt: float) -> void:
 	hint_t += dt
@@ -233,7 +234,6 @@ func _open_gate() -> void:
 		if is_instance_valid(d):
 			d.set_solid(false); d.queue_free(); decors.erase(d)
 	_gap.clear()
-	_cow_path.clear()
 	Audio.sfx("hit", -10.0, 0.8)
 	gate.prompt = "E   Close the gate"
 	Hud.toast("The gate is open. Bring them in.")

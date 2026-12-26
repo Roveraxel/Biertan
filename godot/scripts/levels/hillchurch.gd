@@ -42,7 +42,7 @@ func build() -> void:
 	title = "THE CHURCH ON THE HILL"
 	subtitle = "The Saxon hall church · A wedding"
 	hall("hill", 1290.0, 1046.0, -9.5584, -15.0)
-	cam_size = 900.0 * Fx.S   # the altar and the slabs in sight while the dead are up
+	cam_size = 810.0 * Fx.S   # the altar and the slabs in sight while the dead are up
 	ALTAR = m(0, 11.0); BELL_AT = m(-13.2, -11.6); DOOR_AT = m(0, -14.2)
 	WEDDING_AREA = Rect2(ALTAR + Vector2(-300, 40), Vector2(600, 260))
 	for sl in SLABS_AT: SLABS.append(m(sl.x, sl.y))
