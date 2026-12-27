@@ -1,0 +1,64 @@
+# The Tinsmiths' Tower in Sighisoara from the inside: four floors, laid side by side on one picture. Top left the loft where Lorena is locked in,
+# top right the workshop, bottom left the store, bottom right the ground floor with the door.
+from clib import *; W_,H_=1180,1010; g=np.random.default_rng(1521)
+HX,HY=5.4,5.2; CX=6.7; AY,BY=9.6,-8.2; H1=3.7
+ROOM={4:(-CX,AY),3:(CX,AY),2:(-CX,BY),1:(CX,BY)}
+def B(m,x,y,z,a,b,k,kd=None,r=0): m.box(V(x,y,z),X_,Y_,Z,a,b,kd or FLAT,k if kd is None else r)
+def Q(x0,x1,y0,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
+def f_(m,x,y,pts,e,k): m.poly([V(x+u,y-e,z) for u,z in pts],FLAT,k)
+WIN={4:[(3.2,1.3,4.6,2.9,'lancet',.45)],3:[(1.6,1.4,2.5,2.9,'lancet',.45),(8.9,1.4,9.8,2.9,'lancet',.45)],2:[(5.3,1.8,5.8,2.9,'lancet',.45)],1:[(4.5,0,6.9,2.7,'blind',.9)]}
+for r,(cx,cy_) in ROOM.items():
+    floor(f'floor',Q(cx-HX,cx+HX,cy_-HY,cy_+HY),FLAGS if r==1 else PLANKV,0 if r in(1,2) else 1)
+    backwall(f'b{r}',cx-HX-.7,cx+HX+.7,cy_+HY,H1,WIN[r],seed=3.*r,**({} if r==1 else dict(kind=PLASTER,ramp=4) if r==3 else {}))
+    sidewall(f'l{r}',cx-HX-.7,cy_-HY,cy_+HY,.45); sidewall(f'r{r}',cx+HX,cy_-HY,cy_+HY,.45); lowwall(f'f{r}',cx-HX-.7,cx+HX+.7,cy_-HY)
+def panes(x,y,z,w,h,k=66):
+    GRP[0]='glass'; m=Mesh('hang'); f_(m,x,y,((-w/2,z),(w/2,z),(w/2,z+h),(-w/2,z+h)),-.12,k); m.out(); GRP[0]=''
+def bars(x,y,z,w,h,n,gone=()):
+    GRP[0]='glass'; m=Mesh('hang'); [m.cyl(V(x-w/2+w*(i+.5)/n,y-.05,z),V(x-w/2+w*(i+.5)/n,y-.05,z+h),.035,FLAT,4,6) for i in range(n) if i not in gone]; m.out(); GRP[0]=''
+def hatch(n,x,y,ladder=False):
+    GRP[0]=n; m=Mesh('trap'); m.poly([V(x-.75,y-.6,.03),V(x+.75,y-.6,.03),V(x+.75,y+.6,.03),V(x-.75,y+.6,.03)],FLAT,1)
+    for a,b in(((-.92,-.78),(.92,-.6)),((-.92,.6),(.92,.78)),((-.92,-.78),(-.75,.78)),((.75,-.78),(.92,.78))): B(m,x,y,0,(*a,0),(*b,.12),22)
+    for i in range(5): B(m,x-.72+i*.29,y,.05,(0,-.58,0),(.26,.58,.05),(21,22,24,21,22)[i])
+    B(m,x,y,.1,(-.70,-.35,0),(.70,-.25,.04),4); B(m,x,y,.1,(-.70,.25,0),(.70,.35,.04),4); m.out(910); GRP[0]=''
+def ladder(n,x,y):   # down from the floor above
+    GRP[0]=n; m=Mesh('hang')
+    for s in(-.32,.32): m.cyl(V(x+s,y-.55,0),V(x+s,y-.02,H1),.05,FLAT,24,6)
+    for i in range(9): z=.35+i*.38; t=z/H1; m.cyl(V(x-.32,y-.55+.53*t,z),V(x+.32,y-.55+.53*t,z),.035,FLAT,21,5)
+    m.out(); GRP[0]=''
+def beam(n,x0,x1,y,z): 
+    GRP[0]=n; m=Mesh('hang'); B(m,x0,y,z,(0,-.13,0),(x1-x0,.13,.26),21); m.out(); GRP[0]=''
+def garlic(n,x,y,z):
+    GRP[0]=n; m=Mesh('hang'); m.cyl(V(x,y,z),V(x,y,z-1.1),.03,FLAT,60,5)
+    for i in range(12): m.blob(V(x+(-.09,.09,.0)[i%3],y-.05,z-.1-i*.085),.085,18,g,FLAT,.9,7,.1)
+    m.out(); GRP[0]=''
+# --- 4: the loft: a bed with no sheets left on it soon, a window with bars, a chest, garlic everywhere
+cx,cy_=ROOM[4]; panes(cx-HX-.7+3.9,cy_+HY,1.35,1.4,1.5); bars(cx-HX-.7+3.9,cy_+HY,1.35,1.3,1.5,5)
+GRP[0]='bedl'; m=Mesh('table'); x,y=cx+3.6,cy_+2.66; B(m,x,y,0,(-.75,-1.35,0),(.75,1.35,.42),22); B(m,x,y,.42,(-.68,-1.28,0),(.68,1.25,.16),18); B(m,x,y,.58,(-.60,.70,0),(.60,1.15,.14),57); B(m,x,y,.58,(-.72,-1.30,0),(.72,.35,.05),55); B(m,x,y,0,(-.8,1.35,0),(.8,1.47,1.25),21); m.out(); GRP[0]=''
+crate('chl',cx-4.4,cy_+3.92,.95,.1); GRP[0]='stool'; m=Mesh('chopping'); cy(m,V(cx-1.2,cy_+1.26),[(.26,0),(.3,.5),(0,.52)],FLAT,22,8); m.out(); GRP[0]=''; candle('cl',cx-1.2,cy_+1.26,.52,2,70)
+for i,q in enumerate(((-4.0,3.55),(-.4,3.55),(1.5,3.55),(4.9,3.55))): garlic(f'ga{i}',cx+q[0],cy_+q[1]*1.43,3.1)
+sack('sl',cx-4.7,cy_-3.78,.9); barrel('bl',cx+4.6,cy_-3.92,.95); cobweb('w1',cx-HX,cy_+HY-.05,3.4,1.2); hatch('h4',cx-1.2,cy_-2.94); table('tl',cx+1.2,cy_-1.68,1.5,.8,.15,.8,(('jug',-.4,0),('bread',.3,.1)))
+# --- 3: the workshop of the tinsmiths
+cx,cy_=ROOM[3]; panes(cx-HX-.7+2.05,cy_+HY,1.45,.9,1.4); panes(cx-HX-.7+9.35,cy_+HY,1.45,.9,1.4); ladder('ld3',cx-4.6,cy_+HY)
+table('w1t',cx-.6,cy_+3.78,3.4,1.0,0,.9,(('cup',-1.2,0),('jug',-.5,.1),('bowl',.3,-.1),('cup',.9,.1),('cup',1.3,-.2))); table('w2t',cx+.9,cy_-0.84,3.0,1.0,0,.9,(('bowl',-1,0),('cup',-.2,.1),('jug',.7,0)))
+shelf('sh3',cx+2.6,cy_+HY,2.0,2.2,'jjpjsp',5); fire('fg3',cx+4.4,cy_-0.28,.55); barrel('b3a',cx-4.6,cy_-1.12,1.1); barrel('b3b',cx-3.8,cy_-1.68,1.0); crate('c3a',cx-1.9,cy_-4.06,1.0,.15); crate('c3b',cx+3.2,cy_-4.20,1.05,-.1); sack('s3',cx+2.2,cy_-4.20,.95); hatch('h3',cx+4.4,cy_-3.36)
+GRP[0]='sheets3'; m=Mesh('hang'); 
+for i in range(5): f_(m,cx-3.3+i*.5,cy_+HY,((-.2,1.7),(.2,1.7),(.2,2.6),(-.2,2.6)),.06+.01*i,(57,5,57,66,57)[i])
+m.out(); GRP[0]=''; torch('t3',cx+.9,cy_+HY-.05,2.0,150)
+# --- 2: the store: rows of barrels and crates, one candle
+cx,cy_=ROOM[2]; panes(cx-HX-.7+5.55,cy_+HY,1.85,.45,1.0); ladder('ld2',cx+4.5,cy_+HY)
+for i,(u,v,s) in enumerate(((-4.6,2.8,1.2),(-3.6,2.9,1.1),(-4.7,1.7,1.1),(-1.6,.9,1.15),(-.7,.7,1.05),(1.6,-1.0,1.15),(2.5,-1.1,1.1),(4.6,-2.7,1.1))): barrel(f'b2{i}',cx+u,cy_+v*1.4,s)
+for i,(u,v,s,a) in enumerate(((-2.4,2.9,1.0,.1),(.9,2.9,1.1,0),(2.0,2.9,.9,.2),(-2.6,.8,.95,-.1),(.6,-1.0,1.0,.1),(-1.8,-2.9,1.0,.1),(3.6,-2.8,.9,.2))): crate(f'c2{i}',cx+u,cy_+v*1.4,s,a)
+for i,(u,v) in enumerate(((-4.8,.2),(-.6,-2.9),(4.7,.3))): sack(f's2{i}',cx+u,cy_+v*1.4,1.)
+hatch('h2',cx-4.2,cy_-3.22); candle('cd2',cx+2.0,cy_+4.06,.85,2,90); torch('t2',cx-1.2,cy_+HY-.05,2.0,110); cobweb('w2',cx+HX,cy_+HY-.05,3.4,1.2,-1)
+# --- 1: the ground floor: the door with its bolts, his chair turned to it
+cx,cy_=ROOM[1]; ladder('ld1',cx-4.6,cy_+HY); x=cx-HX-.7+5.7; y=cy_+HY
+GRP[0]='door1'; m=Mesh('hang'); f_(m,x,y,((-1.1,0),(1.1,0),(1.1,2.0),(.7,2.5),(0,2.7),(-.7,2.5),(-1.1,2.0)),-.05,9)
+for i in range(5): f_(m,x,y,((-1.05+i*.42,.03),(-.67+i*.42,.03),(-.67+i*.42,2.0+.35*(i in(1,2,3))),(-1.05+i*.42,2.0+.35*(i in(1,2,3)))),-.03,(21,22,24,21,22)[i])
+for z in(.4,1.2,2.0): f_(m,x,y,((-1.08,z),(1.08,z),(1.08,z+.13),(-1.08,z+.13)),0,4)
+f_(m,x,y,((-1.3,1.45),(1.3,1.45),(1.3,1.68),(-1.3,1.68)),.10,24); m.out(); GRP[0]=''
+GRP[0]='lordc'; m=Mesh('chair'); q=cx+2.7; w=cy_+0.84; B(m,q,w,0,(-.38,-.35,0),(.38,.35,.5),21); B(m,q,w,.5,(-.34,-.3,0),(.34,.3,.08),8); B(m,q,w,.5,(-.4,.28,0),(.4,.4,1.5),21); [B(m,q,w,.5,(s*.36-.04,-.3,0),(s*.36+.04,.35,.35),21) for s in(-1,1)]; m.out(); GRP[0]=''
+candle('cd1',cx+3.7,cy_+0.70,0.,4,120); torch('t1a',cx-2.0,cy_+HY-.05,2.0,170); torch('t1b',cx+2.4,cy_+HY-.05,2.0,170)
+for i,(u,v,s) in enumerate(((-4.5,-.3,1.2),(-3.6,-.6,1.1),(4.6,2.8,1.1),(-.6,-1.2,1.15))): barrel(f'b1{i}',cx+u,cy_+v*1.4,s)
+crate('c1a',cx-1.5,cy_-1.54,1.05,.1); crate('c1b',cx+4.6,cy_-3.78,1.,-.1); sack('s1a',cx-4.6,cy_-3.92,1.); woodpile('wp1',cx+1.4,cy_-4.48,4,3)
+lamp(-CX,AY-1.,3.2,330,(.62,.74,1.),.5); lamp(CX,AY+1,3.2,230,(.62,.74,1.),.5); lamp(-CX,BY,3.2,190,(.6,.72,1.),.5); lamp(CX,BY,3.0,150,(.6,.72,1.),.5)
+SPOTS['rooms']=4; finish('tintower',W_,H_)

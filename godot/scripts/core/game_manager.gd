@@ -102,7 +102,7 @@ const ROAD := {
 	"richisvillage": "richisvillage", "richisforest": "richisvillage", "ieleridge": "richisvillage",
 	"biertanfort": "biertanfort", "sacristy": "biertanfort", "draculhouse": "sighisoara",
 	"viscri_church": "viscri", "crit_church": "crit", "saschiz_church": "saschiz", "apold_church": "apold",
-	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara",
+	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara", "tintower": "sighisoara", "winter1507": "sighisoara",
 }
 const NAMES := {
 	"stana": "the stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz",

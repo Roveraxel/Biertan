@@ -176,23 +176,35 @@ func _priest() -> void:
 		"Then I don't see the difficulty.", "(He sits up. He looks across the square for a while.)", "Who's the young woman with the pot of coals? She's just told the deceased his collar's crooked. He's letting her.",
 	], func(): mark("fin_p_priest"); Hud.toast("The priest (%d/%d)" % [prep(), PREP.size()]))
 
+static var tower_step := Vector2.ZERO   # where he stood when he put the key in
+
+## The key turns, and Lorena is behind the door. Played by itself when her night in the tower is over (sighisoara.gd).
+func _tower_door() -> void:
+	G.start_dialogue("The Tinsmiths' Tower", [
+		"(You turn the key. The door comes open at you, with somebody behind it.)",
+		"(She's got a rope made of bedsheets over her shoulder and a candlestick in her hand. She smells of sheep.)",
+		"Lorena: You're EARLY. I'd nearly done it.", "> It's been one night.", "Lorena: It's been a very LONG night!",
+		"I bit him. Did he tell you? He fainted. Twice. I had to step over him.",
+		"(Azorel gets past you. She goes down on her knees in the garlic and gets hold of him, all of him, and nobody says anything for a while.)",
+		"Lorena: (into the dog) You came all this way.", "> So did I.", "Lorena: I was coming to you.",
+		"Somebody told him I was his bride. He can't say who. He tries, and it won't come out.", "> He's not right in the head, at night.", "Lorena: No. He's like somebody on a string.",
+		"(She looks up.) Is that a patch? On your trousers?", "> It's a long story.",
+	], func():
+		mark("fin_lorena")
+		Hud.toast("Lorena is free. The baron wants a word before midnight.")
+		Loader.goto_level("sighisoara", G.player.pos))
+
 func use(p: Prop) -> void:
 	match p.id:
 		"tower":
 			if not has("fin_key"): G.start_dialogue("The Tinsmiths' Tower", ["(Locked from the outside. Then locked from the inside. Garlic on the latch, on the hinges, in the keyhole. Somebody's singing in there, not happily.)"])
 			elif has("fin_lorena"): G.start_dialogue("The Tinsmiths' Tower", ["(Empty. It'll be a hundred years before anybody keeps milk in it.)"])
 			else:
-				G.start_dialogue("The Tinsmiths' Tower", [
-					"(You turn the key. Nothing. Then a bolt goes, inside. Then another. Then something heavy gets dragged away, and somebody swears at it.)",
-					"(She has a rope made of bedsheets over her shoulder and a candlestick in her hand. Behind her there are two bars out of the window.)",
-					"Lorena: You're EARLY. I'd nearly done it.", "> It's been one night.", "Lorena: It's been a very LONG night! I'd have been down by Tuesday!",
-					"I bit him. Did he tell you? He fainted. I had to sit there and wait till he got up so that he could go on carrying me off.",
-					"(Azorel gets past you. She goes down on her knees in the garlic and gets hold of him, all of him, and nobody says anything for a while.)",
-					"Lorena: (into the dog) You came all this way.", "> So did I.", "Lorena: I was coming to you.", "(She looks up.) Is that a patch? On your trousers?", "> It's a long story.", "Lorena: I've got time. I was going to be in here till Tuesday.",
-				], func():
-					mark("fin_lorena")
-					Hud.toast("Lorena is free. The baron wants a word before midnight.")
-					Loader.goto_level("sighisoara", G.player.pos))
+				if not has("fin_tower_open"):   # first, her night
+					tower_step = G.player.pos
+					Loader.card = "The night before."
+					Loader.goto_level("tintower")
+				else: _tower_door()
 		"bell": G.level.ring_bell()
 		"joimarita":
 			G.start_dialogue("Joimărița", ["(She's sewing a button on a cuff. The cuff's still on him. He's standing very still.)", "Look at that thumb. He held a plough, that one. Not for long. Somebody told him it wasn't for the likes of him.", "It's a pity to put that in a box."])

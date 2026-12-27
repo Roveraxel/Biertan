@@ -270,6 +270,12 @@ func on_enter() -> void:
 	_add_mouths()
 	_add_life(marks.chimneys)
 	_add_wheel()
+	if G.side_has("fin_tower_open") and not G.side_has("fin_lorena"): _tower_opens.call_deferred()
+
+## Her night is over (tintower.gd): the key turns.
+func _tower_opens() -> void:
+	while G.transitioning or not built: await get_tree().process_frame
+	if is_inside_tree(): quest._tower_door()
 
 ## Shooed: the crow takes off over the Clock Tower and is gone.
 func crow_flies() -> void:
