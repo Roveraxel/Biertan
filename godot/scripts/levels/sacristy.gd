@@ -117,7 +117,7 @@ func _swarm_check() -> void:
 		_stair()
 		G.player.coins += 60
 		Audio.sfx("bell", -2.0, 0.8)
-		Hud.banner("HE HAS FLED", "Outside, somebody has found the bell rope. Biertan is waking up.")
+		Hud.banner("HE HAS FLED", "Outside, Toma has hung the tongue back in the bell. Biertan is waking up." if G.side_has("cm_done") else "Outside, somebody has found the bell rope. Biertan is waking up.")
 		Hud.toast("Quest complete: The Locked Door.  Follow him down the stair under the tomb."))
 
 func _process(dt: float) -> void:

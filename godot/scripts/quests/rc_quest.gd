@@ -178,7 +178,7 @@ func _toader() -> bool:
 func use(p: Prop) -> void:
 	match p.id:
 		"ridge":
-			if has("rc_done"): Loader.goto_level("biertanfort")
+			if has("rc_done"): Loader.goto_level("biertanfort" if has("bt_arrive") else "copsa")   # Copșa Mare lies in between
 			elif has("rc_agree") and not has("rc_iele"): Loader.goto_level("ieleridge")
 			elif has("rc_iele"): G.start_dialogue("The ridge path", ["(Nobody. Frost, with a ring worn in it.)", "> The brothers first."])
 			else:
