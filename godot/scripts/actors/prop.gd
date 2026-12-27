@@ -27,7 +27,7 @@ const FIGURES := {
 	"henwoman": ["npc_floarea", 1.2], "goose1": ["npc_hans", 1.25], "goose2": ["npc_horia", 1.25],
 	"farmer": ["npc_konrad", 1.25], "towerkid": ["npc_child", 0.64], "muma": ["npc_muma", 1.3],
 	"pedlar": ["npc_horia", 1.25], "pricman": ["npc_konrad", 1.25], "carter": ["npc_vasile", 1.25], "lostchild": ["shade", 0.62],
-	"ionut": ["npc_andreas", 1.25], "mariuca": ["mariuca", 1.18], "drunkhunter": ["hunter", 1.3], "stranger": ["npc_sexton", 1.25], "sexton7": ["npc_sexton", 1.25],
+	"ionut": ["npc_andreas", 1.25], "mariuca": ["mariuca", 1.18], "drunkhunter": ["hunter", 1.3], "stranger": ["npc_sexton", 1.25], "innkeeper": ["npc_konrad", 1.25], "sexton7": ["npc_sexton", 1.25],
 	"feaster": ["npc_sofia", 1.2], "ieledancer": ["iele", 1.12], "spouse1": ["npc_hans", 1.25],
 	"spouse2": ["npc_katharina", 1.2], "ally_fox": ["ally_fox", 0.9], "ally_deer": ["ally_deer", 1.4],
 	"ally_owl": ["ally_owl", 0.8], "mbear": ["snare_bear", 2.1], "msexton": ["npc_sexton", 1.25],

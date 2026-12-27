@@ -1,0 +1,22 @@
+# The inn at Cloasterf (Klosdorf), on the road between Crit and Saschiz: a long low house at the edge of the beech wood, stable, well, a yard with
+# tables under a lime. The road comes in on the left and goes out on the right, and for three nights it comes in on the left again.
+from woodkit import *
+TR=[(-20,600),(230,590),(480,566),(760,560),(1040,572),(1300,590),(1580,580),(1860,556),(2140,566),(2380,590),(2600,596)]
+CLR=[(300,590,240,130,60,30),(1180,500,640,300,260,190),(1900,560,240,130,80,50),(2330,590,240,130,70,40)]
+C1,T,B=ground('cloasterf',TR,CLR,None,W_=330)
+cv2.polylines(C1,[smooth(TR).astype(np.int32)],False,1,44)
+cv2.fillPoly(C1,[np.array([(820,400),(1500,392),(1560,470),(1480,570),(900,566),(800,480)],np.int32)],1); cv2.fillPoly(C1,[np.array([(1620,360),(1780,356),(1786,450),(1626,454)],np.int32)],3)
+cv2.imwrite('cloasterf_class.png',cv2.resize(C1,None,fx=2,fy=2,interpolation=0))
+CL=cv2.imread('cloasterf_class.png',0)
+import vkit
+long('inn',(900,400),(1190,394),8.5,1,31,h=4.6,win=6,door=.42,dorm=2); wood('stable',(1290,402),(1450,398),6.,3.5,32,roof=THATCH,gate=.5); wood('shed',(700,420),(800,418),4.6,2.7,33,gate=.5)
+well(1400,500); tree(838,560,1.6,2); troita(640,520)
+for q in((950,470),(1120,476)): table(*q,1.5)
+for q in((950,488),(950,456),(1120,494),(1120,462)): bench(*q)
+barrel(1212,408); barrel(1230,404); barrel(1220,420,.9); logs(1250,430,5,4); cart(1530,470,.15,1); haystack(1500,420,.95)
+fence([(1610,350),(1790,346),(1796,460)]); fence([(860,600),(960,612),(1100,618)]) if 0 else None; fence([(1610,470),(1700,466)])
+grow(C1,T,B,CLR+[(1180,420,700,330,0,0)],(.10,.05,.18,.16,.33,.18),avoid=((1040,400),(1370,400),(750,420),(640,530),(838,560),(950,470),(1120,476),(1700,400)),ferns=220)
+for q in((520,470,3.4,.3),(1980,480,3.2,-.4)): fallen(*q)
+for q in((600,640),(1880,640),(2300,500)): stump(*q)
+for q in((180,500,1.2),(1700,640,1.2),(2060,640,1.3),(2440,500,1.3),(820,640,.9)): rock(*q)
+beds(CL); render('cloasterf',(2,4))

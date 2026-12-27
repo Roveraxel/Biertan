@@ -4,7 +4,7 @@ extends Node
 
 const MUSIC := {
 	"music_hub": ["hub", "richis", "mosna", "sighisoara", "viscri", "crit", "saschiz", "sapartoc", "apold", "cris", "malancrav", "richisvillage"],
-	"music_forest": ["forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "walls", "biertanfort", "hillchurch"],
+	"music_forest": ["forest", "critforest", "crisforest", "richisforest", "ieleridge", "uriasi", "walls", "biertanfort", "hillchurch", "cloasterf"],
 	"music_boss": ["arena"], "music_hills": ["hills"], "music_cave": ["caves", "cellar", "cellar2", "cellar3", "crypt", "malcrypt", "tunnel"],
 	"music_muma": ["hollow"], "music_vineyard": ["vineyard"], "music_balaur": ["gorge"],
 	"music_biertan": ["biertan"], "music_vlad": ["church", "sacristy"],
@@ -83,7 +83,7 @@ const NAMES := {"stana": "The stână", "sighisoara": "Sighișoara", "viscri": "
 	"ieleridge": "The ridge", "gorge": "The gorge", "vineyard": "The vineyards", "forest": "The Wolf Forest", "tunnel": "Under the hills",
 	"hillchurch": "The Church on the Hill", "draculhouse": "Casa Vlad Dracul", "sacristy": "The church of Biertan", "crypt": "Under the churchyard", "malcrypt": "The crypt",
 	"cellar": "The smoke-cellar", "cellar2": "The burrows", "cellar3": "The captain’s hall", "viscri_church": "The church of Viscri", "crit_church": "The church of Criț",
-	"saschiz_church": "The church of Saschiz", "apold_church": "The church of Apold", "winter1507": "Apold, 1507", "tintower": "The Tinsmiths’ Tower"}
+	"saschiz_church": "The church of Saschiz", "apold_church": "The church of Apold", "winter1507": "Apold, 1507", "tintower": "The Tinsmiths’ Tower", "cloasterf": "The inn at Cloașterf", "copsa": "Copșa Mare"}
 
 func _pretty(id: String) -> String:
 	if id == "": return ""

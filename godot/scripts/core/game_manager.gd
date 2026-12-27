@@ -102,10 +102,10 @@ const ROAD := {
 	"richisvillage": "richisvillage", "richisforest": "richisvillage", "ieleridge": "richisvillage",
 	"biertanfort": "biertanfort", "sacristy": "biertanfort", "draculhouse": "sighisoara",
 	"viscri_church": "viscri", "crit_church": "crit", "saschiz_church": "saschiz", "apold_church": "apold",
-	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara", "tintower": "sighisoara", "winter1507": "sighisoara",
+	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara", "tintower": "sighisoara", "winter1507": "sighisoara", "cloasterf": "cloasterf",
 }
 const NAMES := {
-	"stana": "the stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz",
+	"stana": "the stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz", "cloasterf": "the inn at Cloașterf", "copsa": "Copșa Mare",
 	"sapartoc": "Șapartoc", "apold": "Apold", "cris": "Criș", "malancrav": "Mălâncrav", "richisvillage": "Richiș",
 	"biertanfort": "Biertan", "gorge": "the gorge", "vineyard": "the vineyards", "forest": "the Wolf Forest", "tunnel": "the old way under the hills", "biertan": "Biertan", "mosna": "Moșna", "richis": "Richiș", "hub": "Saschiz",
 }

@@ -48,7 +48,7 @@ func _there() -> String: return G.NAMES.get(next_dest, next_dest.capitalize())
 
 func _finish_road() -> void:
 	G.side_add("road_" + next_dest)
-	Loader.goto_level(next_dest)
+	Loader.goto_level("cloasterf" if route_key == "crit_saschiz" and not has("in_done") else next_dest)   # the inn at Cloașterf lies in between
 
 func _reward(coins: int, tinctures := 0) -> void:
 	G.side_add("rs_enc_" + route_key)
