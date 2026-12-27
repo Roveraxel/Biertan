@@ -69,6 +69,7 @@ func target() -> Array:
 		return _to("altar", "The baron at the altar") if G.level.phase == 0 else []   # up the nave to him; once he wakes the fight needs no arrow
 	if has("bt_fled"): return _to("down", "The road down to the gorge")
 	if has("bt_night"):
+		if has("bt_bolt0") and not has("bt_vm"): return _to("prison", "The marriage prison")
 		for i in 3:
 			if not has("bt_bolt%d" % i): return _to("guard%d" % i, "The" + WALLS[i].substr(3))
 		return _to("church", "The church door")
@@ -85,6 +86,8 @@ func target() -> Array:
 		if not has("bt_i_grave"): l.append(["grave", "The middle wall"])
 		if not has("bt_i_ledger"): l.append(["ledger", "The inner wall"])
 		return _near(l)
+	if not has("ion_key"): return _to("bsexton", "The Keeper")
+	if not has("ion_home"): return _to("ioncell", "The baron's cellar")
 	return _to("baron", "The baron")
 
 func objective() -> String:
@@ -92,6 +95,7 @@ func objective() -> String:
 	if not has("bt_arrive"): return ""
 	if has("bt_fled"): return "He has gone down the stair under his tomb. Follow him: the stair in the sacristy, or the road down the hill to the gorge."
 	if has("bt_night"):
+		if has("bt_bolt0") and not has("bt_vm"): return "Vlad and Magda are locked in the marriage prison, by the outer wall. Get them out."
 		for i in 3:
 			if not has("bt_bolt%d" % i): return "Biertan by night. Fight through %s. (Gates open: %d/3)" % [WALLS[i], bolts()]
 		return "The three gates stand open. He is in the church."
@@ -99,12 +103,15 @@ func objective() -> String:
 	if signs() < SIGNS.size(): return "Supper at the baron's table, in the middle ring. Keep your eyes open. (%d/%d)" % [signs(), SIGNS.size()]
 	if not has("bt_supper"): return "Sit down to supper with the baron."
 	if proofs() < PROOFS.size(): return "Something is wrong in Biertan. Ask in each of the three walls. (%d/%d)" % [proofs(), PROOFS.size()]
+	if not has("ion_key"): return "Ionuț is somewhere in this place. The Keeper has all the keys. Ask him."
+	if not has("ion_home"): return "The baron's cellar, behind the kitchen. Get the boy out."
 	return "You know what he is. Say it to his face."
 
 func marker(id: String) -> bool:
 	match id:
-		"baron": return not night() and not has("bt_fled") and (not has("bt_invited") or (signs() == SIGNS.size() and not has("bt_supper")) or (proofs() == PROOFS.size() and not has("bt_night")))
+		"baron": return not night() and not has("bt_fled") and (not has("bt_invited") or (signs() == SIGNS.size() and not has("bt_supper")) or (proofs() == PROOFS.size() and has("ion_home") and not has("bt_night")))
 		"spouse1", "spouse2": return has("bt_supper") and not has("bt_i_couple")
+		"bsexton": return proofs() == PROOFS.size() and not has("ion_key")
 		"bvlad": return has("bt_supper") and not has("bt_i_grave")
 	return false
 
@@ -223,6 +230,7 @@ func _baron() -> void:
 	elif signs() < SIGNS.size(): G.start_dialogue(who, ["Do look round. Please. Everyone does, and they're so shy about it."])
 	elif not has("bt_supper"): _supper(who)
 	elif proofs() < PROOFS.size(): G.start_dialogue(who, ["You didn't sleep. No. Nobody does, the first night."])
+	elif not has("ion_home"): G.start_dialogue(who, ["You're looking for somebody. (He's gone rather still.) If you find him, don't tell me where he was."])
 	elif not has("bt_night"):
 		var l: Array = ["(He's at the church door. He's standing the way you stand when you've heard somebody on the stairs and you know who.)",
 			"> You don't eat.", "No.", "> There's no garlic in the house.", "No. It's... no.", "> You haven't got a dog. You haven't got a bell. Nobody's got married here since anybody can remember."]

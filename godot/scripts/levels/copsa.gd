@@ -69,12 +69,13 @@ func objective() -> String:
 	return "Show the old man at the church gate what the dogs had."
 
 func target() -> Array:
-	if fight: return []
+	if fight or not built: return []
 	if has("cm_done"): return [at(2520, 985), "The road to Biertan"]
-	if not has("cm_sausage"): return [prop_by_id("cmwidow").pos, "The widow"]
+	if not has("cm_sausage"): return [at(1540, 985), "The widow"]
 	for d in DOGS:
-		if not has(d[3]): return [prop_by_id(d[0]).pos, "A dog with something in his mouth"]
-	return [prop_by_id("toma").pos, "The old man at the gate"]
+		if not has(d[3]): return [at(d[2].x, d[2].y), "A dog with something in his mouth"]
+	var old := prop_by_id("toma")
+	return [old.pos, "The old man at the gate"] if old else []
 
 func marker(npc: String) -> bool:
 	match npc:
