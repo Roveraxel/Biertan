@@ -43,6 +43,12 @@ const BAGS := {
 	"ieleridge": Vector2(2000, 1010),     # at the edge of the ring
 }
 
+## Vlad's căruță and its horse, one pixel of theirs to one of his; `at` is under the horse's front hoof, half way along.
+static func cart(level: Level, at: Vector2) -> void:
+	level.add_decor(at, "horse_cart")
+	level.add_cbox(at + Vector2(-76, -44), Vector2(168, 48), -14.0)
+	level.add_cbox(at + Vector2(100, -14), Vector2(96, 34), -8.0)
+
 static func dress(level: Level) -> void:
 	var id := level.id
 	var magda_busy := id == "cris" and not G.side_has("cs_wolves")   # she is at the village edge, shouting
@@ -58,7 +64,7 @@ static func dress(level: Level) -> void:
 			if level.is_free(q, 120.0) and q.distance_to(tr) > far:
 				far = q.distance_to(tr); at = q
 		at = level.spots.get("cart", at)   # a level that knows where the cart pulls up
-		level.add_decor(at + Vector2(0, -40), "horse_cart", 70.0)   # the căruță and its horse
+		cart(level, at + Vector2(0, -40))
 		var v := level.add_prop("npc", "road_vlad", "Vlad Laurențiu", at + Vector2(-55, 60), "E   Speak with Vlad")
 		var mg := level.add_prop("npc", "road_magda", "Magda", at + Vector2(55, 60), "E   Speak with Magda")
 		v.facing = Vector2(1, 0); mg.facing = Vector2(-1, 0)   # squared up to each other, as always

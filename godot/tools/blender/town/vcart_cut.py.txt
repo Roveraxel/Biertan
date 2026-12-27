@@ -1,0 +1,29 @@
+# Vlad's cart and horse -> sprites/Props/horse_cart.png and its shadow. python3 vcart_cut.py <the PixelLab cart with its horse>
+import cv2,numpy as np,json,sys
+O='/home/claude/bg/sprites/Props/'; p=cv2.imread('vcart_01.png')[...,:3]; I=np.load('vcart_01_i.npy'); N={int(k):v for k,v in json.load(open('vcart_01.json'))['names'].items()}
+ids=lambda f:np.isin(I,[k for k,v in N.items() if v.split('|')[1].startswith('vlad') and f(v.split('|')[0])]); al=ids(lambda n:True); ink=p.max(2)<44
+grow=lambda m:m|(cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0)&ink
+near=ids(lambda n:n=='shaftn'); rest=grow(al&~near); nearg=near|(cv2.dilate(near.astype(np.uint8),np.ones((3,3),np.uint8))>0)&ink&~(al&~near)
+ys,xs=np.where(near); ex,ey=xs.max(),int(ys[xs==xs.max()].mean()); print('shaft end',ex,ey)
+h=cv2.imread(sys.argv[1],cv2.IMREAD_UNCHANGED); m=np.zeros(h.shape[:2],np.uint8); cv2.fillPoly(m,[np.array([(133,76),(140,62),(160,57),(182,62),(190,50),(208,44),(232,44),(232,92),(214,100),(210,120),(206,152),(178,155),(176,112),(164,112),(163,136),(134,142),(130,118),(131,104)])],1)
+h=h.astype(int); hs=cv2.cvtColor(h[...,:3].astype(np.uint8),cv2.COLOR_BGR2HSV); q=np.arange(h.shape[1]); line=np.interp(q,(107,186),(107.5,88.))
+yy=np.arange(h.shape[0])[:,None]; pole=(np.abs(yy-line[None])<3.6)&(q[None]<189)&(q[None]>120)&(m>0)
+src=h.copy()
+for x in range(120,189):   # their pole off the horse: his flank is carried on over it
+    r=np.where(pole[:,x])[0]
+    if len(r): 
+        up,dn=src[max(0,r[0]-2),x],src[min(h.shape[0]-1,r[-1]+2),x]
+        for i,y in enumerate(r): c=up if i<len(r)/2 else dn; h[y,x]=c if c[3]>0 else (0,0,0,0)
+m&=(h[...,3]>0).astype(np.uint8); b=h[...,:3].astype(np.uint8)
+lum=b.max(2).astype(float); f=(hs[...,1]>70)&(hs[...,2]>52)   # the coat in the few flat steps the maps are painted with
+st=np.array([(34,44,74),(40,56,98),(50,72,122),(66,92,148)]); k=np.digitize(cv2.medianBlur(b,3).max(2),(82,112,142)); b=np.where((f&(m>0))[...,None],st[k],b).astype(np.uint8)
+X0,Y0=int(np.where(rest)[1].min())-2,int(np.where(rest)[0].min())-2; dx,dy=ex-188-X0,ey-89-Y0; W,H=dx+234,max(dy+156,int(np.where(rest)[0].max())-Y0+2)
+out=np.zeros((H,W,4),np.uint8)
+def put(img,msk,ox,oy):
+    ys,xs=np.where(msk); a,c=ys+oy,xs+ox; g=(a>=0)&(a<H)&(c>=0)&(c<W); out[a[g],c[g],:3]=img[ys[g],xs[g]]; out[a[g],c[g],3]=255
+put(p,rest,-X0,-Y0); put(b,m>0,dx,dy); put(p,nearg,-X0,-Y0)
+cv2.line(out,(dx+178,dy+80),(dx+181,dy+92),(24,30,46,255),2)   # the strap that holds the shaft
+ft=lambda x,y:(x-X0,y-Y0); s=np.zeros((H,W),np.uint8); lo=np.where(al&~near)[0].max()-Y0; g=[(6,lo-26),(60,lo-34),(150,lo-28),(dx+140,dy+124),(dx+206,dy+132),(dx+222,dy+144),(dx+212,dy+153),(dx+176,dy+155),(dx+136,dy+146),(140,lo+2),(60,lo-4),(16,lo-12)]
+cv2.fillPoly(s,[np.array(g,np.int32)],1); s=cv2.morphologyEx(s,cv2.MORPH_OPEN,cv2.getStructuringElement(2,(13,9)))
+sh=np.zeros((H,W,4),np.uint8); sh[s>0]=(0,0,0,255); cv2.imwrite(O+'horse_cart.png',out); cv2.imwrite(O+'horse_cart_shadow.png',sh); print(W,H,'hoof',dy+154,'wheel',lo)
+bg=np.zeros((H,W,3))+np.array([60,96,92]); bg[s>0]*=.68; a=out[...,3:]/255.; cv2.imwrite('/tmp/ci/t/vc2.png',cv2.resize((out[...,:3]*a+bg*(1-a)).astype(np.uint8),None,fx=4,fy=4,interpolation=0))

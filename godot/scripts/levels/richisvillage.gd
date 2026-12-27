@@ -21,6 +21,7 @@ func build() -> void:
 	ground = Color("50565a")
 	spawn = at(90, 1340)   # the road from Mălâncrav comes in from the south-west
 	spots["shop"] = at(1180, 860); spots["shop_painted"] = true
+	spots["cart"] = at(1445, 985)
 	_people()
 	_ridge()
 	add_prop("task", "forest", "The forest", at(750, 90), "E   Go into the forest")

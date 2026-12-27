@@ -28,7 +28,7 @@ func build() -> void:
 	ground = Color("4a5a34")
 	spawn = at(995, 90)   # the lane from Saschiz comes in from the north
 	spots["shop"] = at(1255, 1056); spots["shop_painted"] = true   # by the well
-	spots["cart"] = at(1330, 965)
+	spots["cart"] = at(1496, 975)
 	_people()
 	_lamps()
 	_churches()

@@ -1,0 +1,41 @@
+# Vlad's covered cart (coviltir) for the road, alone on a plain piece of ground; vcart_cut.py.txt lifts it out and puts the horse to it.
+from vkit import *
+@grp
+def vlad(x,y,ang=-.27,s=1.12):
+    c=W(x,y); e=V3(math.cos(ang),math.sin(ang)); n=V3(-e[1],e[0]); t=np.random.default_rng(4); m=Mesh('cart'); P_=lambda u,v,z:c+e*u*s+n*v*s+Z*z*s
+    B=lambda a,b,k,mm=None:(mm or m).box(c,e*s,n*s,Z*s,a,b,FLAT,k); L,w=1.62,.62
+    for i in range(6): B((-L,-w+i*2*w/6+.01,.80),(L,-w+(i+1)*2*w/6-.01,.88),int(t.choice([22,43,24])))   # floor
+    B((-L-.05,-.10,.62),(L+.2,.10,.80),21)   # the pole under it
+    for sg in(-1,1):   # sides: two broad boards leaning out, stakes, a rail
+        for z,o,k in((.88,.02,22),(1.10,.09,43)): B((-L,sg*(w+o)-.03,z),(L,sg*(w+o)+.03,z+.20),k)
+        for u in(-1.55,-.78,0,.78,1.50): m.cyl(P_(u,sg*(w+.02),.76),P_(u,sg*(w+.22),1.46),.045,FLAT,9,6)
+        m.cyl(P_(-L-.08,sg*(w+.19),1.38),P_(L+.08,sg*(w+.19),1.38),.045,FLAT,21,6)
+        for u,r in((-1.02,.62),(1.04,.52)):   # wheels: a felloe, eight spokes, an iron-bound hub
+            q=P_(u,sg*(w+.34),r); N=16
+            for i in range(N): t0,t1=2*math.pi*i/N,2*math.pi*(i+1)/N; f=lambda a,R:q+(e*math.cos(a)+Z*math.sin(a))*R*s; m.cyl(f(t0,r),f(t1,r),.055,FLAT,4,5); m.cyl(f(t0,r-.07),f(t1,r-.07),.055,FLAT,(22,24)[i//2%2],5)
+            for i in range(8): a=math.pi*i/4+.2; m.cyl(q,q+(e*math.cos(a)+Z*math.sin(a))*(r-.08)*s,.034,FLAT,24,5)
+            m.cyl(q-n*.10*s*sg,q+n*.12*s*sg,.10,FLAT,21,9); m.cyl(q+n*.10*s*sg,q+n*.15*s*sg,.06,FLAT,4,8)
+        k=Mesh('shaftn' if sg<0 else 'shaftf'); k.cyl(P_(L+.05,sg*.42,.74),P_(L+2.35,sg*.36,1.30),.05,FLAT,22,6); k.out()   # shafts, at the horse's side
+    for u in(-1.02,1.04): m.cyl(P_(u,-w-.34,(.62,.52)[u>0]),P_(u,w+.34,(.62,.52)[u>0]),.06,FLAT,21,6)
+    for u in(-L,L): B((u-.03,-w,.88),(u+.03,w,1.24),43)
+    B((L-.16,-w-.1,1.24),(L+.02,w+.1,1.31),24)   # the driver's board
+    m.out(905); g=Mesh('goods')
+    for v,z,r,k in((-.38,.99,.13,60),(-.10,.98,.12,41),(.18,.99,.13,45),(.44,.98,.12,54),(-.24,1.20,.12,36),(.04,1.20,.12,13),(.31,1.20,.12,8)):   # bolts of cloth, end on: undyed wool and linen, one woad, one madder
+        g.cyl(P_(.10,v,z),P_(.98,v,z),r*s,FLAT,k,10); g.cyl(P_(.97,v,z),P_(.995,v,z),r*.45*s,FLAT,33,8)
+    for u,v,q in((1.13,-.36,.86),(1.14,.32,.88),(1.12,-.02,.84)):   # salt
+        p=P_(u,v,1.02); g.lathe(p,[(0,0),(.30*q,.02),(.36*q,.22*q),(.30*q,.46*q),(.11*q,.58*q),(.16*q,.70*q)],FLAT,int((18,54,18)[int(q*50)%3]),9); g.lathe(p,[(.12*q,.56*q),(.14*q,.59*q),(.12*q,.62*q)],FLAT,9,8)
+    g.out(); h=Mesh('cover'); hoop=lambda u,k=1.:[P_(u,-(w+.20)*math.cos(a)*k,1.42+.98*math.sin(a)*k) for a in np.linspace(0,math.pi,11)]   # hoops and a patched linen cover over the back half
+    us=[-L-.12,-1.2,-.7,-.22,.06]
+    for u0,u1 in zip(us,us[1:]):
+        a,b=hoop(u0,1. if u0!=us[0] else .97),hoop(u1)
+        for i in range(10): h.poly([a[i],b[i],b[i+1],a[i+1]],FLAT,(18,18,61,18)[(i//3+int(u0*3))%4] if i not in(4,) else 18)
+    for u in us[1:]:
+        q=hoop(u,1.015)
+        for a,b in zip(q,q[1:]): h.cyl(a,b,.022,FLAT,33,5)
+    q=hoop(us[-1],.94)
+    for a,b in zip(q,q[1:]): h.cyl(a,b,.04,FLAT,21,6)
+    bk=hoop(us[-1],.93); h.poly(bk[::-1],FLAT,1)   # the dark inside
+    a=hoop(-.95,1.02); b=hoop(-.62,1.02); h.poly([a[3],b[3],b[4],a[4]],FLAT,54); h.out()
+    l=Mesh('lantern'); p=P_(.10,-w-.30,1.62); l.cyl(p,p+Z*.3,.02,FLAT,4,5); l.lathe(p-Z*.18,[(0,0),(.08,.02),(.08,.16),(0,.24)],FLAT,52,6); l.out()
+vlad(960,300)
+render('vcart',(2,4))

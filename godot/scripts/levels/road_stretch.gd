@@ -74,10 +74,10 @@ const CART_STOP := Vector2(214, 552)
 var _called := false
 
 func _pedlar() -> void:
-	add_decor(at(CART_STOP.x, CART_STOP.y), "horse_cart", 60.0)
-	var v := add_prop("npc", "cartvlad", "Vlad Laurențiu", at(CART_STOP.x + 74, CART_STOP.y + 14), "E   Speak with Vlad")
+	Road.cart(self, at(CART_STOP.x, CART_STOP.y))
+	var v := add_prop("npc", "cartvlad", "Vlad Laurențiu", at(CART_STOP.x + 84, CART_STOP.y + 14), "E   Speak with Vlad")
 	v.facing = Vector2(1, 0)
-	spawn = at(CART_STOP.x + 118, CART_STOP.y + 22)
+	spawn = at(CART_STOP.x + 130, CART_STOP.y + 22)
 	add_prop("npc", "pedlar", "Pedlar", at(1056, 516), "E   Speak with the pedlar")
 	add_decor(at(1104, 520), "pack_saddle", 12.0)
 	if not done(): _pack([["wolf", Vector2(820, 560)], ["wolf", Vector2(1200, 580)], ["wolf", Vector2(1260, 500)]])
