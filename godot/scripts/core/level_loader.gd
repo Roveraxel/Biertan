@@ -83,7 +83,7 @@ const NAMES := {"stana": "The stână", "sighisoara": "Sighișoara", "viscri": "
 	"ieleridge": "The ridge", "gorge": "The gorge", "vineyard": "The vineyards", "forest": "The Wolf Forest", "tunnel": "Under the hills",
 	"hillchurch": "The Church on the Hill", "draculhouse": "Casa Vlad Dracul", "sacristy": "The church of Biertan", "crypt": "Under the churchyard", "malcrypt": "The crypt",
 	"cellar": "The smoke-cellar", "cellar2": "The burrows", "cellar3": "The captain’s hall", "viscri_church": "The church of Viscri", "crit_church": "The church of Criț",
-	"saschiz_church": "The church of Saschiz", "apold_church": "The church of Apold"}
+	"saschiz_church": "The church of Saschiz", "apold_church": "The church of Apold", "winter1507": "Apold, 1507"}
 
 func _pretty(id: String) -> String:
 	if id == "": return ""
@@ -164,7 +164,7 @@ func enter(level_id: String, at = null, staged := false) -> void:
 	elif level_id == "vineyard" and G.dusk < 0.45: G.dusk = 0.45
 	elif level_id == "forest" and G.dusk < 0.15: G.dusk = 0.15
 	WorldBuilder.apply_darkness(level)
-	if is_instance_valid(G.player): G.player.unarmed = false
+	if is_instance_valid(G.player): G.player.unarmed = false; G.player.guise = ""
 	level.on_enter()
 	_azorel_at_heel(level)
 	Hud.banner(level.title, level.subtitle)
@@ -204,7 +204,7 @@ func _tidy(level: Level) -> void:
 				level.blocks.erase(a)
 
 func _azorel_at_heel(level: Level) -> void:
-	if level.id in ["stana", "hillchurch"] or ("follower" in level and level.follower != null): return
+	if level.id in ["stana", "hillchurch", "winter1507"] or ("follower" in level and level.follower != null): return
 	var a := level.prop_by_id("azorel")
 	if a == null: a = level.add_prop("npc", "azorel", "Azorel", level.spawn + Vector2(-60, 40), "E   Azorel", Color("d8d0c0"))
 	a.pos = G.player.pos + Vector2(-60, 40)

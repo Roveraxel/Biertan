@@ -1,0 +1,30 @@
+# python3 tools/walk_frames.py.txt <figure> [new name]    Gives a figure drawn standing in 8 directions a four-step walk: feet lifted in turn, the
+# body dipping a pixel. For those the player walks as (Lorena, Azorel) or who were never animated. With a new name: a pale copy of it.
+import sys,os,glob
+import numpy as np
+from PIL import Image
+src=sys.argv[1]; dst=sys.argv[2] if len(sys.argv)>2 else src; S=f'sprites/Pixel/{src}/'; D=f'sprites/Pixel/{dst}/'; os.makedirs(D,exist_ok=True)
+dog='azorel' in src
+for f in sorted(glob.glob(S+'rotation_*.png')):
+    d=os.path.basename(f)[9:-4]; a=np.array(Image.open(f).convert('RGBA'))
+    if dst!=src:   # she has been in the snow since the first of it
+        rgb=a[...,:3].astype(float); l=rgb.mean(-1,keepdims=True); rgb=(rgb*.45+l*.55)*np.array([.90,1.0,1.14])+np.array([2,6,14]); a[...,:3]=np.clip(rgb,0,255); Image.fromarray(a).save(D+f'rotation_{d}.png')
+    ys,xs=np.where(a[...,3]>128); y0,y1=ys.min(),ys.max(); h=y1-y0+1
+    cut=y1-(max(4,round(h*.24)) if dog else max(3,round(h*.13)))+1   # where the legs begin
+    legs=a.copy(); legs[:cut]=0; body=a.copy(); body[cut:]=0; lx=np.where(legs[...,3].any(0))[0]; mid=(lx.min()+lx.max())/2 if len(lx) else a.shape[1]/2
+    X=np.arange(a.shape[1]); side=d in('east','west') or 'east' in d or 'west' in d
+    def part(m): q=legs.copy(); q[:,~m]=0; return q
+    def sh(q,dx,dy): return np.roll(q,(dy,dx),(0,1))
+    def put(o,q): m=q[...,3]>0; o[m]=q[m]
+    L,R=part(X<=mid),part(X>mid); out=[]
+    for k in range(4):
+        o=np.zeros_like(a); up=(0,1,0,1)[k]
+        if dog and side:   # four legs: each pair opens and closes
+            s=(2,0,-2,0)[k]; n=[]; run=np.split(lx,np.where(np.diff(lx)>1)[0]+1)
+            for i,r in enumerate(run): m=np.zeros(len(X),bool); m[r]=True; put(o,sh(part(m),s*(1 if i%2==0 else -1),-1 if (k==1 and i%2==0) or (k==3 and i%2) else 0))
+        elif side: s=(1,0,-1,0)[k]; put(o,sh(L,s,-1 if k==1 else 0)); put(o,sh(R,-s,-1 if k==3 else 0))
+        else: put(o,sh(L,0,-2 if k==0 else (-1 if k==1 else 0))); put(o,sh(R,0,-2 if k==2 else (-1 if k==3 else 0)))
+        b=sh(body,0,-up)
+        if up:   # no gap where the body has risen
+            row=a[cut-1:cut].copy(); g=np.zeros_like(a); g[cut-1:cut]=row; put(o,g)
+        put(o,b); Image.fromarray(o).save(D+f'walk_{d}_{k}.png')

@@ -101,12 +101,25 @@ if FROST:   # hoar frost: whole in the shade; where the sun has been it is left 
     pp=gm&(cl!=0)&~np.isin(cl,(4,5,8)); f[pp&lit]=np.where(grain>.95,.30,0.)[pp&lit]; f[pp&shade]=np.where(grain>.55,.34,.14)[pp&shade]
     lum=col.mean(-1,keepdims=True); col=np.clip(lum+(col-lum)*1.10,0,255)   # a cold clear morning: what is not white is brighter
     col=col*(1-f[...,None])+rime*f[...,None]
+SNOW=bool(os.environ.get('SNOW'))
+if SNOW:   # deep winter: a lid of snow on everything that looks up, grey trodden lanes, ice on the brook, the leaves gone under it
+    sn=ramp('#a9b7cc','#c3cfdf','#d9e2ec','#eef2f6'); a=n2(wx+17,wy*1.3,90)*.5+n2(wx+3,wy*1.6,26)*.32+n2(wx,wy*2.,7)*.18; white=sn[np.digitize(a,[.36,.50,.66])]
+    lane=ramp('#6f675f','#867f78','#a09c9a')[np.digitize(n2(wx,wy*1.8,30)*.55+n2(wx+9,wy*2.2,8)*.45,[.42,.58])]
+    ps=n2(wx+60,wy*1.4,34)*.6+n2(wx+2,wy*2.,9)*.4; pg=np.isin(cl,(1,2)); gs=np.where(pg[...,None],np.where((ps>.50)[...,None],white*.97,lane),white)
+    tuft=(cl==0)&(cell(GX//2,GY//3,51)>.985); gs=np.where(tuft[...,None],hb('#7d7a6a'),gs); furrow=(cl==3)&(np.mod(np.floor(mx+my*2),9)<3); gs=np.where(furrow[...,None],white*.84,gs)
+    ice=ramp('#5f7f92','#7d9cab','#a9c2cc','#d5e2e8')[np.digitize(n2(wx*.5,wy*1.6,24)*.6+n2(wx,wy*2.,7)*.4,[.36,.52,.66])]; gs=np.where((cl==4)[...,None],ice,gs); gs=np.where((cl==5)[...,None],white*.90,gs); col[gm]=gs[gm]
+    tl=K==2; up=(N[...,2]>.30)&~gm&(I>0); til=tl&up; eave=n2(u*1.,v*.0+3.,30)*16+n2(u,v,9)*7; row=np.mod(fv,9)<=1
+    h_=cv2.boxFilter(til.astype(np.float32),-1,(1,61),anchor=(0,0),borderType=cv2.BORDER_CONSTANT)   # how far down the roof goes on below him: the last courses are blown bare
+    slid=til&(h_*61<22+eave); col=np.where((til&~slid)[...,None],white*np.where(row[...,None],.965,1.),col); lip=slid&~np.roll(slid,1,0); col=np.where(lip[...,None],col*.55,col)
+    lf_=K==7; b_=n2(u,v,13)*.7+n2(u,v,5)*.3; col=np.where(lf_[...,None],np.where(((N[...,2]>.25)&(b_>.34))[...,None],white,ramp('#3b3a3c','#4c4a4a','#5d5a58')[np.digitize(b_,[.4,.62])]),col)
+    oth=up&~tl&~lf_; col=np.where((oth&(n2(wx,wy,8)>.30))[...,None],white*.98,col)
 TN=np.array([[.50,.43,.45],[.66,.59,.61],[.88,.85,.86],[1,1,1]],np.float32); step=np.where(lit,np.where(ndl>.30,3,2),np.where(ao<.42,0,1)); step=np.where((K==11)&lit,3,step); lf=(K==7)&np.char.not_equal('a','b'); 
 if lf.any(): j=ndl*1.0+(n2(u,v,3.)-.5)*.5; step=np.where(lf,np.where(lit&(j>.55),3,np.where(lit&(j>.15),2,np.where(j>-.35,1,0))),step)
 if CAVE:   # lamplight in clear steps, warm by the fire, cold and blue where only the day gets in
     Lm=cv2.bilateralFilter(np.clip(L,0,6).astype(np.float32),7,.25,4); lv=np.log2(np.clip(Lm,.004,8)); ST=[-5.2,-4.0,-2.9,-1.9,-.9,.35]; step=np.digitize(lv,ST); val=np.array([.10,.19,.32,.50,.71,.92,1.10],np.float32)[step]
     rb=cv2.GaussianBlur(LC[...,0],(0,0),3)/np.clip(cv2.GaussianBlur(LC[...,2],(0,0),3),1e-3,None); wm=np.digitize(rb,[.8,1.5,2.6]); TT=np.array([[1.22,1.04,.88],[1.12,1.0,.96],[.93,.97,1.06],[.80,.94,1.12]],np.float32)[wm]
     glow=(K==8)&np.isin(R,(51,52,64)); o=col*val[...,None]*TT; o[glow]=col[glow]*1.15
+elif SNOW: o=col*np.array([[.70,.55,.50],[.84,.70,.64],[.97,.91,.88],[1,1,1]],np.float32)[step]
 else: o=col*TN[step]
 # --- ink
 gd=np.isin(K,(15,16,19,20)); sil=np.zeros((H,W),bool); inn=np.zeros((H,W),bool); s16=K==16

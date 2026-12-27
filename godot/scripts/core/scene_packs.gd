@@ -7,13 +7,14 @@ extends RefCounted
 const OF := {"stana": "stana", "road_stretch": "road", "sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz",
 	"sapartoc": "sapartoc", "apold": "sapartoc", "cris": "cris", "crisforest": "cris", "malancrav": "cris",
 	"richisvillage": "richis", "richisforest": "richis", "ieleridge": "richis",
-	"biertanfort": "biertan", "gorge": "biertan", "vineyard": "wolf", "forest": "wolf", "tunnel": "wolf"}
+	"biertanfort": "biertan", "gorge": "biertan", "vineyard": "wolf", "forest": "wolf", "tunnel": "wolf", "winter1507": "winter"}
 ## Which folders of sprites/Scenes each pack holds. The insides of the churches (halls) stay in the game itself.
 const HOLDS := {"stana": ["stana"], "road": ["road"], "sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"], "saschiz": ["saschiz", "uriasi"],
 	"sapartoc": ["sapartoc", "apold"], "cris": ["cris", "crisforest", "malancrav"], "richis": ["richisvillage", "richisforest", "ieleridge"],
-	"biertan": ["biertanfort", "gorge"], "wolf": ["vineyard", "forest", "tunnel"]}
+	"biertan": ["biertanfort", "gorge"], "wolf": ["vineyard", "forest", "tunnel"],
+	"winter": ["apoldw"]}
 const AHEAD := {"stana": ["sig_city"], "sighisoara": ["road", "viscri"], "viscri": ["road", "crit"], "crit": ["road", "saschiz"], "saschiz": ["road", "sapartoc"],
-	"sapartoc": ["road"], "apold": ["road", "cris"], "cris": ["richis"], "richisvillage": ["biertan"], "biertanfort": ["wolf"]}
+	"sapartoc": ["road"], "apold": ["road", "cris"], "cris": ["richis"], "richisvillage": ["biertan"], "biertanfort": ["wolf"], "hillchurch": ["winter"]}
 
 ## Not a place: the music (all but the title's), the beds and the narrator. Fetched while the hunter reads the menu.
 const SOUND := "sound"

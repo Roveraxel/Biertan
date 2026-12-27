@@ -180,6 +180,7 @@ func _physics_process(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	if fig == null: return
+	fig.height = 1.3 if guise == "" else {"npc_azorel": 1.1, "npc_lorena": 1.22, "mariuca": 1.18}.get(guise, 1.25)
 	fig.set_figure(figure_name())
 	var st := "move"
 	if hp <= 0.0: st = "death"
@@ -193,6 +194,7 @@ func _process(dt: float) -> void:
 
 ## The hunter loses his hat to a spiriduș in the smoke-cellar, and his trousers in Mălâncrav.
 func figure_name() -> String:
+	if guise != "": return guise
 	if G.current == "malancrav" and G.side_has("ml_pantsless") and not G.side_has("ml_pants") and drunk_t <= 0.0: return "hunter_notrousers"
 	return "hunter_nohat" if G.side_has("sig_hat_lost") and not G.side_has("sig_hat_back") else "hunter"
 
@@ -231,6 +233,7 @@ func gust() -> void:
 		if to.length() < 340.0: e.shove(to.normalized() * 900.0)
 
 var voice_n := 0       # counts swings: the hunter grunts on every third
+var guise := ""         # walking as somebody else for a while (Măriuca, Lorena, Azorel): the figure shown
 var unarmed := false   # the blade stays in his belt (herding cows on the stână)
 
 func _wants_blow() -> bool:

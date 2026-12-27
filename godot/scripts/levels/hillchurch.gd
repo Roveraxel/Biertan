@@ -74,6 +74,10 @@ func build() -> void:
 	add_trigger(WEDDING_AREA, _cold_feet)   # reaching the wedding party starts the ceremony
 	spots["altar"] = ALTAR + Vector2(0, 60)
 	if has("fin_done"): phase = 4
+	elif has("w7_done"):   # out of the memory, into the same breath
+		phase = -1
+		spawn = ALTAR + Vector2(0, 230)
+		_after_winter.call_deferred()
 
 func pointer() -> Array:
 	if phase == 0: return [WEDDING_AREA.get_center() + Vector2(0, 80), "The wedding"]   # in the aisle before the party: the altar itself is solid
@@ -143,6 +147,19 @@ func _cold_feet() -> void:
 			"And then he goes off his food. He starts remembering. So I thought, there's a man on the road who does this for a living. Well. If you want a thing done right.",
 			"(He points at the baron, and then at the tree.) He's going to stand next to THAT, and Father's going to say the words, and then he'll be quiet, and nobody'll have anything to tell anybody.",
 			"You managed it at Apold. First blow. I hardly had to ask. What was she called? You never did ask that. I entered it for you.",
+			"(You can smell snow.)",
+		], func():
+			if G.side_has("w7_done"): _answer()
+			else: Loader.goto_level("winter1507")))   # the night he means, walked through once
+
+func _after_winter() -> void:
+	while G.transitioning or not built: await get_tree().process_frame
+	if is_inside_tree(): _answer()
+
+## Back from the winter of 1507 (or straight on, once he has been there).
+func _answer() -> void:
+	phase = -1
+	G.start_dialogue("The Keeper", [
 			"(Nobody breathes. Azorel has been growling at this man for six weeks. He looks up at you.)",
 			"(You take the knife off your belt. You put it on the wedding table, next to the bread, with the handle to Lorena.)",
 			"> Măriuca.", "(It's quiet long enough to hear that he hasn't got anything written down for this.)" if G.side_has("ap_plate") else "(It's quiet long enough to hear your own voice come back.)",
@@ -151,7 +168,7 @@ func _cold_feet() -> void:
 		], func():
 			Audio.set_music("music_vlad", -6.0)
 			Audio.sfx("shriek", -2.0, 0.6)
-			_wave(1)))
+			_wave(1))
 
 func _clear() -> void:
 	for e in foes:
