@@ -403,6 +403,10 @@ func save_game() -> void:
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
+func saved_level() -> String:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH)) if has_save() else null
+	return str(d.get("road", "")) if d is Dictionary else ""
+
 func continue_game() -> void:
 	if transitioning: return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH)) if has_save() else null

@@ -5,7 +5,7 @@ WL=lambda y:58+26*math.sin(y*.013+.6)+12*math.sin(y*.037); EL=lambda y:836-30*ma
 def slab(m,x,y,z,w,d,h,a,t=0.,k=None):   # one bed of the rock, squared by the frost
     c=W(x,y)+Z*z; e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e); u=Z+e*t; m.box(c,e,f,u/np.linalg.norm(u),(-w/2,-d/2,0),(w/2,d/2,h),ROCK,0,float(x*7+z*31))
 @grp
-def face(name,ps,hgt,seed,back=1,beds=4):   # a quarry face: beds of stone one over another, each a little further back, broken corners, rubble at the foot
+def crag(name,ps,hgt,seed,back=1,beds=4):   # a quarry face: beds of stone one over another, each a little further back, broken corners, rubble at the foot
     m=Mesh('wall'); r=np.random.default_rng(seed)
     for (x0,y0),(x1,y1) in zip(ps,ps[1:]):
         L=math.hypot((x1-x0)/19.8,(y1-y0)/9.9); n=max(1,int(L/1.35)); a=math.atan2(-(y1-y0)/9.9,(x1-x0)/19.8)
@@ -18,10 +18,10 @@ def face(name,ps,hgt,seed,back=1,beds=4):   # a quarry face: beds of stone one o
             if r.random()<.35: m.blob(W(x0+(x1-x0)*t+math.sin(a)*back*20,y0+(y1-y0)*t)+Z*(z+.1),r.uniform(.6,1.1),0,r,ROCK,.7,7,.2)
     m.out()
 ys=list(range(-20,1010,46))
-for k in range(0,len(ys)-3,3): p=ys[k:k+4]; face(f'west{k}',[(WL(y)-34,y) for y in p],6.4+1.2*math.sin(k),30+k,-1); face(f'east{k}',[(EL(y)+22,y) for y in p],6.6+1.1*math.cos(k),60+k,1)
-for k in range(0,len(ys)-3,3): p=ys[k:k+4]; face(f'rim{k}',[(EL(y)+96,y) for y in p],9.2+math.sin(k*2),90+k,1,5)
-face('north_w',[(40,26),(180,34),(330,22),(420,30)],5.2,7); face('north_e',[(566,28),(690,36),(840,22)],5.4,8)
-face('ledge',[(716,352),(766,330),(822,322)],2.7,5,1,2); face('spur',[(790,640),(822,628)],4.2,15); face('spurw',[(92,560),(124,548)],3.6,16,-1)
+for k in range(0,len(ys)-3,3): p=ys[k:k+4]; crag(f'west{k}',[(WL(y)-34,y) for y in p],6.4+1.2*math.sin(k),30+k,-1); crag(f'east{k}',[(EL(y)+22,y) for y in p],6.6+1.1*math.cos(k),60+k,1)
+for k in range(0,len(ys)-3,3): p=ys[k:k+4]; crag(f'rim{k}',[(EL(y)+96,y) for y in p],9.2+math.sin(k*2),90+k,1,5)
+crag('north_w',[(40,26),(180,34),(330,22),(420,30)],5.2,7); crag('north_e',[(566,28),(690,36),(840,22)],5.4,8)
+crag('ledge',[(716,352),(766,330),(822,322)],2.7,5,1,2); crag('spur',[(790,640),(822,628)],4.2,15); crag('spurw',[(92,560),(124,548)],3.6,16,-1)
 for i,(x,y) in enumerate(((700,1150),(1300,1150),(780,1480),(620,1600),(1380,1600),(1280,940),(1420,740))): menhir(*U(x,y),3.3-.4*(i%3),i); q=U(x,y); fern(round(q[0]-16),round(q[1]+8),i); bush(q[0]+18,q[1]+5,.45,2)
 def blocks(n,x,y,seed,k=5):   # cut stone waiting for a cart that did not come
     GRP[0]=n; m=Mesh('logs'); r=np.random.default_rng(seed); a=r.uniform(-.2,.2); e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e); c=W(x,y); u=0

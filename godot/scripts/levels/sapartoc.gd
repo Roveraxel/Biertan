@@ -43,8 +43,8 @@ func _people() -> void:
 	for q in [Vector2(1648, 1222), Vector2(1560, 1272)]: add_decor(at(q.x, q.y), "lantern")
 	add_prop("npc", "horia", "Horia · Mayor", at(1765, 928), "E   Speak with Horia", Color("4a4a5a"))
 	add_decor(at(1795, 924), "letters")
-	add_prop("task", "materials", "Old barn", at(645, 1366), "E   Take planks and tools")
-	add_decor(at(712, 1360), "planks")
+	add_prop("task", "materials", "Old barn", at(604, 1420), "E   Take planks and tools")
+	add_decor(at(708, 1412), "planks")
 	add_prop("troita", "troita", "Troiță", at(1080, 920), "E   Pray at the troiță")
 
 func _lamps() -> void:

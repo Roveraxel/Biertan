@@ -43,15 +43,22 @@ func goto_level(level_id: String, at = null) -> void:
 			dest = "road_stretch"
 	unload()
 	if card != "": Hud.loading(card)   # a level asked for its own line on the black screen (a stair, a door)
-	else: Hud.loading("On the road...", _pretty(from), _pretty(level_id))
+	elif dest == "road_stretch": Hud.loading("On the road...", "%s to %s" % [_pretty(from), _pretty(level_id)], "The road", "road")
+	else: Hud.loading("On the road...", _pretty(from), _pretty(level_id), level_id)
 	card = ""
 	await get_tree().process_frame   # let the old level go
 	await get_tree().process_frame   # and let the line reach the screen before the build blocks it
 	_from_p = 0.0
 	if not await ScenePacks.need(dest, func(k: float): _from_p = 0.7; Hud.load_progress(k * 0.7)):
+		if from == "" or not exists(from) or not await ScenePacks.need(from):   # nowhere to put him: back to the title page, which says so
+			Hud.loading("")
+			G.state = G.State.TITLE
+			Hud.msg = "The pictures of this place did not arrive. Check the connection and try again."; Hud.msg_t = 12.0
+			await Hud.fade_to(0.0, 0.35)
+			G.transitioning = false
+			return
 		Hud.toast("The road was washed out. Try again.")
-		if from != "" and exists(from) and await ScenePacks.need(from): dest = from; at = null
-		else: dest = "stana"; at = null
+		dest = from; at = null
 	_gen += 1
 	var gen := _gen
 	_progress_ms = Time.get_ticks_msec()
@@ -70,11 +77,16 @@ var _from_p := 0.0   # how much of the bar the download took
 var _done_gen := 0
 var _progress_ms := 0
 
-const NAMES := {"sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz", "sapartoc": "Șapartoc", "apold": "Apold",
-	"cris": "Criș", "biertanfort": "Biertan", "stana": "The stână", "malancrav": "Mălâncrav", "richisvillage": "Richiș", "hillchurch": "The Church on the Hill"}
+const NAMES := {"stana": "The stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz", "sapartoc": "Șapartoc",
+	"apold": "Apold", "cris": "Criș", "malancrav": "Mălâncrav", "richisvillage": "Richiș", "biertanfort": "Biertan", "road_stretch": "The road",
+	"critforest": "The forest above Criț", "crisforest": "The forest of Criș", "richisforest": "The wood above Richiș", "uriasi": "The giants’ fortress",
+	"ieleridge": "The ridge", "gorge": "The gorge", "vineyard": "The vineyards", "forest": "The Wolf Forest", "tunnel": "Under the hills",
+	"hillchurch": "The Church on the Hill", "draculhouse": "Casa Vlad Dracul", "sacristy": "The church of Biertan", "crypt": "Under the churchyard", "malcrypt": "The crypt",
+	"cellar": "The smoke-cellar", "cellar2": "The burrows", "cellar3": "The captain’s hall", "viscri_church": "The church of Viscri", "crit_church": "The church of Criț",
+	"saschiz_church": "The church of Saschiz", "apold_church": "The church of Apold"}
 
 func _pretty(id: String) -> String:
-	if id == "": return "the road"
+	if id == "": return ""
 	return NAMES.get(id, id.capitalize())
 
 func _stage(p: float) -> void:

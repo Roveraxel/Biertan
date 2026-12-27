@@ -1,0 +1,29 @@
+# The brook runs on under every bridge: finds each gap the road left in the water, closes it, and sets the bridge square over it. usage: bridgewater.py name
+import cv2,numpy as np,re,sys,json,os
+n=sys.argv[1]; cf='vclass.png' if n=='viscri' else n+'_class.png'; c=cv2.imread(cf,0); src=open(n+'.py').read(); out=[]
+for m in re.finditer(r"bridge\(\((\d+),(\d+)\),\((\d+),(\d+)\),([\d.]+)\)( if 0)?",src):
+    if m[6]: continue
+    a,b=np.float32([[int(m[1]),int(m[2])],[int(m[3]),int(m[4])]])*2; M=(a+b)/2; d=(b-a); hor=abs(d[0])>abs(d[1])*.9
+    x0,y0=np.maximum(M-300,0).astype(int); box=c[y0:y0+600,x0:x0+600]; road=np.isin(box,(1,2)); w4=(box==4).astype(np.uint8); w45=np.isin(box,(4,5)).astype(np.uint8)
+    k,lb,st,_=cv2.connectedComponentsWithStats(w4); o=sorted(range(1,k),key=lambda i:-st[i,4])[:2]
+    if len(o)<2 and os.path.exists(n+'_bridges.json') : print('water already runs through'); sys.exit()
+    if len(o)<2: print(n,'no gap at',M/2); C=M-[x0,y0]; mid=C
+    else:
+        A,B=[np.argwhere(lb==i)[:,::-1].astype(np.float32) for i in o]; T=cv2.distanceTransform(1-(lb==o[1]).astype(np.uint8),2,5); da=T[A[:,1].astype(int),A[:,0].astype(int)]; U_=cv2.distanceTransform(1-(lb==o[0]).astype(np.uint8),2,5); db=U_[B[:,1].astype(int),B[:,0].astype(int)]
+        p=A[da<da.min()+14].mean(0); q=B[db<db.min()+14].mean(0); t4=int(np.percentile(cv2.distanceTransform(w4,2,5)[w4>0],98)*2); t5=int(np.percentile(cv2.distanceTransform(w45,2,5)[w45>0],98)*2)
+        e=(q-p)/np.linalg.norm(q-p); P_=tuple(map(int,p-e*10)); Q_=tuple(map(int,q+e*10)); mid=(p+q)/2
+        m5=box*0; cv2.line(m5,P_,Q_,1,t5); box[(m5>0)&(box!=4)]=5; cv2.line(box,P_,Q_,4,t4); w45=np.isin(box,(4,5)).astype(np.uint8)
+    u=d/np.linalg.norm(d); ends=[]
+    # the middle of the road at each bank
+    for s in(-1,1):
+        t=0
+        while t<260:
+            x,y=(mid+u*s*t).astype(int)
+            if not(0<=x<box.shape[1] and 0<=y<box.shape[0]) or not w45[y,x]: break
+            t+=1
+        t+=22 if hor else 14; x,y=(mid+u*s*t).astype(int); x=min(max(x,0),box.shape[1]-1); y=min(max(y,0),box.shape[0]-1)
+        if hor: r=np.where(road[max(0,y-90):y+90,x])[0]; y=max(0,y-90)+r.mean() if len(r) else y
+        else: r=np.where(road[y,max(0,x-90):x+90])[0]; x=max(0,x-90)+r.mean() if len(r) else x
+        ends.append([float((x+x0)/2),float((y+y0)/2)])
+    out.append(ends); print(n,'bridge',m[0],'->',np.round(ends).tolist())
+cv2.imwrite(cf,c); json.dump(out,open(n+'_bridges.json','w'))

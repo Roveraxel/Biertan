@@ -85,8 +85,13 @@ func _load(snd: String) -> AudioStream:
 		if ResourceLoader.exists(path):
 			clip = load(path)
 			break
-	_clips[snd] = clip
+	if clip or not OS.has_feature("web"): _clips[snd] = clip   # on the web it may still be on its way
 	return clip
+
+## The pack with the music and the voices has arrived: start what was asked for before it was here.
+func sound_came() -> void:
+	_amb_name = ""
+	if _wanted[0] != "": set_music(_wanted[0], _wanted[1])
 
 ## A sound and its other takes: name, name_2, name_3 ...
 func _variants(snd: String) -> Array:
@@ -147,11 +152,16 @@ func sfx_at(snd: String, at: Vector2, db := 0.0, pitch := 1.0) -> void:
 var track := ""         # the tune playing now, to come back to after an interlude
 var track_db := -9.0
 
+var _wanted := ["", 0.0]
+
 func set_music(name: String, db := 0.0) -> void:
+	_wanted = [name, db]
 	var own: Array = TUNES.get(name, {}).get(G.current, [])
 	if not own.is_empty(): name = own[0]; db += own[1]
 	var clip := _load(name)
-	if clip == null: return
+	if clip == null:
+		_music_target = 0.0
+		return
 	track = name; track_db = db
 	_music_target = db_to_linear(db)
 	if _music.stream == clip and _music.playing: return

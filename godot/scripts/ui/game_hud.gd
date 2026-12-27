@@ -13,34 +13,46 @@ const AMBER := Color("ffb347")
 const BLOOD := Color("b31b22")
 const UL := 0; const UC := 1; const UR := 2; const ML := 3; const MC := 4; const MR := 5
 
-## A dotted route from where the hunter set out (a ring) to where he is going (an X): the dots fill in as the place is built,
-## and one bright dot runs along them toward the X.
-class LoadTrail extends Control:
+## The page shown while a place is fetched and built: its name, where he comes from, and the engraved map of the place,
+## which takes on its colours from left to right as the work goes on. Places with no map of their own have only the name.
+class LoadPage extends Control:
 	var hud
-	var t := 0.0
+	var shown := 0.0
 	func _process(dt: float) -> void:
-		t += dt
+		shown = move_toward(shown, hud.load_p, dt * maxf(0.15, absf(hud.load_p - shown) * 4.0)) if hud.load_p >= shown else hud.load_p
 		queue_redraw()
-	func _pt(a: Vector2, c: Vector2, b: Vector2, u: float) -> Vector2:
-		return a.lerp(c, u).lerp(c.lerp(b, u), u)   # a quadratic curve: the road bends
 	func _draw() -> void:
-		var s := minf(size.x / 1280.0, size.y / 720.0)
+		var s := minf(size.x / 1440.0, size.y / 810.0)
 		draw_rect(Rect2(Vector2.ZERO, size), PrintPage.CREAM)
 		draw_texture_rect(PrintPage.paper, Rect2(Vector2.ZERO, size), false)
-		var a := size * Vector2(0.24, 0.60)
-		var b := size * Vector2(0.76, 0.44)
-		var c := size * Vector2(0.5, 0.74)
-		var n := 30
-		var lit := int(floor(clampf(hud.load_p, 0.0, 1.0) * n))
-		for i in range(1, n):   # the road, a red dash for every stretch already walked
-			var u := i / float(n)
-			var p := _pt(a, c, b, u)
-			var d := (_pt(a, c, b, u + 0.01) - p).normalized() * 6.0 * s
-			draw_line(p - d, p + d, PrintPage.RED if i <= lit else Color(PrintPage.INK, 0.3), 3.0 * s, true)
-		PrintPage.lozenge(self, a, 10 * s, PrintPage.INK)
-		PrintPage.lozenge(self, b, (14.0 + sin(t * 4.0) * 1.5) * s)
-		for e: Array in [[a, hud._load_from], [b, hud._load_to]]:
-			PrintPage.rubric(self, e[0] + Vector2(-PrintPage.width(PrintPage.textura, e[1], 36 * s) / 2.0, 16 * s), e[1], 36 * s)
+		var map: Texture2D = hud._load_map
+		if map == null:
+			var nw := PrintPage.width(PrintPage.textura, hud._load_to, 84 * s)
+			PrintPage.rubric(self, Vector2((size.x - nw) / 2.0, size.y * 0.42), hud._load_to, 84 * s)
+			return
+		var h := 560.0 * s
+		var w := h * map.get_width() / map.get_height()
+		if w > size.x - 216.0 * s: w = size.x - 216.0 * s; h = w * map.get_height() / map.get_width()
+		var top := 178.0 * s + (560.0 * s - h) / 2.0
+		var r := Rect2((size.x - w) / 2.0, top, w, h)
+		PrintPage.rubric(self, Vector2(r.position.x, r.position.y - 112 * s), hud._load_to, 72 * s)
+		if hud._load_from != "":
+			var line := "from " + str(hud._load_from)
+			var fs := roundi(30 * s)
+			var lw := PrintPage.width(PrintPage.text_font, line, fs)
+			draw_string(PrintPage.text_font, Vector2(r.end.x - lw, r.position.y - 26 * s), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PrintPage.RED)
+		draw_texture_rect(map, r, false)
+		var tex: Texture2D = hud._load_view
+		if tex:   # the colours, laid on in brush strokes
+			var n := 160
+			var ts := tex.get_size()
+			for i in n:
+				var y := i / float(n)   # a ragged wet edge: a slow wave and the hairs of the brush
+				var edge := 0.022 * sin(y * 9.0 + 1.3) + 0.014 * sin(y * 23.0) + 0.012 * PrintPage._wobble(i / 2, 5)
+				var u := clampf(shown * 1.1 - 0.05 + edge, 0.0, 1.0) if shown > 0.0 else 0.0
+				if u > 0.0: draw_texture_rect_region(tex, Rect2(r.position + Vector2(0, h * i / n), Vector2(w * u, h / n + 0.6)), Rect2(0, ts.y * i / n, ts.x * u, ts.y / n))
+		draw_rect(r.grow(5 * s), PrintPage.INK, false, 2.6 * s)
+		draw_rect(r.grow(10 * s), PrintPage.INK, false, 1.0 * s)
 
 class Canvas extends Control:
 	var hud
@@ -58,7 +70,7 @@ const INK_SOFT := Color("6b5f58")
 const PAPER := PrintPage.CREAM
 const WAX := PrintPage.RED
 var _title_word: Texture2D
-var _title_town: Texture2D
+var _title_art: Texture2D
 var toasts: Array = []        # [text, seconds left]
 var banner_text := ""
 var banner_sub := ""
@@ -77,7 +89,9 @@ var pages: Array = []         # extra screens (map, journal, bestiary) that draw
 var _fade: ColorRect
 var _fade_tw: Tween
 var _loading: Label
-var _trail: Control   # the dotted route drawn on the black screen while a level loads
+var _trail: Control   # the page shown while a level loads
+var _load_map: Texture2D    # the engraving of the place, and the same view in colour
+var _load_view: Texture2D
 var load_p := 0.0     # 0..1, how far the load has got
 var _load_from := ""
 var _load_to := ""
@@ -93,7 +107,7 @@ func _ready() -> void:
 	gothic = PrintPage.textura
 	for f: FontFile in [font, gothic]: f.fallbacks = [ThemeDB.fallback_font]
 	_title_word = load("res://sprites/UI/print/title.png")
-	_title_town = load("res://sprites/UI/print/title_town.png")
+	_title_art = load("res://sprites/Story/act_2.png")
 	cv = Canvas.new()
 	cv.hud = self
 	cv.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -131,7 +145,7 @@ func _ready() -> void:
 	_loading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loading.visible = false
 	top.add_child(_loading)
-	_trail = LoadTrail.new()
+	_trail = LoadPage.new()
 	_trail.hud = self
 	_trail.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -181,15 +195,16 @@ func fade_to(alpha: float, duration: float) -> void:
 	await get_tree().create_timer(duration).timeout
 
 ## A line on the black screen while a level is built: big towns take seconds in a browser.
-func loading(text: String, from := "", to := "") -> void:
+func loading(text: String, from := "", to := "", id := "") -> void:
 	_loading.text = text
 	_loading.visible = text != ""
 	_load_from = from; _load_to = to
 	load_p = 0.0
+	var drawn := "res://sprites/UI/print/place_%s.png" % id
+	_load_map = load(drawn) if id != "" and ResourceLoader.exists(drawn) else null
+	_load_view = load(drawn.replace("place_", "view_").replace(".png", ".jpg")) if _load_map and ResourceLoader.exists(drawn.replace("place_", "view_").replace(".png", ".jpg")) else null
 	_trail.visible = text != "" and to != ""
-	if _trail.visible: _loading.position.y = -sz_up()
-
-func sz_up() -> float: return get_viewport().get_visible_rect().size.y * 0.3
+	if _trail.visible: _loading.visible = false
 
 func load_progress(p: float) -> void:
 	load_p = p
@@ -459,9 +474,10 @@ func _draw_title() -> void:
 		return
 	var W := cv.size.x; var H := cv.size.y; var s := minf(W / 1440.0, H / 810.0)
 	image(PrintPage.paper, Rect2(0, 0, W, H), true)
-	var th := 640.0 * s
-	var tw := th * _title_town.get_width() / _title_town.get_height()
-	cv.draw_texture_rect(_title_town, Rect2(W - tw * 0.86, H - th * 0.955, tw, th), false)
+	var th := 560.0 * s   # the hunter and Azorel before Biertan, from the story pages
+	var tw := th * _title_art.get_width() / _title_art.get_height()
+	cv.draw_circle(Vector2(W - tw * 0.455, H - th * 0.60), 262.0 * s, WAX, true, -1.0, true)
+	cv.draw_texture_rect(_title_art, Rect2(W - tw * 0.97, H - th * 1.02, tw, th), false)
 	var x := 108.0 * s
 	var bw := 780.0 * s
 	cv.draw_texture_rect(_title_word, Rect2(x - 14 * s, 66 * s, bw, bw * _title_word.get_height() / _title_word.get_width()), false)

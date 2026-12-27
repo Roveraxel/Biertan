@@ -1,0 +1,25 @@
+import os,json,sys
+@grp
+def bridge(a,b,w):   # logs laid from bank to bank on two trestles standing in the water, stone at both ends, planks across
+    [g.choice([21,22,24]) for _ in range(int(np.linalg.norm(W(*b)-W(*a))/.3))]   # keeps the draw of everything that comes after as it was
+    bg=np.random.default_rng(7); f=os.path.splitext(os.path.basename(sys.argv[0]))[0]+'_bridges.json'
+    if os.path.exists(f): a,b=json.load(open(f))[NBR[0]]; NBR[0]+=1
+    w=min(w,1.7); lift=6; SPEC['bridge'].append([[a[0],a[1]-lift],[b[0],b[1]-lift],w-.2])
+    A,B=W(*a),W(*b); L=np.linalg.norm(B-A); d=(B-A)/L; n=V3(-d[1],d[0]); m=Mesh('bridge'); up=lambda t:.34+.30*math.sin(math.pi*min(1,max(0,t))); k=max(6,int(round(L/.27))); q=L/k
+    for s in(-w+.12,0,w-.12):   # the bearers
+        for i in range(8): p0,p1=[A+n*s+d*L*t+Z*(up(t)-.17) for t in(i/8,(i+1)/8)]; m.cyl(p0,p1,.13,FLAT,21,7)
+    for t in(.33,.67):   # trestles
+        c=A+d*L*t; m.cyl(c-n*(w+.12)+Z*(up(t)-.34),c+n*(w+.12)+Z*(up(t)-.34),.11,FLAT,21,7)
+        for s in(-w+.05,w-.05): m.cyl(c+n*s*1.12-Z*.3,c+n*s+Z*(up(t)-.3),.12,FLAT,21,7)
+    for i in range(k): t=(i+.5)/k; z=up(t); m.box(A+d*i*q,d,n,Z,(.015,-w-bg.uniform(0,.07),z),(q-.02,w+bg.uniform(0,.07),z+.075),FLAT,int(bg.choice([22,24,22,43])))
+    m.out(905); r=Mesh('rails')
+    for s in(-w,w):
+        for i in range(4): t=.06+.88*i/3; r.box(A+n*s+d*L*t+Z*up(t),d,n,Z,(-.06,-.06,-.3),(.06,.06,.92),FLAT,21)
+        for h in(.86,.48):
+            for i in range(6): p0,p1=[A+n*s+d*L*t+Z*(up(t)+h) for t in(.03+.94*i/6,.03+.94*(i+1)/6)]; r.cyl(p0,p1,.05 if h>.6 else .035,FLAT,22,5)
+    r.out(); st=Mesh('bridge')
+    for c,s in((A,-1),(B,1)):   # the stone it rests on, and two big ones at the corners
+        for j in range(5): u=-w-.1+(2*w+.2)*(j+.5)/5; st.box(c+n*u+d*s*.12,d,n,Z,(-.34,-(w+.1)/5+.02,-.05),(.30,(w+.1)/5-.02,.30+.03*(j%2)),ROCK,0,c[0]+j)
+        for u in(-w-.32,w+.32): st.blob(c+n*u-d*s*.25+Z*.05,.34,0,bg,ROCK,.8,7,.2)
+    st.out(904)
+NBR=[0]
