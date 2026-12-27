@@ -210,8 +210,9 @@ func _face(fig: PixelFigure) -> Texture2D:
 			for x in range(top.position.x, top.end.x):
 				if img.get_pixel(x, y).a > 0.5: sx += x; n += 1
 		var cx := int(sx / maxi(n, 1))
+		var dog := fig.fig_name.begins_with("dog_") or fig.fig_name == "npc_azorel"   # seen from the front his tail stands above his head
 		var cut := Image.create(32, 32, false, img.get_format())
-		cut.blit_rect(img, Rect2i(cx - 16, r.position.y - 3, 32, 32), Vector2i.ZERO)
+		cut.blit_rect(img, Rect2i(cx - 16, r.position.y - 3 + (roundi(r.size.y * 0.3) if dog else 0), 32, 32), Vector2i.ZERO)
 		out = ImageTexture.create_from_image(cut)
 	_faces[fig.fig_name] = out
 	return out

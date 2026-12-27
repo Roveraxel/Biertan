@@ -7,6 +7,7 @@ const ROUTE := [   # name, level, lat, lon
 	["Saschiz", "saschiz", 46.1941, 24.9619], ["Șapartoc", "sapartoc", 46.1721, 24.8564], ["Apold", "apold", 46.1274, 24.8204],
 	["Criș", "cris", 46.1436, 24.6938], ["Mălâncrav", "malancrav", 46.1112, 24.6484], ["Richiș", "richisvillage", 46.0979, 24.4818],
 	["Biertan", "biertanfort", 46.1363, 24.5210]]
+const STOPS := [["Cloașterf", "cloasterf", 46.155, 24.951, 2], ["Copșa Mare", "copsa", 46.1318, 24.563, 8]]   # Copșa Mare drawn a little east of its real place (46.1336, 24.5506), clear of Biertan; small places the road goes through, after which village; the map does not offer travel to them
 const QUESTS := [   # title, started flag, done flag, token, token flag
 	["The Stolen Bacon", "sig_job", "sig_deal", "a bent tin button", "token_tin_button"],
 	["The Silent Dogs", "vis_job", "vis_done", "the cellar key", "token_cellar_key"],
@@ -199,8 +200,22 @@ func _head(t: String, sub: String) -> void:
 	ink(D(106, 98, 700, 24), sub, 19 * _s, RED)
 
 func _pt(i: int) -> Vector2:
+	return _place_pt(ROUTE[i])
+
+func _place_pt(r: Array) -> Vector2:
 	var kx := cos(deg_to_rad(46.15))
-	return _o + Vector2(178.0 + (ROUTE[i][3] - 24.45) * kx * 2040.0, 166.0 + (46.24 - ROUTE[i][2]) * 2040.0) * _s
+	return _o + Vector2(178.0 + (r[3] - 24.45) * kx * 2040.0, 166.0 + (46.24 - r[2]) * 2040.0) * _s
+
+func _seen_stop(i: int) -> bool:
+	for st in STOPS:
+		if st[4] == i and G.side_has("seen_" + st[1]): return true
+	return false
+
+func _dots(a: Vector2, b: Vector2, col: Color) -> void:
+	var n := maxi(2, roundi(a.distance_to(b) / (8.0 * _s)))
+	for k in range(0, n, 2):
+		var u := (k + 0.5) / n
+		Hud.disc(a.lerp(b, u) + (b - a).orthogonal().normalized() * sin(u * PI) * 14.0 * _s, 2.4 * _s, col)
 
 func _map() -> void:
 	var s := _s
@@ -212,14 +227,21 @@ func _map() -> void:
 		for v in ROUTE.size():
 			near = minf(near, q.distance_to(_pt(v)))
 			if v > 0: near = minf(near, q.distance_to(Geometry2D.get_closest_point_to_segment(q, _pt(v - 1), _pt(v))) + 26 * s)
+		for st in STOPS: near = minf(near, q.distance_to(_place_pt(st) + Vector2(45, 0) * s))
 		if near > 74.0 * s and q.y > D(0, 150 if q.x > D(620, 0, 0, 0).position.x else 176, 0, 0).position.y: _icon("fir", q, (30.0 + h % 9) * s)
 	for i in ROUTE.size() - 1:   # the road, dotted, from village to village
-		var a := _pt(i); var b := _pt(i + 1)
-		var n := maxi(2, roundi(a.distance_to(b) / (8.0 * s)))
 		var walked: bool = reached(i + 1) or (reached(i) and ROUTE[i + 1][1] == G.current)
-		for k in range(0, n, 2):
-			var u := (k + 0.5) / n
-			Hud.disc(a.lerp(b, u) + (b - a).orthogonal().normalized() * sin(u * PI) * 14.0 * s, 2.4 * s, RED if walked else INK)
+		var way: Array[Vector2] = [_pt(i), _pt(i + 1)]
+		for st in STOPS:
+			if st[4] == i: way.insert(1, _place_pt(st))
+		for w in way.size() - 1:
+			_dots(way[w], way[w + 1], RED if walked or (w == 0 and way.size() > 2 and _seen_stop(i)) else INK)
+	for st in STOPS:
+		var p := _place_pt(st)
+		var seen: bool = G.side_has("seen_" + st[1])
+		_icon("village", p + Vector2(0, 11) * s, 40.0 * s, 1.0 if seen else 0.5)
+		ink(Rect2(p.x + 22 * s, p.y - 9 * s, 160 * s, 20 * s), st[0], 17 * s, INK, 3, false, Hud.gothic)
+		if st[1] == G.current: _pin(p + Vector2(0, -38 + sin(Hud.t * 3.0) * 3.0) * s)
 	for i in ROUTE.size():
 		var p := _pt(i)
 		var chosen: bool = i == sel; var last: bool = ROUTE[i][0] == "Biertan"

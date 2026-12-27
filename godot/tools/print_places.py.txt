@@ -1,9 +1,10 @@
-# Map pages of the modelled places -> sprites/UI/print/place_<id>.png. from godot/: python3 tools/print_places.py.txt
+# Map pages of the modelled places -> sprites/UI/print/place_<id>.png. from godot/: python3 tools/print_places.py.txt [picture id…]
 exec(open('tools/engrave.py.txt').read())
 O='sprites/UI/print/'; D='sprites/Scenes/'; rg=np.random.default_rng(5)
 noise=lambda h,w,s:cv2.resize(rg.random((max(2,h//s),max(2,w//s))).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)-.5
 rf=lambda i:cv2.GaussianBlur(cv2.resize(RF,(i.shape[1],i.shape[0]),interpolation=cv2.INTER_AREA),(0,0),1.5)>127
-import json; TR=json.load(open('tools/place_trees.json.txt'))
+import json,sys; WANT=sys.argv[1:]; AS={'apoldw':'winter1507'}   # ids on the line: only these
+TR=json.load(open('tools/place_trees.json.txt'))
 def wood(n,i,r):   # every tree a small cut of the knife, the road two lines, from the model's own list
     if n not in TR: return i,r
     k=i.shape[1]/(TR[n]['size'][1]*644); z=i.astype(np.uint8); red=r.astype(np.uint8); g=np.random.default_rng(2); z[red>0]=0; keep=i&~r
@@ -29,12 +30,14 @@ def wood(n,i,r):   # every tree a small cut of the knife, the road two lines, fr
         z[m>0]=0; red[m>0]=0; m[:]=0; cv2.fillPoly(m,np.array([sh],np.int32),1); z[(m>0)&(hatch(z.shape,6,38)<.45)]=1; cv2.polylines(z,A,True,1,2); cv2.line(z,(int(x),int(y-s*(.8 if t=='t' else .5))),(int(x),int(y)),1,3)
     return z>0,red>0
 import math
-for n in ('sapartoc','apold','cris','malancrav','richisvillage','biertanfort','road','crisforest','critforest','richisforest','ieleridge','uriasi','forest','vineyard','gorge','stana'):
+for n in ('sapartoc','apold','cris','malancrav','richisvillage','biertanfort','road','crisforest','critforest','richisforest','ieleridge','uriasi','forest','vineyard','gorge','stana','apoldw','cloasterf','copsa'):
+    if WANT and n not in WANT: continue
     t=[[cv2.imread(D+f'{n}/tiles/{n}_{a}{b}.png') for b in 'lr'] for a in 'tb']
     if t[0][0] is None: print('no',n); continue
     im=np.vstack([np.hstack(x) for x in t]); im=cv2.resize(im,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
     i,r=town(im,1600,p=6,shade=62); RF=cv2.imread(D+n+'/src/roofs.png',0)
     if RF is not None: r=rf(i)
-    i,r=wood(n,i,r); png(O+f'place_{n}.png',i,r); print(n,i.shape)
-for n,d in (('hillchurch','hill'),('draculhouse','dracul'),('viscri_church','viscri'),('crit_church','crit'),('saschiz_church','saschiz'),('apold_church','apold'),('sacristy','biertan')):
+    i,r=wood(n,i,r); png(O+f'place_{AS.get(n,n)}.png',i,r); print(n,i.shape)
+for n,d in (('hillchurch','hill'),('draculhouse','dracul'),('viscri_church','viscri'),('crit_church','crit'),('saschiz_church','saschiz'),('apold_church','apold'),('sacristy','biertan'),('tintower','../tintower')):
+    if WANT and n not in WANT: continue
     im=cv2.imread(D+f'halls/{d}/picture.png'); dark=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(0,0),im.shape[1]/110); i,r=town(im,1600,p=6,shade=50); o=cv2.resize((dark>24).astype(np.uint8),(i.shape[1],i.shape[0])); o=cv2.dilate(o,np.ones((9,9)))>0; i&=o; r&=o; png(O+f'place_{n}.png',i,r); print(n)

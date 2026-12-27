@@ -1,8 +1,8 @@
 # The places in colour for the loading page -> sprites/UI/print/view_<id>.jpg, cut like the engraved place_<id>.png. from godot/: python3 tools/load_views.py.txt [id…]
 import cv2,numpy as np,os,sys
 D='sprites/Scenes/'; O='sprites/UI/print/'
-SRC={'sighisoara':'sig_city'}
-for n in sys.argv[1:] or ['sighisoara','viscri','crit','saschiz','sapartoc','apold','cris','malancrav','richisvillage','biertanfort','road','crisforest','critforest','richisforest','ieleridge','uriasi','forest','vineyard','gorge','stana']:
+SRC={'sighisoara':'sig_city','winter1507':'apoldw'}
+for n in sys.argv[1:] or ['sighisoara','viscri','crit','saschiz','sapartoc','apold','cris','malancrav','richisvillage','biertanfort','road','crisforest','critforest','richisforest','ieleridge','uriasi','forest','vineyard','gorge','stana','winter1507','cloasterf','copsa']:
     s=SRC.get(n,n)
     t=[[cv2.imread(D+f'{s}/tiles/{s}_{a}{b}.png') for b in 'lr'] for a in 'tb']
     im=np.vstack([np.hstack(x) for x in t]) if t[0][0] is not None else cv2.imread(D+f'{s}/{s}.png')
