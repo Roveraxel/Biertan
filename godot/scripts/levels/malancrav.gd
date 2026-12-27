@@ -1,5 +1,5 @@
 ## Mălâncrav (Malmkrog) the morning after the Criș feast: the hunter wakes in a haystack without his trousers
-## and pieces last night together from witnesses and three playable memories. Then the crypt under the church,
+## and pieces last night together from witnesses and three playable memories, and a fourth that is Azorel's: the only one who was sober. Then the crypt under the church,
 ## and at dusk Muma Pădurii at the forest edge, with moroi among her animals.
 extends ModelledVillage
 
@@ -78,7 +78,8 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(G.player): return
 	var bare := G.side_has("ml_pantsless") and not G.side_has("ml_pants") and not in_flashback
 	G.player.no_trousers = bare
-	if in_flashback and G.player.drunk_t <= 0.0: G.player.drunk_t = 2.0
+	if in_flashback and flash_id == "dog": _dog_step(dt)
+	elif in_flashback and G.player.drunk_t <= 0.0: G.player.drunk_t = 2.0
 	if dusk: _dusk_step(dt)
 	if not bare or G.state != G.State.PLAY: return
 	var pl: Vector2 = G.player.pos
@@ -99,6 +100,7 @@ func _process(dt: float) -> void:
 
 func flash_line() -> String:
 	match flash_id:
+		"dog": return _dog_line()
 		"cup": return "Last night, at the Criș feast. (Everything is spinning.)"
 		"twig": return "Last night, at the forest edge. (You are very, very drunk.)"
 	return "Last night, in the plum orchard. (The wolves are real.)"
@@ -106,6 +108,9 @@ func flash_line() -> String:
 func flashback(id: String) -> void:
 	in_flashback = true; flash_id = id
 	flash_from = G.player.pos
+	if id == "dog":
+		_dog_begin()
+		return
 	if G.STORIES.has("flash_" + id):   # the memory comes back as a picture first, then he is in it
 		await G.show_story("flash_" + id)
 		Hud.fade_to(0.0, 0.6)
@@ -198,7 +203,144 @@ func _end_flash() -> void:
 	for p in props.duplicate():
 		if is_instance_valid(p) and p.id == flash_id: remove_prop(p)
 	in_flashback = false
-	Hud.toast("Remembered %d/%d" % [MlQuest.remembered(), MlQuest.FLASH.size()])
+	if flash_id != "dog": Hud.toast("Remembered %d/%d" % [MlQuest.remembered(), MlQuest.FLASH.size()])
+
+# ------------------------------------------------------------------ what Azorel remembers
+
+const BARK := 240.0
+var master: Prop                  # the hunter, seen from below
+var dog_stage := 0                # 0 bring him to the church, 1 the smell, 2 the man
+var stray := 0.0                  # he has seen something interesting
+var stray_in := 7.0
+var stray_at := Vector2.ZERO
+var bark_cd := 0.0
+var steer_t := 0.0
+var trail: Array = []             # [where, what the nose says]
+var stranger: Prop
+var put_away: Array = []
+var ambushes: Array = []
+
+func dog_target() -> Array:
+	if flash_id != "dog": return []
+	match dog_stage:
+		0: return [master.pos, "Him"] if stray > 0.0 and is_instance_valid(master) else [at(961, 545), "The church"]
+		1: return [trail[0][0], "That smell"] if not trail.is_empty() else []
+	return [stranger.pos, "Him"] if is_instance_valid(stranger) else []
+
+func _dog_line() -> String:
+	match dog_stage:
+		0: return "He has sat down. BARK at him. (Attack: bark)" if stray > 0.0 else "Take him home. He follows you, more or less. Bark at the wolves. (Attack: bark)"
+		1: return "He has gone up the tower to be king. There is a smell."
+	return "Somebody is at the crypt. BARK."
+
+func _dog_begin() -> void:
+	await Hud.fade_to(1.0, 0.4)
+	saved_dusk = G.dusk; G.dusk = 0.9
+	WorldBuilder.apply_darkness(self)
+	for p in props:   # everybody is in bed
+		if is_instance_valid(p) and p.kind in ["npc", "task", "clue"]:
+			put_away.append(p); p.visible = false; p.remove_from_group("interact")
+	if is_instance_valid(flag): flag.visible = false
+	G.player.guise = "npc_azorel"; G.player.unarmed = true
+	G.player.pos = free_spot(at(2150, 800)); G.player.vel = Vector2.ZERO
+	get_tree().current_scene.snap_camera()
+	master = add_prop("npc", "drunkhunter", "", free_spot(at(2210, 790)), "")
+	flash_props.append(master)
+	dog_stage = 0; stray = 0.0; stray_in = 6.0
+	ambushes = [at(1840, 800), at(1330, 850)]
+	Hud.banner("LAST NIGHT · AZOREL", "Somebody had to stay sober.")
+	await Hud.fade_to(0.0, 0.5)
+	G.start_dialogue("Azorel", [
+		"(He's fallen out of a tree. He's all right. He's told the tree it's all right too.)", "(He smells of plums, and plums, and bear.)",
+		"(There's hay by the church. If he lies down here the wolves will come back.)", "(You'll have to walk him.)"])
+
+func _dog_step(dt: float) -> void:
+	if G.state != G.State.PLAY or not is_instance_valid(master) and dog_stage == 0: return
+	bark_cd -= dt; steer_t -= dt
+	var pl: Player = G.player
+	if bark_cd <= 0.0 and Input.is_action_just_pressed("attack"): _bark()
+	match dog_stage:
+		0:
+			for a in ambushes.duplicate():
+				if pl.pos.distance_to(a) < 420.0:
+					ambushes.erase(a)
+					for i in 2:
+						var e := spawn_enemy("wolf", free_spot(a + Vector2(-260 + i * 520, -240), 30.0))
+						e.flee_low = true; e.aggro = 3000.0; e.state = "chase"
+						flash_foes.append(e)
+					Hud.toast("Wolves. They've smelt the plums. BARK.")
+			if stray <= 0.0:
+				stray_in -= dt
+				if stray_in <= 0.0:
+					stray = 1.0
+					stray_at = free_spot(master.pos + Vector2.from_angle(rng.f() * TAU) * 130.0)
+					Fx.text(master.pos, ["LOOK at that MOON!", "I know that cow.", "I'm going to lie down here. For a bit.", "Shhh. Listen. It's ME."][int(rng.f() * 4.0) % 4], Color(1, 0.92, 0.75), 80.0)
+			if steer_t <= 0.0:
+				steer_t = 0.5
+				var to := stray_at if stray > 0.0 else pl.pos + Vector2.from_angle(rng.f() * TAU) * 60.0
+				if master.pos.distance_to(to) > 90.0 and (stray > 0.0 or master.pos.distance_to(pl.pos) < 700.0): master.walk(find_path(master.pos, free_spot(to), 8.0, master), 150.0)
+			if stray <= 0.0 and master.pos.distance_to(at(961, 545)) < 230.0: _dog_church()
+		1:
+			if not trail.is_empty() and pl.pos.distance_to(trail[0][0]) < 70.0:
+				var it: Array = trail.pop_front()
+				Fx.text(it[0], it[1], Color(0.8, 0.95, 0.8), 70.0)
+				Audio.sfx("blip", -10.0, 0.7)
+				if trail.is_empty(): _stranger()
+
+func _bark() -> void:
+	bark_cd = 0.7
+	var p: Vector2 = G.player.pos
+	Audio.sfx("bark", -4.0)
+	Fx.text(p, "WOOF!", Fx.AMBER, 50.0)
+	Fx.ring(p, Color(1, 0.9, 0.7, 0.7), BARK, 0.35)
+	for e in flash_foes:
+		if is_instance_valid(e) and e.hp > 0.0 and not e.fleeing and e.pos.distance_to(p) < BARK: e.hurt(e.max_hp * 0.45, (e.pos - p).normalized())
+	if dog_stage == 0 and stray > 0.0 and master.pos.distance_to(p) < BARK:
+		stray = 0.0; stray_in = 9.0 + rng.f() * 5.0
+		Fx.text(master.pos, ["All RIGHT, all right.", "Who's a good dog. Who IS it.", "You're very strict."][int(rng.f() * 3.0) % 3], Color(1, 0.92, 0.75), 80.0)
+	if dog_stage == 2 and is_instance_valid(stranger) and stranger.pos.distance_to(p) < BARK: _stick()
+
+func _dog_church() -> void:
+	dog_stage = 1
+	for e in flash_foes:
+		if is_instance_valid(e): e.queue_free()
+	flash_foes.clear()
+	G.start_dialogue("Azorel", [
+		"(He's found a door. He's found some stairs. He's told you to guard the kingdom.)", "(BONG.)", "(BONG.)",
+		"(You put your ears flat. And then the wind goes round, and there's a smell.)", "(It isn't plums.)"], func():
+			if is_instance_valid(master): remove_prop(master)
+			trail = [[free_spot(at(1040, 560)), "(old earth. from a deep place)"], [free_spot(at(1130, 556)), "(boots. they've never been rained on)"], [free_spot(at(1215, 548)), "(soap)"]]
+			for it in trail: add_decor(it[0], "wet_steps"))
+
+func _stranger() -> void:
+	dog_stage = 2
+	stranger = add_prop("npc", "stranger", "", at(1290, 512), "")
+	stranger.facing = Vector2(0, -1)
+	if stranger.fig: stranger.fig.tint_mul = Color(0.06, 0.05, 0.09); stranger.fig.lit = false
+	flash_props.append(stranger)
+	Fx.text(stranger.pos, "(whistling. and keys)", Color(0.85, 0.85, 1.0), 90.0)
+
+func _stick() -> void:
+	dog_stage = 3
+	G.start_dialogue("Azorel", [
+		"(The whistling stops.)", "Somebody: Good dog. GOOD dog. Shhh.", "(You're not a good dog. You're a LOUD dog.)",
+		"(He's got a little bag in one hand. He's pushing it in between two stones. He feels about behind him with the other hand, and finds something.)",
+		"(It's a stick.)", "(He throws it.)", "(It's a VERY good stick.)", "(When you get back with it there's nobody there. Only the smell, and the bag.)",
+		"(You've never told anybody about the stick.)"], func():
+			await Hud.fade_to(1.0, 0.4)
+			_dog_end()
+			_end_flash()
+			G.player.vel = Vector2.ZERO
+			get_tree().current_scene.snap_camera()
+			await Hud.fade_to(0.0, 0.4)
+			G.start_dialogue("The crypt stairs", ["(Azorel's got his nose between two stones. He pulls. It's a little linen bag, full of earth, tied with a wick.)", "> Who put that there?", "(Azorel looks at the ground. He looks as if he'd rather not say.)", "> All right. Move over."], func(): Hud.toast("The crypt. Something is stirring in it.")))
+
+func _dog_end() -> void:
+	G.player.guise = ""; G.player.unarmed = false
+	for p in put_away:
+		if is_instance_valid(p): p.visible = true; p.add_to_group("interact")
+	put_away.clear()
+	if is_instance_valid(flag): flag.visible = true
 
 # ------------------------------------------------------------------ the trousers
 

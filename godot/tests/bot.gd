@@ -50,6 +50,17 @@ func _run() -> void:
 				G.player.pos = cow_at + (cow_at - fold_mid).normalized() * 60.0
 				G.player.vel = Vector2.ZERO
 				continue
+		if G.current == "malancrav" and G.level.in_flashback and G.level.flash_id == "dog":   # Azorel walks him home: a little ahead of him, barking
+			var lv = G.level
+			if lv.dog_stage == 0 and is_instance_valid(lv.master):
+				if f % 30 == 0:
+					var way: Array = lv.find_path(lv.master.pos, lv.at(961, 545), 8.0, lv.master)
+					G.player.pos = lv.master.pos if lv.stray > 0.0 or way.is_empty() else lv.master.pos + (way[mini(3, way.size() - 1)] - lv.master.pos).normalized() * 260.0
+					lv._bark()
+			elif not Quests.target().is_empty() and f % 10 == 0:
+				G.player.pos = Quests.target()[0]
+				if lv.dog_stage == 2: lv._bark()
+			continue
 		if f % 15 != 0: continue
 		var tg: Array = Quests.target()
 		if tg.is_empty():

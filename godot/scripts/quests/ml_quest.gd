@@ -38,7 +38,8 @@ func _to(id: String, label: String) -> Array:
 	return [G.level.spots[id], label] if G.level.spots.has(id) else []
 
 func target() -> Array:
-	if _flashing() or G.current == "malcrypt": return []
+	if _flashing(): return G.level.dog_target()
+	if G.current == "malcrypt": return []
 	if not has("ml_job"): return _to("petru", "Petru the farmer")
 	if remembered() < FLASH.size() or heard() < WITNESSES.size():
 		var l := []
@@ -143,11 +144,11 @@ func _msexton() -> void:
 	if has("ml_stake") and not has("ml_done"):
 		G.start_dialogue("The bell-ringer", [
 			"You spliced my rope.", "> I broke it.", "You did. (He pulls it. It holds.) People don't usually come back for that part.",
-			"There's bags down there. In the crypt. Little ones, linen. Somebody put them between the stones. I thought they were yours.",
+			"That thing your dog dug out, there's more down there. In the crypt. Little ones, linen. Somebody put them between the stones. I thought they were yours.",
 			"> Who's been down there?", "His lordship's grandfathers. And the Keeper, the one from Biertan. He came to bless it in spring. Took thirty-five florins.",
 			"> He can't help it. There's somebody in his head.", "Then there's somebody in his head who can count.",
 			"Here. If the king wants to go up again he can use the door.",
-			"Biertan answered, you know. When you rang. That bell's been dumb for thirty years. I sat up in bed.",
+			"Biertan answered, you know. When you rang. That bell's been dumb for fifteen years. I sat up in bed.",
 		], func():
 			mark("ml_done"); mark("token_tower_key")
 			G.player.coins += 25
@@ -180,6 +181,8 @@ func use(p: Prop) -> void:
 		"crypt":
 			if not has("ml_pants"): G.start_dialogue("The crypt stairs", ["> Not like this."])
 			elif has("ml_crypt"): G.start_dialogue("The crypt stairs", ["(Quiet.)"])
+			elif not has("ml_f_dog"):   # he was sober
+				G.start_dialogue("The crypt stairs", ["(Azorel's sitting on the top step. He won't get off it. He looks at the stairs, and at you, and at the stairs.)", "> You were here last night.", "(He was. All of it. He hasn't had a drink in his life.)"], func(): G.level.flashback("dog"))
 			else: Loader.goto_level("malcrypt")
 		"road":
 			if not has("ml_done"): G.start_dialogue("The road", ["> The bell-ringer wants a word. He's earned it."])
