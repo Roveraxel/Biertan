@@ -41,7 +41,7 @@ func target() -> Array:
 		return _to("v3road", "The road to Sighișoara")
 	if has("bt_done") and not has("bt_home") and G.current == "viscri": return _to("lorena", "Home")
 	if G.current == "crypt":
-		if not has("vis_crypt"): return _to("sexton", "The sexton")
+		if not has("vis_crypt"): return _to("sexton", "The Keeper")
 		if not has("vis_matei"): return _to("matei", "Matei")
 		if not has("vis_chalk"): return _to("chalk", "Chalk sign")
 		if not has("vis_scrap"): return _to("mapscrap", "Torn map")
@@ -72,12 +72,12 @@ func objective() -> String:
 	if G.current == "crypt":
 		if not has("vis_crypt"): return "Find Matei in the cellars under the churchyard. Stop whoever took him."
 		if not has("vis_matei"): return "Free Matei."
-		if not has("vis_chalk") or not has("vis_scrap"): return "Matei says the sexton led people down the tunnel at night. Look around it."
+		if not has("vis_chalk") or not has("vis_scrap"): return "Matei says the Keeper led people down the tunnel at night. Look around it."
 		return "Climb back up to the churchyard. Matei is right behind you."
 	if not has("vis_job"): return "Find Lorena in the village."
 	if not ready_to_watch(): return "Why are the dogs silent? Look around (%d/%d) and ask the villagers (%d/%d)." % [clues_found(), CLUES.size(), asked(), WITNESSES.size()]
 	if not has("vis_key"): return "Hide in the haystack by the old barn and watch after dark."
-	if not has("vis_crypt") or not has("vis_matei"): return "Open the cellar in the churchyard wall with the sexton's key."
+	if not has("vis_crypt") or not has("vis_matei"): return "Open the cellar in the churchyard wall with the Keeper's key."
 	if not has("vis_done"): return "Go back to Lorena."
 	return "Take the road south to Criț."
 
@@ -133,7 +133,7 @@ func talk(id: String) -> bool:
 		"vbutcher":
 			_witness(id, "Hans, butcher", ["You buying?"], [
 				["stolen", "I heard you've been robbed.", ["Three nights. Offal, a shoulder, more offal. Who steals offal?", "> Somebody with a dog.", "I have two dogs. They were lying next to it."]],
-				["lock", "Was the door broken?", ["Door's fine. Lock's fine. That's what I told the sexton. He said to pray and gave me a candle.", "> Gave?", "Two coins."]]],
+				["lock", "Was the door broken?", ["Door's fine. Lock's fine. That's what I told the Keeper. He said to pray and gave me a candle.", "> Gave?", "Two coins."]]],
 				["The scraps go up toward the church. I followed them as far as my gate.", "> And then?", "And then it was dark."])
 		"goosewife":
 			_witness(id, "Katharina, goose-keeper", ["Not that way, you'll have them in the lane."], [
@@ -142,8 +142,8 @@ func talk(id: String) -> bool:
 				["Every night, when it's properly dark, they start. All together, all the same way. At the old barn.", "> Somebody walks past it.", "The same feet. Twice. Slow going up, and slower coming down."])
 		"caretaker":
 			_witness(id, "Michael, caretaker", ["(He is sweeping a step that is already clean.)", "The church is shut."], [
-				["why", "On a weekday?", ["The sexton has the key. The sexton's asleep.", "> At this hour?", "At every hour. He's been asleep since Thursday, except when he isn't."]],
-				["boots", "Does he pay you well, the sexton?", ["Him? He had holes in his soles till Easter.", "(He sweeps the step.)", "Those are very good boots he has now."]]],
+				["why", "On a weekday?", ["The Keeper has the key. The Keeper's asleep.", "> At this hour?", "At every hour. He's been asleep since Thursday, except when he isn't."]],
+				["boots", "Does he pay you well, the Keeper?", ["Him? He had holes in his soles till Easter.", "(He sweeps the step.)", "Those are very good boots he has now."]]],
 				["There was another key. The cellars, under the churchyard wall. It hung on that nail since my father's time.", "> Where is it?", "He says he lost it. I said, you don't lose a thing the size of a hammer."])
 		"matei": _matei()
 		_: return false
@@ -155,7 +155,7 @@ func _greta() -> void:
 		return
 	Talk.open("hamkeeper", "Old Greta", ["Fifty-eight. Don't talk to me. Fifty-nine."], func() -> Array: return [
 		["what", "What are you counting?", ["Bacon. The whole village hangs here, every side with the house on it. Sunday after church you cut your slice. Sunday. Not before.", "> And how many should there be?", "Sixty-one."]],
-		["who", "Who has a key?", ["I do.", "> And?", "And the sexton, for the bell.", "(She stops counting.)", "Now I have to start again."]]])
+		["who", "Who has a key?", ["I do.", "> And?", "And the Keeper, for the bell.", "(She stops counting.)", "Now I have to start again."]]])
 
 func _azorel() -> void:
 	if taken():
@@ -216,7 +216,7 @@ func _lorena() -> void:
 	else:
 		Talk.open("lorena_mid", "Lorena", ["Well?"], func() -> Array:
 			var t: Array = []
-			if has("vis_key"): t.append(["key", "I have the sexton's key.", ["Michael's nail? He cried about that nail.", "> It's for the cellars.", "Take the dog. No. Leave him by the door, he'll tell you if somebody shuts it."]])
+			if has("vis_key"): t.append(["key", "I have the Keeper's key.", ["Michael's nail? He cried about that nail.", "> It's for the cellars.", "Take the dog. No. Leave him by the door, he'll tell you if somebody shuts it."]])
 			t.append(["who", "Who should I ask?", ["Hans the butcher. Katharina with the geese, not Katharina with the leg. And Michael at the church, but let him finish sweeping."], {"keep": true, "end": true}])
 			t.append(["old", "This is like the old work.", ["Is it?", "> They're frightened and nobody will say what of.", "Then don't do it like the old work."]])
 			return t)
@@ -238,7 +238,7 @@ func _lorena_thanks() -> void:
 		"(Matei is already running. Eleven dogs run with him.)"]
 	if has("vis_bread"): lines.append("(He comes back, out of breath, and puts a bottle in your hand.) Mother says it's for coughs. I said you don't have one. She said wait.")
 	lines += [
-		"The sexton?",
+		"The Keeper?",
 		"> Tied up. He says he remembers nothing.",
 		"And?" if has("vis_heard_bags") else "Do you believe him?",
 		"> The boy says he was counting." if has("vis_heard_bags") else "> His hands were very clean.",
@@ -300,7 +300,7 @@ func use(p: Prop) -> void:
 						"(He shook the sack out for the dogs, folded it in four, and wiped his hands on it.)",
 						"(Then he walked off like a man asleep.)",
 						"(You count to a hundred. In the mud by the geese there's a key the size of a hammer.)",
-					], func(): mark("vis_key"); Hud.toast("The sexton's key. The cellar door is in the churchyard wall."))
+					], func(): mark("vis_key"); Hud.toast("The Keeper's key. The cellar door is in the churchyard wall."))
 				G.start_dialogue("The old barn", ["(You get in. It itches.)", "(One window after another goes out. Then somebody comes down the lane with a sack.)"], func():
 					if is_instance_valid(G.level) and G.level.has_method("watch_barn"): G.level.watch_barn(after)
 					else: after.call())

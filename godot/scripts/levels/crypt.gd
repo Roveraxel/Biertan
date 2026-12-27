@@ -44,18 +44,18 @@ func build() -> void:
 	spots["sexton"] = pp(1127, 300)
 	sexton.call_thralls.connect(func(_s):
 		for p in [pp(860, 250), pp(1385, 250), pp(1385, 420)]: spawn_enemy("thrall", p)
-		Hud.banner("THE BELL", "The sexton hauls on his rope. Footsteps come out of the dark."))
+		Hud.banner("THE BELL", "The Keeper hauls on his rope. Footsteps come out of the dark."))
 	sexton.died.connect(func(_s): _on_sexton())
 
 func _on_sexton() -> void:
 	G.side_add("vis_crypt")
 	Audio.sfx("bell", -10.0, 0.8)
-	Hud.banner("THE SEXTON FALLS", "The rope slips from his hands. Whatever held him lets go.")
+	Hud.banner("THE KEEPER FALLS", "The rope slips from his hands. Whatever held him lets go.")
 	# the spellbound wake as themselves, dazed, and stumble back up to the village
 	for e in Enemy.all.duplicate() + Enemy.fainted_ones.duplicate():
 		if is_instance_valid(e) and e.kind == "thrall": e.queue_free()
-	G.start_dialogue("The sexton", [
-		"(The sexton blinks up at you like a man woken in a strange bed.) Where... this is my cellar. Why am I in my own cellar?",
+	G.start_dialogue("The Keeper", [
+		"(The Keeper blinks up at you like a man woken in a strange bed.) Where... this is my cellar. Why am I in my own cellar?",
 		"I remember a voice. From the tunnel, from the west. It said the dogs must sleep. It said bring the boy.",
 		"(He crosses himself. His hands are soft and clean, and his boots are new. Nobody in Viscri has new boots.)",
 		"God forgive me. The boy is in the old cell. Go to him."])

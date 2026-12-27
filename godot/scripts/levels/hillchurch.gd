@@ -81,8 +81,8 @@ func pointer() -> Array:
 func line() -> String:
 	match phase:
 		0: return "The church on the hill. Everybody is here. Even the weather."
-		1, 2: return "The sexton has opened the crypt. Keep them off the wedding! (The guests' courage: %d%%  ·  %d s)" % [ceili(courage), ceili(maxf(0.0, WAVE_TIME[phase] - wave_t))]
-		3: return "The sexton. Soft hands, good boots, and nowhere left to run."
+		1, 2: return "The Keeper has opened the crypt. Keep them off the wedding! (The guests' courage: %d%%  ·  %d s)" % [ceili(courage), ceili(maxf(0.0, WAVE_TIME[phase] - wave_t))]
+		3: return "The Keeper. Soft hands, good boots, and nowhere left to run."
 	if phase == 5: return "The church on the hill. Empty, cold, and smelling of candles."
 	return "The bells of Sighișoara."
 
@@ -131,7 +131,7 @@ func _cold_feet() -> void:
 		"Father Bálint: Is SHE baptised?", "Joimărița: I'm Thursday.", "Father Bálint: I'm going to need the big jug.",
 		"(By the door, where the crypt stair comes up, somebody's clapping. Slowly. Soft hands.)",
 	], func():
-		G.start_dialogue("The sexton", [
+		G.start_dialogue("The Keeper", [
 			"(Good boots. A ring of keys. A sack on his shoulder, and the sack's moving.)",
 			"(In a small, dazed voice:) Where am I? Why am I in my own cellar? (In his own:) You tied a very poor knot, hunter.",
 			"Thirty years I've kept your door, my lord. I fed you a valley with a teaspoon. I never took more than a third. And you'd leave me for a girl with weeds in her hair.",
@@ -142,7 +142,7 @@ func _cold_feet() -> void:
 			"(Nobody breathes. Azorel sits down on your foot.)",
 			"(You take the knife off your belt. You put it on the wedding table, next to the bread, with the handle to the bride.)",
 			"> Măriuca.", "(It's quiet long enough to hear that he hasn't got anything written down for this.)" if G.side_has("ap_plate") else "(It's quiet long enough to hear your own voice come back.)",
-			"The sexton: As you like. (He turns the sack over the crypt stones. It all comes out.)", "GET UP! There's a wedding, and nobody asked you!",
+			"The Keeper: As you like. (He turns the sack over the crypt stones. It all comes out.)", "GET UP! There's a wedding, and nobody asked you!",
 			"Magda: Pick your knife up, you idiot! NOW it's for something!",
 		], func():
 			Audio.set_music("music_vlad", -6.0)
@@ -173,12 +173,12 @@ func _wave(w: int) -> void:
 
 func _sexton() -> void:
 	phase = 3
-	Hud.banner("THE SEXTON", "The sack's empty. He's got a spade. He's never held one.")
+	Hud.banner("THE KEEPER", "The sack's empty. He's got a spade. He's never held one.")
 	sexton = spawn_enemy("sexton", DOOR_AT + Vector2(0, -100))
 	sexton.hp = 420.0; sexton.max_hp = 420.0; sexton.dmg = 20.0; sexton.speed = 100.0
 	sexton.state = "chase"; sexton.aggro = 9000.0
 	if sexton.fig: sexton.fig.scale *= 1.3
-	sexton.boss_title = "THE SEXTON OF BIERTAN"
+	sexton.boss_title = "THE KEEPER OF BIERTAN"
 	G.boss = sexton
 	sexton.call_thralls.connect(func(_e):
 		for i in 3:
@@ -244,15 +244,15 @@ func _judgement() -> void:
 	WorldBuilder.apply_darkness(self)
 	Audio.set_music("music_hub", -9.0)
 	var at := sexton.pos if is_instance_valid(sexton) else ALTAR + Vector2(0, 400)
-	G.start_dialogue("The sexton's hands", [
+	G.start_dialogue("The Keeper's hands", [
 		"(He sits down in a pew with his keys in his lap. The dead are standing about in the aisle, not sure whose fault it is.)",
 		"(Under the floor, quite close, a small dog barks. Three times. They look at their feet. They go back down, one after the other, and the last one pulls the stone over.)",
 		"(Joimărița comes down the aisle with her ribbons on and the pot of coals in her hand.)", "Joimărița: Hands.",
 		"(He doesn't want to. Nobody does. He holds them out.)", "(White. Not a mark on them.)",
-		"Joimărița: Not one day.", "The sexton: I kept books.", "Joimărița: Of other people's graves. And somebody else always had the spade.",
+		"Joimărița: Not one day.", "The Keeper: I kept books.", "Joimărița: Of other people's graves. And somebody else always had the spade.",
 		"(She tips the pot. He yells, more surprised than anything.)", "Joimărița: That's ten. There's a tower in Biertan with one bed, one plate and one spoon, and since this morning it's got a spinning wheel. Hemp. The rough sort.",
 		"I'll come by on the Thursday before Easter and look at what you've spun, and then I'll look at your hands. Every year. Till I like them.",
-		"The sexton: And what do I get?", "Joimărița: (kindly) A third.", "(Two spiriduși and a bear see him down the hill.)",
+		"The Keeper: And what do I get?", "Joimărița: (kindly) A third.", "(Two spiriduși and a bear see him down the hill.)",
 	], func():
 		G.start_dialogue("The wedding", [
 			"(It's the thirteenth of November. Two days later it's the fast, and nobody can marry anybody. He's cut it fine, for a man who's had since 1321.)",

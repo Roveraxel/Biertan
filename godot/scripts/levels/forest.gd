@@ -209,4 +209,4 @@ func _joimarita() -> void:
 	], func():
 		G.side_add("wf_done"); G.side_add("favour_joimarita")
 		Audio.sfx("coin", -4.0)
-		Hud.toast("Joimărița is free. She has a call to pay on the sexton."))
+		Hud.toast("Joimărița is free. She has a call to pay on the Keeper."))

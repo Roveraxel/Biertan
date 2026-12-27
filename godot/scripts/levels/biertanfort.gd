@@ -81,7 +81,7 @@ func _day() -> void:
 	add_prop("clue", "kennel", "A kennel", in_band(0, 62.0) + Vector2(0, 50), "E   Look at the kennel")
 	# the sexton's house in the inner ring, the best house inside the walls
 	var sh := in_band(2, 150.0)
-	add_prop("task", "ledger", "The sexton's house", sh + Vector2(0, 85), "E   Look inside")
+	add_prop("task", "ledger", "The Keeper's house", sh + Vector2(0, 85), "E   Look inside")
 	if fled: return
 	# the baron's table
 	var tb := in_band(1, 62.0)
@@ -106,7 +106,7 @@ func _day() -> void:
 	if has.call("bt_invited"): where = tb + Vector2(230, 20)
 	if at_door: where = Vector2(C.x - 80, C.y + 200)
 	add_prop("npc", "baron", "The baron of Biertan", where, "E   Speak with the baron", Color("5a2030"))
-	add_prop("npc", "bsexton", "The sexton", Vector2(C.x - 200, C.y + 205) if at_door else sh + Vector2(110, 80), "E   Speak with the sexton", Color("3a3430"))
+	add_prop("npc", "bsexton", "The Keeper", Vector2(C.x - 200, C.y + 205) if at_door else sh + Vector2(110, 80), "E   Speak with the Keeper", Color("3a3430"))
 
 ## The baron walks up to his table once the hunter has been asked.
 func seat_baron() -> void:
@@ -149,7 +149,7 @@ func _guards() -> void:
 		s.hp = 260.0; s.max_hp = 260.0; s.dmg = 18.0
 		s.flee_low = true   # he does not stay to lose
 		s.fled.connect(func(_e):
-			Hud.toast("The sexton drops his keys and runs for the wall.")
+			Hud.toast("The Keeper drops his keys and runs for the wall.")
 			_guard_down(2))
 		s.call_thralls.connect(func(_e):
 			for o in [Vector2(-120, 0), Vector2(120, 0)]: _guard(2, "thrall", in_band(1, 270.0, 0.6) + o))

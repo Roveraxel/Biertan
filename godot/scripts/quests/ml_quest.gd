@@ -56,7 +56,7 @@ func target() -> Array:
 	if not has("ml_crypt"): return _to("crypt", "The crypt")
 	if not has("ml_moroi"): return _to("muma", "The edge of the village")
 	if not has("ml_stake"): return _to("muma", "Muma Pădurii")
-	if not has("ml_done"): return _to("msexton", "The sexton")
+	if not has("ml_done"): return _to("msexton", "The bell-ringer")
 	return _to("road", "The road to Richiș")
 
 func objective() -> String:
@@ -70,7 +70,7 @@ func objective() -> String:
 	if not has("ml_crypt"): return "Something is stirring under the church. The crypt."
 	if not has("ml_moroi"): return "Dusk. Moroi are hunting at the edge of the village."
 	if not has("ml_stake"): return "Muma Pădurii is waiting for you at the edge of the village."
-	if not has("ml_done"): return "The sexton wants a word about his bell rope."
+	if not has("ml_done"): return "The bell-ringer wants a word about his bell rope."
 	return "The road leads on to Richiș, and Biertan."
 
 func _timeline() -> String:
@@ -136,12 +136,12 @@ func _petru() -> void:
 			["why", "Why Majesty?", ["You said so. From my gate. \"I AM THE KING OF MĂLÂNCRAV.\" Three in the morning. The dog stood up.", "> And?", "We've already got Apafi. We thought, why not."]],
 			["trousers", "Did I have trousers?", ["At the gate, yes. In the hay, no.", "> And in between?", "In between there was a bell."], {"do": func(): mark("ml_petru_bell")}],
 			["lend", "Could you lend me a pair?", ["I could.", "(He goes on leaning on the pitchfork.)"]],
-			["go", "Who else was awake?", ["Who wasn't? Ask the sexton. Ask the baker. Ask the man with the plums. Walk slowly, there's people who've only just heard."], {"end": true, "do": func(): mark("ml_job"); Hud.toast("What happened last night? Ask around.")}]])
+			["go", "Who else was awake?", ["Who wasn't? Ask the bell-ringer. Ask the baker. Ask the man with the plums. Walk slowly, there's people who've only just heard."], {"end": true, "do": func(): mark("ml_job"); Hud.toast("What happened last night? Ask around.")}]])
 	else: G.start_dialogue("Petru, farmer", ["Sire." if has("ml_pants") else "Mind the nettles."])
 
 func _msexton() -> void:
 	if has("ml_stake") and not has("ml_done"):
-		G.start_dialogue("The sexton", [
+		G.start_dialogue("The bell-ringer", [
 			"You spliced my rope.", "> I broke it.", "You did. (He pulls it. It holds.) People don't usually come back for that part.",
 			"There's bags down there. In the crypt. Little ones, linen. Somebody put them between the stones. I thought they were yours.",
 			"> Who's been down there?", "His lordship's grandfathers. And the one from Viscri. He came to bless it in spring. Took thirty-five florins. Very clean hands.",
@@ -153,7 +153,7 @@ func _msexton() -> void:
 			Audio.sfx("coin", -4.0)
 			Hud.toast("Quest complete: The Morning After.  Token: the church tower key"))
 	else:
-		_witness("msexton", "The sexton", [
+		_witness("msexton", "The bell-ringer", [
 			"Three in the morning. My bell.", "> How was it?", "...Not bad. You've got no left hand, but you've got feeling.",
 			"I didn't go up. There was a man on my roof shouting that he had no flag, and then he had one. (He looks up. You look up. You both look down again.)"])
 
@@ -181,5 +181,5 @@ func use(p: Prop) -> void:
 			elif has("ml_crypt"): G.start_dialogue("The crypt stairs", ["(Quiet.)"])
 			else: Loader.goto_level("malcrypt")
 		"road":
-			if not has("ml_done"): G.start_dialogue("The road", ["> The sexton wants a word. He's earned it."])
+			if not has("ml_done"): G.start_dialogue("The road", ["> The bell-ringer wants a word. He's earned it."])
 			else: Loader.goto_level("richisvillage")

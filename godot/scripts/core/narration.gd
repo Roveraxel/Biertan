@@ -10,7 +10,7 @@ const VOICE := "6d76b9c0a0c54f6a97a1c1748270cee1"   # Fish Audio voice: "Romania
 const LINES := {
 	"prologue": ["Let me tell you about my hunter. That summer he was minding other people's cows on the high pastures, with a dog who thought he was the one in charge. He was right, of course. Azorel usually is."],
 	"descent": ["At first light he gave the cows back, took his wage in coins and cheese, and walked north to Sighișoara. Looking for winter work, he said. Looking for trouble, I say. He found both."],
-	"recap_viscri": ["In Viscri the dogs had gone silent and the sexton's boots were far too clean. My hunter got the cellar key, Matei got his supper, and the village learned that a quiet dog is never a good sign."],
+	"recap_viscri": ["In Viscri the dogs had gone silent and the Keeper's boots were far too clean. My hunter got the cellar key, Matei got his supper, and the village learned that a quiet dog is never a good sign."],
 	"recap_crit": ["Floarea soaked her trousseau on a Friday and paid for it. My hunter climbed the mountain with an apple and a poppy to beg for mercy, and Sfânta Vineri took pity on the girl. She looked at him like an uninvited goat."],
 	"recap_saschiz": ["The mob above Saschiz wanted blood, but my hunter found a lonely giant playing horses with three stolen children in his apron. He brought them down without drawing steel, and the mother pressed a fortress stone into his hand."],
 	"recap_sapartoc": ["Three empty churches and one noisy ghost. My hunter put soup in the Catholic nave, fiddles in the tower, and poured enough plum wine down a sleeping priest to hold a mass. By evening, families were moving back in."],
@@ -31,7 +31,7 @@ const LINES := {
 	"flash_twig": ["The forest edge, and Muma Pădurii herself. And what does my hunter do? He kneels in the moss and tells her she is the most beautiful woman in Transylvania. I have never been so jealous of a tree."],
 	"flash_stones": ["The best plums are always at the top. The foolish hunter knew that. He did not know about the branch. Or about the wolves waiting underneath it."],
 	"flash_stones2": ["And at the end of the night, the king of Mălâncrav, ringing the church bell for the whole valley. With his trousers on a stick for a flag. That is the man I am waiting for. God help me."],
-	"sexton_end": ["And that was the end of the sexton. Soft hands, no calluses, not one honest day. The dead went back under their slabs, a little embarrassed, and Joimărița held out her hand. He gave her his."],
+	"sexton_end": ["And that was the end of the Keeper. Soft hands, no calluses, not one honest day. The dead went back under their slabs, a little embarrassed, and Joimărița held out her hand. He gave her his."],
 	"act_2": ["Biertan. Three walls on one hill, a church on top like a ship, a busy friendly village. Not one dog. My hunter noticed that. Eventually."],
 	"supper_biertan": [
 		"The baron laid a long table under the walls. Roast meat, warm bread, wine from his own vines. Everything a man could want, except salt.",

@@ -49,7 +49,7 @@ func build() -> void:
 
 func _people() -> void:
 	add_prop("npc", "petru", "Petru · Farmer", at(1478, 748), "E   Speak with Petru", Color("6a5a3a"))
-	add_prop("npc", "msexton", "The sexton", at(1190, 520), "E   Speak with the sexton", Color("3a3430"))
+	add_prop("npc", "msexton", "The bell-ringer", at(1190, 520), "E   Speak with the bell-ringer", Color("3a3430"))
 	add_prop("npc", "orchard", "The orchard keeper", at(2256, 754), "E   Speak with the orchard keeper", Color("5a4a2a"))
 	add_prop("npc", "mbaker", "The baker", at(1330, 1186), "E   Speak with the baker", Color("6a5a4a"))
 	add_prop("npc", "mchild", "A child", at(700, 880), "E   Speak with the child")
@@ -207,7 +207,7 @@ func climb_tower() -> void:
 		"(It's a lot of steps when you're sober. The whole village has come out to watch you go up.)",
 		"(There they are, full of wind. There's a hole in the seat. You're sure that's new.)",
 		"(You put them on. Up there. There's no other way to do it.)", "(Applause.)",
-		"The sexton, from below: Biertan rang back! Last night! Did you hear it?",
+		"The bell-ringer, from below: Biertan rang back! Last night! Did you hear it?",
 		"(Under the church, something moves over in its sleep and doesn't go back to it.)",
 	], func():
 		G.side_add("ml_pants")

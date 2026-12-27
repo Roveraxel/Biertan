@@ -9,7 +9,7 @@ signal story_closed
 const RECAP_AFTER := {"sighisoara": "sig_deal", "cris": "cs_done", "viscri": "vis_done", "crit": "cr_done", "saschiz": "sx_done", "sapartoc": "sp_done", "apold": "ap_done", "malancrav": "ml_done", "richisvillage": "rc_done"}
 
 const STORIES := {
-	"recap_viscri": {"title": "VISCRI", "panels": [{"art": "recap_viscri", "text": "In Viscri the dogs had gone silent and the sexton's boots were far too clean. The hunter got the cellar key, Matei got his supper, and the village learned that a quiet dog is never a good sign."}], "fact": ""},
+	"recap_viscri": {"title": "VISCRI", "panels": [{"art": "recap_viscri", "text": "In Viscri the dogs had gone silent and the Keeper's boots were far too clean. The hunter got the cellar key, Matei got his supper, and the village learned that a quiet dog is never a good sign."}], "fact": ""},
 	"recap_crit": {"title": "CRIȚ", "panels": [{"art": "recap_crit", "text": "Floarea soaked her trousseau on a Friday and had her fingers scorched for it. The hunter climbed the mountain with an apple and a poppy to beg for mercy, and Sfânta Vineri took pity on the girl. She looked at him like an uninvited goat."}], "fact": ""},
 	"recap_saschiz": {"title": "SASCHIZ", "panels": [{"art": "recap_saschiz", "text": "The mob above Saschiz wanted blood, but the hunter found a lonely giant playing horses with three stolen children in his apron. He brought them down without drawing steel, and the mother pressed a stone from the fortress into his hand."}], "fact": ""},
 	"recap_sapartoc": {"title": "ȘAPARTOC", "panels": [{"art": "recap_sapartoc", "text": "Three empty churches and one noisy ghost. The hunter put soup in the Catholic nave, fiddles in the Saxon tower, and poured enough plum wine down a sleeping priest to hold a mass. By evening, families were moving back in."}], "fact": ""},
@@ -29,7 +29,7 @@ const STORIES := {
 		{"art": "supper_1", "text": "Candles down the long table, under the walls of Biertan. Roast meat, warm bread, wine from his own vines. Everything you could want on a table, except salt."},
 		{"art": "supper_2", "text": "He carves for you, he pours for you, he asks about every village on your road. His cup stays full all evening, and his plate stays clean."},
 	], "fact": ""},
-	"sexton_end": {"night": true, "title": "THE SEXTON'S HANDS", "panels": [
+	"sexton_end": {"night": true, "title": "THE KEEPER'S HANDS", "panels": [
 		{"art": "sexton_1", "text": "The keys fall into his lap. Under the floor a small dog barks three times, and the dead sink back under their slabs like guests who have come to the wrong house. Joimărița comes down the nave with the pot of embers, and holds out her hand for his."},
 	], "fact": ""},
 	"balaur_rise": {"night": true, "title": "THE SOLOMONAR", "panels": [

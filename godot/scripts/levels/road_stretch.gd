@@ -108,8 +108,8 @@ func _talk_pedlar() -> void:
 		["gone", "They're gone.", ["(He lets go, one arm at a time.)", "Three hours I've been telling Him I'd stop putting water in the lamp oil. You didn't hear that.", "Here. That's real. That's my own, that isn't for selling."],
 			{"do": func() -> void: if not done(): _reward(10, 1)}],
 		["sell", "What do you sell?", ["Needles. Thread. Ribbon. Mirrors, if they last. Wick."],],
-		["wick", "Who buys wick?", ["Churches. One church. There's a sexton up there, he takes all I've got, every time. I said to him, how many altars have you got? He said it was a big parish.", "It isn't. I've been there. It's Viscri."]] if Talk.asked("pedlar", "sell") else ["", "", []],
-		["boots", "What does he look like, the sexton?", ["Like a man who's paid on time. Good boots."]] if Talk.asked("pedlar", "wick") else ["", "", []],
+		["wick", "Who buys wick?", ["Churches. One church. There's a church keeper up there, he takes all I've got, every time. I said to him, how many altars have you got? He said it was a big parish.", "It isn't. I've been there. It's Viscri."]] if Talk.asked("pedlar", "sell") else ["", "", []],
+		["boots", "What does he look like, the Keeper?", ["Like a man who's paid on time. Good boots."]] if Talk.asked("pedlar", "wick") else ["", "", []],
 	].filter(func(t: Array) -> bool: return t[0] != ""))
 
 # --- Viscri to Criț: a scarecrow in a better coat than yours

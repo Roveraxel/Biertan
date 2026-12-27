@@ -127,7 +127,7 @@ func arrive() -> void:
 		mark("bt_night_seen")
 		G.start_dialogue("Biertan by night", [
 			"(The bell. It isn't being rung, it's being hit.)",
-			"(The sexton's running along the top of the inner wall with a sack on his shoulder, and he's shaking it out as he goes, like a man feeding hens. Where it lands, the ground gets up.)",
+			"(The Keeper's running along the top of the inner wall with a sack on his shoulder, and he's shaking it out as he goes, like a man feeding hens. Where it lands, the ground gets up.)",
 			"(All of Biertan is coming down the stair in its nightshirts.)",
 			"Magda: TWO MORE! Hold on to his ears! HAIDA!", "Vlad: That's the horse's ears.", "Magda: HE'S GOT TWO!",
 			"(The street's empty before you've got to the top of it. Above you three gates come down, one after the other.)",
@@ -139,7 +139,7 @@ func talk(id: String) -> bool:
 		"ionut": _ionut()
 		"servant": G.start_dialogue("A servant", ["(He bows. After a while he's still bowing. You have to tell him.)"])
 		"bsexton":
-			Talk.open(id, "The sexton", ["(It's the one from Viscri. The last time you saw him he was tied to a pillar and couldn't remember his own name.)", "We're shut. Repairs."], func() -> Array: return [
+			Talk.open(id, "The Keeper", ["(It's the one from Viscri. The last time you saw him he was tied to a pillar and couldn't remember his own name.)", "We're shut. Repairs."], func() -> Array: return [
 				["viscri", "You've got your memory back.", ["Praise God. It comes and goes."]],
 				["two", "Two churches?", ["Two parishes, two bells, two salaries. It's all entered. I'm a careful man."]],
 				["boots", "New boots.", ["(He looks at them with real affection.)", "I'm on my feet all day."]],
@@ -206,7 +206,7 @@ func _ionut_wakes() -> void:
 					"Viscri forty. Criș sixty. And there's old ones at the front. \"Apold, one man, with stake. My third.\" He likes that one. He reads it twice.",
 					"(He looks at you, because you've stopped.)", "> Go home, Ionuț.", "Is that bad?", "> Your mother's at the gate."], func():
 					mark("ion_home")
-					Hud.toast("The sexton keeps a ledger. Ionuț is on his way home.")
+					Hud.toast("The Keeper keeps a ledger. Ionuț is on his way home.")
 					if is_instance_valid(G.level): G.level.ionut_leaves()))
 
 func _baron() -> void:
@@ -229,7 +229,7 @@ func _baron() -> void:
 			"> You don't eat.", "No.", "> There's no garlic in the house.", "No. It's... no.", "> You haven't got a dog. You haven't got a bell. Nobody's got married here since anybody can remember."]
 		if has("bt_nolord"): l += ["> And there are no barons on the King's Land. There never were.", "(That one surprises him.) My father was the judge. The gräf. It was somebody's kindness, I think, to round it up."]
 		l += ["> It says 1321.", "(He nods. He looks like a man who has been standing for a long time and has just been offered a chair.)", "> And the bags.", "What bags?",
-			"(You look at each other.)", "(Behind him the sexton has stopped sweeping. Then there's only the broom.)",
+			"(You look at each other.)", "(Behind him the Keeper has stopped sweeping. Then there's only the broom.)",
 			"Hunter. What time is it?", "> Nearly twelve.", "Then go down the hill. Please. Quickly. Forgive me, I'm not..."]
 		G.start_dialogue(who, l, func():
 			mark("bt_night")
@@ -309,11 +309,11 @@ func use(p: Prop) -> void:
 				], func():
 					if first: Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 		"ledger":
-			if not has("bt_supper"): G.start_dialogue("The sexton's house", ["(New shingles. Glass, in every window, on a sexton's pay.)"])
+			if not has("bt_supper"): G.start_dialogue("The Keeper's house", ["(New shingles. Glass, in every window, on a church keeper's pay.)"])
 			else:
 				var first := not has("bt_i_ledger")
 				mark("bt_i_ledger")
-				G.start_dialogue("The sexton's house", [
+				G.start_dialogue("The Keeper's house", [
 					"(It isn't locked. Why would it be.)", "(Bags, up to the rafters, by size. It smells like a cellar that's been shut since your grandfather.)",
 					"(A book on the table. A beautiful hand. VISCRI: one bag. A prayer against dogs, 40. CRIȘ: three bags, wolves' den. Blessing of the paths, 60. RICHIȘ: one, ridge. 80, paid in full.)",
 					"(What he left there. What they paid him to take it away again. He's ruled a line under each and added it up.)",
