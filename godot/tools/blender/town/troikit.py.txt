@@ -1,0 +1,32 @@
+# The troiță, after the PixelLab one: a stone plinth with a cap, a notched oak post, round-ended arms with an icon in the middle, two turned posts
+# hanging from a steep shingled roof, weeds round the foot. exec'd by vkit.py and viscri.py (needs W, V3, X3, Y3, Mesh, grp)
+@grp
+def troita(x,y):
+    c=W(x,y); t=np.random.default_rng(5); m=Mesh('troita'); B=lambda a,b,k:m.box(c,X3,Y3,Z,a,b,FLAT,k)
+    m.box(c,X3,Y3,Z,(-.55,-.45,0),(.55,.45,.80),RUBBLE,0,3.); B((-.63,-.50,.80),(.63,.48,.93),20); B((-.52,-.36,.93),(.52,.36,.98),41)   # rough stone, a slab on it
+    z=.99
+    for i,(w,h,k) in enumerate(((.24,.16,44),(.17,.06,23),(.21,.30,22),(.16,.05,23),(.20,.26,21),(.16,.05,23),(.23,.12,43),(.19,.78,21),(.22,.08,43),(.18,.62,21))): B((-w,-w*.8,z),(w,w*.8,z+h),k); z+=h   # the post, notched all the way up
+    for k,(z0,h) in enumerate(((1.24,.16),(1.62,.14))):   # carved lozenges on its face
+        m.poly([c+V3(-.09,-.18,z0+h/2),c+V3(0,-.18,z0),c+V3(.09,-.18,z0+h/2),c+V3(0,-.18,z0+h)],FLAT,34)
+    zc=2.42
+    B((-.90,-.13,zc-.15),(.90,.13,zc+.15),43); B((-.84,-.145,zc-.03),(.84,-.13,zc+.03),34)
+    for s in(-1,1):
+        m.cyl(c+V3(s*.95,-.15,zc),c+V3(s*.95,.15,zc),.24,FLAT,22,12); m.cyl(c+V3(s*.95,-.17,zc),c+V3(s*.95,-.15,zc),.12,FLAT,23,10)
+        for z0,z1,r,k in((3.40,2.16,.065,21),(2.16,2.08,.11,43),(2.08,1.86,.075,22),(1.86,1.78,.105,43),(1.78,1.60,.06,21)): m.cyl(c+V3(s*.58,-.17,z1),c+V3(s*.58,-.17,z0),r,FLAT,k,8)
+        m.lathe(c+V3(s*.58,-.17,1.42),[(0,0),(.05,.08),(.07,.18)],FLAT,22,7)
+    B((-.25,-.20,zc-.30),(.25,-.10,zc+.30),24); B((-.20,-.215,zc-.25),(.20,-.20,zc+.25),10)   # the icon: gold ground, a figure in red and blue
+    P_=lambda q,k,d:m.poly([c+V3(u,-.22-d,zc+v) for u,v in q],FLAT,k)
+    P_([(-.14,-.25),(.14,-.25),(.12,-.02),(.06,.06),(-.06,.06),(-.12,-.02)],56,.0); P_([(-.06,-.25),(.08,-.25),(.05,.03),(-.03,.03)],55,.004)
+    P_([(.12*math.cos(a),.13+.11*math.sin(a)) for a in np.linspace(0,6.283,13)[:-1]],52,.002); P_([(.06*math.cos(a),.12+.07*math.sin(a)) for a in np.linspace(0,6.283,11)[:-1]],15,.006)
+    for i in range(26):   # weeds
+        a=t.uniform(0,6.283); p=c+V3(math.cos(a)*t.uniform(.62,.82),math.sin(a)*t.uniform(.5,.68)); q=p+V3(t.normal(0,.10),t.normal(0,.05),t.uniform(.14,.36)); m.cyl(p,q,.026,FLAT,int(t.choice([17,59,71,14])),4,.008)
+    m.out(); r=Mesh('troita_roof'); rb=lambda o,ex,ey,ez,a,b,k:r.box(o,ex,ey,ez,a,b,FLAT,k)
+    top,eave,hw,dp=4.02,3.02,1.30,.58
+    for s in(-1,1):
+        A=c+V3(0,0,top); d=V3(s*hw,0,eave-top); L=np.linalg.norm(d); d=d/L; n=V3(s*(top-eave),0,hw)/math.hypot(hw,top-eave)
+        rb(A,d,Y3,n,(0,-dp,-.06),(L,dp,-.01),23)
+        for j in range(8):   # split shingles, eave first, every one a little out of line
+            u1=L+.06-j*L/8; u0=u1-L/8-.07
+            for i in range(6): y0=-dp-.03+(2*dp+.06)*i/6; rb(A,d,Y3,n,(max(0,u0),y0+.008,.0+.012*(7-j)*0),(u1+t.uniform(-.03,.03),y0+(2*dp+.06)/6-.008,.055+.02*(j%2)),int(t.choice([20,41,49,35,43,45])))
+        rb(A,d,Y3,n,(0,-dp-.07,-.17),(L+.02,-dp+.0,.02),44); rb(A+V3(0,0,0),d,Y3,n,(L*.34,-dp-.03,-.30),(L*.42,-dp+.02,-.10),23)
+    r.cyl(c+V3(0,-dp-.06,top+.03),c+V3(0,dp+.06,top+.03),.07,FLAT,44,7); r.cyl(c+V3(0,-.1,top),c+V3(0,-.1,top+.42),.035,FLAT,21,5); r.box(c+V3(0,-.1,top+.24),X3,Y3,Z,(-.13,-.03,0),(.13,.03,.07),FLAT,21); r.out()

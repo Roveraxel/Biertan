@@ -9,7 +9,7 @@ const FIGURES := {
 	"folk_1": ["npc_andreas", 1.2], "folk_2": ["npc_katharina", 1.15], "folk_3": ["npc_hans", 1.2], "folk_4": ["npc_rozalia", 1.15],
 	"folk_5": ["npc_gheorghe", 1.2], "folk_6": ["npc_veta", 1.15], "folk_7": ["npc_konrad", 1.2], "folk_8": ["npc_anna", 1.15],
 	"folk_9": ["npc_hannes", 1.2], "folk_10": ["npc_ileana", 1.15],
-	"road_vlad": ["npc_vlad", 1.25], "road_magda": ["npc_magda", 1.2], "bvlad": ["npc_vlad", 1.25], "bmagda": ["npc_magda", 1.2],
+	"road_vlad": ["npc_vlad", 1.25], "cartvlad": ["npc_vlad", 1.25], "road_magda": ["npc_magda", 1.2], "bvlad": ["npc_vlad", 1.25], "bmagda": ["npc_magda", 1.2],
 	"baron": ["vampire", 1.7], "servant": ["thrall", 1.2], "bsexton": ["npc_sexton", 1.25], "market1": ["npc_anna", 1.2],
 	"market2": ["npc_hans", 1.25], "solomonar": ["npc_hermit", 1.35], "finpriest": ["npc_priest", 1.25], "vybaba": ["npc_anna", 1.15],
 	"vyw1": ["npc_sofia", 1.2], "vyw2": ["npc_katharina", 1.2], "vyw3": ["npc_ileana", 1.2], "market3": ["npc_andreas", 1.25],

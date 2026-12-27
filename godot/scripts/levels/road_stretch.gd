@@ -69,11 +69,36 @@ func _find(pid: String) -> Prop:
 		if is_instance_valid(p) and p.id == pid: return p
 	return null
 
-# --- Sighișoara to Viscri: the pedlar who will not let go of the cross
+# --- Sighișoara to Viscri: Vlad's horse stops, and the pedlar who will not let go of the cross
+const CART_STOP := Vector2(214, 552)
+var _called := false
+
 func _pedlar() -> void:
-	add_prop("npc", "pedlar", "Pedlar", at(1046, 508), "E   Speak with the pedlar")
-	add_decor(at(1090, 512), "pack_saddle", 12.0)
+	add_decor(at(CART_STOP.x, CART_STOP.y), "horse_cart", 60.0)
+	var v := add_prop("npc", "cartvlad", "Vlad Laurențiu", at(CART_STOP.x + 74, CART_STOP.y + 14), "E   Speak with Vlad")
+	v.facing = Vector2(1, 0)
+	spawn = at(CART_STOP.x + 118, CART_STOP.y + 22)
+	add_prop("npc", "pedlar", "Pedlar", at(1056, 516), "E   Speak with the pedlar")
+	add_decor(at(1104, 520), "pack_saddle", 12.0)
 	if not done(): _pack([["wolf", Vector2(820, 560)], ["wolf", Vector2(1200, 580)], ["wolf", Vector2(1260, 500)]])
+
+## Two things that happen by themselves: Vlad pulls up, and the pedlar calls out before the hunter has found him.
+func _cart_step() -> void:
+	if G.transitioning: return
+	if not has("rs_vlad_stop"):
+		G.side_add("rs_vlad_stop")
+		G.start_dialogue("Vlad Laurențiu", ["(The horse has stopped. Vlad tells it a few things. It stays stopped.)", "There might be trouble ahead.",
+			"> How do you know?", "She knows. (He means the horse.) And somebody's shouting, up by the cross.", "You go and look. I'll stay here and mind the salt."])
+	elif not _called and hostile > 0 and G.player.pos.distance_to(_find("pedlar").pos) < 520.0:
+		_called = true
+		G.start_dialogue("Pedlar", ["(A man has got both arms round the cross and his eyes shut.)", "Who's that? If you've got four legs, I've only got needles!"])
+
+func _talk_vlad() -> void:
+	if hostile > 0: G.start_dialogue("Vlad Laurențiu", ["Is it still trouble?", "> It's still trouble.", "Then I'm still here."])
+	elif not has("rs_vlad_after"):
+		G.side_add("rs_vlad_after")
+		G.start_dialogue("Vlad Laurențiu", ["Well?", "> Wolves.", "Are, or were?", "> Were.", "(He tells the horse. She'd rather see it for herself.)", "You walk in front. We'll be right behind you. Some way behind you."])
+	else: G.start_dialogue("Vlad Laurențiu", ["Go on, go on. She likes to see your back."])
 
 func _talk_pedlar() -> void:
 	if hostile > 0:
@@ -206,7 +231,9 @@ func _talk_carter() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	if route_key == "sapartoc_apold" and G.state == G.State.PLAY: _child_step()
+	if G.state != G.State.PLAY: return
+	if route_key == "sapartoc_apold": _child_step()
+	elif route_key == "sighisoara_viscri": _cart_step()
 
 func objective() -> String:
 	if done() or route_key == "": return "The road to %s." % _there()
@@ -218,14 +245,20 @@ func objective() -> String:
 		"sapartoc_apold": return "Somebody small is crying."
 	return "A cart across the road."
 
-func use(p: Prop) -> void:
-	match p.id:
-		"continue": _finish_road()
+func talk(npc: String) -> bool:
+	match npc:
 		"pedlar": _talk_pedlar()
+		"cartvlad": _talk_vlad()
 		"pricman": _talk_pricman()
 		"carter": _talk_carter()
 		"lostchild":
 			if child_at == LIGHT_AT.size() - 1: _talk_child()
+		_: return false
+	return true
+
+func use(p: Prop) -> void:
+	match p.id:
+		"continue": _finish_road()
 		"stash":
 			G.side_add("rs_stash_" + route_key)
 			G.player.coins += 15; G.player.potions += 1

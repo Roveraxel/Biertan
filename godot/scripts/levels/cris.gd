@@ -31,7 +31,7 @@ func build() -> void:
 func _madness() -> void:
 	add_prop("npc", "magda", "Magda", at(2430, 850), "E   Speak with Magda", Color("8a3a4a"))
 	add_prop("npc", "oakman", "A man hugging an oak", at(578, 996), "E   Watch him")
-	add_prop("npc", "henwoman", "Gheorghe's cousin", at(860, 905), "E   Watch her")
+	add_prop("npc", "henwoman", "Gheorghe's cousin", at(860, 860), "E   Watch her")
 	add_decor(at(885, 915), "hat_egg")
 	add_prop("npc", "goose1", "A neighbour", at(1930, 705), "E   Listen")
 	add_prop("npc", "goose2", "Another neighbour", at(1995, 705), "E   Listen")

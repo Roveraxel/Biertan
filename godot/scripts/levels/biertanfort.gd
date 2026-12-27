@@ -76,7 +76,7 @@ func _day() -> void:
 	var cart := Vector2(1480, 2800) * Z if fled else gr + Vector2(150, 60)
 	add_decor(cart + Vector2(0, -40), "handcart", 30.0)
 	var v := add_prop("npc", "bvlad", "Vlad Laurențiu", cart + Vector2(-55, 30), "E   Speak with Vlad")
-	var mg := add_prop("npc", "bmagda", "Magda", _clear(cart + Vector2(55, 30)), "E   Speak with Magda")
+	var mg := add_prop("npc", "bmagda", "Magda", _clear(cart + (Vector2(55, 30) if fled else Vector2(10, -95))), "E   Speak with Magda")
 	v.facing = Vector2(1, 0); mg.facing = Vector2(-1, 0)
 	add_prop("clue", "kennel", "A kennel", in_band(0, 62.0) + Vector2(0, 50), "E   Look at the kennel")
 	# the sexton's house in the inner ring, the best house inside the walls

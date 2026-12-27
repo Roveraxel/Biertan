@@ -67,7 +67,11 @@ def fire(name,x,y,s=1.,ring=True,z=0.):
     if ring:
         for i in range(12): a=2*math.pi*i/12; m.blob(c+V(math.cos(a)*.95*s,math.sin(a)*.95*s,.12),.24*s,0,g,ROCK,.9,6,.15)
     for i in range(6): a=i*1.05; m.cyl(c+V(math.cos(a)*.6*s,math.sin(a)*.6*s,.08),c+V(-math.cos(a)*.1,-math.sin(a)*.1,.34*s),.085*s,FLAT,16,6)
-    for i in range(9): a=i*2.4; q=.42*s*math.sqrt(i/9); h=(.95-.55*i/9)*s; p=c+V(math.cos(a)*q,math.sin(a)*q-.02*i,.12); m.poly([p-X_*.15*s,p+X_*.15*s,p+X_*.05*s+Z*h*.6,p+Z*h,p-X_*.09*s+Z*h*.55],FLAT,(51,64,52)[i%3])
+    for i in range(14): a=g.uniform(0,6.28); q=.34*s*math.sqrt(g.random()); m.blob(c+V(math.cos(a)*q,math.sin(a)*q,.10),.07*s,int(g.choice([51,64,55])),g,FLAT,.6,6,.2)   # embers
+    F=((-.13,0),(.13,0),(.17,.16),(.12,.34),(.15,.50),(.06,.72),(.02,1.),(-.05,.70),(-.03,.52),(-.13,.38),(-.10,.24),(-.18,.14))   # one tongue: bent, thin at the tip
+    for i in range(11):
+        a=i*2.4; q=.40*s*math.sqrt((i+.5)/11); h=(1.05-.5*i/11)*s*g.uniform(.8,1.1); f_=-1 if i%2 else 1; p=c+V(math.cos(a)*q,math.sin(a)*q,.10); lean=g.uniform(-.12,.12)*s
+        for k,(w,t_,dy) in zip((64,51,52),((1.,1.,0),(.66,.72,-.02),(.34,.44,-.04))): m.poly([p+X_*(u*f_*w*s*.95+lean*v*v)+Z*v*h*t_+Y_*dy for u,v in F][::f_],FLAT,k)
     m.out(); lamp(x,y-.1,z+.9*s,700*s*s)
 @grp
 def torch(name,x,y,z=1.9,e=150):

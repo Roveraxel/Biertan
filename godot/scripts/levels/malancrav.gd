@@ -37,7 +37,7 @@ func build() -> void:
 	ground = Color("4a5a34")
 	hay_at = at(1520, 690)   # Petru's yard; the haystack is his, and in the picture
 	spawn = at(1520, 722)
-	spots["shop"] = at(1040, 868); spots["shop_painted"] = true
+	spots["shop"] = at(1026, 842); spots["shop_painted"] = true
 	_people()
 	_last_night()
 	_church()
@@ -48,13 +48,13 @@ func build() -> void:
 	add_prop("troita", "troita", "Troiță", at(1210, 892), "E   Pray at the troiță")
 
 func _people() -> void:
-	add_prop("npc", "petru", "Petru · Farmer", at(1430, 738), "E   Speak with Petru", Color("6a5a3a"))
+	add_prop("npc", "petru", "Petru · Farmer", at(1478, 748), "E   Speak with Petru", Color("6a5a3a"))
 	add_prop("npc", "msexton", "The sexton", at(1190, 520), "E   Speak with the sexton", Color("3a3430"))
-	add_prop("npc", "orchard", "The orchard keeper", at(2270, 700), "E   Speak with the orchard keeper", Color("5a4a2a"))
+	add_prop("npc", "orchard", "The orchard keeper", at(2256, 754), "E   Speak with the orchard keeper", Color("5a4a2a"))
 	add_prop("npc", "mbaker", "The baker", at(1330, 1186), "E   Speak with the baker", Color("6a5a4a"))
 	add_prop("npc", "mchild", "A child", at(700, 880), "E   Speak with the child")
-	kids.append(add_prop("npc", "kidsa", "Children", at(1310, 842), "E   ..."))
-	kids.append(add_prop("npc", "kidsb", "Children", at(1346, 856), "E   ..."))
+	kids.append(add_prop("npc", "kidsa", "Children", at(1306, 818), "E   ..."))
+	kids.append(add_prop("npc", "kidsb", "Children", at(1350, 814), "E   ..."))
 	granny = add_prop("npc", "mgranny", "A grandmother", at(1560, 890), "E   ...")
 	dog_at = at(1090, 800)
 	add_decor(dog_at, "dog_bark")

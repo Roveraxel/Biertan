@@ -43,7 +43,7 @@ const AT := {
 	"dracul": Vector2(2582, 2320),
 	"vlad": Vector2(2710, 3012),
 	"travel": Vector2(2792, 2968),
-	"thomas_tower": Vector2(584, 1676),
+	"thomas_tower": Vector2(482, 1628),
 	"wife": Vector2(572, 1600),
 	"hearth": Vector2(530, 1544),
 	"mihai": Vector2(476, 1904),

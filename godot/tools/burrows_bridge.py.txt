@@ -1,0 +1,16 @@
+# The rope bridge of the burrows, after tools/blender/town/cexport.py: the deck can be walked, its two ends are wide enough, the water no longer hides who
+# stands on it, the near rope goes in front of him. from godot/: python3 tools/burrows_bridge.py.txt [cel2 buffers]
+import cv2,numpy as np,json,sys,os
+D='sprites/Scenes/cellar/floor2/'; B=sys.argv[1] if len(sys.argv)>1 else '/tmp/w/town/cel2'; C=6
+w=cv2.imread(D+'walk.png',0); pic=cv2.imread(D+'picture.png')
+for x0,y0,x1,y1 in((1200,504,1512,540),(1096,488,1226,532),(1486,492,1600,534)): w[y0//C:y1//C+1,x0//C:x1//C+1]=255
+w[546//C:558//C,1236//C:1482//C]=0   # the water under the near edge of the deck
+cv2.imwrite(D+'walk.png',w)
+I=np.load(B+'_i.npy'); N={int(k):v for k,v in json.load(open(B+'.json'))['names'].items()}
+occ=[o for o in json.load(open(D+'occ.json')) if 'cistern' not in o[0] and 'nearrope' not in o[0]]
+[os.remove(D+f) for f in os.listdir(D) if 'cistern' in f or 'nearrope' in f]
+def cut(name,m,foot):
+    ys,xs=np.where(m); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; a=np.dstack([pic[y0:y1,x0:x1],m[y0:y1,x0:x1].astype(np.uint8)*255]); a[a[...,3]==0]=0
+    cv2.imwrite(D+name+'.png',a); occ.append([name,int(x0),int(y0),int(x1),int(y1),[int(foot)]*((x1-x0)//8+1)]); print(name,x0,y0,x1,y1)
+r=np.isin(I,[k for k,v in N.items() if v=='ropes|bridge']); r[:502]=False; cut('nearrope',r,543)
+json.dump(occ,open(D+'occ.json','w'))

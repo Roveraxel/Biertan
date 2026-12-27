@@ -68,11 +68,7 @@ def sweep(x,y):
         for i in range(12): a=2*math.pi*(i+(j%2)*.5)/12; e=V3(-math.sin(a),math.cos(a)); n=V3(math.cos(a),math.sin(a)); m.box(c+n*.8,e,n,Z,(-.2,-.12,j*.18),(.2,.12,j*.18+.165),FLAT,int(gg.choice([5,6,20,7])))
     m.lathe(c,[(0,.5),(.7,.5)],FLAT,1,12); m.out(); m=Mesh('sweep_pole'); p=c+V3(2.0,.5); top=p+Z*3.3; m.cyl(p,top,.12,FLAT,21,7); a=c+V3(-.1,0)+Z*4.9; b=p+V3(1.5,.1)+Z*2.1; m.cyl(a,b,.075,FLAT,22,6); m.box(b,X3,Y3,Z,(-.25,-.2,-.2),(.25,.2,.2),FLAT,6); m.cyl(a,c+Z*.95,.02,FLAT,24,4); m.cyl(c+Z*.6,c+Z*.95,.15,FLAT,8,8,.18); m.out()
 V3=lambda x,y,z=0.:np.array([x,y,z],float); X3,Y3=V3(1,0),V3(0,1); sweep(1700,942)
-@grp
-def troita(x,y):
-    c=W(x,y); m=Mesh('troita'); m.box(c,X3,Y3,Z,(-.5,-.4,0),(.5,.4,.3),FLAT,6); m.box(c,X3,Y3,Z,(-.11,-.11,.3),(.11,.11,3.0),FLAT,21); m.box(c,X3,Y3,Z,(-.62,-.08,1.95),(.62,.08,2.15),FLAT,22); m.poly([c+V3(-.09,-.13,1.4),c+V3(.09,-.13,1.4),c+V3(.09,-.13,2.4),c+V3(-.09,-.13,2.4)],FLAT,18); m.out(); t=Mesh('troita_roof')
-    for s in(-1,1): q=[c+V3(s*1.0,-.45,2.55),c+V3(s*1.0,.45,2.55),c+V3(0,.45,3.35),c+V3(0,-.45,3.35)]; roofslab(t,q if s>0 else [q[1],q[0],q[3],q[2]],SHINGLE,0,3.,.08)
-    t.out()
+exec(open('troikit.py').read())
 troita(1931,1205)
 SPEC={'bridge':[]}; exec(open('bridgekit.py').read())
 bridge((1150,1222),(1150,1138),1.5); bridge((1795,1140),(1776,1064),2.2)
