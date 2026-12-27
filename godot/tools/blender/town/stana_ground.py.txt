@@ -4,6 +4,9 @@ L(1,26,(550,300),(700,360),(800,420),(960,520),(1060,556),(1190,554))
 cv2.rectangle(g,(1136,473),(1440,634),1,-1)   # trodden bare inside the fold
 for _ in range(26): cv2.ellipse(g,(int(rg.uniform(1150,1430)),int(rg.uniform(480,628))),(int(rg.uniform(8,26)),int(rg.uniform(4,10))),0,0,360,0,-1)
 cv2.ellipse(g,(1090,556),(70,30),0,0,360,1,-1)
+n=lambda s:(lambda a:a/a.std())(cv2.GaussianBlur(rg.normal(0,1,(970,1932)).astype(np.float32),(0,0),s*1.5,sigmaY=s*.8)); a_,b_=n(18),n(5)
+sp=np.zeros((970,1932),np.uint8); cv2.polylines(sp,[np.array([(1572,664),(1566,700),(1540,742),(1556,792),(1528,840),(1540,905),(1520,990)],np.int32)],False,1,15); k=cv2.GaussianBlur(sp.astype(np.float32),(0,0),3)+b_*.04; g[k>.22]=5; g[k>.48]=4
+g[(a_+b_*.3>1.9)&(g==0)]=1; L(1,12,(820,425),(760,560),(800,700),(900,800)); L(1,14,(1190,554),(1100,640),(1200,700),(1400,700),(1545,668)); L(1,10,(620,320),(700,250),(840,190))
 X,Y=np.meshgrid(np.arange(1932),np.arange(970)); a=np.minimum(X-20,1912-X); b=np.minimum(Y,966-Y); n=22*np.sin(X*.021)+16*np.sin(Y*.034+X*.01)
 def inside(d): return (a<118+n+d)|(b<74+n*.7+d*.7)
 g[inside(6)&(g==0)]=6; g[inside(-26)]=7

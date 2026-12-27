@@ -200,6 +200,21 @@ def cliff(name,ps,hgt=5.,dep=3,seed=1,spr=.0):   # a quarry face: boulders and s
 @grp
 def menhir(x,y,h=2.6,k=0):
     c=W(x,y); m=Mesh('stand'); gg=np.random.default_rng(int(x+y)+k); w=gg.uniform(.45,.6); q=lambda s,t,z:[c+V3(u*w*s+t,v*w*.7*s,z) for u,v in((-1,-.8),(.9,-1),(1,.9),(-.8,1))]; t=gg.uniform(-.2,.2); m.prism(q(1,0,0),q(.88,t*.6,h*.6),ROCK,0,cap=False); m.prism(q(.88,t*.6,h*.6),q(.45,t,h),ROCK,0); m.out()
+def slab(m,x,y,z,w,d,h,a,t=0.,k=None):   # one bed of the rock, squared by the frost
+    c=W(x,y)+Z*z; e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e); u=Z+e*t; m.box(c,e,f,u/np.linalg.norm(u),(-w/2,-d/2,0),(w/2,d/2,h),ROCK,0,float(x*7+z*31))
+@grp
+def face(name,ps,hgt,seed,back=1,beds=4):   # a quarry face: beds of stone one over another, each a little further back, broken corners, rubble at the foot
+    m=Mesh('wall'); r=np.random.default_rng(seed)
+    for (x0,y0),(x1,y1) in zip(ps,ps[1:]):
+        L=math.hypot((x1-x0)/19.8,(y1-y0)/9.9); n=max(1,int(L/1.35)); a=math.atan2(-(y1-y0)/9.9,(x1-x0)/19.8)
+        for i in range(n):
+            t=(i+.5)/n; h0=hgt*(.72+.28*math.sin(i*.9+seed)+r.uniform(-.12,.12)); z=0
+            for b in range(beds):
+                h=h0/beds*r.uniform(.8,1.2); o=(b*.42+r.uniform(-.25,.35))*back; x=x0+(x1-x0)*t+math.sin(a)*o*19.8; y=y0+(y1-y0)*t+math.cos(a)*o*-9.9*-1 if 0 else y0+(y1-y0)*t
+                slab(m,x,y,z,r.uniform(1.5,2.3),r.uniform(1.6,2.6),h,a+r.uniform(-.16,.16),r.uniform(-.05,.05)); z+=h*.96
+            if r.random()<.55: m.blob(W(x0+(x1-x0)*t-math.sin(a)*back*24,y0+(y1-y0)*t)+Z*.2,r.uniform(.4,.85),0,r,ROCK,.8,7,.2)
+            if r.random()<.35: m.blob(W(x0+(x1-x0)*t+math.sin(a)*back*20,y0+(y1-y0)*t)+Z*(z+.1),r.uniform(.6,1.1),0,r,ROCK,.7,7,.2)
+    m.out()
 def U(x,y): return (x/2.05,y/2.60143)   # a point of a level script (map units) on the plan
 def canvas(rows,cols): lib.CX,lib.CY=cols*322,rows*241.5; SPEC['size']=[rows,cols]
 def render(name,n=(3,4)):

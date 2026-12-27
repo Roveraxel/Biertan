@@ -1,20 +1,84 @@
-# The gorge: a drowned quarry between rock walls, standing stones older than the quarry on its floor.
+# The gorge: a drowned quarry between rock walls, standing stones older than the quarry on its floor. The crane, the cut blocks and the shed were left as they stood when the hail began.
 import vkit; from vkit import *
-canvas(2,2)
-cliff('west',[(26,20),(24,330)],6.5,4,1); cliff('west2',[(30,400),(38,700),(24,980)],6.,4,2); cliff('east',[(858,-10),(846,320),(862,640),(850,990)],6.5,4,3); cliff('east2',[(930,-10),(926,500),(936,990)],9.,4,4); cliff('ledge',[(724,330),(800,318)],2.6,2,5)
-cliff('north_w',[(60,20),(420,14)],4.5,3,6); cliff('north_e',[(560,10),(840,16)],4.5,3,7)
-for i,(x,y) in enumerate(((700,1150),(1300,1150),(780,1480),(620,1600),(1380,1600),(1280,940),(1420,740))): menhir(*U(x,y),2.9-.3*(i%3),i); rock(U(x,y)[0]+22,U(x,y)[1]+6,.7)
+canvas(2,2); gg=np.random.default_rng(21)
+WL=lambda y:58+26*math.sin(y*.013+.6)+12*math.sin(y*.037); EL=lambda y:836-30*math.sin(y*.0105+.4)-14*math.sin(y*.031+1.)
+def slab(m,x,y,z,w,d,h,a,t=0.,k=None):   # one bed of the rock, squared by the frost
+    c=W(x,y)+Z*z; e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e); u=Z+e*t; m.box(c,e,f,u/np.linalg.norm(u),(-w/2,-d/2,0),(w/2,d/2,h),ROCK,0,float(x*7+z*31))
 @grp
-def winch(x,y):
-    c=W(x,y); m=Mesh('chopping')
-    for s in(-1,1): m.cyl(c+V3(s*.9,-.5),c+V3(s*.8,0,2.2),.10,FLAT,21,6); m.cyl(c+V3(s*.9,.5),c+V3(s*.8,0,2.2),.10,FLAT,21,6)
-    m.cyl(c+V3(-1.,0,1.6),c+V3(1.,0,1.6),.22,FLAT,22,9); m.cyl(c+V3(-.3,0,1.6),c+V3(.3,0,1.6),.27,FLAT,24,9)
-    for t in(0,1.57,3.14,4.71): m.cyl(c+V3(1.1,0,1.6),c+V3(1.1,.8*math.cos(t),1.6+.8*math.sin(t)),.05,FLAT,22,5)
+def face(name,ps,hgt,seed,back=1,beds=4):   # a quarry face: beds of stone one over another, each a little further back, broken corners, rubble at the foot
+    m=Mesh('wall'); r=np.random.default_rng(seed)
+    for (x0,y0),(x1,y1) in zip(ps,ps[1:]):
+        L=math.hypot((x1-x0)/19.8,(y1-y0)/9.9); n=max(1,int(L/1.35)); a=math.atan2(-(y1-y0)/9.9,(x1-x0)/19.8)
+        for i in range(n):
+            t=(i+.5)/n; h0=hgt*(.72+.28*math.sin(i*.9+seed)+r.uniform(-.12,.12)); z=0
+            for b in range(beds):
+                h=h0/beds*r.uniform(.8,1.2); o=(b*.42+r.uniform(-.25,.35))*back; x=x0+(x1-x0)*t+math.sin(a)*o*19.8; y=y0+(y1-y0)*t+math.cos(a)*o*-9.9*-1 if 0 else y0+(y1-y0)*t
+                slab(m,x,y,z,r.uniform(1.5,2.3),r.uniform(1.6,2.6),h,a+r.uniform(-.16,.16),r.uniform(-.05,.05)); z+=h*.96
+            if r.random()<.55: m.blob(W(x0+(x1-x0)*t-math.sin(a)*back*24,y0+(y1-y0)*t)+Z*.2,r.uniform(.4,.85),0,r,ROCK,.8,7,.2)
+            if r.random()<.35: m.blob(W(x0+(x1-x0)*t+math.sin(a)*back*20,y0+(y1-y0)*t)+Z*(z+.1),r.uniform(.6,1.1),0,r,ROCK,.7,7,.2)
     m.out()
-winch(*U(1380,1280)); [rock(*U(x,y),s) for x,y,s in((360,1450,1.5),(300,1900,1.7),(520,2150,1.3),(1450,2000,1.6),(1500,1750,1.4),(880,320,1.2),(1480,420,1.6),(1300,250,1.2),(420,1180,1.4),(640,2300,1.2),(1250,2300,1.4))]
-[stack(*U(x,y),1.) for x,y in((1500,1100),(300,1250))]
-for q in((960,120,1.1,3),(1040,300,1.2,5)): pass
-forest([[(960,-60),(1400,-60),(1400,1100),(970,1100)]],62,(.05,.05,.25,.15,.25,.25),sp=.45,big=1.1)
-for q in(U(560,1300),U(1180,1900),U(1300,1420)): bush(*q,.8,3)
-fallen(*U(480,1720),3.6,.4)
+ys=list(range(-20,1010,46))
+for k in range(0,len(ys)-3,3): p=ys[k:k+4]; face(f'west{k}',[(WL(y)-34,y) for y in p],6.4+1.2*math.sin(k),30+k,-1); face(f'east{k}',[(EL(y)+22,y) for y in p],6.6+1.1*math.cos(k),60+k,1)
+for k in range(0,len(ys)-3,3): p=ys[k:k+4]; face(f'rim{k}',[(EL(y)+96,y) for y in p],9.2+math.sin(k*2),90+k,1,5)
+face('north_w',[(40,26),(180,34),(330,22),(420,30)],5.2,7); face('north_e',[(566,28),(690,36),(840,22)],5.4,8)
+face('ledge',[(716,352),(766,330),(822,322)],2.7,5,1,2); face('spur',[(790,640),(822,628)],4.2,15); face('spurw',[(92,560),(124,548)],3.6,16,-1)
+for i,(x,y) in enumerate(((700,1150),(1300,1150),(780,1480),(620,1600),(1380,1600),(1280,940),(1420,740))): menhir(*U(x,y),3.3-.4*(i%3),i); q=U(x,y); fern(round(q[0]-16),round(q[1]+8),i); bush(q[0]+18,q[1]+5,.45,2)
+def blocks(n,x,y,seed,k=5):   # cut stone waiting for a cart that did not come
+    GRP[0]=n; m=Mesh('logs'); r=np.random.default_rng(seed); a=r.uniform(-.2,.2); e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e); c=W(x,y); u=0
+    for i in range(k):
+        w=r.uniform(.9,1.5); d,h=.8,.62; m.box(c+e*u,e,f,Z,(0,-d/2,0),(w-.04,d/2,h),ROCK,0,seed*9.+i)
+        for j in range(3): m.poly([c+e*(u+w*(.2+.25*j)+s)-f*(d/2+.006)+Z*z for s,z in((-.03,h-.16),(.03,h-.16),(.03,h),(-.03,h))],FLAT,0)
+        if i and r.random()<.75: m.box(c+e*(u-.45),e,f,Z,(0,-d/2+.05,h),(w-.2,d/2-.08,h*1.95),ROCK,0,seed*5.+i)
+        u+=w
+    m.out(); GRP[0]=''
+blocks('bl0',650,150,1,4); blocks('bl1',470,96,2,3); blocks('bl2',120,700,3,3); blocks('bl3',752,596,4,3); blocks('bl4',640,900,5,3)
+def crane(x,y):   # a treadwheel crane, as they had them on every church site
+    GRP[0]='crane'; m=Mesh('chopping'); c=W(x,y); B=lambda a,b,k:m.box(c,X3,Y3,Z,a,b,FLAT,k)
+    B((-1.9,-1.1,0),(1.9,-.85,.28),21); B((-1.9,.85,0),(1.9,1.1,.28),21); B((-.2,-1.1,0),(.2,1.1,.26),22); m.cyl(c,c+Z*6.4,.21,FLAT,22,8)
+    for s in(-1,1):
+        m.cyl(c+V3(s*1.7,-.95,.2),c+Z*3.4,.10,FLAT,21,6); m.cyl(c+V3(s*1.7,.95,.2),c+Z*3.4,.10,FLAT,21,6)
+    q=c+V3(-2.5,.1,7.); m.cyl(c+V3(1.5,0,5.0),q,.16,FLAT,24,7); m.cyl(c+V3(0,0,3.8),c+V3(-1.6,.06,6.5),.09,FLAT,21,6); m.cyl(q,q-Z*4.7,.028,FLAT,61,4); m.cyl(q-Z*1.,c+V3(.9,-.2,2.4),.022,FLAT,61,4)
+    m.box(q-Z*5.4,X3,Y3,Z,(-.55,-.35,0),(.55,.35,.6),ROCK,0,3.); [m.cyl(q-Z*4.7,q-Z*4.8+V3(s*.55,0),.022,FLAT,61,4) for s in(-1,1)]
+    w=c+V3(1.2,-.15,1.75)
+    for o in(-.42,.42):
+        for i in range(18): t0,t1=2*math.pi*i/18,2*math.pi*(i+1)/18; m.cyl(w+V3(1.5*math.cos(t0),o,1.5*math.sin(t0)),w+V3(1.5*math.cos(t1),o,1.5*math.sin(t1)),.075,FLAT,(22,24)[i%2],5)
+        for i in range(4): t0=math.pi*i/4; d=V3(1.5*math.cos(t0),0,1.5*math.sin(t0)); m.cyl(w+V3(0,o)-d,w+V3(0,o)+d,.05,FLAT,21,5)
+    for i in range(27): t0=2*math.pi*i/27; m.cyl(w+V3(1.46*math.cos(t0),-.42,1.46*math.sin(t0)),w+V3(1.46*math.cos(t0),.42,1.46*math.sin(t0)),.045,FLAT,24,4)
+    m.cyl(w-Y3*.9,w+Y3*.9,.14,FLAT,21,8); m.out(); GRP[0]=''
+crane(*U(1470,1330))
+def shed(x,y):   # the quarrymen's shed, its roof down on one side
+    GRP[0]='shed'; m=Mesh('wall'); c=W(x,y); B=lambda a,b,k:m.box(c,X3,Y3,Z,a,b,FLAT,k)
+    for u,v,h in((-2,-1.3,2.1),(-2,1.3,2.5),(0,1.3,2.5),(2,1.3,1.5),(.2,-1.3,1.9),(2,-1.3,.6)): B((u-.09,v-.09,0),(u+.09,v+.09,h),21)
+    for i in range(9): u=-1.9+i*.43; h=2.3-.12*i*(i>4)-.35*(i%4==3); B((u,1.32,0),(u+.38,1.40,h),(22,24,43,21)[i%4])
+    B((-2.1,1.2,2.4),(.3,1.4,2.55),22); m.out(); t=Mesh('shed_roof'); p=[c+V3(-2.3,-1.7,1.95),c+V3(.25,-1.7,1.75),c+V3(.1,1.6,2.75),c+V3(-2.3,1.6,2.85)]; roofslab(t,p,SHINGLE,0,3.,.1); p=[c+V3(.4,-1.6,.35),c+V3(2.5,-1.5,.2),c+V3(2.3,1.5,1.5),c+V3(.2,1.6,2.5)]; roofslab(t,p,SHINGLE,0,5.,.1); t.out(); GRP[0]=''
+shed(170,846)
+def sledge(x,y,a,load=1):
+    GRP[0]=f'sledge{x}'; m=Mesh('logs'); c=W(x,y); e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e)
+    for s in(-.4,.4): m.box(c,e,f,Z,(-1.1,s-.06,0),(1.1,s+.06,.16),FLAT,21); m.cyl(c+e*1.1+f*s+Z*.08,c+e*1.45+f*s+Z*.4,.05,FLAT,21,5)
+    for u in(-.8,-.2,.4,.9): m.box(c,e,f,Z,(u,-.5,.16),(u+.12,.5,.24),FLAT,22)
+    if load: m.box(c,e,f,Z,(-.7,-.36,.24),(.55,.36,.85),ROCK,0,8.)
+    m.out(); GRP[0]=''
+sledge(590,330,-.3); sledge(330,880,.5,0); cart(690,800,.25,0)
+def reeds(x,y,k,n=11):
+    GRP[0]=f'reed{k}'; m=Mesh('hang'); r=np.random.default_rng(k); c=W(x,y)
+    for i in range(n):
+        b=c+V3(r.normal(0,.55),r.normal(0,.3)); h=r.uniform(1.0,1.9); t=b+V3(r.uniform(-.25,.25),0,h); m.cyl(b,t,.022,FLAT,int(r.choice([14,39,17,59])),4)
+        if r.random()<.45: m.cyl(t-Z*.32,t,.055,FLAT,44,5)
+    m.out(); GRP[0]=''
+for k,(x,y) in enumerate(((405,150),(424,205),(398,285),(405,330),(338,378),(262,372),(180,392),(128,402),(228,376),(350,92),(200,70),(110,72),(415,236),(300,384),(90,330),(250,150))): reeds(x,y,k,9+k%5)
+for x,y,s in((150,200,1.4),(290,300,1.2),(240,220,.9)): rock(x,y,s)   # what is left above the water
+blocks('sunk',300,170,9,3)
+r=np.random.default_rng(5)
+for i in range(44):   # broken stone along the foot of both walls
+    y=r.uniform(20,960); s=r.random()<.5; x=(WL(y)+r.uniform(6,46)) if s else (EL(y)-r.uniform(10,50))
+    if s and y<410 or abs(y-320)<34 and not s or math.hypot(x-170,(y-846)*1.4)<70: continue
+    rock(round(x,1),round(y,1),r.uniform(.6,1.5))
+for i in range(60):
+    y=r.uniform(30,955); x=r.uniform(90,810)
+    if (min(x-WL(y),EL(y)-x)<95 or y>880) and not(x<430 and y<410) and abs(x-440)>40: (fern(round(x),round(y),i) if r.random()<.65 else bush(x,y,r.uniform(.45,.95),int(r.choice([2,3,4,5]))))
+stack(118,610,1.1); stack(742,452,1.); fallen(150,760,3.8,.5); fallen(560,60,3.2,-.3); stump(620,120); 
+for x,y,s,k in((104,470,.85,3),(806,560,.8,4),(796,880,.95,5),(116,940,.9,6),(470,52,.8,4),(790,120,.9,3)): tree(x,y,s,k)   # birch and thorn that found a crack
+for y in range(-10,1000,44): tree(-6+14*math.sin(y),y,.9,int(g.choice([3,4,5,6])))
+for y in range(0,980,52): x=EL(y)+140+18*math.sin(y); (spruce(x,y+10,g.uniform(.8,1.2)) if y%104 else tree(x,y,1.,int(g.choice([3,4,5,6]))))
+forest([[(985,-60),(1400,-60),(1400,1100),(990,1100)]],60,(.05,.05,.25,.15,.25,.25),sp=.42,big=1.1)
 render('gorge')

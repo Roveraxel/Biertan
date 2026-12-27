@@ -31,6 +31,7 @@ for gn in LOW:
         pts=[p for mesh,z,q in LOW[gn] for r_ in q for p in r_]
 cl=cv2.resize(cv2.imread(N+'_class.png',0),(W,round(W*cv2.imread(N+'_class.png',0).shape[0]/cv2.imread(N+'_class.png',0).shape[1])),interpolation=0)[:H]; cl=np.vstack([cl,np.zeros((max(0,H-len(cl)),W),np.uint8)]); walk=np.ones((H,W),np.uint8)
 walk[(cl==4)|(cl==5)|(cl==3)|(cl==7)]=0
+if os.path.exists(N+'_puddles.npy'): walk[cv2.dilate(cv2.resize(np.load(N+'_puddles.npy').astype(np.uint8),(W,round(W*970/1288)),interpolation=0)[:H],np.ones((25,25)))>0]=1   # rain on the ground: he walks through it
 for a,b,w in S['bridge']:
     A,B=F(a),F(b); d=(B-A)/np.linalg.norm(B-A); n=np.array([-d[1],d[0]]); cv2.fillConvexPoly(walk,T([G(A-n*w),G(A+n*w),G(B+n*w),G(B-n*w)]),1)
 FOR=S['forest']
