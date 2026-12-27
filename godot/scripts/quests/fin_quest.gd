@@ -126,9 +126,9 @@ func _baron() -> void:
 		], ["Give me a moment.", "I'm ready. Let it strike."], func(pick: int):
 			if pick == 1: G.level.midnight())
 	elif prep() < PREP.size():
-		G.start_dialogue(who, ["(He's walking round the square, doing his cuffs.)", "Is it a tall one? The fir? She'd have been tall. I always thought she'd be tall.", "> What was she called?", "They hadn't told me yet."])
+		G.start_dialogue(who, ["(He's walking round the square, doing his cuffs.)", "Is it a tall one? The fir? She'd have been tall. I always thought she'd be tall.", "> What was she called?", "They hadn't told me yet.", "(He gets as far as the well and comes back.)", "I don't suppose a fir keeps? If one put it off a week. I only ask."])
 	else:
-		G.start_dialogue(who, ["(He's got the shirt on. It fits. He can't find anything to do with his hands.)", "Is it time?", "> It's time.", "One does get used to waiting. (He doesn't move. Then he does.)"])
+		G.start_dialogue(who, ["(He's got the shirt on. It fits. He can't find anything to do with his hands.)", "Is it time?", "> It's time.", "And after that, nothing. For good. (He looks across the square. She's telling a grown man how to carry a bench.) Yes. Well. One said one would."])
 
 func _lorena() -> void:
 	if not has("fin_dawn"):

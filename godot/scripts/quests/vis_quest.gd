@@ -1,6 +1,7 @@
 ## "The Silent Dogs", Viscri. Look: geese that scream at night, dogs asleep on full bellies, a trail of scraps.
 ## Ask: the butcher, the goose-keeper, the caretaker. Watch the old barn, take the sexton's key, go down under
-## the churchyard, put the spellbound sexton down and free Matei. Lorena's map opens the road.
+## the churchyard, put the sexton down and free Matei. He says the baron of Biertan is in his head, and is let go: he is lying,
+## and nobody knows it until the wedding (hillchurch.gd). Lorena's map opens the road.
 class_name VisQuest
 extends RefCounted
 
@@ -142,7 +143,7 @@ func talk(id: String) -> bool:
 				["Every night, when it's properly dark, they start. All together, all the same way. At the old barn.", "> Somebody walks past it.", "The same feet. Twice. Slow going up, and slower coming down."])
 		"caretaker":
 			_witness(id, "Michael, caretaker", ["(He is sweeping a step that is already clean.)", "The church is shut."], [
-				["why", "On a weekday?", ["The Keeper has the key. The Keeper's asleep.", "> At this hour?", "At every hour. He's been asleep since Thursday, except when he isn't."]],
+				["why", "On a weekday?", ["The Keeper has the key. The Keeper's in bed.", "> At this hour?", "He says he works nights. I said, at what?"]],
 				["boots", "Does he pay you well, the Keeper?", ["Him? He had holes in his soles till Easter.", "(He sweeps the step.)", "Those are very good boots he has now."]]],
 				["There was another key. The cellars, under the churchyard wall. It hung on that nail since my father's time.", "> Where is it?", "He says he lost it. I said, you don't lose a thing the size of a hammer."])
 		"matei": _matei()
@@ -178,7 +179,7 @@ func _azorel() -> void:
 
 func _matei() -> void:
 	if has("vis_matei"):
-		G.start_dialogue("Matei", ["Is there more bread?" if has("vis_bread") else "Can we go now?"] if has("vis_crypt") else ["He's still here. You can hear the rope. He drags it."])
+		G.start_dialogue("Matei", ["Is there more bread?" if has("vis_bread") else "Can we go now?"] if has("vis_crypt") else ["Not till he's gone. (He's listening to the wall.)"])
 		return
 	var free := func():
 		mark("vis_matei"); Hud.toast("Matei is free. He is right behind you.")
@@ -193,7 +194,7 @@ func _matei() -> void:
 			t.append(["bread", "Are you hungry?", ["(You give him the bread. It is gone before you've let go of it.)", "He gave the dogs meat. He gave me the soup."], {"do": func(): mark("vis_bread")}])
 			t.append(["why", "Why did he take you?", ["I saw him feed the dogs. I said, those aren't your dogs."]])
 			t.append(["others", "Were there others?", ["Grown men. They walked in by themselves. They had their eyes shut. He goes in front with the lantern and they go down there, that way.", "> And come back?", "He comes back."]])
-			t.append(["asleep", "They say he walks in his sleep.", ["He sits there and counts little bags. Then he writes it down. Then he blows on it.", "Do you do that? Asleep?"], {"do": func(): mark("vis_heard_bags")}])
+			t.append(["asleep", "He says the baron makes him do it.", ["He sits there and counts little bags. Then he writes it down. Then he blows on it.", "(He thinks.) Does the baron make him blow on it?"], {"do": func(): mark("vis_heard_bags")}])
 			t.append(["free", "Turn your face away.", ["(The ring comes out of the wall at the third blow.)", "Can I keep the chain?"], {"end": true, "do": free}])
 		return t)
 
@@ -239,9 +240,9 @@ func _lorena_thanks() -> void:
 	if has("vis_bread"): lines.append("(He comes back, out of breath, and puts a bottle in your hand.) Mother says it's for coughs. I said you don't have one. She said wait.")
 	lines += [
 		"The Keeper?",
-		"> Tied up. He says he remembers nothing.",
-		"And?" if has("vis_heard_bags") else "Do you believe him?",
-		"> The boy says he was counting." if has("vis_heard_bags") else "> His hands were very clean.",
+		"> I let him go. It's the baron of Biertan. He gets into people's heads. He's got a lad up there.",
+		"And he left him his keys? The baron?",
+		"> The boy says he was counting." if has("vis_heard_bags") else "> He was crying.",
 		"(She thinks about that and doesn't say what she thinks.)",
 		"I made you something. It's the whole road, down to Biertan. I drew it from what people told me, so half of it's wrong.",
 		"If you're lost, find a troiță and stand there until you're not. It works. I don't know why.",
@@ -273,6 +274,7 @@ func use(p: Prop) -> void:
 		mark("v3_gate")
 		G.start_dialogue("Lorena's gate", [
 			"(The gate is open. She doesn't leave it open. The hens are in the road.)",
+			"(Under the window somebody has dug a hole and filled it in again. A bit of white linen is sticking out. You pull. It's a little bag, full of earth, from a grave a long way from here.)", "> That's how he found the house.",
 			"(A chair on its back. The washing in the mud. On the step, half a head of garlic with teeth marks in it. They aren't hers.)",
 			"(The house door has been shut again. Quietly, by somebody who was brought up to shut doors.)",
 			"The neighbour: A gentleman. Middle of the night. Beautiful manners.",
@@ -298,7 +300,7 @@ func use(p: Prop) -> void:
 				var after := func():
 					G.start_dialogue("The old barn", [
 						"(He shook the sack out for the dogs, folded it in four, and wiped his hands on it.)",
-						"(Then he walked off like a man asleep.)",
+						"(Then he went home, humming.)",
 						"(You count to a hundred. In the mud by the geese there's a key the size of a hammer.)",
 					], func(): mark("vis_key"); Hud.toast("The Keeper's key. The cellar door is in the churchyard wall."))
 				G.start_dialogue("The old barn", ["(You get in. It itches.)", "(One window after another goes out. Then somebody comes down the lane with a sack.)"], func():

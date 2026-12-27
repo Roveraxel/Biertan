@@ -344,6 +344,8 @@ func start_chapter(idx: int) -> void:
 	rozalia_thanked = false; visited_mosna = false; visited_biertan = false; sofia_gift = false
 	side.clear()
 	for f in ch.flags: side[f] = true
+	for q in (load("res://scripts/ui/hud_map.gd") as GDScript).get_script_constant_map()["QUESTS"]:   # what the finished quests on the way there had given him: without them the church door in Biertan stays shut
+		if side.has(q[2]): side[q[4]] = true
 	player.max_hp = ch.hp; player.hp = ch.hp; player.dmg = ch.dmg
 	player.coins = ch.coins; player.potions = 2
 	player.salt_unlocked = ch.salt; player.salt = 6 if ch.salt else 0

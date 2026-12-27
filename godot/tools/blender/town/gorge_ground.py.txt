@@ -12,6 +12,7 @@ def line(k,t,p):
 line(1,58,[U(*p) for p in((900,2560),(900,2000),(1000,1500),(1100,900),(1000,-60))]); line(1,30,[U(1010,1420),U(1400,1290),U(1560,1230)])
 m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array([(20,70),(150,62),(300,84),(372,112),(420,190),(396,262),(410,318),(330,372),(210,366),(140,402),(20,392)],np.int32)],1)
 w=cv2.GaussianBlur(m.astype(np.float32),(0,0),11)+n2_*.07+n1*.05; g[w>.42]=5; g[w>.55]=4
+race=np.zeros((H,W),np.uint8); cv2.polylines(race,[np.array([(322,350),(326,430),(308,460),(150,468),(116,520),(112,640),(128,760),(120,880),(136,990)],np.int32)],False,1,26); rf=cv2.GaussianBlur(race.astype(np.float32),(0,0),5)+n2_*.05; g[(rf>.3)&(g!=4)]=5; g[rf>.52]=4; w=np.maximum(w,(rf>.2)*1.)   # the mill race: out of the pit, under the wheel, down along the west wall
 pud=(nz(11)+nz(4)*.25>2.05)&(edge>70)&(Y>420)&(w<.1); g[cv2.dilate(pud.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,8)))>0]=5; g[pud]=4
 walkw=(g==4)&(w<.1); np.save('gorge_puddles.npy',walkw)
 g[X<WL(Y)-46]=7; g[(X>EL(Y)+26)]=6; g[X>EL(Y)+120]=7

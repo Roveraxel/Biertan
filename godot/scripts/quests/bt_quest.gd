@@ -1,5 +1,6 @@
 ## Biertan. By day "The Baron's Table": a warm welcome, a supper with no salt on it, and three things in the
-## three walls that add up to what the baron is. By night "The Locked Door": the sexton empties his bags of
+## three walls that add up to what the baron is. He helps the hunter, and pushes him at the baron: he wants the baron gone, who has begun to remember.
+## By night "The Locked Door": the sexton empties his bags of
 ## grave earth into the streets, the village runs, and the hunter fights up through the three gates to the
 ## sacristy door of 1515. Each of the nine things carried from the road draws two of its nineteen bolts;
 ## the baron draws the last himself.
@@ -112,6 +113,7 @@ func pending(p: Prop) -> bool:
 	match p.id:
 		"grave": return has("bt_supper") and not has("bt_i_grave")
 		"ledger": return has("bt_supper") and not has("bt_i_ledger")
+		"ioncell": return has("ion_key") and not has("ion_free")
 		"church": return night() and bolts() == 3
 	return false
 
@@ -128,8 +130,9 @@ func arrive() -> void:
 		G.start_dialogue("Biertan by night", [
 			"(The bell. It isn't being rung, it's being hit.)",
 			"(The Keeper's running along the top of the inner wall with a sack on his shoulder, and he's shaking it out as he goes, like a man feeding hens. Where it lands, the ground gets up.)",
+			"The Keeper: IT ISN'T ME! IT'S HIM! (He shakes the corners out.)",
 			"(All of Biertan is coming down the stair in its nightshirts.)",
-			"Magda: TWO MORE! Hold on to his ears! HAIDA!", "Vlad: That's the horse's ears.", "Magda: HE'S GOT TWO!",
+			"(Vlad's cart goes past, full of nightshirts. The chestnut seller has the horse by the ears. Vlad isn't on it. Nor is Magda.)", "The chestnut seller: They're in the little tower! They had words in the square, and he LOCKED them in!",
 			"(The street's empty before you've got to the top of it. Above you three gates come down, one after the other.)",
 		], func(): Hud.banner("THE LOCKED DOOR", "Three walls between you and the church, and nobody in them asleep."))
 
@@ -139,9 +142,9 @@ func talk(id: String) -> bool:
 		"ionut": _ionut()
 		"servant": G.start_dialogue("A servant", ["(He bows. After a while he's still bowing. You have to tell him.)"])
 		"bsexton":
-			Talk.open(id, "The Keeper", ["(It's the one from Viscri. The last time you saw him he was tied to a pillar and couldn't remember his own name.)", "We're shut. Repairs."], func() -> Array: return [
-				["viscri", "You've got your memory back.", ["Praise God. It comes and goes."]],
-				["two", "Two churches?", ["Two parishes, two bells, two salaries. It's all entered. I'm a careful man."]],
+			Talk.open(id, "The Keeper", ["(He comes out of the shade with his hat in his hands. He looks round for the baron first.) You came. God bless you. Quietly.", "(Azorel growls. He doesn't usually growl at hats.)"], func() -> Array: return [
+				["viscri", "Is he in your head now?", ["Not by day. By day he's a lamb. It's after twelve.", "(He lowers his voice.) You've done this work, hunter. I can see it on you. You'd know how to put an end to it."]],
+				(["hat", "Where's the lad with the green hat?", ["In the cellar, behind the kitchen. He keeps them there till he wants them. (He takes a key off the ring. He doesn't have to look for it.)", "Take it. If he asks, I never. You see I'm on your side."], {"do": func(): mark("ion_key"); Audio.sfx("coin", -4.0); Hud.toast("The key to the baron's cellar, behind the kitchen.")}] if not has("ion_key") else ["two", "Two churches?", ["Two parishes, two bells, two salaries. It's all entered. I'm a careful man."]]),
 				["boots", "New boots.", ["(He looks at them with real affection.)", "I'm on my feet all day."]],
 				["repairs", "What's being repaired? It's a new church.", ["The rope.", "> For how long?", "It's a very long rope."]]])
 		"spouse1", "spouse2": _couple()
@@ -172,42 +175,38 @@ func _cart() -> void:
 	elif not has("bt_i_grave"): G.start_dialogue("Vlad Laurențiu", ["There's a grave up there I want you to look at. I don't know why. I put my hand on it and I wiped my hand."])
 	else: G.start_dialogue("Vlad and Magda", ["Magda: We're sleeping on the cart. With the horse in.", "Vlad: She's right.", "Magda: Say that again."])
 
-## Rozalia's son, who came here with a load of tiles. A thrall is called back by what is his own: bread with salt in it, and his name.
+## Rozalia's son, who came here with a load of tiles and was kept for the baron. The Keeper himself hands over the key.
 func _ionut() -> void:
+	G.start_dialogue("Ionuț", ["I've got a headache like a church. Has she really been standing there since Sunday?"])
+
+func _cell() -> void:
 	mark("ion_seen")
 	if has("ion_free"):
-		G.start_dialogue("Ionuț", ["I've got a headache like a church. Has she really been standing there since Sunday?"])
+		G.start_dialogue("The cellar", ["(Empty. A bench, a blanket, a bowl. Somebody has washed the bowl.)"])
 		return
-	Talk.open("ionut", "A servant with a green hat", ["(He's carrying four roof tiles across the terrace. He puts them down against the wall, very straight. Then he picks them up again.)"], func() -> Array:
-		var t: Array = [
-			["what", "What are you doing?", ["Tiles.", "(He says it as if it had been a long time since anyone needed it said.)"]],
-			["stop", "(Take the tiles out of his hands.)", ["(He goes on carrying nothing. He puts it down very straight.)"]]]
-		if Talk.asked("folk_4", "son") or has("ion_cart"): t.append(["name", "Ionuț?", ["(He stops. Not all of him. His left hand stops.)"]])
-		if has("ion_cart"): t.append(["bread", "Your mother sent this.", [
-			"(You put the bread in his hand and close the hand. He looks at it. He bites, because it's bread.)",
-			"(There's salt in it. A lot of salt. She salts for an army.)", "(He goes the colour of cheese. He puts out one hand and takes hold of your coat.)",
-			"What day is it?", "> Thursday.", "She said Sunday. She said be back Sunday.", "(The tiles start to slide. He catches them. You think he'll be all right.)"],
-			{"end": true, "do": _ionut_wakes}])
-		return t)
-
-func _ionut_wakes() -> void:
+	if not has("ion_key"):
+		G.start_dialogue("The cellar", ["(Locked. Somebody on the other side is counting tiles under his breath. He gets to forty and starts again.)", "> Who's there?", "(He stops counting. He doesn't answer.)"],
+			func(): Hud.toast("Somebody here must have the key."))
+		return
 	mark("ion_free")
-	G.start_choice("Ionuț", ["He gave me wine. I said I'd just the one, I had the tiles to unload. That was... I can remember it getting dark. I can't remember it getting light.", "What do I do?"],
-		["Go home. Now. Vlad's cart is at the wall.", "What did you see up here?"], func(pick: int):
-			if pick == 0:
-				mark("ion_home")
-				G.start_dialogue("Ionuț", ["The tiles aren't paid for.", "> Go.", "(He goes. At the gate he comes back, puts the last four against the wall, very straight, and goes.)"], func():
-					G.player.coins += 5
-					Hud.toast("Ionuț is on his way home to Sighișoara.")
-					if is_instance_valid(G.level): G.level.ionut_leaves())
+	Audio.sfx("coin", -4.0)
+	G.level.ionut_out()
+	G.start_choice("Ionuț", [
+		"(A boy in a green hat, with his arm up against the light. He's as white as a candle.)", "Is it him?", "> It's nobody. It's me. Are you Ionuț?", "Ionuț. Yes. (He seems glad to hear it.) What day is it?", "> Not Sunday.",
+		"She said be back Sunday."],
+		["Go home. Now. There's a cart at the wall.", "Who put you in there?"], func(pick: int):
+			if pick == 0: _ionut_home([])
 			else:
 				mark("ion_told")
-				G.start_dialogue("Ionuț", ["The one with the boots has a book. In his house, on the table. He reads it out when he thinks we're asleep. We were asleep. I still know it.",
-					"Viscri forty. Criș sixty. And there's old ones at the front. \"Apold, one man, with stake. My third.\" He likes that one. He reads it twice.",
-					"(He looks at you, because you've stopped.)", "> Go home, Ionuț.", "Is that bad?", "> Your mother's at the gate."], func():
-					mark("ion_home")
-					Hud.toast("The Keeper keeps a ledger. Ionuț is on his way home.")
-					if is_instance_valid(G.level): G.level.ionut_leaves()))
+				_ionut_home(["The one with the keys. He said there was a roof wanted doing. He bought me supper all the way from Cloașterf.",
+					"He came down every night with soup. He'd feel my arm. Like you do a goose.", "> He can't help it. There's somebody in his head.", "(Ionuț thinks about that.) He whistles, though."]))
+
+func _ionut_home(told: Array) -> void:
+	G.start_dialogue("Ionuț", told + ["The tiles aren't paid for.", "> Go.", "(He goes. At the gate he comes back for his hat, and goes.)"], func():
+		mark("ion_home")
+		G.player.coins += 5
+		Hud.toast("Ionuț is on his way home to Sighișoara.")
+		if is_instance_valid(G.level): G.level.ionut_leaves())
 
 func _baron() -> void:
 	var who := "The baron of Biertan"
@@ -228,7 +227,7 @@ func _baron() -> void:
 		var l: Array = ["(He's at the church door. He's standing the way you stand when you've heard somebody on the stairs and you know who.)",
 			"> You don't eat.", "No.", "> There's no garlic in the house.", "No. It's... no.", "> You haven't got a dog. You haven't got a bell. Nobody's got married here since anybody can remember."]
 		if has("bt_nolord"): l += ["> And there are no barons on the King's Land. There never were.", "(That one surprises him.) My father was the judge. The gräf. It was somebody's kindness, I think, to round it up."]
-		l += ["> It says 1321.", "(He nods. He looks like a man who has been standing for a long time and has just been offered a chair.)", "> And the bags.", "What bags?",
+		l += ["> It says 1321.", "(He nods. He looks like a man who has been standing for a long time and has just been offered a chair.)", "> And you send him round with the bags.", "Send whom? What bags?",
 			"(You look at each other.)", "(Behind him the Keeper has stopped sweeping. Then there's only the broom.)",
 			"Hunter. What time is it?", "> Nearly twelve.", "Then go down the hill. Please. Quickly. Forgive me, I'm not..."]
 		G.start_dialogue(who, l, func():
@@ -271,12 +270,23 @@ func use(p: Prop) -> void:
 			"salt": G.start_dialogue("The baron's table", ["(Pork, dumplings, three kinds of bread. It would do for twenty. It's laid for two.)", "(You look for the salt. You look again. A Saxon would sooner leave out the chairs.)"], after)
 			"garlic": G.start_dialogue("The kitchen", ["(Onions, dill, horseradish, a ham as big as Matei.)", "(There's an empty nail over the stove, with a clean patch on the wall behind it, in the shape of a plait.)"], after)
 			"wine": G.start_dialogue("The baron's cup", ["(Full. It was full when you came.)", "(There's a fly in it. The fly isn't new either.)"], after)
-			"servant": G.start_dialogue("The servants", ["(Six, in a row along the wall. When the wind blows they all lean a little.)", "(One of them has a scarf on, right up to the ears. One of them has a green hat.)"], after)
+			"servant": G.start_dialogue("The servants", ["(Six, in a row along the wall. When the wind blows they all lean a little.)", "(One of them has a scarf on, right up to the ears. It isn't cold.)"], after)
 			_: G.start_dialogue("A kennel", ["(Good oak. A chain, a bowl.)", "(There's a wren's nest in the bowl.)"], after)
 		return
 	match p.id:
 		"prison":
-			if night(): G.start_dialogue("The marriage prison", ["(They've pushed the bed against the door.)", "She: This is YOUR fault!", "He: Who wanted chestnuts?", "She: Give me the spoon! I'll hit it with the spoon!", "(They'll be all right.)"])
+			if night():
+				if has("bt_vm"): G.start_dialogue("The marriage prison", ["Magda: (through the door) TOMORROW, I said!"])
+				else:
+					G.start_dialogue("The marriage prison", [
+						"(You've got your shoulder to the door before you hear it. Nobody's shouting.)",
+						"Vlad: Is that you? Good. Don't open it.", "Magda: We're talking.",
+						"> There are dead people in the yard.", "Magda: In here?", "> No.", "Magda: Well, then.",
+						"Vlad: Nineteen years ago I told her the horse was lame. So I could stay another day. It wasn't lame.",
+						"Magda: He's only NOW telling me. There's nothing wrong with this spoon, by the way. You can both use it.",
+						"> I'll leave it unlocked.", "Magda: Leave it shut, there's a draught. We'll come in the morning.",
+					], func(): mark("bt_vm"); Hud.toast("Vlad and Magda will come in the morning."))
+			elif has("bt_vm"): G.start_dialogue("The marriage prison", ["(Empty. The bed's made. They've taken the spoon.)"])
 			elif has("bt_prison"): G.start_dialogue("The marriage prison", ["(One bed, one plate. The spoon's gone. They've taken it with them.)"])
 			elif not has("bt_talked"): G.start_dialogue("The marriage prison", ["(A tower the size of a cupboard. One bed, one plate, one spoon.)"])
 			else:
@@ -294,8 +304,9 @@ func use(p: Prop) -> void:
 				mark("ion_cart")
 				G.start_dialogue("A cart of tiles", [
 					"(Two hundred roof tiles, from Sighișoara, by the mark. The donkey's been let go. The brake's still on.)",
-					"(Under the seat there's a cloth with a cross-stitched I on it, and a loaf in the cloth, not touched. It's like a brick. You break a corner off. It's more salt than bread.)",
-					"> That's a mother."], func(): Hud.toast("A salted loaf, for somebody whose name begins with I."))
+					"(On the seat there's a cloth with a cross-stitched I on it, folded in four. Somebody's mother ironed that.)",
+					"> He got here, then."], func(): Hud.toast("Somebody brought these tiles to Biertan, and never went home."))
+		"ioncell": _cell()
 		"grave":
 			if not has("bt_supper"): G.start_dialogue("A grave", ["(An old stone, worn as smooth as soap. Somebody rakes the earth.)"])
 			else:
@@ -314,12 +325,12 @@ func use(p: Prop) -> void:
 				var first := not has("bt_i_ledger")
 				mark("bt_i_ledger")
 				G.start_dialogue("The Keeper's house", [
-					"(It isn't locked. Why would it be.)", "(Bags, up to the rafters, by size. It smells like a cellar that's been shut since your grandfather.)",
-					"(A book on the table. A beautiful hand. VISCRI: one bag. A prayer against dogs, 40. CRIȘ: three bags, wolves' den. Blessing of the paths, 60. RICHIȘ: one, ridge. 80, paid in full.)",
-					"(What he left there. What they paid him to take it away again. He's ruled a line under each and added it up.)",
-					"(You turn back to the front. You don't know why. The ink's brown there.)",
-					"(APOLD, winter of 1507. The late Măriuca, 19. One man, with stake. My third.)",
-					"(You were the one man. You read it again, to see if it says anything about a plate.)" if has("ap_plate") else "(You were the one man.)",
+					"(Bags, up to the rafters, by size. It smells like a cellar that's been shut since your grandfather.)",
+					"The Keeper: You weren't to see that. (He has come in behind you. He's wiped his feet.) It's his own earth. Out of his own grave. He makes me put it by the villages, and where it is, he can come in the night.",
+					"> Viscri.", "The Keeper: Criș. Mălâncrav. The ridge. My legs go, hunter. I wake up and there's mud on them.",
+					"(They're very good boots. There isn't any mud on them.)" if has("vis_heard_bags") else "(He looks at his boots. So do you. They're very good boots.)",
+					"The Keeper: You can't talk to a thing like that. You know what they're like. You've done one before, I dare say.",
+					"(You haven't said so to anybody here.)",
 				], func():
 					if first: Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 		"church":

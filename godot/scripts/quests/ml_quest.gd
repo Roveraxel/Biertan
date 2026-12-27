@@ -144,7 +144,8 @@ func _msexton() -> void:
 		G.start_dialogue("The bell-ringer", [
 			"You spliced my rope.", "> I broke it.", "You did. (He pulls it. It holds.) People don't usually come back for that part.",
 			"There's bags down there. In the crypt. Little ones, linen. Somebody put them between the stones. I thought they were yours.",
-			"> Who's been down there?", "His lordship's grandfathers. And the one from Viscri. He came to bless it in spring. Took thirty-five florins. Very clean hands.",
+			"> Who's been down there?", "His lordship's grandfathers. And the Keeper, the one from Biertan. He came to bless it in spring. Took thirty-five florins.",
+			"> He can't help it. There's somebody in his head.", "Then there's somebody in his head who can count.",
 			"Here. If the king wants to go up again he can use the door.",
 			"Biertan answered, you know. When you rang. That bell's been dumb for thirty years. I sat up in bed.",
 		], func():

@@ -1,5 +1,6 @@
 ## Inside the Church on the Hill, Sighișoara: the wedding of the dead. The coffin is open before the altar, the
-## fir tree stands where the bride should, and the groom gets cold feet. Then the sexton comes for his master,
+## fir tree stands where the bride should, and the groom gets cold feet: he would rather live in sin with Joimărița, for if he is married he dies. Then the sexton
+## comes to have him wed to the tree by force, gives himself away,
 ## lifts the crypt slabs and lets his wolves in at the door, and the wedding has to be defended. The old bell rope
 ## by the tower door stuns the dead for a few seconds.
 ## Built in Blender (tools/blender/town/halls.py hill) after the real one: three naves, the painted walls of 1483 and after,
@@ -66,7 +67,7 @@ func build() -> void:
 	var guests := [["baron", "The baron of Biertan", Vector2(-60, -20)], ["finpriest", "Father Bálint", Vector2(40, -90)], ["lorena", "Lorena", Vector2(-130, 175)],
 		["bvlad", "Vlad Laurențiu", Vector2(140, 175)], ["bmagda", "Magda", Vector2(210, 120)], ["butcher", "Meister Thomas", Vector2(-330, 60)],
 		["captain", "The spiriduș captain", Vector2(-120, 210)], ["mbear", "The bear", Vector2(420, 40)]]
-	if has("favour_solomonar"): guests.append(["solomonar", "The Solomonar", Vector2(-440, -60)])
+	if has("favour_solomonar"): guests.append(["solomonar", "The miller", Vector2(-440, -60)])
 	for it in guests: allies[it[0]] = add_prop("npc", it[0], it[1], ALTAR + it[2], "E   Talk")
 	add_decor(ALTAR + Vector2(80, -30), "joimarita", 20.0)
 	add_prop("task", "joimarita", "Joimărița", ALTAR + Vector2(80, 30), "E   Speak with Joimărița")
@@ -81,7 +82,7 @@ func pointer() -> Array:
 func line() -> String:
 	match phase:
 		0: return "The church on the hill. Everybody is here. Even the weather."
-		1, 2: return "The Keeper has opened the crypt. Keep them off the wedding! (The guests' courage: %d%%  ·  %d s)" % [ceili(courage), ceili(maxf(0.0, WAVE_TIME[phase] - wave_t))]
+		1, 2: return "The Keeper has opened the crypt. Keep them off the baron! (The guests' courage: %d%%  ·  %d s)" % [ceili(courage), ceili(maxf(0.0, WAVE_TIME[phase] - wave_t))]
 		3: return "The Keeper. Soft hands, good boots, and nowhere left to run."
 	if phase == 5: return "The church on the hill. Empty, cold, and smelling of candles."
 	return "The bells of Sighișoara."
@@ -123,26 +124,29 @@ func _cold_feet() -> void:
 		"Father Bálint: ...bury, and at the same time join, which I grant you is unusual...",
 		"(The baron looks at the coffin. He looks at the tree. Then he looks for rather a long time at the young woman who's been telling him all morning about his cuffs.)",
 		"The baron: Father. Forgive me. One moment.", "(A hat falls.)",
-		"The baron: I don't want to marry a tree. It's a very good tree. But I waited two hundred years to stand next to somebody, and I'd like it to be somebody who answers.",
+		"The baron: I find I don't want to lie down. It's a very good tree. But I waited two hundred years to stand next to somebody, and I'd like it to be somebody who answers.",
 		"(He gets down on one knee. You can hear it.)", "The baron: Madam. You don't care for my coat, my collar, my cuffs or my century. I wondered if you might go on not caring for them.",
 		"(She's gone red to the ears. It's like a barn door opening in May.)", "Joimărița: Hands.",
 		"(He gives them to her. Nine fingers. She turns them over. She takes her time.)", "Joimărița: Not a day's work in two hundred years. (She doesn't let go.) They'll learn.",
 		"Lorena: I TOLD you.", "> You didn't tell me anything.", "Lorena: I told you to LOOK.",
-		"Father Bálint: Is SHE baptised?", "Joimărița: I'm Thursday.", "Father Bálint: I'm going to need the big jug.",
+		"Father Bálint: (He turns over two pages at once.) Then I'll marry the pair of you, and we can eat.",
+		"The baron: Ah. No. If I'm married, I die. That was rather the idea.",
+		"(Everybody looks at the tree. Everybody looks at Joimărița.)", "Joimărița: Then we won't get married.",
+		"Father Bálint: You'll live together. Unmarried. In BIERTAN.", "Joimărița: There's a lot to do there.", "Father Bálint: I'm going to need the big jug.",
 		"(By the door, where the crypt stair comes up, somebody's clapping. Slowly. Soft hands.)",
 	], func():
 		G.start_dialogue("The Keeper", [
 			"(Good boots. A ring of keys. A sack on his shoulder, and the sack's moving.)",
-			"(In a small, dazed voice:) Where am I? Why am I in my own cellar? (In his own:) You tied a very poor knot, hunter.",
-			"Thirty years I've kept your door, my lord. I fed you a valley with a teaspoon. I never took more than a third. And you'd leave me for a girl with weeds in her hair.",
-			"A lord who's lying down is no good to me. A lord who's happy, that's bankruptcy.",
-			"(He looks at the pews. He looks at every one of them, and they look at their feet. He knows how to do this.)",
-			"Good people. You've got the dead walking about in your church. You're frightened. That's only sensible. And there, look, there's a man with a blade. You've had him before. Some of you have had him before.",
-			"Apold, wasn't it? What was she called? You never asked. I entered it for you.",
-			"(Nobody breathes. Azorel sits down on your foot.)",
-			"(You take the knife off your belt. You put it on the wedding table, next to the bread, with the handle to the bride.)",
+			"> It's all right. He's himself. He can't get into your head any more.",
+			"(The Keeper looks at you for quite a long time. Then he laughs until he has to hold on to the font.)",
+			"My HEAD? Nobody's ever been in my head. Fourteen years I've fed him, hunter. I fetched them, I put the bags out, I sold the prayers. He'd wake up and I'd wash his shirt.",
+			"And then he goes off his food. He starts remembering. So I thought, there's a man on the road who does this for a living. Well. If you want a thing done right.",
+			"(He points at the baron, and then at the tree.) He's going to stand next to THAT, and Father's going to say the words, and then he'll be quiet, and nobody'll have anything to tell anybody.",
+			"You managed it at Apold. First blow. I hardly had to ask. What was she called? You never did ask that. I entered it for you.",
+			"(Nobody breathes. Azorel has been growling at this man for six weeks. He looks up at you.)",
+			"(You take the knife off your belt. You put it on the wedding table, next to the bread, with the handle to Lorena.)",
 			"> Măriuca.", "(It's quiet long enough to hear that he hasn't got anything written down for this.)" if G.side_has("ap_plate") else "(It's quiet long enough to hear your own voice come back.)",
-			"The Keeper: As you like. (He turns the sack over the crypt stones. It all comes out.)", "GET UP! There's a wedding, and nobody asked you!",
+			"The Keeper: As you like. (He turns the sack over the crypt stones. It all comes out.)", "GET UP! Take the groom to his tree!",
 			"Magda: Pick your knife up, you idiot! NOW it's for something!",
 		], func():
 			Audio.set_music("music_vlad", -6.0)
@@ -169,7 +173,7 @@ func _wave(w: int) -> void:
 		var wf := spawn_enemy("wolf", DOOR_AT + Vector2(-80.0 + i * 50.0, -90))
 		wf.state = "chase"; wf.aggro = 4000.0; wf.flee_low = true
 		foes.append(wf)
-	Hud.banner(["THE CRYPT OPENS", "MORE OF THEM, AND HIS WOLVES"][w - 1], ["They go for the wedding table. Knock them back; they cannot be killed.", "Everybody who came up the road with you is fighting. So fight."][w - 1])
+	Hud.banner(["THE CRYPT OPENS", "MORE OF THEM, AND HIS WOLVES"][w - 1], ["They want to drag the baron to the fir tree. If he is wed to it, he dies. Knock them back!", "Everybody who came up the road with you is fighting. So fight."][w - 1])
 
 func _sexton() -> void:
 	phase = 3
@@ -232,7 +236,7 @@ func _allies(dt: float) -> void:
 				if randf() < 0.6:
 					Fx.ring(e.pos, Color(0.9, 0.95, 1, 0.8), 50.0, 0.3)
 					e.hurt(6.0 if not e.kind.begins_with("dead") else 1.0, Vector2.DOWN)
-			Fx.text(p.pos, "(he opens the book. Hail, on the uninvited only)", Color(0.8, 0.88, 1), 90.0)
+			Fx.text(p.pos, "(a sack of flour, from a height)", Color(0.8, 0.88, 1), 90.0)
 
 # ------------------------------------------------------------------ the sexton's hands
 
@@ -255,16 +259,16 @@ func _judgement() -> void:
 		"The Keeper: And what do I get?", "Joimărița: (kindly) A third.", "(Two spiriduși and a bear see him down the hill.)",
 	], func():
 		G.start_dialogue("The wedding", [
-			"(It's the thirteenth of November. Two days later it's the fast, and nobody can marry anybody. He's cut it fine, for a man who's had since 1321.)",
-			"(Father Bálint does it in Latin and in Hungarian, and in some Saxon the groom has to help him with.)",
-			"Father Bálint: I need a witness. For the book. What's your name?", "(You tell him. All the bells go at once, right over your head.)", "Lorena: Is THAT how you spell it?",
-			"(You haven't brought a present. You've got a piece of oak, with one end sharp. You know what it's for. You've thought about it a bit longer.)",
-			"(You push it into the crack between two flagstones, and pour the rest of the wine on it.)", "(At \"I will\" it puts out leaves.)",
-			"(They go down the hill together, arguing about his coat. Behind them, all along the aisle, there are snowdrops coming up between the stones, and the spiriduși are walking round them.)",
+			"(So there's a church full of people, a table with eleven hams on it, a priest, a tree, and no wedding.)",
+			"Magda: Well, I'm not carrying it all down again.", "(So you eat.)",
+			"Father Bálint: What do I put in the book? I've got to put something.", "Joimărița: Put that it rained.",
+			"(You've got a piece of oak in your coat, with one end sharp. You know what it's for. You push it into the crack between two flagstones, and pour the rest of the wine on it. It puts out leaves.)",
+			"(They leave before the cheese. Ahead of them lies all of Biertan to be swept, and she has seen the state of his stairs. You can hear them the whole way down the hill, arguing about his coat.)",
+			"The baron: (a long way off) And at midnight, madam?", "Joimărița: (a long way off) At midnight you'll be too tired.",
 			"(There's a place laid at the end of the table that nobody's sitting at. You did that. Nobody asks. When you look again the plate's empty.)" if G.side_has("ap_plate") else "(You look at the end of the table. There ought to have been one more plate.)",
 			"(There's a small light on the window ledge. It's got a strip of your shirt round its neck. It's watching the colac.)" if G.side_has("rs_named") else "(The candles are nearly down.)",
 			"(Magda's crying. Vlad holds out a handkerchief without looking, and she takes it without looking.)", "Magda: It's hay fever.",
-			"(The Solomonar has it raining, out of tact, only on the other side of the wall.)",
+			"(The miller has gone round and tasted the stew before anybody else could. He's sitting down now. He's telling the font that he's married.)",
 			"(The bells go on down the valley. Criș. Mălâncrav. Richiș. Biertan.)", "Lorena: Right. Home. And now, from the beginning, and slowly. The trousers.",
 		], func():
 			G.side_add("fin_done")
@@ -282,7 +286,7 @@ func talk(id: String) -> bool:
 		"butcher": G.start_dialogue("Meister Thomas", ["Hats! Look at them! HATS!"])
 		"captain": G.start_dialogue("The spiriduș captain", ["Tell him to go faster. It's getting COLD."])
 		"mbear": G.start_dialogue("The bear", ["(Somebody's put a ribbon on it. It has decided not to notice. It's looking at the ham.)"])
-		"solomonar": G.start_dialogue("The Solomonar", ["Dry till the vows. Then a drop, for luck. I haven't done a wedding since... no. I haven't done a wedding."])
+		"solomonar": G.start_dialogue("The miller", ["Forty loaves. I counted them out and I'll count them back.", "(He moves the mushrooms to the far end of the table.)"])
 		"finpriest": G.start_dialogue("Father Bálint", ["After."])
 		"azorel": G.start_dialogue("Azorel", ["(He's got a sausage. He isn't eating it. He's looking after it for somebody very small.)"])
 		_: return false

@@ -1,4 +1,4 @@
-## Under Viscri's churchyard: the sexton's store with its two coffins, the bell chamber where he waits spellbound, the
+## Under Viscri's churchyard: the sexton's store with its two coffins, the bell chamber where he waits, the
 ## barber surgeon's room and Matei's cell under the nave, and a tunnel bricked up long ago and opened again.
 ## One picture built in Blender (tools/blender/town/crypt.py). Places are picture pixels.
 extends PaintedLevel
@@ -50,12 +50,15 @@ func build() -> void:
 func _on_sexton() -> void:
 	G.side_add("vis_crypt")
 	Audio.sfx("bell", -10.0, 0.8)
-	Hud.banner("THE KEEPER FALLS", "The rope slips from his hands. Whatever held him lets go.")
+	Hud.banner("THE KEEPER FALLS", "The rope slips from his hands. He has a lot to say, all at once.")
 	# the spellbound wake as themselves, dazed, and stumble back up to the village
 	for e in Enemy.all.duplicate() + Enemy.fainted_ones.duplicate():
 		if is_instance_valid(e) and e.kind == "thrall": e.queue_free()
 	G.start_dialogue("The Keeper", [
-		"(The Keeper blinks up at you like a man woken in a strange bed.) Where... this is my cellar. Why am I in my own cellar?",
-		"I remember a voice. From the tunnel, from the west. It said the dogs must sleep. It said bring the boy.",
-		"(He crosses himself. His hands are soft and clean, and his boots are new. Nobody in Viscri has new boots.)",
-		"God forgive me. The boy is in the old cell. Go to him."])
+		"(He's on his knees. He looks at your knife, then at the stairs, then at the boy's chain. Then he starts to cry.)",
+		"It isn't me! It's HIM! The baron, up in Biertan! He looks at you, and after that you do what he says. I've no say in it. He's in my HEAD.",
+		"> What does he want with a boy?", "What does he want with any of them? He's dead, hunter. He's been dead two hundred years and he's hungry. Bring me one, he says, and my legs go.",
+		"He's got another one up there. A lad with a green hat. He's still alive. You could still get there.",
+		"(His hands are soft and clean, and his boots are new. Nobody in Viscri has new boots.)",
+		"> Get up. Go home.", "(He kisses your sleeve. He's picked up his keys before he's finished thanking you.)",
+		"(You can hear him on the stairs. For a man with no legs of his own he's quick.)"])

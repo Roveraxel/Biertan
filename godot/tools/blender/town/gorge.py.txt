@@ -31,7 +31,7 @@ def blocks(n,x,y,seed,k=5):   # cut stone waiting for a cart that did not come
         if i and r.random()<.75: m.box(c+e*(u-.45),e,f,Z,(0,-d/2+.05,h),(w-.2,d/2-.08,h*1.95),ROCK,0,seed*5.+i)
         u+=w
     m.out(); GRP[0]=''
-blocks('bl0',650,150,1,4); blocks('bl1',470,96,2,3); blocks('bl2',120,700,3,3); blocks('bl3',752,596,4,3); blocks('bl4',640,900,5,3)
+blocks('bl0',650,150,1,4); blocks('bl1',470,96,2,3); blocks('bl3',752,596,4,3); blocks('bl4',640,900,5,3)
 def crane(x,y):   # a treadwheel crane, as they had them on every church site
     GRP[0]='crane'; m=Mesh('chopping'); c=W(x,y); B=lambda a,b,k:m.box(c,X3,Y3,Z,a,b,FLAT,k)
     B((-1.9,-1.1,0),(1.9,-.85,.28),21); B((-1.9,.85,0),(1.9,1.1,.28),21); B((-.2,-1.1,0),(.2,1.1,.26),22); m.cyl(c,c+Z*6.4,.21,FLAT,22,8)
@@ -51,7 +51,14 @@ def shed(x,y):   # the quarrymen's shed, its roof down on one side
     for u,v,h in((-2,-1.3,2.1),(-2,1.3,2.5),(0,1.3,2.5),(2,1.3,1.5),(.2,-1.3,1.9),(2,-1.3,.6)): B((u-.09,v-.09,0),(u+.09,v+.09,h),21)
     for i in range(9): u=-1.9+i*.43; h=2.3-.12*i*(i>4)-.35*(i%4==3); B((u,1.32,0),(u+.38,1.40,h),(22,24,43,21)[i%4])
     B((-2.1,1.2,2.4),(.3,1.4,2.55),22); m.out(); t=Mesh('shed_roof'); p=[c+V3(-2.3,-1.7,1.95),c+V3(.25,-1.7,1.75),c+V3(.1,1.6,2.75),c+V3(-2.3,1.6,2.85)]; roofslab(t,p,SHINGLE,0,3.,.1); p=[c+V3(.4,-1.6,.35),c+V3(2.5,-1.5,.2),c+V3(2.3,1.5,1.5),c+V3(.2,1.6,2.5)]; roofslab(t,p,SHINGLE,0,5.,.1); t.out(); GRP[0]=''
-shed(170,846)
+def millwheel(x,y,r=1.75):   # the wheel of the mill, in the race along its front
+    GRP[0]='millwheel'; c=W(x,y)+Z*(r-.35); m=Mesh('wheel_mill'); N=16
+    for v in(-.45,.35):
+        for i in range(N): p=[c+V3(math.cos(t)*r,v,math.sin(t)*r) for t in(2*math.pi*i/N,2*math.pi*(i+1)/N)]; m.cyl(p[0],p[1],.07,FLAT,21,5)
+        for i in range(4): t=math.pi*i/4+.2; d=V3(math.cos(t)*r,0,math.sin(t)*r); m.cyl(c-d+V3(0,v),c+d+V3(0,v),.055,FLAT,22,5)
+    for i in range(N): t=2*math.pi*i/N; e=V3(math.cos(t),0,math.sin(t)); m.poly([c+e*(r-.28)+V3(0,-.45),c+e*(r+.10)+V3(0,-.45),c+e*(r+.10)+V3(0,.35),c+e*(r-.28)+V3(0,.35)],PLANKV,1)
+    m.cyl(c+V3(0,-.7),c+V3(0,.8),.14,FLAT,9,8); m.out(); GRP[0]=''
+house('mill',(156,440),(282,438),6.,4.4,4,win=2,door=.78,seed=63,chim=1,roof=SHINGLE); millwheel(200,453)   # the mill under the pit: a man in the wrong state takes its wheel for a dragon
 def sledge(x,y,a,load=1):
     GRP[0]=f'sledge{x}'; m=Mesh('logs'); c=W(x,y); e=V3(math.cos(a),math.sin(a)); f=np.cross(Z,e)
     for s in(-.4,.4): m.box(c,e,f,Z,(-1.1,s-.06,0),(1.1,s+.06,.16),FLAT,21); m.cyl(c+e*1.1+f*s+Z*.08,c+e*1.45+f*s+Z*.4,.05,FLAT,21,5)
@@ -71,12 +78,12 @@ blocks('sunk',300,170,9,3)
 r=np.random.default_rng(5)
 for i in range(44):   # broken stone along the foot of both walls
     y=r.uniform(20,960); s=r.random()<.5; x=(WL(y)+r.uniform(6,46)) if s else (EL(y)-r.uniform(10,50))
-    if s and y<410 or abs(y-320)<34 and not s or math.hypot(x-170,(y-846)*1.4)<70: continue
+    if s and y<410 or abs(y-320)<34 and not s or s and y>370: continue
     rock(round(x,1),round(y,1),r.uniform(.6,1.5))
 for i in range(60):
     y=r.uniform(30,955); x=r.uniform(90,810)
     if (min(x-WL(y),EL(y)-x)<95 or y>880) and not(x<430 and y<410) and abs(x-440)>40: (fern(round(x),round(y),i) if r.random()<.65 else bush(x,y,r.uniform(.45,.95),int(r.choice([2,3,4,5]))))
-stack(118,610,1.1); stack(742,452,1.); fallen(150,760,3.8,.5); fallen(560,60,3.2,-.3); stump(620,120); 
+stack(742,452,1.); fallen(560,60,3.2,-.3); stump(620,120); 
 for x,y,s,k in((104,470,.85,3),(806,560,.8,4),(796,880,.95,5),(116,940,.9,6),(470,52,.8,4),(790,120,.9,3)): tree(x,y,s,k)   # birch and thorn that found a crack
 for y in range(-10,1000,44): tree(-6+14*math.sin(y),y,.9,int(g.choice([3,4,5,6])))
 for y in range(0,980,52): x=EL(y)+140+18*math.sin(y); (spruce(x,y+10,g.uniform(.8,1.2)) if y%104 else tree(x,y,1.,int(g.choice([3,4,5,6]))))

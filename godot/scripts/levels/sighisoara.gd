@@ -240,11 +240,16 @@ func mort_down(v: VampireBoss) -> void:
 	G.side_add("fin_dawn")
 	G.start_dialogue("First light", [
 		"(It's grey over the Clock Tower. A cock, in the lower town. The thing in front of you stops with one arm up, like a man who has come into a room and forgotten what for.)",
-		"(Then it's him.)", "The baron: Did I hurt anybody?", "> No.", "The baron: You're sure?", "> I'm sure.",
-		"(He sits down on the cobbles. He does it carefully, on account of the coat.)", "The baron: I have to ask people that. It's a dreadful thing to have to ask.",
-		"Lorena: (from the steps, arms folded) You died the night before?", "The baron: Yes.", "Lorena: And they put you in the ground like that? In your shirt? No bride, no tree, nothing?",
-		"The baron: They said it could wait.", "Lorena: Well, no wonder.", "(She looks at you.) He wants burying properly. As a groom. Fir tree, priest, table. My grandmother did one, for the miller's boy. He never walked.",
-		"The baron: I should like that. If it isn't too much trouble.",
+		"(Then it's him. He looks at your knife, and at the hole in his coat. He starts to laugh. He has to sit down on the cobbles for it.)",
+		"The baron: Oh, no. No, no. It isn't as simple as that. Do you think I haven't tried?",
+		"The baron: The river. The mill. I had a tree fall on me in 1440, I'd gone to a good deal of trouble over it. (He wipes his eyes.) Did I hurt anybody?", "> No.",
+		"The baron: I'm so tired of it. Two hundred years, and I didn't even enjoy it.",
+		"(You wipe the blade. You think about it for a while.)",
+		"> You died before the wedding.", "The baron: The night before. I had the shirt on.",
+		"> Where I come from, when a lad dies single they marry him to a fir tree. So he can lie down. Priest, table, everything.",
+		"The baron: And then?", "> Then he stays down.", "(It's quiet. A shutter opens somewhere.)",
+		"The baron: For good?", "> For good.", "The baron: (He does up a button that isn't there.) I should like that. If it isn't too much trouble.",
+		"Lorena: (from the steps, arms folded) I'll do candles.",
 	], func():
 		G.player.coins += 50
 		Audio.set_music("music_hub", -9.0)

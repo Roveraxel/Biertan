@@ -1,11 +1,13 @@
-## The gorge on the road back from Biertan: a drowned quarry between rock walls, with old standing stones on
-## its floor. A ragged beggar sits at its mouth. He is a Solomonar, Biertan once refused him bread, and he
-## takes the hunter for one of theirs: the curse, the storm, the balaur. Then the bread, and a favour owed.
+## The gorge on the road back from Biertan: a drowned quarry between rock walls, old standing stones on its floor
+## and a water mill under the pit. Magda's mushroom stew has the hunter fight a Solomonar and his balaur there.
+## Then he wakes up wet: the balaur was the mill wheel, the hail was grain, the Solomonar is the miller.
+## Only Azorel, who had no stew, sits and watches.
 ## Built in Blender, tools/blender/town/gorge.py, on these same coordinates.
 extends ModelledVillage
 
 const CENTRE := Vector2(1000, 1350)
 const STONES := [Vector2(700, 1150), Vector2(1300, 1150), Vector2(780, 1480), Vector2(620, 1600), Vector2(1380, 1600), Vector2(1280, 940)]
+const MILL := Vector2(560, 1310)      # on the bank, across the race from the wheel
 const LEDGE := Vector2(1560, 820)
 const COL := Color(0.8, 0.88, 1)
 
@@ -22,7 +24,7 @@ func ambient() -> Color:
 
 func build() -> void:
 	title = "THE GORGE"
-	subtitle = "The drowned quarry"
+	subtitle = "The mill under the quarry"
 	rng = NetRandom.new(505)
 	cam_size = 820.0 * Fx.S
 	lay("gorge", 2576.0, 1932.0)
@@ -34,7 +36,7 @@ func build() -> void:
 	add_prop("task", "road", "The road on", Vector2(1000, 120), "E   Take the road down to the vineyards")
 	var has := func(f: String) -> bool: return G.side_has(f)
 	if has.call("gg_done"):
-		wizard = add_prop("npc", "solomonar", "The Solomonar", CENTRE + Vector2(120, -40), "E   Speak with the Solomonar")
+		wizard = add_prop("npc", "solomonar", "The miller", MILL, "E   Speak with the miller")
 		return
 	wizard = add_prop("npc", "solomonar", "A beggar", Vector2(900, 1880), "E   Speak with the beggar")
 	add_decor(Vector2(960, 1870), "book")
@@ -44,14 +46,14 @@ func target() -> Array:
 	if not G.side_has("gg_done"):
 		if not cursed: return to_spot("solomonar", "A beggar on the road")
 		if is_instance_valid(balaur) and not balaur.done: return []
-		return to_spot("solomonar", "The Solomonar")
+		return to_spot("solomonar", "The old man")
 	return to_spot("road", "The road on")
 
 func objective() -> String:
-	if G.side_has("gg_done"): return "The gorge is quiet. The road runs on down to the vineyards."
+	if G.side_has("gg_done"): return "It was a mill. The road runs on down to the vineyards."
 	if not cursed: return "The road back runs through the old quarry. Somebody is sitting in the middle of it."
 	if not is_instance_valid(balaur) or not balaur.done: return "The Solomonar's storm. Beat his balaur back; lightning takes the tallest thing."
-	return "The balaur is down. The old man is climbing off his rock."
+	return "The balaur is down. It is making a sound like a wheel."
 
 func marker(id: String) -> bool:
 	return id == "solomonar" and not G.side_has("gg_done") and (not cursed or (is_instance_valid(balaur) and balaur.done))
@@ -64,9 +66,11 @@ func _process(dt: float) -> void:
 		if _seen_t > 0.6:
 			G.side_add("gg_arrive")
 			G.start_dialogue("The gorge", [
-				"(The cart stops. The road's turned into stones.)", "Magda: That's it for the horse. GO! He's got half the night on you!",
-				"(Vlad gives you a loaf in a cloth. It's warm.)", "Vlad: For the road.", "Magda: Did you give him the GOOD one?", "Vlad: It's bread.",
-				"(There's an old quarry in front of you, half under water, with standing stones in it that were there before the quarry. There's a man sitting in the road with a book on his knee.)"])
+				"(The cart stops. The road's turned into stones. It's the first morning since you've known them that nobody's shouted. She's wearing his hat.)",
+				"Magda: That's it for the horse. He'll have gone to Viscri, the tunnel comes out there. The other way in is through the Wolf Forest, past the vines.",
+				"Magda: Eat first. Mushroom stew. I made it.", "Vlad: I picked them.",
+				"(It's good. There's a lot of it. Azorel sniffs the bowl and goes to sit somewhere else.)", "Vlad: The spotted ones were the prettiest.",
+				"(They're gone, and there's an old quarry in front of you, and the rock's breathing. There's a man sitting in the road with a very large book on his knee.)"])
 	if not cursed or G.state != G.State.PLAY: return
 	var live := is_instance_valid(balaur) and not balaur.done
 	# hail, as long as the curse holds
@@ -126,10 +130,9 @@ func curse() -> void:
 	if cursed or G.side_has("gg_done"): return
 	cursed = true
 	G.start_dialogue("A beggar", [
-		"(He doesn't look up.)", "Biertan. I can smell it. Pork, and no salt.", "> I'm only passing.",
-		"I was only passing. It was June, it was wet, I asked for bread. One. The man with the keys let the dogs out. They had dogs, then.", "> When was that?", "(He turns a page.) They've had hail every summer since. You'd have thought somebody would ask why.",
-		"(He stands up. It's a cloak, not rags. It's a staff, not a stick. You'd got the size wrong as well.)", "Seven years I was under that mountain. And now they send me a hunter.",
-		"> Nobody sent me.", "(Something very long turns over in the cloud.)",
+		"(He doesn't look up.)", "Have you come to be ground?", "> What?", "(He turns a page. It takes a long time. It goes all the way round.) I said, have you come about the ground.",
+		"(He stands up. It's a cloak, not an apron. It's a staff, not a shovel. He's as tall as the rock.)", "> You're a Solomonar.", "I'm WHAT?",
+		"(Something very long turns over in the cloud, and groans, and turns over.)",
 	], func():
 		await G.show_story("balaur_rise")   # the storm opens and the balaur comes down: the picture, then the fight
 		Hud.fade_to(0.0, 0.6)
@@ -137,7 +140,7 @@ func curse() -> void:
 		wizard.pos = LEDGE
 		spots["solomonar"] = LEDGE
 		WorldBuilder.apply_darkness(self)
-		Hud.banner("THE SOLOMONAR", "Hail, wind, and what he rides. The standing stones are older than he is.")
+		Hud.banner("THE SOLOMONAR", "Hail, wind, and what he rides. Azorel sits down to watch.")
 		Audio.sfx("boss_roar", -2.0, 0.8)
 		balaur = spawn_enemy("storm_balaur", CENTRE + Vector2(520, 0), StormBalaur)
 		balaur.centre = CENTRE; balaur.arena = self
@@ -146,7 +149,7 @@ func curse() -> void:
 func _beaten() -> void:
 	hails.clear(); strikes.clear()
 	WorldBuilder.apply_darkness(self)
-	Hud.banner("THE BALAUR IS DOWN", "It lies in the rubble, steaming, one eye on its master.")
+	Hud.banner("THE BALAUR IS DOWN", "It stops turning. Somebody is shouting at you from a long way up.")
 	var at := balaur.pos + Vector2(110, 60)
 	wizard.pos = at
 	spots["solomonar"] = at
@@ -154,30 +157,36 @@ func _beaten() -> void:
 func talk(id: String) -> bool:
 	if id != "solomonar": return false
 	if G.side_has("gg_done"):
-		G.start_dialogue("The Solomonar", ["(He's scratching the balaur under the chin. One of its back legs is going.)", "If there's ever a wedding, I do weather."])
+		G.start_dialogue("The miller", ["(The wheel's turning. He's watching it, and he's watching you.)", "If there's ever a wedding, I do bread. Don't bring the stew."])
 	elif not cursed: curse()
 	elif is_instance_valid(balaur) and balaur.done:
-		G.start_dialogue("The Solomonar", [
-			"(He comes down off his rock. It's harder than going up. He puts his hand on the balaur's neck and leaves it there until it breathes.)",
-			"(You sit down on a stone, because your legs have. You unwrap the loaf. It's still a bit warm. You break it. You hold out the bigger half, because that's the one that's in that hand.)",
-			"(He looks at the bread.)", "...You're not from Biertan.", "> From the sheep.",
-			"(He eats it standing up. He doesn't drop a crumb. Between one bite and the next, it stops hailing.)",
-			"I've cursed the wrong man. At my age. (He shuts the book.) What do I owe you?", "> Nothing.", "That isn't how it works. When you need weather, look up.",
+		G.start_dialogue("The miller", [
+			"(It's stopped hailing. You're wet to the neck, and you're holding on to something. It's a spoke.)",
+			"(It's a mill. It has a wheel. The wheel's got three boards missing and your sabre in it. There's grain all over the yard, and four sacks with holes in them.)",
+			"The miller: Why did you hit my mill?", "> It started it.",
+			"The miller: You called it a WORM.", "(Azorel yawns. He's been sitting on the same stone the whole time.)",
+			"The miller: What have you been eating?", "> Stew.", "The miller: Whose?", "> Vlad picked the mushrooms.", "The miller: Ah. He sold me some in spring. I married a gatepost.",
+			"(You put the boards back. It takes you till noon. He holds the nails and doesn't say anything, which is worse. Then you break Vlad's loaf and give him the bigger half.)",
+			"The miller: The one with the keys comes through here at night. With a cart, from Biertan. Up to the Wolf Forest. I thought, what does a church want with a forest? He never buys flour.",
+			"> His lordship sends him.", "The miller: Does he? He's always on his own when he whistles.",
 		], func():
 			G.side_add("gg_done"); G.side_add("favour_solomonar")
 			cursed = false
 			WorldBuilder.apply_darkness(self)
-			wizard.display = "The Solomonar"
+			wizard.display = "The miller"
+			wizard.pos = MILL
+			spots["solomonar"] = MILL
+			if is_instance_valid(balaur): balaur.queue_free()
 			Audio.sfx("coin", -4.0)
-			Hud.toast("The curse is lifted. The Solomonar owes you weather."))
+			Hud.toast("The wheel turns again. The miller will bring bread, if there is ever a wedding."))
 	else:
-		G.start_dialogue("The Solomonar", ["(He's reading out loud. The hail comes in on the commas.)"])
+		G.start_dialogue("The Solomonar", ["(His mouth's moving. What comes out is hail.)"])
 	return true
 
 func use(p: Prop) -> void:
 	match p.id:
 		"back":
-			if cursed: Hud.toast("The storm has shut the road behind you.")
+			if cursed: Hud.toast("The road behind you has gone soft.")
 			else: Loader.goto_level("biertanfort")
 		"road":
 			if not G.side_has("gg_done"): G.start_dialogue("The road on", ["> He's sitting in the middle of it."])
