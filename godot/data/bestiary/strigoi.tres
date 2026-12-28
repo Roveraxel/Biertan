@@ -12,4 +12,4 @@ met_flag = "met_strigoi"
 said = "A dead man who comes out of his grave at night and goes to his own family. People rub garlic on the windows against him, and they pour millet on the grave, because he has to count all the seeds before he can leave."
 learned = "He jumps far, and when he lands on somebody he drinks blood. Salt burns him."
 engraving = ExtResource("2")
-source = ""
+print_from = "Nuremberg Chronicle, 1493"

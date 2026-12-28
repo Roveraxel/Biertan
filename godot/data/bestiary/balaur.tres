@@ -12,4 +12,4 @@ met_flag = "seen_gorge"
 said = "A dragon. It grows from a snake that nobody has seen for seven years. The Solomonar puts a bridle on it and rides it through the clouds when he brings the hail."
 learned = "I am safe next to the tall stones when it throws lightning. After a while it gets tired and comes down."
 engraving = ExtResource("2")
-source = ""
+print_from = "Conrad Gessner, 1587"

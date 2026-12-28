@@ -12,4 +12,4 @@ met_flag = "seen_uriasi"
 said = "People say that giants lived here before us. A giant's daughter once found a man ploughing with his oxen, and she carried them home in her apron to play with. Her father told her to take them back to their field."
 learned = "Something sits on his back and leads him. He needs a long time to turn round."
 engraving = ExtResource("2")
-source = ""
+print_from = "Unknown cutter, 1487"

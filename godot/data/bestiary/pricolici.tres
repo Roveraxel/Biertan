@@ -12,4 +12,4 @@ met_flag = "met_pricolici"
 said = "A cruel man can come back after his death as a very big wolf or dog. The dogs in the village are afraid of him and hide when he is near."
 learned = "He crouches before he jumps. When I see that, I step to the side."
 engraving = ExtResource("2")
-source = ""
+print_from = "Die Emeis, Strasbourg, 1517"

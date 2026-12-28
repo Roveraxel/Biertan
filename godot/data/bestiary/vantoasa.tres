@@ -12,4 +12,4 @@ met_flag = "met_vantoasa"
 said = "Spirits of the wind. In summer they travel in the small whirlwinds that lift the dust from the fields. Whoever steps into one falls ill, so people spit and walk around it."
 learned = "They are as light as the wind. It is hard to reach them, but one good hit is enough."
 engraving = ExtResource("2")
-source = ""
+print_from = "Olaus Magnus, 1555"
