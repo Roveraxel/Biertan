@@ -153,7 +153,11 @@ func _ready() -> void:
 		if way is String and way != "":
 			var road: GDScript = load("res://scripts/levels/road_stretch.gd")
 			road.set("route_key", way); road.set("next_dest", way.get_slice("_", 1))
-	if start == "": ScenePacks.at_title(G.saved_level())
+	JourneyLink.look()
+	if start == "" and not JourneyLink.brought.is_empty():
+		ScenePacks.at_title(str(JourneyLink.brought.get("road", "")))
+		Pause.open_title()
+	elif start == "": ScenePacks.at_title(G.saved_level())
 	if start != "" and Loader.exists(start):
 		G.state = G.State.PLAY
 		Loader.direct_start = true

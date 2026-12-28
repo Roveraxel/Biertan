@@ -392,8 +392,8 @@ const SLOTS := 3
 var _asked_to_keep := false
 static func slot_path(i: int) -> String: return SAVE_PATH if i < 0 else "user://biertan_slot_%d.json" % (i + 1)
 
-func save_game(slot := -1) -> bool:
-	if not is_instance_valid(player): return false
+## Everything that is worth writing down about the hunt as it stands.
+func journey() -> Dictionary:
 	var p := player
 	saved_road = road_village() if road_village() != "" else saved_road
 	var d := {
@@ -406,6 +406,13 @@ func save_game(slot := -1) -> bool:
 		"when": Time.get_datetime_string_from_system(false, true).left(16), "played": Hud.play_time,
 	}
 	if exact_spot(): d["at"] = [p.pos.x, p.pos.y]
+	return d
+
+func save_game(slot := -1) -> bool:
+	if not is_instance_valid(player): return false
+	return write_leaf(slot, journey())
+
+func write_leaf(slot: int, d: Dictionary) -> bool:
 	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if f == null: return false
 	f.store_string(JSON.stringify(d)); f.close()
@@ -429,6 +436,19 @@ func has_save() -> bool:
 
 func saved_level() -> String:
 	return str(read_save().get("road", ""))
+
+## A journey that came in a link. The last hunt on this device moves to an empty leaf first, if there is one.
+func open_brought() -> void:
+	var d := JourneyLink.brought
+	var old := read_save()
+	if not old.is_empty():
+		for i in SLOTS:
+			if read_save(i).is_empty():
+				write_leaf(i, old)
+				break
+	JourneyLink.brought = {}
+	write_leaf(-1, d)
+	continue_game()
 
 func continue_game(slot := -1) -> void:
 	if transitioning: return

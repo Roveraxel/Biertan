@@ -3,7 +3,8 @@
 extends Node
 
 enum Page { MENU, SAVE, LOAD }
-const MENU := ["Back to the hunt", "Save", "Load", "Main menu"]
+const MENU := ["Back to the hunt", "Save", "Load", "Play on another device", "Main menu"]
+const GIVEN := "Link ready. Open it on the other device."
 
 var page := Page.MENU
 var from_title := false
@@ -22,6 +23,7 @@ func covers() -> bool: return G.state == G.State.PAUSE and from_title
 func _turn(to: Page) -> void:
 	page = to; sel = 0; sure = -1; note = ""
 	_leaves.clear()
+	if _new_first(): _leaves.append(JourneyLink.brought)
 	for i in range(-1 if to == Page.LOAD else 0, G.SLOTS): _leaves.append(G.read_save(i))
 	Audio.sfx("blip", -12.0, 0.9)
 
@@ -40,7 +42,10 @@ func _back() -> void:
 	if page != Page.MENU and not from_title: _turn(Page.MENU)
 	else: G.state = G.State.TITLE if from_title else G.State.PLAY
 
-func _slot(i: int) -> int: return i - 1 if page == Page.LOAD else i   # the first leaf to open is the one that writes itself
+## A journey that came in a link lies on top of the others.
+func _new_first() -> bool: return page == Page.LOAD and not JourneyLink.brought.is_empty()
+
+func _slot(i: int) -> int: return (i - 1 - int(_new_first())) if page == Page.LOAD else i   # the first leaf to open is the one that writes itself
 
 func _items() -> Array:
 	return MENU if page == Page.MENU else range(_leaves.size()) + ["back"]
@@ -54,6 +59,9 @@ func key(k: int, next: bool) -> bool:
 	if k in [KEY_ESCAPE, KEY_BACKSPACE, KEY_Q]: _back()
 	elif k in [KEY_DOWN, KEY_S]: sel = (sel + 1) % n; sure = -1; note = ""
 	elif k in [KEY_UP, KEY_W]: sel = (sel + n - 1) % n; sure = -1; note = ""
+	elif k == KEY_C and page == Page.LOAD and sel < _leaves.size():
+		if _leaves[sel].is_empty(): note = "Nothing is written here."
+		else: JourneyLink.hand_over(_leaves[sel]); note = GIVEN
 	elif next: _choose(sel)
 	return true
 
@@ -73,6 +81,11 @@ func _choose(i: int) -> void:
 			1: _turn(Page.SAVE)
 			2: _turn(Page.LOAD)
 			3:
+				var here := G.exact_spot()
+				JourneyLink.hand_over(G.journey())
+				Audio.sfx("coin", -8.0)
+				note = GIVEN if here else "Link ready. There you wake in %s." % G.home_name()
+			4:
 				G.save_game()
 				G.to_title()
 		return
@@ -97,7 +110,8 @@ func _choose(i: int) -> void:
 		sure = i; note = "This leaves the hunt you are on. Once more to open it."
 	else:
 		G.state = G.State.PLAY
-		G.continue_game(_slot(i))
+		if _new_first() and i == 0: G.open_brought()
+		else: G.continue_game(_slot(i))
 
 # ------------------------------------------------------------------ drawing
 
@@ -133,12 +147,12 @@ func draw() -> void:
 			continue
 		var leaf := _leaves[i]
 		var k := _slot(i)
-		var head: String = "The last hunt" if k < 0 else "Leaf %s" % ["I", "II", "III"][k]
+		var head: String = "From the link" if k < -1 else ("The last hunt" if k < 0 else "Leaf %s" % ["I", "II", "III"][k])
 		Hud.ink(Rect2(q.position, Vector2(170 * s, q.size.y)), head, 24 * s, PrintPage.RED, Hud.font, 3)
 		var body := Rect2(q.position.x + 178 * s, q.position.y, q.size.x - 178 * s, q.size.y)
 		if leaf.is_empty(): Hud.ink(body, "empty", 26 * s, Color(PrintPage.INK, 0.4), Hud.font, 3)
 		else:
 			Hud.ink(Rect2(body.position + Vector2(0, 8 * s), body.size), str(G.NAMES.get(str(leaf.get("road", "")), "On the road")), 30 * s, PrintPage.INK, Hud.gothic)
 			Hud.ink(Rect2(body.position + Vector2(0, 42 * s), body.size), "%s    %s" % [str(leaf.get("when", "")), _hours(float(leaf.get("played", 0.0)))], 19 * s, Color(PrintPage.INK, 0.65), Hud.font)
-	var foot := note if note != "" else ("Esc back" if leaves or from_title else "The hunt also saves itself in every village.")
+	var foot := note if note != "" else ("C  copy a link for another device          Esc  back" if page == Page.LOAD else "Esc back" if leaves or from_title else "The hunt also saves itself in every village.")
 	Hud.ink(Rect2(r.position.x + 92 * s, r.end.y - 62 * s, (pw - 170.0) * s, 30 * s), foot, 20 * s, PrintPage.RED if note != "" else Color(PrintPage.INK, 0.6), Hud.font)
