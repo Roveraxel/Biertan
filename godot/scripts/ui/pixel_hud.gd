@@ -111,7 +111,9 @@ func _draw() -> void:
 	var x := 9.0
 	for it in [["coin", p.coins, true], ["flask", p.potions, true], ["salt", p.salt, p.salt_unlocked]]:
 		if not it[2]: continue
-		icon(it[0], x, 23); say(Vector2(x + 13, 33), str(it[1])); x += 24 + wide(str(it[1]))
+		var urgent: bool = it[0] == "flask" and thirsty(p)   # badly hurt with a tincture left: the flask hops and shows its key
+		icon(it[0], x, 23 - (1 if urgent and fmod(Time.get_ticks_msec() / 1000.0, 0.7) < 0.35 else 0)); say(Vector2(x + 13, 33), str(it[1])); x += 24 + wide(str(it[1]))
+		if urgent: x += _key("Q", x - 6, 22) + 4; say(Vector2(x - 4, 33), "heal", Color("d96a60")); x += wide("heal") + 8
 	if p.haste_t > 0.0: say(Vector2(x, 33), "swift", DIM)
 	var y := 51.0
 	var extra: Array = []   # [share, words]
@@ -154,6 +156,8 @@ func _draw() -> void:
 		var e: String = "get up in " + G.home_name(); var w := wide(e) + 17
 		_key("E", (W - w) / 2, H / 2 + 14); say(Vector2((W - w) / 2 + 17, H / 2 + 25), e)
 
+func thirsty(p: Player) -> bool: return p.potions > 0 and p.hp > 0.0 and p.hp <= p.max_hp * 0.4 and p.vamp_t <= 0.0
+
 func _key(k: String, x: float, y: float) -> float:   # a letter on a worn bone cap; returns its width
 	var w := maxf(13.0, wide(k) + 7); x = floorf(x); y = floorf(y)
 	px(x + 1, y, w - 2, 15, INK); px(x, y + 1, w, 13, INK); px(x + 1, y + 1, w - 2, 11, Color("cfc09c")); px(x + 1, y + 1, w - 2, 1, Color("efe6cc")); px(x + 1, y + 11, w - 2, 2, Color("8f7c58"))
@@ -163,7 +167,7 @@ func _key(k: String, x: float, y: float) -> float:   # a letter on a worn bone c
 func _keys(H: float, a: float) -> void:
 	if a < 1.0: draw_set_transform(Vector2(0, roundf((1.0 - a) * 30.0)))
 	var x := 10.0
-	for it in [["WASD", "walk"], ["click", "strike"], ["Space", "dodge"], ["Q", "drink"], ["M", "map"], ["Esc", "save, menu"]]:
+	for it in [["WASD", "walk"], ["click", "strike"], ["Space", "dodge"], ["Q", "heal"], ["M", "map"], ["Esc", "save, menu"]]:
 		x += _key(it[0], x, H - 24) + 4; say(Vector2(x, H - 13), it[1], DIM); x += wide(it[1]) + 11
 	draw_set_transform(Vector2.ZERO)
 
