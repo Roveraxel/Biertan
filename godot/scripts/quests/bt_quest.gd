@@ -12,7 +12,7 @@ const TOKENS := [
 	["token_tin_button", "a bent tin button", "Sighișoara: the spiriduși carrying hams up the tower stair before dawn, in step."],
 	["token_cellar_key", "the cellar key", "Viscri: the dogs barking again in the yards, every one of them."],
 	["token_ribbon", "the ribbon from the shrine", "Criț: Floarea's wedding, her hands healed, the whole village dancing."],
-	["token_fort_stone", "a stone from the fortress", "Saschiz: the giant carrying the children home down the hill, two on each arm."],
+	["token_fort_stone", "a stone from the fortress", "Saschiz: three children walking down the hill behind you, all of them talking at once."],
 	["token_ana_lantern", "Ana's lantern", "Șapartoc: Ana in her hammock, swinging, finally at rest."],
 	["token_samedru_candle", "a candle lit from Sâmedru's fire", "Apold: the dead at their tables, grumbling about the colivă."],
 	["token_muma_twig", "a twig from Muma's oak", "Criș: Muma Pădurii under her oak. \"It's the bread, boy.\""],

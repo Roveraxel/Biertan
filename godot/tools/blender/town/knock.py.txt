@@ -1,0 +1,31 @@
+# What flies round the head of somebody who is out cold: sparrows (8 headings, 3 wing beats), stars (8 turns), a bump (5 sizes).
+# python3 knock.py; python3 dress.py knock knock.png --cave; python3 knock_cut.py <outdir>
+from clib import *
+def ball(m,c,e,f,u,r,k,k2=None,cut=0.,n=12):
+    R=8; p=lambda i,j:c+e*r[0]*math.sin(math.pi*j/R)*math.cos(6.2832*i/n)+f*r[1]*math.sin(math.pi*j/R)*math.sin(6.2832*i/n)+u*r[2]*math.cos(math.pi*j/R)
+    for j in range(R):
+        for i in range(n):
+            q=[p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j)]; m.poly(q,FLAT,k2 if k2 is not None and math.cos(math.pi*(j+.5)/R)<cut else k)
+def sparrow(n,c,a,beat):
+    GRP[0]=n; m=Mesh('knock'); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e); s=.62; P_=lambda u,v,w:c+(e*u+f*v+Z*w)*s
+    ball(m,c,e,f,Z,(.34*s,.19*s,.19*s),22,98,-.15); ball(m,P_(.30,0,.13),e,f,Z,(.17*s,.155*s,.155*s),70,99,-.2)
+    for t in(-1,1): m.poly([P_(.44,t*.05,.10),P_(.60,0,.09),P_(.44,0,.17)][::t],FLAT,1); m.poly([P_(.44,t*.05,.10),P_(.60,0,.09),P_(.44,0,.05)][::-t],FLAT,1); ball(m,P_(.37,t*.115,.17),e,f,Z,(.032*s,.03*s,.036*s),1,n=6)
+    m.box(P_(-.52,0,.04),e,f,Z,(-.20*s,-.075*s,-.015*s),(.24*s,.075*s,.02*s),FLAT,23)
+    up=(.95,.12,-.70)[beat]
+    for t in(-1,1):
+        w=lambda u,v:P_(u-.12*v,t*(.12+v*math.cos(up)*.9),.10+v*math.sin(up)*.9)
+        for (a0,a1,v0,v1,k) in((.18,-.16,0,.24,22),(.16,-.22,.24,.50,24),(.10,-.20,.50,.70,21)): q=[w(a0,v0),w(a0-.02,v1),w(a1,v1),w(a1,v0)]; m.poly(q,FLAT,k); m.poly([p-Z*.004 for p in q[::-1]],FLAT,99)
+    m.out(); GRP[0]=''
+def star(n,c,a):
+    GRP[0]=n; m=Mesh('knock'); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e); s=.27; q=[c+e*math.cos(t)*r+Z*math.sin(t)*r for t,r in((math.pi/2+i*math.pi/5,s if i%2==0 else s*.50) for i in range(10))]
+    for i in range(10): p0,p1=q[i],q[(i+1)%10]; k=10; m.poly([c-f*.10,p0,p1],FLAT,k); m.poly([c+f*.10,p1,p0],FLAT,k)
+    m.out(); GRP[0]=''
+def bump(n,c,k):
+    GRP[0]=n; m=Mesh('knock'); ball(m,c+Z*.05*k,X_,Y_,Z,(.17*k+.03,.15*k+.03,.24*k),62,15,99.,14) if 0 else ball(m,c+Z*.05*k,X_,Y_,Z,(.15*k+.03,.14*k+.03,.25*k),62,53,-.05,14)
+    m.out(); GRP[0]=''
+for b in range(3):
+    for h in range(8): c=V(-5.6+h*1.6,1.6-b*1.9,1.); sparrow(f'sp{b}{h}',c,h*math.pi/4,b)
+for h in range(8): star(f'st{h}',V(-5.6+h*1.6,3.6,1.),h*math.pi/8)
+for h in range(5): bump(f'bu{h}',V(-5.6+h*1.6,-4.0,1.),(.3,.6,1.15,.9,1.)[h])
+for x in(-4,0,4): lamp(x,-6,6.,900,(1,.93,.82),1.)
+finish('knock',1200,900)

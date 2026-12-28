@@ -80,9 +80,47 @@ def torch(name,x,y,z=1.9,e=150):
     m.out(); lamp(x,y-.75,z+.5,e*1.8)
 @grp
 def candle(name,x,y,z=0.,n=2,e=26):
-    m=Mesh('candle'); g=np.random.default_rng(int(abs(x*37+y*11)))
-    for i in range(n): c=V(x+i*.16-.08*(n-1),y+g.uniform(-.06,.06),z); h=g.uniform(.14,.34); m.cyl(c,c+Z*h,.05,FLAT,18,6); cy(m,c,[(.09,0),(.05,.03)],FLAT,18,6); m.poly([c+X_*-.035+Z*(h+.01),c+X_*.035+Z*(h+.01),c+Z*(h+.16)],FLAT,52)
+    """tallow ends of different height, run together at the foot: a dark dish, a yellow light, no white pegs"""
+    m=Mesh('candle'); g=np.random.default_rng(int(abs(x*37+y*11))); c0=V(x,y,z); R=.13+.055*n
+    cy(m,c0,[(R,0),(R+.035,.035),(R-.03,.03),(0,.03)],FLAT,24,11)
+    ps=[V((i-(n-1)/2)*.15+g.uniform(-.02,.02),(.07 if i%2 else -.05)+g.uniform(-.02,.02)) for i in range(n)]
+    for p in ps: a=g.uniform(0,6.28); m.blob(c0+p+V(math.cos(a)*.05,math.sin(a)*.03,.045),.085,95,g,FLAT,.35,7,.2)
+    for p in ps:
+        c=c0+p+Z*.03; h=g.uniform(.10,.36); r=g.uniform(.040,.052); L_=V(g.uniform(-.02,.02),g.uniform(-.015,.015)); t=c+L_+Z*h
+        m.cyl(c,c+L_*.6+Z*h*.6,r*1.12,FLAT,95,8,r); m.cyl(c+L_*.6+Z*h*.6,t,r,FLAT,94,8,r*.86)
+        for k in range(2): a=g.uniform(3.4,6.0); q=t+V(math.cos(a)*r*.85,math.sin(a)*r*.85); m.cyl(q-Z*.01,q-Z*h*g.uniform(.3,.7),.012,FLAT,96,4,.02)   # it has run down the side
+        m.cyl(t,t+Z*.035,.008,FLAT,1,4)
+        f=t+Z*.03-Y_*.02
+        for w,hh,kk in((.040,.17,51),(.024,.11,52)): m.poly([f+X_*a*w+Z*b*hh for a,b in((-.35,0),(.35,0),(1.,.28),(.62,.58),(.12,1.),(-.45,.62),(-.95,.30))],FLAT,kk); f=f-Y_*.012
     m.out(); lamp(x,y-.2,z+.55,e*1.8)
+def bedding(name,x,y,a=0.,wool=22,seed=1,back=.35):
+    """a straw sack somebody has slept on, and a wool blanket thrown back over the foot of it"""
+    GRP[0]=name; m=Mesh('bed'); g=np.random.default_rng(seed); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e); c=V(x,y)
+    ph=g.uniform(0,6.28,8); L,B=1.10,.50; ss=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+    for i in range(46): b=g.uniform(0,6.28); p=c+e*g.uniform(-1.3,1.3)+f*g.uniform(-.72,.72)+Z*.02; m.cyl(p,p+V(math.cos(b)*.3,math.sin(b)*.3,.02),.012,FLAT,int(g.choice([24,60,69])),4)
+    def sack(u,v):   # filled more at the edges than where he lies, sewn shut at the ends
+        k=ss((1-abs(u)/L)/.16)*ss((1-abs(v)/B)/.34); return .03+k*(.21-.07*math.exp(-(v/.22)**2-((u-.1)/.7)**2)+.018*math.sin(u*9+ph[0]+v*4)+.012*math.sin(v*17+ph[1]+u*3))
+    edge=lambda u:1+.035*math.sin(u*5+ph[2])
+    N,Q=34,14; U=np.linspace(-L,L,N+1); W=np.linspace(-B,B,Q+1); P_=lambda u,v,h:c+e*u+f*v*edge(u)+Z*h
+    for i in range(N):
+        for j in range(Q):
+            q=[(U[i],W[j]),(U[i+1],W[j]),(U[i+1],W[j+1]),(U[i],W[j+1])]; m.poly([P_(u,v,sack(u,v)) for u,v in q],FLAT,97 if j in(3,10) else 98)
+    # the pillow: a small sack, pressed in the middle
+    for i in range(10):
+        for j in range(12):
+            uu=np.linspace(.62,1.04,11); vv=np.linspace(-.36,.36,13); hp=lambda u,v:sack(u,v)+.13*ss((.5-abs((u-.83)/.42))/.2)*ss((1-abs(v)/.36)/.35)*(1-.35*math.exp(-(v/.16)**2))+.006
+            m.poly([P_(u,v,hp(u,v)) for u,v in((uu[i],vv[j]),(uu[i+1],vv[j]),(uu[i+1],vv[j+1]),(uu[i],vv[j+1]))],FLAT,99)
+    # the blanket: heavy folds running across, one corner turned over, hanging to the floor on the near side
+    N2,Q2=40,30; u0=-L*.98; line=lambda v:back+.16*math.sin(v*3.1+ph[3])+.10*v
+    def bl(s_,t_):
+        v=(-B-.24)+(2*B+.34)*t_; u=u0+(line(v)-u0)*s_; on=sack(np.clip(u,-L*.93,L*.93),np.clip(v,-B*.9,B*.9)); drop=ss((abs(v)-B*.86)/.20); h=on*(1-drop)+.035*drop
+        fold=.045*max(0,math.sin(u*10.5+v*3.2+ph[4]+1.3*math.sin(v*3+ph[5])))**1.5+.03*max(0,math.sin(u*5+v*8+ph[6]))**2; roll=.085*math.exp(-((s_-.95)/.045)**2)
+        return P_(u+.02*math.sin(v*9+ph[7]),v,h+.02+fold+roll)
+    for i in range(N2):
+        for j in range(Q2):
+            s0,s1,t0,t1=i/N2,(i+1)/N2,j/Q2,(j+1)/Q2; k=wool if not(.72<s0<.80 or .84<s0<.87) else wool+1
+            m.poly([bl(s0,t0),bl(s1,t0),bl(s1,t1),bl(s0,t1)],FLAT,k)
+    m.out(905); GRP[0]=''
 @grp
 def woodpile(name,x,y,w,n,z=0.):
     m=Mesh('logs'); g=np.random.default_rng(int(abs(x*9))); c=V(x,y,z)

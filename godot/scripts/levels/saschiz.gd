@@ -4,6 +4,8 @@
 extends ModelledVillage
 
 var mob_at := Vector2.ZERO
+var kids: Array = []                 # the three behind the hunter, until they see Ilinca
+var kid_spots: Array[Vector2] = []
 var brawlers: Array[Enemy] = []
 
 func build() -> void:
@@ -35,8 +37,24 @@ func _people() -> void:
 	var ch := add_prop("task", "church_door", "The church door", at(1253, 680), "E   Go into the church")
 	ch.set_meta("goto", "saschiz_church"); ch.set_meta("back", at(1253, 704))
 	add_prop("troita", "troita", "Troiță", at(1500, 862), "E   Pray at the troiță")
-	if G.side_has("sx_giant"):   # the giant has set the children down on the square
-		for i in 3: add_prop("npc", "kid%d" % (i + 1), ["Paul", "Ioana", "Andrei"][i], ilinca + Vector2(-190 + i * 80, 110), "E   Speak", Color("6a5a40"))
+	for i in 3: kid_spots.append(ilinca + Vector2(-190 + i * 80, 110))
+	if G.side_has("sx_giant") and not G.side_has("sx_done"):   # they have walked down the hill with the hunter
+		_bring_them.call_deferred()
+	elif G.side_has("sx_done"):
+		for i in 3: add_prop("npc", "kid%d" % (i + 1), ["Paul", "Ioana", "Andrei"][i], kid_spots[i], "E   Speak", Color("6a5a40"))
+
+func _bring_them() -> void:
+	kids = SxQuest.children_behind(self, G.player.pos)
+
+## Close to Ilinca they let go of the hunter and run to her.
+func _process(dt: float) -> void:
+	super(dt)
+	if kids.is_empty() or G.player.pos.distance_to(spots["ilinca"]) > 330.0: return
+	for i in 3:
+		if not is_instance_valid(kids[i]): continue
+		kids[i].follow(false)
+		kids[i].walk(find_path(kids[i].pos, kid_spots[i], 8.0, kids[i], 300.0), 190.0)
+	kids = []
 
 func _clues() -> void:
 	add_prop("clue", "tracks", "Footprints", at(612, 1062), "E   Look at the footprints")

@@ -10,6 +10,7 @@ var giant: Giant
 var kids: Array = [null, null, null]
 var freed := [false, false, false]
 var exit_prop: Prop
+var coming := false       # they walk down to Saschiz behind the hunter
 var homecoming := false   # after the fight: the children come back to sit by him
 
 ## Inside the broken ring wall of the hill fortress.
@@ -36,6 +37,7 @@ func build() -> void:
 	add_trigger(area(1130, 1425, 1450, 1449), func(): if G.side_has("sx_giant"): quest.use(exit_prop))
 	add_torch(mid, 420.0, Color(0.75, 0.8, 1), 0.3)
 	if G.side_has("sx_giant"):
+		if not G.side_has("sx_done"): coming = true; SxQuest.children_behind(self, spawn)
 		add_prop("npc", "giant", "Uriașul", mid + Vector2(0, -60), "E   Speak with the giant", Color("6a6a60"))
 		return
 	for i in 3:
@@ -49,6 +51,7 @@ func build() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	if homecoming and not coming and (G.side_has("sx_goodbye") or G.player.pos.distance_to(kids[1].pos) > 420.0): _come_along()
 	if not is_instance_valid(giant): return
 	for i in 3:
 		if not is_instance_valid(kids[i]): continue
@@ -96,3 +99,9 @@ func _after_fight() -> void:
 		var seat: Vector2 = giant.pos + Vector2(-90 + i * 90, 95 + (i % 2) * 20)
 		kids[i].walk([seat], 120.0, func(): kids[i].facing = Vector2(0, -1))
 	Hud.toast("The children come back, slowly, and sit by his knees.")
+
+## Said goodbye, or the hunter has turned to go: they get up and run after him.
+func _come_along() -> void:
+	coming = true
+	for i in 3: SxQuest.at_heel(kids[i], i)
+	Hud.toast("Paul, Ioana and Andrei come with you.")

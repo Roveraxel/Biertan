@@ -35,6 +35,9 @@ func build() -> void:
 	add_torch(at(1880, 560), 336.0, Color(1, 0.52, 0.22), 1.8)   # the cauldron fire
 	add_torch(at(1000, 1100), 294.0, Color(1, 0.75, 0.45), 1.0)
 	add_torch(at(2230, 640), 266.0, Color(1, 0.65, 0.35), 1.3)
+	if G.side_has("test_ko"):   # testing: ?level=cellar3&flags=test_ko lays three of them out cold, one with each sign
+		for i in 3:
+			var e := spawn_enemy("spiridus", at(980 + i * 130, 820)); e.hurt(999.0, Vector2.RIGHT)
 	if not G.side_has("sig_cellar"):
 		spawn_enemy("spiridus_cap", at(1360, 640)).died.connect(func(_e): _on_captain())
 		for p in [Vector2(1200, 660), Vector2(1520, 660), Vector2(1300, 820), Vector2(1440, 820), Vector2(1000, 900), Vector2(1720, 900)]:

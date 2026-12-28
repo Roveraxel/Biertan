@@ -40,20 +40,14 @@ for p0,p1 in zip(q,q[1:]): m.cyl(p0,p1,.035,FLAT,1,6)
 for s_ in(-1,1): m.cyl(c+V(s_*.80,.10,.80),c+V(s_*.80,.10,.98),.06,FLAT,4,7)
 m.cyl(c+V(.15,-.10,.86),c+V(.98,.42,1.55),.04,FLAT,22,6); m.lathe(c+V(.98,.42,1.53),[(0,0),(.06,.03),(0,.09)],FLAT,22,6)   # the spoon left in it
 m.out(); GRP[0]=''; lamp(x,y-1.6,1.3,300)
-def bed(n,X,Y,k,a=0.): 
-    x,y=O(X,Y); GRP[0]=n; m=Mesh('bed'); g=np.random.default_rng(int(X+Y)); e=X_*math.cos(a)+Y_*math.sin(a); f=np.cross(Z,e)
-    for i in range(40): c=V(x,y,.04)+e*g.uniform(-1.05,1.05)+f*g.uniform(-.6,.6); b=g.uniform(0,6.28); m.cyl(c,c+V(math.cos(b)*.4,math.sin(b)*.4,.04),.02,FLAT,int(g.choice([24,60,69])),4)
-    for i in range(4):
-        for j in range(3): m.box(V(x,y,.10)+e*(-.75+i*.38)+f*(-.42+j*.28),e,f,Z,(0,0,0),(.37,.27,.05+.02*((i+j)%2)),FLAT,(k,18,56,12,59)[(i*2+j)%5])
-    m.box(V(x,y,.1),e,f,Z,(.78,-.35,0),(1.08,.35,.16),FLAT,18); m.out(905); GRP[0]=''
-bed('b1',900,480,55,.15); bed('b2',760,640,13,1.2); bed('b3',790,1130,12,-.5); bed('b4',1000,1225,56,-.1)
+for n_,X,Y,a,k,b_ in(('b1',900,480,.15,100,.30),('b2',860,665,1.0,102,.05),('b3',790,1130,-.5,104,.42),('b4',1000,1225,-.1,100,.12)): bedding(n_,*O(X,Y),a,k,X,b_)
 table('tb',*O(1840,1130),3.0,1.1,.35,.8,(('bowl',-1.1,.1),('jug',-.5,.2),('bread',0.,-.1),('cup',.45,.25),('bowl',.8,-.1),('cup',1.2,.2)))
 for n,X,Y in(('x1',740,700),('x2',1990,1110),('x3',1530,1240)): barrel(n,*O(X,Y),1.05)
 woodpile('x4',*O(1990,690),5,4)
 GRP[0]='rags'; m=Mesh('rags'); y=O(0,398)[1]-.1; g=np.random.default_rng(2)
 for xa,xb in((O(1150,0)[0],O(1260,0)[0]),(O(1470,0)[0],O(1590,0)[0])): 
     m.cyl(V(xa,y,2.5),V(xb,y,2.5),.02,FLAT,24,4); u=xa+.15
-    while u<xb-.3: w=g.uniform(.25,.4); m.poly([V(u,y-.03,2.5),V(u+w,y-.03,2.47),V(u+w*.9,y-.05,2.5-g.uniform(.4,.7)),V(u+w*.1,y-.05,2.5-g.uniform(.4,.7))],FLAT,int(g.choice([12,18,56,55,59]))); u+=w+.08
+    while u<xb-.3: w=g.uniform(.25,.4); m.poly([V(u,y-.03,2.5),V(u+w,y-.03,2.47),V(u+w*.9,y-.05,2.5-g.uniform(.4,.7)),V(u+w*.1,y-.05,2.5-g.uniform(.4,.7))],FLAT,int(g.choice([98,99,100,104]))); u+=w+.08
 m.out(); GRP[0]=''
 # the old stair up to the yard
 GRP[0]='oldstair'; m=Mesh('oldstair'); x0,yb=O(2310,650); x1,_=O(2470,650)

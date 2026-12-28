@@ -76,6 +76,20 @@ func arrive() -> void:
 		"(Somebody is ringing the bell. Somebody else is shouting at him to stop, because nobody can hear who's shouting.)",
 		"(Every man on the square has something in his hand. One of them has a ladle.)"])
 
+## The three of them walk behind the hunter, one after another, each a little further back.
+static func at_heel(kid: Prop, i: int) -> void:
+	kid.walk_path.clear()
+	kid.heel = 58.0 + i * 34.0
+	if kid.label: kid.label.visible = true
+	kid.follow(true)
+
+static func children_behind(level: Level, from: Vector2) -> Array:
+	var out: Array = []
+	for i in 3:
+		var kid := level.add_prop("npc", "kid%d" % (i + 1), KIDS["kid%d" % (i + 1)], level.free_spot(from + Vector2(-40 + i * 40, 50)), "E   Speak", Color("6a5a40"))
+		at_heel(kid, i); out.append(kid)
+	return out
+
 func talk(id: String) -> bool:
 	match id:
 		"ilinca": _ilinca()
@@ -89,6 +103,9 @@ func talk(id: String) -> bool:
 				["bye", "They have to go home.", ["Now?", "> Their mothers are shouting.", "Mine also shouted."], ],
 				["let", "Say goodbye to them first.", ["(He holds out one finger. All three of them shake it.)", "(Ioana looks at the horse, and at him, and puts it back in his hand and closes the fingers, one by one. It takes her both arms.)"], {"do": func(): mark("sx_goodbye")}]])
 		"kid1", "kid2", "kid3":
+			if has("sx_giant") and not has("sx_done"):
+				G.start_dialogue(KIDS[id], [{"kid1": "He can stack nine. Nine! Father can't even lift one.", "kid2": "He's got my horse. He's only borrowing it.", "kid3": "Is it far? Will you carry me?"}[id]])
+				return true
 			if has("sx_done") and not has("sx_sing"): _song()
 			else: G.start_dialogue(KIDS[id], ["He can stack nine. Nine! Father can't even lift one." if has("sx_giant") else "He won't put us down! He says one more!"])
 		_: return false
@@ -108,11 +125,12 @@ func _ilinca() -> void:
 			return t)
 	elif has("sx_giant") and not has("sx_done"):
 		G.start_dialogue("Ilinca, potter", [
-			"He came down to the church. You felt it in the pots first.",
-			"He put them on the steps, one, two, three. Then he took two back and changed them round. By height.",
-			"> And the men?", "Hannes held his ladle.",
-			("Ioana hasn't got her horse. She says he's looking after it. I'll make her another one. She says not to." if has("sx_goodbye") else "Ioana cried because she'd left her horse. Up there. She said he'd be careful with it."),
-			"He left us stones by the well. A whole heap, in order. Here, this one fits in a pocket. The rest are the size of a cow.",
+			"(She counts them. Three. She counts them again.)",
+			"Where were they?", "> Up at the fortress. A giant took them. He wanted to play with somebody.",
+			"And he let you take them?", "> We talked about it.",
+			("Ioana, where's your horse?" if has("sx_goodbye") else "Ioana, what are you crying for?"),
+			("(Ioana says the giant is looking after it. Ilinca says she'll make her another one. Ioana says she doesn't want another one.)" if has("sx_goodbye") else "(Ioana has left her horse up there. She says he'll be careful with it.)"),
+			"Andrei brought a stone. He says it's a present from him. Take it, I've got enough stones in my clay.",
 		], func():
 			mark("sx_done"); mark("token_fort_stone")
 			G.player.coins += 25

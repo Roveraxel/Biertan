@@ -76,7 +76,6 @@ var player: Player
 var _seed := randf()
 var _rise_t := 0.0
 var _last_strike := 0.0
-var _star_t := 0.0
 var _run_t := 0.0
 var _gust_t := 0.0
 var _gust_cd := 2.0
@@ -163,10 +162,6 @@ func _physics_process(dt: float) -> void:
 	if fainted:
 		vel = Vector2.ZERO
 		flash = maxf(0.0, flash - dt)
-		_star_t += dt
-		if _star_t > 1.3:
-			_star_t = 0.0
-			Fx.text(pos, "* * *", Fx.AMBER, 34.0)
 		return
 	if G.state != G.State.PLAY and not fleeing:   # they wait while someone is talking, or he is reading his map
 		vel = Vector2.ZERO
@@ -607,7 +602,7 @@ func die() -> void:
 		fainted_ones.append(self)
 		Audio.sfx_at("blip", pos, -8.0, 1.6)
 		_pay()
-		Fx.text(pos, "* * *", Fx.AMBER, 34.0)
+		if fig: KnockedOut.over(fig, self)
 		_bar.visible = false
 		return
 	died.emit(self)

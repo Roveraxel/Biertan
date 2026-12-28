@@ -75,7 +75,7 @@ const STORIES := {
 	},
 	"saschiz": {
 		"title": "SASCHIZ",
-		"lore": "The giant set the three children down in the church square, one by one, as gently as eggs. By morning the children of Saschiz were running again over the green and golden hills above the village, chasing lambs between the haystacks, and nobody called them home before dark.",
+		"lore": "The three children walked home down the hill behind the hunter. By morning the children of Saschiz were running again over the green and golden hills above the village, chasing lambs between the haystacks, and nobody called them home before dark.",
 		"fact": "Saxon settlers raised Saschiz's fortified church in the 15th century. Its tower echoes the clock tower of Sighișoara, and the village is one of Transylvania's UNESCO-listed villages with fortified churches."
 	},
 	"richis": {

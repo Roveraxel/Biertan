@@ -48,6 +48,7 @@ var facing := Vector2(0, 1)   # where a villager looks when the hunter is not ne
 var walk_path: Array[Vector2] = []   # waypoints a villager is walking through
 var walk_speed := 85.0
 var walk_done: Callable
+var heel := 46.0                    # how close he comes when he follows
 var following := false               # trots after the hunter (a freed child)
 var _chase: Array[Vector2] = []
 var _chase_goal := Vector2.INF
@@ -275,9 +276,9 @@ func _move(dt: float) -> void:
 	if d > 2400.0:   # lost him for good (a fall, a scripted jump): catch up out of sight
 		pos = G.player.pos - G.player.facing * 40.0
 		return
-	if d < 46.0: return
+	if d < heel: return
 	if d > 220.0:   # fallen behind: run after him round the walls, quicker the further he is
-		steer_to(G.player.pos, clampf(d * 1.4, 260.0, 460.0), dt, 46.0)
+		steer_to(G.player.pos, clampf(d * 1.4, 260.0, 460.0), dt, heel)
 		return
 	var sp: float = clampf(d * 2.8, 120.0, 340.0) * dt
 	var dir := to / d

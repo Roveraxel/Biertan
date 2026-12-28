@@ -120,6 +120,7 @@ func die() -> void:
 	died.emit(self)
 	set_solid(false)
 	fainted = true
+	if fig: KnockedOut.over(fig, self)
 	all.erase(self)
 	fainted_ones.append(self)
 	get_tree().create_timer(6.0, false).timeout.connect(queue_free)
