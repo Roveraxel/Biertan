@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_sleeper.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Adormiții"
 met_flag = "met_thrall"
 said = "People who get up at night in their sleep, leave the house and all walk the same way. In the morning they are tired and their feet are dirty, and they do not know where they have been."
 learned = "They are villagers under a spell. When the bell is broken, they fall asleep where they stand."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_sleeper.png"

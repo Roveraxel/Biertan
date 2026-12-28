@@ -199,12 +199,39 @@ func _ready() -> void:
 			elif dz is String and dz != "" and is_instance_valid(G.level) and G.level.has_method(dz):
 				await get_tree().create_timer(3.0).timeout
 				G.level.call(dz, func(): pass)
+		if OS.has_feature("web"):   # ?tour=a,b,c: the hunter is carried corner to corner through one place after another, and holes in the picture are counted
+			var tr = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('tour') || ''")
+			if tr is String and tr != "": await _tour(tr.split(","))
 		if OS.has_feature("web"):   # ?then=<id> walks on to a second level after a few seconds: tests a real transition
 			var nx = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('then') || ''")
 			if nx is String and nx != "":
 				await get_tree().create_timer(4.0).timeout
 				G.state = G.State.PLAY
 				Loader.goto_level(nx)
+
+func _tour(places: PackedStringArray) -> void:
+	G.instant = true
+	for place in places:
+		G.state = G.State.PLAY
+		await Loader.goto_level(place)
+		var L: Level = G.level
+		if G.current != place or not is_instance_valid(L): print("TOUR ", place, " NOT REACHED, in ", G.current); continue
+		var holes := 0; var most := 0.0; var t := 0.0; var laid := 0
+		while t < 5.0:
+			player.pos = (L.size * Vector2(0.1, 0.15)).lerp(L.size * Vector2(0.9, 0.85), t / 5.0)
+			await get_tree().process_frame
+			if G.level != L: break
+			t += 0.1
+			most = maxf(most, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6)
+			if L.get("_pieces") != null and L._pieces != "":
+				laid = maxi(laid, L._laid.size())
+				for c: Vector2 in [Vector2(0.01, 0.01), Vector2(0.99, 0.01), Vector2(0.5, 0.5), Vector2(0.01, 0.99), Vector2(0.99, 0.99)]:
+					var from := cam.project_ray_origin(get_viewport().get_visible_rect().size * c); var d := cam.project_ray_normal(get_viewport().get_visible_rect().size * c)
+					var g := from - d * (from.y / d.y)
+					var q := Vector2(g.x / Fx.S / L.SX, g.z / Fx.S / L.SY)
+					if Rect2(0, 0, L.PW, L.PH).has_point(q) and not L._laid.has(Vector2i(q / L.PIECE)): holes += 1
+		print("TOUR %s ok, holes %d, pieces %d, pictures up to %d MB" % [place, holes, laid, most])
+	print("TOUR done")
 
 ## Test drops: keep the hunter where he was put while the level's opening scene runs.
 func _hold_at(at: Vector2) -> void:
@@ -225,9 +252,33 @@ func set_light(moon_col: Color, moon_e: float, shadow: float, sky: Color, eq: Co
 	var crisp: bool = is_instance_valid(G.level) and G.level.get("crisp") == true   # pixel pictures keep the colours they were drawn in
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if crisp else Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.2 if crisp else 1.3
-	env.glow_enabled = not crisp
+	env.glow_enabled = not crisp and _eased == 0
 
 var force_ortho := false
+
+## When a machine cannot keep up, the world is drawn with fewer points (the writing stays sharp). Looked at every four seconds of play; it never goes back up, so it cannot flicker.
+const EASE := [1.0, 0.75, 0.5]
+var _eased := 0
+var _ease_t := -3.0   # the first seconds in a place are always slow
+var _ease_n := 0
+var _ease_stuck := 0   # long moments in a row: a machine on its knees
+func _ease(dt: float) -> void:
+	if not OS.has_feature("web") or G.state != G.State.PLAY or G.transitioning:
+		_ease_t = -3.0; _ease_n = 0; _ease_stuck = 0
+		return
+	_ease_stuck = _ease_stuck + 1 if dt > 0.4 else 0
+	if dt > 0.4 and _ease_stuck < 6:   # one long moment: the tab was asleep, or a place was being built
+		_ease_t = -3.0; _ease_n = 0
+		return
+	_ease_t += dt
+	if _ease_t > 0.0: _ease_n += 1
+	if _ease_t < 4.0: return
+	if _ease_n / _ease_t < 18.0 and _eased < EASE.size() - 1:
+		_eased += 1
+		get_viewport().scaling_3d_scale = EASE[_eased]
+		env.glow_enabled = false
+		print("WEIGH eased to ", EASE[_eased], " at ", snappedf(_ease_n / _ease_t, 0.1), " pictures a second")
+	_ease_t = 0.0; _ease_n = 0
 
 func snap_camera() -> void:
 	cam_target = player.global_position
@@ -237,6 +288,7 @@ func _process(dt: float) -> void:
 	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level) and not hide_player and not G.level.hide_hunter
 	_apply_yaw()
 	_place_camera(dt)
+	_ease(dt)
 
 func _place_camera(dt: float) -> void:
 	var target := player.global_position

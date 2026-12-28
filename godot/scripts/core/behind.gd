@@ -23,7 +23,8 @@ static func cover(L: Object, pos: Vector2, tall: float) -> float:
 			if f.x < o.x0 - 20.0 or f.x > o.x1 + 20.0 or f.y - h > (o.rect as Rect2).end.y or f.y < o.top or f.y >= foot(o, f.x): continue
 		elif f.y >= o.base + 24.0: continue   # the dog a pace nearer is under the cut-out too
 		if not o.has("img"):
-			var im: Image = (o.tex if o.has("tex") else o.node.material_override.albedo_texture as Texture2D).get_image()
+			var t: Texture2D = o.tex if o.has("tex") else o.node.material_override.albedo_texture
+			var im: Image = ScenePacks.pixels(t.get_meta("path")) if t.has_meta("path") else t.get_image()   # reading back from the graphics card stops an old machine dead
 			if im.is_compressed(): im.decompress()
 			im.clear_mipmaps()
 			im.resize(maxi(1, im.get_width() / 4), maxi(1, im.get_height() / 4), Image.INTERPOLATE_NEAREST)

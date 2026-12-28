@@ -330,11 +330,12 @@ func _bestiary(sz: Vector2) -> void:
 	var e := entries[best_idx]
 	PrintPage.rubric(Hud.cv, D(578, 40, 0, 0).position, e.title, 50 * s)
 	ink(D(578, 70, 580, 30), e.folk_name, 21 * s, RED, 2)
-	if e.engraving != null:
-		var k := minf(328.0 / e.engraving.get_height(), 520.0 / e.engraving.get_width())
-		var w := e.engraving.get_width() * k
-		var h := e.engraving.get_height() * k
-		Hud.cv.draw_texture_rect(e.engraving, D(866 - w / 2.0, 120 + (328.0 - h) / 2.0, w, h), false)
+	var pic: Texture2D = _keep(e.engraving) if ResourceLoader.exists(e.engraving) else null
+	if pic != null:
+		var k := minf(328.0 / pic.get_height(), 520.0 / pic.get_width())
+		var w := pic.get_width() * k
+		var h := pic.get_height() * k
+		Hud.cv.draw_texture_rect(pic, D(866 - w / 2.0, 120 + (328.0 - h) / 2.0, w, h), false)
 	var used := PrintPage.paragraph(Hud.cv, D(578, 468, 580, 0), e.said, 21 * s, 26 * s) / s
 	if _known.has(e.met_flag): ink(D(578, 476 + used, 580, 60), e.learned, 19 * s, RED, 0, true)
 	_hint("W S  choose          Esc  back", 578, 580)

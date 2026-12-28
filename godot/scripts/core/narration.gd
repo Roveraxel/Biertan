@@ -66,8 +66,7 @@ static func path_for(card: String, panel: int) -> String:
 ## Speak this card's line for the panel, if it has been recorded.
 static func speak(card: String, panel: int) -> void:
 	var p := path_for(card, panel)
-	if ResourceLoader.exists(p): Audio.voice(load(p))
-	else: Audio.voice(null)
+	Audio.voice(p.trim_prefix("res://audio/").get_basename())
 
 ## The first time he walks into a wild place, Lorena says a word about it.
 static func arrive(level_id: String) -> void:

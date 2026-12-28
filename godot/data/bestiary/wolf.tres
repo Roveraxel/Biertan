@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_wolf.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Lupul"
 met_flag = "met_wolf"
 said = "There are many wolves here, and in winter they come down to the villages. On Saint Andrew's night the women tie their scissors shut with a string, because they believe it keeps the wolves' mouths shut too."
 learned = "They hunt together. One of them stays in front of me while the others come round the sides."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_wolf.png"

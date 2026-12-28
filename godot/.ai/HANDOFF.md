@@ -356,3 +356,11 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 ## 28 Dec, 15:40: bestiary pictures done, DEPLOYED
 - Saint Friday = old photograph (`bestiary_prints.py.txt`, threshold -1 = photograph). Iele = painting cut again stroke by stroke (`bestiary_burin.py.txt`). Painter and photographer unknown, see CREDITS.md. fig_*.png need mipmaps on, or thin lines turn jagged on the page.
 - 28 Dec, after the deploy: "Q heal" on the keys row; at 40% health or less with a tincture left the flask hops and shows "Q heal" (`pixel_hud.gd thirsty()`, test `?level=cellar3&flags=test_hurt,sig_cellar`). DEPLOYED 28 Dec 18:20. PARKED by the owner, too complex for a simple game: cooking with buffs, inventory, crafting, holy water.
+
+## 28 Dec, 22:30: loading and memory (old machines froze)
+- NOT deployed yet; STORY PASS, all tests pass.
+- **Cause of the freezing:** Godot's web build unpacks a whole tune to raw sound (62 MB) each time it starts, copies it and never frees it: 15 places in a row = 2.9 GB. Long recordings now go through `scripts/core/tape.gd` (class Tape) and are played by the page (`tools/web_shell.html`, `biertanTape`) from `build/web/sound/`. NEVER give music, beds or voices to an AudioStreamPlayer on the web. Same tour now: 0.9 GB.
+- One pack a level (`ScenePacks.HOLDS`), fetched by the page (`biertanPack`), let go when he has left (`_tidy`; it keeps the last place and the next ones). Pictures are lossless webp without mipmaps (`tools/scene_webp.py.txt`, run by export_web.sh; `ScenePacks.picture()` makes the mipmaps). Village pictures come in 640 px pieces laid round the hunter (`PaintedLevel._lay_near`). Quality is the same: the owner refused smaller pictures.
+- `scene_book.pck` = bestiary, map and loading drawings, photographs; `BestiaryEntry.engraving` is now a path.
+- `main.gd _ease()`: under 18 pictures a second for 4 s, the 3D is drawn at 0.75, then 0.5.
+- Checks: `node tests/sweep/weigh.js "level=stana&fast=1&tour=viscri,crit,..."` (downloads, memory, holes in the picture). `build/.gdignore` must exist, or the export swallows its own output.

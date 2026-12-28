@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_pricolici.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Pricoliciul"
 met_flag = "met_pricolici"
 said = "A cruel man can come back after his death as a very big wolf or dog. The dogs in the village are afraid of him and hide when he is near."
 learned = "He crouches before he jumps. When I see that, I step to the side."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_pricolici.png"

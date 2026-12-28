@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_varcolac.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Vârcolacul"
 met_flag = "seen_arena"
 said = "When the moon turns red, people say that a vârcolac is eating it. He climbs up on the thread of a woman who spins at night without a candle. The whole village beats on pans until he lets go."
 learned = "He goes to any fire he sees and eats it. After he has eaten a lot, he is slow."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_varcolac.png"

@@ -6,6 +6,7 @@ uniform vec4 tint = vec4(1.0);
 uniform vec3 lamp_a = vec3(0.0);   // a light somebody carries: ground x, ground z, reach; no reach, no darkness
 uniform vec3 lamp_b = vec3(0.0);
 uniform vec3 night = vec3(0.05, 0.05, 0.07);
+uniform vec4 part = vec4(0.0, 0.0, 1.0, 1.0);   // which piece of the texture: corner, size
 varying vec3 stands;
 
 float reach(vec3 lamp) {
@@ -20,9 +21,10 @@ void vertex() {
 
 void fragment() {
 	vec2 size = vec2(textureSize(tex, 0));
-	vec2 p = UV * size;
+	vec2 at = part.xy + UV * part.zw;
+	vec2 p = at * size;
 	vec2 w = max(fwidth(p), vec2(0.0001));
 	vec2 seam = floor(p + 0.5);
 	vec2 q = (seam + clamp((p - seam) / w, -0.5, 0.5)) / size;
-	ALBEDO = (max(w.x, w.y) < 1.0 ? textureLod(tex, q, 0.0) : texture(tex, UV)).rgb * tint.rgb * carried();
+	ALBEDO = (max(w.x, w.y) < 1.0 ? textureLod(tex, q, 0.0) : texture(tex, at)).rgb * tint.rgb * carried();
 }

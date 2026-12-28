@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_balaur.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Balaurul"
 met_flag = "seen_gorge"
 said = "A dragon. It grows from a snake that nobody has seen for seven years. The Solomonar puts a bridle on it and rides it through the clouds when he brings the hail."
 learned = "I am safe next to the tall stones when it throws lightning. After a while it gets tired and comes down."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_balaur.png"

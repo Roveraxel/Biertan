@@ -129,6 +129,7 @@ func dir_to(e: Enemy, goal: Vector2) -> Vector2:
 func carry_light(first: Vector2, r1: float, second: Vector2, r2: float) -> void:
 	var a := Fx.to3(first); var b := Fx.to3(second)
 	var la := Vector3(a.x, a.z, r1 * Fx.S); var lb := Vector3(b.x, b.z, r2 * Fx.S)
+	_carried = [la, lb]
 	for mat in _mats:
 		mat.set_shader_parameter("lamp_a", la); mat.set_shader_parameter("lamp_b", lb)
 	for o in _occ:
@@ -164,19 +165,22 @@ func on_enter() -> void:
 
 ## The picture and its cut-outs (occ.json: [id, x0, y0, x1, y1, [foot line, one picture y every 8 px]]).
 func _lay_crisp() -> void:
-	for t in (tiles if not tiles.is_empty() else [[painting, Rect2(0, 0, PW, PH)]]):
+	_pieces = "" if tiles.is_empty() else str(tiles[0][0]).get_base_dir().get_base_dir() + "/pieces/"
+	if not FileAccess.file_exists(_pieces + "0_0.webp"): _pieces = ""
+	if _pieces != "": _lay_near()
+	for t in [] if _pieces != "" else (tiles if not tiles.is_empty() else [[painting, Rect2(0, 0, PW, PH)]]):
 		var r: Rect2 = t[1]
 		var q := MeshInstance3D.new()
 		var pm := PlaneMesh.new(); pm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
 		q.mesh = pm
 		q.position = Fx.to3(pv(r.get_center()), 0.002)
-		q.material_override = _sharp(load(t[0]), false)
+		q.material_override = _sharp(ScenePacks.picture(t[0]), false)
 		_mats.append(q.material_override)
 		add_child(q)
 	_add_smoke(); _add_glows()
 	if occ_dir == "": return
 	for o in JSON.parse_string(FileAccess.get_file_as_string(occ_dir + "occ.json")):
-		var tex: Texture2D = load(occ_dir + str(o[0]) + ".png")
+		var tex: Texture2D = ScenePacks.picture(occ_dir + str(o[0]) + ".png")
 		var r := Rect2(o[1], o[2], o[3] - o[1], o[4] - o[2])
 		var line := PackedFloat32Array(o[5])
 		var m := MeshInstance3D.new()
@@ -185,6 +189,55 @@ func _lay_crisp() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 		_occ.append({"base": Array(o[5]).max(), "line": line, "x0": r.position.x, "x1": r.end.x, "top": r.position.y, "node": m, "tex": tex, "rect": r, "shade": true})
+
+# In the web build the big picture comes cut in pieces, and only those round the hunter are held: a whole village is 80 MB
+# on the graphics card, what he can see of it is a third. Each piece carries EDGE px of its neighbours, so no seam shows.
+const PIECE := 640
+const EDGE := 8
+var _pieces := ""        # their folder; empty = the picture is laid whole
+var _laid := {}          # Vector2i -> the piece on the ground
+var _carried: Array = []   # carry_light's last word, for pieces that are laid later
+
+func _lay_near() -> void:
+	var cam := Fx.cam
+	var fwd := -cam.global_basis.z
+	var c := cam.global_position + fwd * (cam.global_position.y / maxf(0.01, -fwd.y))
+	var view := get_viewport().get_visible_rect().size
+	var half := Vector2(cam.size * view.x / maxf(1.0, view.y), cam.size / sin(deg_to_rad(Fx.PITCH))) / 2.0
+	if Fx.yaw != 0.0: half = Vector2.ONE * half.length()
+	var k := Vector2(Fx.S * SX, Fx.S * SY)
+	var seen := Rect2(Vector2(c.x, c.z) / k - half / k, half * 2.0 / k).grow(120.0)   # the picture may sway: a drunk hunter, a heavy blow
+	var near := seen.grow(200.0); var far := seen.grow(440.0)
+	for at: Vector2i in _laid.keys():
+		if far.intersects(Rect2(at * PIECE, Vector2.ONE * PIECE)): continue
+		_mats.erase(_laid[at].material_override)
+		_laid[at].queue_free(); _laid.erase(at)
+	var spare := Engine.get_process_frames() % 3 == 0   # out of sight there is no hurry: one piece every third frame
+	for y in range(maxi(0, int(near.position.y / PIECE)), mini(ceili(PH / PIECE), ceili(near.end.y / PIECE))):
+		for x in range(maxi(0, int(near.position.x / PIECE)), mini(ceili(PW / PIECE), ceili(near.end.x / PIECE))):
+			var at := Vector2i(x, y)
+			if _laid.has(at): continue
+			if not seen.intersects(Rect2(at * PIECE, Vector2.ONE * PIECE)):
+				if not spare: continue
+				spare = false
+			_lay_piece(at)
+
+func _lay_piece(at: Vector2i) -> void:
+	var tex := ScenePacks.picture(_pieces + "%d_%d.png" % [at.x, at.y])
+	var r := Rect2(at * PIECE, Vector2.ONE * PIECE).intersection(Rect2(0, 0, PW, PH))
+	var q := MeshInstance3D.new()
+	var pm := PlaneMesh.new(); pm.size = Vector2(r.size.x * SX * Fx.S, r.size.y * SY * Fx.S)
+	q.mesh = pm
+	q.position = Fx.to3(pv(r.get_center()), 0.002)
+	var mat := _sharp(tex, false)
+	var ts := tex.get_size()
+	mat.set_shader_parameter("part", Vector4(EDGE / ts.x, EDGE / ts.y, r.size.x / ts.x, r.size.y / ts.y))
+	mat.set_shader_parameter("tint", tint)
+	if not _carried.is_empty(): mat.set_shader_parameter("lamp_a", _carried[0]); mat.set_shader_parameter("lamp_b", _carried[1])
+	q.material_override = mat
+	_mats.append(mat)
+	add_child(q)
+	_laid[at] = q
 
 const STEP := 8.0          # picture px between two points of a foot line
 const FIGURE_LEAN := 0.42  # metres a figure's picture stands nearer the camera than its feet
@@ -220,14 +273,21 @@ func _sharp(t: Texture2D, over: bool) -> ShaderMaterial:
 	mat.render_priority = -5 if over else 0   # before the effects, which then show over the walls
 	return mat
 
+var _laid_tint := Color(0, 0, 0, 0)
 func _crisp_step() -> void:
-	for m in _mats: m.set_shader_parameter("tint", tint)
+	var fresh := tint != _laid_tint   # only what changed is told to the graphics card: two hundred cut-outs a frame cost old machines dear
+	if fresh:
+		_laid_tint = tint
+		for m in _mats: m.set_shader_parameter("tint", tint)
 	var at := Vector2(-1e6, 0)
 	if is_instance_valid(G.player): at = Vector2(G.player.pos.x / SX, G.player.pos.y / SY)
 	var a := Behind.alpha()
 	for o in _occ:   # solid for everybody, a little less so where it hides the hunter
 		var hides: bool = (o.rect as Rect2).grow(20.0).has_point(at - Vector2(0, 25)) and at.y < Behind.foot(o, at.x)
-		o.node.material_override.set_shader_parameter("tint", Color(tint.r, tint.g, tint.b, a if hides else 1.0))
+		var to: float = snappedf(a, 0.01) if hides else 1.0
+		if fresh or o.get("solid", -1.0) != to:
+			o["solid"] = to
+			o.node.material_override.set_shader_parameter("tint", Color(tint.r, tint.g, tint.b, to))
 
 func _add_smoke() -> void:
 	for sm in smokes:
@@ -300,6 +360,7 @@ func _process(dt: float) -> void:
 			var tone: Color = m.get_meta("tone", Color.WHITE)
 			m.material_override.albedo_color = Color(tone.r, tone.g, tone.b, gl * 0.85)
 	if crisp:
+		if _pieces != "": _lay_near()
 		_crisp_step()
 		return
 	for pm in _mats: pm.albedo_color = tint

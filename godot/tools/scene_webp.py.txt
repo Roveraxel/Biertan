@@ -1,0 +1,31 @@
+# The big scene pictures for the web, the same pixels in one webp each (the game makes the shrunken copies itself). The
+# four tiles of a village are cut in pieces of 640 px, each with 8 px of its neighbours round it (PaintedLevel._lay_near).
+# from godot/: python3 tools/scene_webp.py.txt   -> .godot/webp/sprites/Scenes/...
+import os,re
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image
+PIECE,EDGE=640,8
+folders=re.findall(r'"(\w+)"',re.search(r'const HOLDS := \[(.*?)\]',open('scripts/core/scene_packs.gd').read(),re.S)[1])
+def fresh(o,*src): return os.path.exists(o) and all(os.path.getmtime(o)>=os.path.getmtime(p) for p in src)
+def save(im,o): os.makedirs(os.path.dirname(o),exist_ok=True); im.save(o,'WEBP',lossless=True,quality=75,method=5)
+def one(p):
+    o='.godot/webp/'+p[:-4]+'.webp'
+    if fresh(o,p): return 0
+    im=Image.open(p); save(im.convert('RGBA' if im.mode in('RGBA','LA','P') else 'RGB'),o); return 1
+def cut(f):
+    T=[f'sprites/Scenes/{f}/tiles/{f}_{n}.png' for n in('tl','tr','bl','br')]; D=f'.godot/webp/sprites/Scenes/{f}/pieces/'
+    if not os.path.exists(T[0]) or fresh(D+'0_0.webp',*T): return 0
+    a=[np.array(Image.open(t).convert('RGB')) for t in T]; a=np.vstack([np.hstack(a[:2]),np.hstack(a[2:])]); H,W=a.shape[:2]; n=0
+    b=np.pad(a,((EDGE,EDGE),(EDGE,EDGE),(0,0)),mode='edge')
+    for y in reversed(range(0,H,PIECE)):
+        for x in reversed(range(0,W,PIECE)): save(Image.fromarray(b[y:min(y+PIECE,H)+2*EDGE,x:min(x+PIECE,W)+2*EDGE]),D+f'{x//PIECE}_{y//PIECE}.webp'); n+=1
+    return n
+if __name__=='__main__':
+    P=[]
+    for f in folders:
+        for d,_,fs in os.walk('sprites/Scenes/'+f):
+            if '/src' in d or d.endswith('/tiles') or os.path.exists(d+'/.gdignore'): continue
+            P+=[d+'/'+x for x in fs if x.endswith('.png') and x!=f+'.png' and not x.startswith('walk') and os.path.exists(d+'/'+x+'.import')]
+    with Pool(2) as pool: n=sum(pool.imap_unordered(cut,folders))+sum(pool.imap_unordered(one,P,chunksize=20))
+    print('scene webp:',len(P),'cut-outs;',n,'files made anew')

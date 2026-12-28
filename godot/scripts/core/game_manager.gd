@@ -303,7 +303,7 @@ func close_story() -> void:
 		Audio.sfx("blip", -10.0, 0.8)
 		Narration.speak(story_id, story_panel)
 		return
-	Audio.voice(null)
+	Audio.voice("")
 	story_t = -999.0
 	story_closed.emit()
 

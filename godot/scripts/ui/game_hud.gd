@@ -408,7 +408,9 @@ func soft(c: Vector2, rx: float, ry: float, col: Color) -> void:
 func bar(r: Rect2, frac: float, col: Color, k: float) -> void: PrintPage.measure(cv, r, frac, k, col)
 
 func photo(photo_id: String) -> Texture2D:
-	if not photos.has(photo_id): photos[photo_id] = Mats.tex("res://photos/%s.jpg" % photo_id)
+	if not photos.has(photo_id):
+		if not ResourceLoader.exists("res://photos/%s.jpg" % photo_id): return PrintPage.paper   # still on its way (ScenePacks.BOOK)
+		photos[photo_id] = Mats.tex("res://photos/%s.jpg" % photo_id)
 	return photos[photo_id]
 
 ## Draw a texture filling a rect, cropped to it (or fitted inside it).

@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_spiridus.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Spiridușul"
 met_flag = "sig_cellar"
 said = "A small house spirit. People say he hatches from the egg of a black hen, if somebody keeps it under his arm for nine days. He looks after the house and brings money, and for this he wants a bowl of food every evening."
 learned = "The ones in Sighișoara were stealing because nobody had fed them."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_spiridus.png"

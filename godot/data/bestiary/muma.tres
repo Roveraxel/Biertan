@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_muma.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Muma Pădurii"
 met_flag = "seen_crisforest"
 said = "An ugly old woman who lives in the forest and takes care of the trees. When a baby cannot sleep, people say she has stolen its sleep. When somebody cuts down a healthy tree, they hear her cry."
 learned = "She knows every oak and has a name for each one. She likes it when I ask about them."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_muma.png"

@@ -33,13 +33,13 @@ const TUNES := {
 
 var _clips := {}
 var _takes := {}
-var _music: AudioStreamPlayer
-var _music_b: AudioStreamPlayer
-var _amb: AudioStreamPlayer
+var _music: Tape
+var _music_b: Tape
+var _amb: Tape
 var _pool: Array[AudioStreamPlayer] = []
-var _vol := {}                 # player -> linear volume (players keep decibels)
+var _vol := {}                 # tape -> how loud it is, 0..1
 var _music_target := 1.0
-var _fire: AudioStreamPlayer       # the nearest burning brazier
+var _fire: Tape       # the nearest burning brazier
 var _amb_target := 0.0
 var _amb_name := ""
 var _step_t := 0.0
@@ -51,6 +51,7 @@ var muted := false
 func set_muted(on: bool) -> void:
 	muted = on
 	AudioServer.set_bus_mute(0, on)
+	if OS.has_feature("web"): JavaScriptBridge.eval("window.biertanTape.mute(%s)" % str(on).to_lower())
 
 func toggle_mute() -> void:
 	set_muted(not muted)
@@ -62,20 +63,22 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_music = _player(); _music_b = _player(); _amb = _player(); _fire = _player()
-	for i in 14: _pool.append(_player())
+	_music = _tape(); _music_b = _tape(); _amb = _tape(); _fire = _tape(); _voice = _tape()
+	for i in 14:
+		_pool.append(AudioStreamPlayer.new())
+		add_child(_pool[i])
 	if OS.has_feature("web") and JavaScriptBridge.eval("window.location.search.indexOf('mute=1') >= 0"):
 		set_muted(true)
 
-func _player() -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new()
-	add_child(p)
-	_set_vol(p, 0.0)
-	return p
+func _tape() -> Tape:
+	var t := Tape.new()
+	add_child(t)
+	_set_vol(t, 0.0)
+	return t
 
-func _set_vol(p: AudioStreamPlayer, v: float) -> void:
-	_vol[p] = v
-	p.volume_db = linear_to_db(maxf(v, 0.0001))
+func _set_vol(t: Tape, v: float) -> void:
+	_vol[t] = v
+	t.loudness(v)
 
 func _load(snd: String) -> AudioStream:
 	if _clips.has(snd): return _clips[snd]
@@ -85,13 +88,8 @@ func _load(snd: String) -> AudioStream:
 		if ResourceLoader.exists(path):
 			clip = load(path)
 			break
-	if clip or not OS.has_feature("web"): _clips[snd] = clip   # on the web it may still be on its way
+	_clips[snd] = clip
 	return clip
-
-## The pack with the music and the voices has arrived: start what was asked for before it was here.
-func sound_came() -> void:
-	_amb_name = ""
-	if _wanted[0] != "": set_music(_wanted[0], _wanted[1])
 
 ## A sound and its other takes: name, name_2, name_3 ...
 func _variants(snd: String) -> Array:
@@ -110,11 +108,6 @@ func _free_player() -> AudioStreamPlayer:
 	for p in _pool:
 		if not p.playing: return p
 	return null
-
-func _looped(clip: AudioStream) -> AudioStream:
-	if clip is AudioStreamOggVorbis or clip is AudioStreamMP3: clip.loop = true
-	elif clip is AudioStreamWAV: clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	return clip
 
 ## One of the takes, never the same one twice running.
 func _take(snd: String, takes: Array) -> AudioStream:
@@ -152,42 +145,31 @@ func sfx_at(snd: String, at: Vector2, db := 0.0, pitch := 1.0) -> void:
 var track := ""         # the tune playing now, to come back to after an interlude
 var track_db := -9.0
 
-var _wanted := ["", 0.0]
-
 func set_music(name: String, db := 0.0) -> void:
-	_wanted = [name, db]
 	var own: Array = TUNES.get(name, {}).get(G.current, [])
 	if not own.is_empty(): name = own[0]; db += own[1]
-	var clip := _load(name)
-	if clip == null:
+	if not Tape.has(name):
 		_music_target = 0.0
 		return
 	track = name; track_db = db
 	_music_target = db_to_linear(db)
-	if _music.stream == clip and _music.playing: return
-	# the old tune hands over to a second player and fades out while the new one fades in
-	if _music.playing:
-		_music_b.stream = _music.stream
-		_set_vol(_music_b, _vol[_music])
-		_music_b.play(_music.get_playback_position())
-	_music.stream = _looped(clip)
+	if _music.what == name and _music.playing: return
+	# the old tune goes to the second tape and fades out while the new one fades in
+	var old := _music
+	_music = _music_b; _music_b = old
+	_music.stop()
 	_set_vol(_music, 0.0)
-	_music.play()
+	_music.play(name, true)
+	_music.loudness(0.0)
 
-var _voice: AudioStreamPlayer
+var _voice: Tape
 
-## Lorena's voice telling the story; null stops her. The music sinks under her while she speaks.
-func voice(clip: AudioStream) -> void:
-	if _voice == null:
-		_voice = AudioStreamPlayer.new()
-		_voice.bus = "Master"
-		_voice.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_voice)
+## Lorena's voice telling the story ("voice/stana_0"); "" stops her. The music sinks under her while she speaks.
+func voice(name: String) -> void:
 	_voice.stop()
-	if clip == null: return
-	_voice.stream = clip
-	_voice.volume_db = 1.0
-	_voice.play()
+	if name == "" or not Tape.has(name): return
+	_voice.play(name, false)
+	_voice.loudness(1.12)
 
 func speaking() -> bool:
 	return _voice != null and _voice.playing
@@ -259,10 +241,8 @@ func _ambient() -> void:
 		_amb_name = want
 		_amb.stop()
 		if want == "": return
-		var clip := _load(want)
-		if clip == null: return
-		_amb.stream = _looped(clip)
-		_amb.play(randf() * clip.get_length())
+		if not Tape.has(want): return
+		_amb.play(want, true, true)
 	_amb_target = 0.0 if want == "" else db_to_linear(db) * (0.6 if speaking() else 1.0)
 
 ## The crackle of the nearest burning brazier, louder as the hunter comes up to it.
@@ -273,8 +253,7 @@ func _hearth(k: float) -> void:
 			if b.lit: near = minf(near, (b.pos - G.player.pos).length())
 	var want := pow(1.0 - near / 420.0, 1.5) * 1.6
 	if want > 0.0 and not _fire.playing:
-		_fire.stream = _looped(_load("amb_fire"))
-		_fire.play(randf() * 20.0)
+		_fire.play("amb_fire", true, true)
 	_set_vol(_fire, move_toward(_vol[_fire], want, k * 1.5))
 	if want <= 0.0 and _vol[_fire] <= 0.0 and _fire.playing: _fire.stop()
 

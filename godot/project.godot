@@ -9,6 +9,8 @@ config_version=5
 config/name="Biertan"
 config/description="A Romanian-folklore top-down action RPG"
 run/main_scene="res://scenes/main.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.0706, 0.0588, 0.051, 1)
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

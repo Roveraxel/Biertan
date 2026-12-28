@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_vineri.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Sfânta Vineri"
 met_flag = "seen_critforest"
 said = "An old woman who goes from house to house on Fridays. On that day the women should not wash, spin or bake. She helps the people who receive her well, and she punishes the ones she finds working."
 learned = "She asks for small things. It is better to give them to her the first time."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_vineri.png"

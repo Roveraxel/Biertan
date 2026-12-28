@@ -313,7 +313,7 @@ func _add_wheel() -> void:
 	var m := MeshInstance3D.new()
 	var line := PackedFloat32Array(); line.resize(9); line.fill(2990.0)   # a little before the tower's own cut-out
 	m.mesh = _standing(NICHE, line)
-	_wheel = _sharp(load(DIR + "wheel.png"), true)
+	_wheel = _sharp(ScenePacks.picture(DIR + "wheel.png"), true)
 	_wheel.render_priority = -4
 	_wheel.set_shader_parameter("part", Vector4(0, 0, 1.0 / WHEEL, 1))
 	_mats.append(_wheel)

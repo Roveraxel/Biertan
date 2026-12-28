@@ -9,4 +9,4 @@ extends Resource
 @export var met_flag: String = ""                 # a key in G.side
 @export_multiline var said: String = ""           # what people say
 @export_multiline var learned: String = ""        # what the hunter found out
-@export var engraving: Texture2D
+@export_file("*.png") var engraving := ""   # by name: the drawings come in their own pack (ScenePacks.BOOK)

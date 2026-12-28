@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaryEntry" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/bestiary_entry.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/UI/print/fig_solomonar.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +10,4 @@ folk_name = "Solomonarul"
 met_flag = "seen_gorge"
 said = "A wizard who went to school under the ground for seven years. He can bring the hail or send it away. He walks through the villages dressed as a beggar, and the people who give him nothing lose their crops."
 learned = "He remembers who gave him food and who sent him away."
-engraving = ExtResource("2")
+engraving = "res://sprites/UI/print/fig_solomonar.png"
