@@ -8,5 +8,5 @@ Old prints, all in the public domain (Holbein: CC0, Cleveland Museum of Art). Ph
 - Marțolea: Ulrich Molitor, *Von den Unholden*, about 1489, cut by Johann Zainer
 - Balaur: Conrad Gessner, book of snakes, 1587
 - The Giant: wild man with a coat of arms, unknown cutter, 1487
-- Iele: *Dziwożona*, drawn by Henryk Pillati, cut in wood by Jan Styfi, 1864
-- Saint Friday: Baba Yaga riding a pig, from a Russian popular print (lubok) of her fight with the crocodile, 18th century
+- Iele: Olaus Magnus, 1555, "On Fairies and the Maids of the Woods"
+- Saint Friday: Hans Holbein, *Dance of Death*, "The Old Woman", 1538

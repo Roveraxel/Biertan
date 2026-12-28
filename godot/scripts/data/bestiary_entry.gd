@@ -10,4 +10,3 @@ extends Resource
 @export_multiline var said: String = ""           # what people say
 @export_multiline var learned: String = ""        # what the hunter found out
 @export var engraving: Texture2D
-@export var print_from: String = ""            # whose old print it is, and the year (tools/bestiary_prints.py.txt)

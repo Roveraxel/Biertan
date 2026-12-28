@@ -12,4 +12,3 @@ met_flag = "met_wolf"
 said = "There are many wolves here, and in winter they come down to the villages. On Saint Andrew's night the women tie their scissors shut with a string, because they believe it keeps the wolves' mouths shut too."
 learned = "They hunt together. One of them stays in front of me while the others come round the sides."
 engraving = ExtResource("2")
-print_from = "Olaus Magnus, 1555"

@@ -12,4 +12,3 @@ met_flag = "seen_arena"
 said = "When the moon turns red, people say that a vârcolac is eating it. He climbs up on the thread of a woman who spins at night without a candle. The whole village beats on pans until he lets go."
 learned = "He goes to any fire he sees and eats it. After he has eaten a lot, he is slow."
 engraving = ExtResource("2")
-print_from = "Nuremberg Chronicle, 1493"
