@@ -4,8 +4,8 @@ Z0=-(H_/2-150)/(P*CE); HX=7.0; YB=2.4; YF=-1.6; RUN=5.3; RISE=4.9; N=7; TOP=Z0+N
 def B(m,x,y,z,a,b,k,kd=None,r=0): m.box(V(x,y,z),X_,Y_,Z,a,b,kd or FLAT,k if kd is None else r)
 floor('floor',[(-HX,YF),(HX,YF),(HX,YB),(-HX,YB)],FLAGS,0,Z0)
 WIN=[]
-for k in range(N): u=(9.6 if k%2==0 else 2.6)+.7; z=k*RISE+RISE*.5+1.9; WIN.append((u,z,u+.8,z+1.5,'lancet',.5))
-WIN+=[(3.0,N*RISE+1.0,4.6,N*RISE+4.6,'lancet',.6),(10.8,N*RISE+1.0,12.4,N*RISE+4.6,'lancet',.6),(1.9,0,3.9,2.7,'door',.3)]
+MID=(12.3,3*RISE+4.0,13.3,3*RISE+5.6); WIN.append((*MID,'lancet',.5))   # the one small window that is seen from the churchyard
+WIN+=[(2.7,N*RISE+.12,4.7,N*RISE+4.1,'lancet',.6),(10.7,N*RISE+.12,12.7,N*RISE+4.1,'lancet',.6),(1.9,0,3.9,2.7,'door',.3)]
 backwall('west',-HX-.7,HX+.7,YB,H1,WIN,seed=3.,z0=Z0); sidewall('l',-HX-.7,YF,YB,H1,z0=Z0); sidewall('r',HX,YF,YB,H1,z0=Z0); lowwall('front',-HX-.7,HX+.7,YF,z0=Z0)
 SPOTS['walk']=[]; way=[]
 Pp=lambda x,y,z:[float(v) for v in px(x,y,z,W_,H_)]
@@ -13,8 +13,8 @@ def poly(q): SPOTS['walk'].append([Pp(*p) for p in q])
 y0,y1=.55,YB-.05
 SPOTS['walk'].append([Pp(-HX+.2,YF+.3,Z0),Pp(HX-.2,YF+.3,Z0),Pp(HX-.2,YB-.1,Z0),Pp(-HX+.2,YB-.1,Z0)])
 for k in range(N):
-    s=1 if k%2==0 else -1; za=Z0+k*RISE; zb=za+RISE; xa=-s*RUN; xb=s*RUN; GRP[0]=f'flight{k}'; m=Mesh('stairs'); n=19; rl=n if k<N-1 else n-2
-    for i in range(n):   # treads, worn hollow, one or two mended with a new board
+    s=1 if k%2==0 else -1; za=Z0+k*RISE; zb=za+RISE; xa=-s*RUN; xb=s*RUN; GRP[0]=f'flight{k}'; m=Mesh('stairs'); n=19; rl=n if k<N-1 else n-4
+    for i in range(n if k<N-1 else n-2):   # treads, worn hollow, one or two mended with a new board
         x=xa+(xb-xa)*(i+.5)/n; z=za+RISE*(i+1)/n; w=abs(xb-xa)/n/2+.05; kk=int(g.choice([21,22,24,21,22])); B(m,x,0,z,(-w,y0+g.uniform(-.05,.05),-.09),(w,y1,0),kk if g.random()>.07 else 15)
         B(m,x-s*w,0,z,(-.02,y0+.04,-RISE/n),(.02,y1,-.06),9)
         for _ in range(2): u=g.uniform(-w,w); B(m,x+u*.6,0,z,(-.03,g.uniform(y0+.1,y1-.4),.0),(.03,g.uniform(y1-.35,y1),.004),20)
@@ -40,7 +40,20 @@ B(m,0,1.9,TOP+5.0,(-2.4,-.16,0),(2.4,.16,.36),21); B(m,0,1.9,TOP+4.55,(-1.0,-.13
 c=V(0,1.75,TOP+2.75); m.lathe(c,[(1.02,0),(1.05,.10),(.92,.30),(.74,.75),(.64,1.25),(.50,1.55),(.20,1.68),(0,1.70)],FLAT,14,22); m.lathe(c,[(1.06,.08),(1.08,.13),(1.03,.18)],FLAT,11,22); m.lathe(c,[(.735,.80),(.75,.85),(.715,.90)],FLAT,11,22); m.lathe(c,[(.66,1.20),(.675,1.25),(.64,1.30)],FLAT,11,22); m.lathe(c,[(0,.02),(1.0,.02)],FLAT,1,18); m.cyl(c+Z*.6,c-Z*.18,.05,FLAT,4,6); m.lathe(c-Z*.34,[(0,0),(.14,.06),(.15,.16),(.06,.24)],FLAT,4,8)
 m.cyl(V(.95,1.7,TOP+4.7),V(.95,1.5,TOP+.9),.03,FLAT,60,5); m.lathe(V(.95,1.5,TOP+.75),[(0,0),(.07,.04),(.07,.22),(.03,.3)],FLAT,18,6); m.out(); GRP[0]=''
 for i,(u,z0_,u1,z1_,_,_2) in enumerate(WIN[:-1]):
-    x=(u+u1)/2-HX-.7; GRP[0]='glass'; m=Mesh('hang'); hh=z1_-z0_; w=(u1-u)/2; m.poly([V(x+a,YB+.12,Z0+z0_+b) for a,b in((-w,0),(w,0),(w,hh),(-w,hh))],FLAT,13); m.out(); GRP[0]=''; lamp(x,YB-.5,Z0+z0_+hh*.5,130 if i<N else 420,(.55,.68,1.),.5)
+    x=(u+u1)/2-HX-.7; GRP[0]='glass'; m=Mesh('hang'); hh=z1_-z0_; w=(u1-u)/2; q=lambda a,b,e,c,d,k_: m.poly([V(x+a,YB+e,Z0+z0_+b),V(x+c,YB+e,Z0+z0_+b),V(x+c,YB+e,Z0+z0_+d),V(x+a,YB+e,Z0+z0_+d)],FLAT,k_)
+    q(-w,0,.40 if i==0 else .29,w,hh,13 if i==0 else 1)
+    if i==0: B(m,x,YB+.2,Z0+z0_,(-.035,-.03,0),(.035,.03,hh),4); B(m,x,YB+.2,Z0+z0_+hh*.45,(-w,-.03,0),(w,.03,.07),4)
+    else:   # out on to the wooden gallery that runs round the tower under its roof: boards to the hip, a rail, the posts, the eaves
+        nb=7
+        for b in range(nb): a0=-w+2*w*b/nb; q(a0+.015,-.05,.22,a0+2*w/nb-.015,1.18,(21,22,24,21,22,21,24)[(b+i)%7])
+        B(m,x,YB+.17,Z0+z0_,(-w,-.05,1.16),(w,.06,1.32),24); B(m,x,YB+.17,Z0+z0_,(-.09 if i==1 else -.02,-.05,1.3),(.09 if i==1 else .16,.05,hh),21); B(m,x,YB+.17,Z0+z0_,(-w,-.05,hh-.85),(w,.05,hh-.62),21)
+        for a in(-.62,.62): m.cyl(V(x,YB+.16,Z0+z0_+hh-1.5),V(x+a,YB+.16,Z0+z0_+hh-.8),.05,FLAT,22,5)
+    m.out(); GRP[0]=''; lamp(x,YB-.5,Z0+z0_+hh*.5,150 if i==0 else 420,(.55,.68,1.),.5)
+# where the stair comes up through the boards: a frame round a dark hole, and the hatch thrown back
+hx_=s*(RUN-1.25); GRP[0]='hatch'; m=Mesh('stairs'); ya,yb=y0+.22,y1-.55; m.poly([V(hx_-.75,ya,TOP+.012),V(hx_+.75,ya,TOP+.012),V(hx_+.75,yb,TOP+.012),V(hx_-.75,yb,TOP+.012)],FLAT,1)
+for a,b in(((-.9,ya-.12),(.9,ya)),((-.9,yb),(.9,yb+.12)),((-.9,ya-.12),(-.75,yb+.12)),((.75,ya-.12),(.9,yb+.12))): B(m,hx_,0,TOP,(*a,0),(*b,.07),22)
+for i in range(3): B(m,hx_,0,TOP,(-s*.6+s*i*.42-.16,ya+.05,.014),(-s*.6+s*i*.42+.16,yb-.05,.02),(9,21,22)[i])
+m.out(); GRP[0]=''
 for k in range(N): s_=1 if k%2==0 else -1; torch(f't{k}',-s_*3.6,YB-.05,Z0+k*RISE+3.05,190)
 for i,(k,sx) in enumerate(((1,1),(3,1),(4,-1),(6,-1))): cobweb(f'w{i}',sx*(HX-.02),YB-.05,Z0+k*RISE+3.6,1.3,-sx)
 lamp(0,-4,Z0+3,260,(1,.7,.45),.8); [lamp(0,-6,Z0+z,300,(.6,.68,.95),1.2) for z in range(6,int(N*RISE)+5,6)]
