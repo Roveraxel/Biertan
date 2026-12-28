@@ -1,0 +1,27 @@
+import OpenEXR,numpy as np,cv2,json,sys
+def ink(base,out,space=.024,lit=.60,dark=.13,thick=3.2,seed=1):
+    def rd(p):
+        d={}
+        for q in OpenEXR.File(p).parts: c=q.channels; d[q.name().split('.',1)[1]]=np.squeeze(np.stack([c[i].pixels for i in c],-1) if len(c)>1 else next(iter(c.values())).pixels).astype(np.float32)
+        return d
+    a=rd(base+'_a.exr'); l=rd(base+'_l.exr'); z=a['Depth']; I=np.rint(a['Object Index']).astype(int); N=a['Normal']; H=a['h']; C=l['Combined']
+    N=N[...,:3]; H=H if H.ndim==2 else H[...,0]; z=z if z.ndim==2 else z[...,0]; I=I if I.ndim==2 else I[...,0]; L=np.clip(C[...,:3].mean(2)/np.maximum(C[...,3],1e-3),0,1.3)/1.05; fig=I>0; J=json.load(open(base+'.json')); h,w=I.shape
+    r=np.random.default_rng(seed); nz=lambda s:cv2.resize(cv2.GaussianBlur(r.random((h//s+3,w//s+3)).astype(np.float32),(0,0),1.),(w,h),interpolation=cv2.INTER_CUBIC)
+    lut=lambda i,d:np.array([d]+[J[str(k)][i] for k in range(1,len(J)+1)],np.float32)[np.clip(I,0,len(J))]
+    m=fig.astype(np.float32); L=cv2.GaussianBlur(np.where(fig,L,0),(0,0),4)/np.maximum(cv2.GaussianBlur(m,(0,0),4),1e-3); L=L-lut(2,0.)+(nz(26)-.5)*.10
+    duty=np.clip((lit-L)/(lit-dark),0,1)**.85*.74; ph=H/(space*lut(1,1.))+(nz(60)-.5)*.35; fr=np.abs((ph%1.)-.5)*2; line=(1-fr)<duty*(1+(nz(9)-.5)*.35)
+    k=(line|(L<dark*.72))&fig
+    # outlines: where one thing stands in front of another, or the form folds
+    zz=np.where(fig,z,60.); E=np.zeros((h,w),np.uint8); th=np.where(L<.42,1,0)
+    for dy,dx in((0,1),(1,0)):
+        s=np.roll(zz,(-dy,-dx),(0,1)); i=np.roll(I,(-dy,-dx),(0,1)); n=np.roll(N,(-dy,-dx),(0,1)); d=zz-s; jump=(np.abs(d)>.035)|((I!=i)); crease=((N*n).sum(2)<.55)&fig&(i==I); e=jump|crease; E|=e.astype(np.uint8)
+    rr=lambda q:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(q,q)); wt=lut(3,1.); front=np.zeros((h,w),np.float32)
+    for dy,dx in((0,1),(1,0)):   # an outline belongs to whatever stands in front
+        s=np.roll(zz,(-dy,-dx),(0,1)); q=np.roll(wt,(-dy,-dx),(0,1)); front=np.maximum(front,np.where(E>0,np.where(zz<=s,wt,q),0))
+    dk=cv2.dilate((L<.45).astype(np.uint8)&fig,rr(9))>0
+    for lo,hi,t_ in((.01,.45,1),(.45,.8,2),(.8,9.,int(thick))):
+        e=((front>lo)&(front<=hi)).astype(np.uint8); k|=(cv2.dilate(e,rr(2*t_-1))>0)&((nz(14)>.22)|(t_<3)); k|=(cv2.dilate(e,rr(2*t_+3 if t_>1 else 2))>0)&dk&(nz(20)>.40)
+    low=np.where((fig&(lut(1,1.)<1.5)).any(1))[0].max(); k[low+14:]=False   # nothing below the last thing that stands on the ground
+    b=cv2.GaussianBlur(k.astype(np.float32),(0,0),1.5); al=np.clip((b-.47)*4+.5,0,1); o=np.zeros((h,w,4),np.uint8); o[...,:3]=(26,23,30); o[...,3]=(al*255); al[(I==0)&(zz>50)&(cv2.dilate((wt>0).astype(np.uint8)*fig.astype(np.uint8),rr(31))==0)]=0; o[...,3]=al*255; y,x=np.where(al>.2); o=o[max(0,y.min()-4):y.max()+5,max(0,x.min()-4):x.max()+5]; cv2.imwrite(out,o)
+    p=np.full(o.shape[:2]+(3,),(210,230,239),np.uint8); q=o[...,3:]/255.; p=(p*(1-q)+o[...,:3]*q).astype(np.uint8); cv2.imwrite(out.replace('.png','_paper.png'),cv2.copyMakeBorder(p,30,30,30,30,cv2.BORDER_CONSTANT,value=(210,230,239)))
+if __name__=='__main__': ink(sys.argv[1],sys.argv[2])
