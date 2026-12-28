@@ -1,7 +1,7 @@
 ## The game's state: where the hunter is, what he has done, dialogue, story cards, saving. Autoloaded as G.
 extends Node
 
-enum State { TITLE, PLAY, DIALOGUE, DEAD, ENDING, STORY, BESTIARY, MAP, EDIT }
+enum State { TITLE, PLAY, DIALOGUE, DEAD, ENDING, STORY, BESTIARY, MAP, EDIT, PAUSE }
 
 signal story_closed
 
@@ -386,8 +386,14 @@ func respawn() -> void:
 
 # ------------------------------------------------------------------ saving
 
-func save_game() -> void:
-	if not is_instance_valid(player): return
+## The journey is kept in the browser itself (user:// is its own store there): one page that writes itself, SAVE_PATH,
+## and three the player writes from the pause menu.
+const SLOTS := 3
+var _asked_to_keep := false
+static func slot_path(i: int) -> String: return SAVE_PATH if i < 0 else "user://biertan_slot_%d.json" % (i + 1)
+
+func save_game(slot := -1) -> bool:
+	if not is_instance_valid(player): return false
 	var p := player
 	saved_road = road_village() if road_village() != "" else saved_road
 	var d := {
@@ -397,22 +403,37 @@ func save_game() -> void:
 		"side": side.keys(), "max_hp": p.max_hp, "dmg": p.dmg, "potions": p.potions, "coins": p.coins,
 		"charm_dodge": p.charm_dodge, "red_thread": p.red_thread, "salt": p.salt, "salt_unlocked": p.salt_unlocked,
 		"wormwood": p.wormwood, "oak": p.oak_heart, "garlic": p.garlic, "torch": p.torch, "road": saved_road,
+		"when": Time.get_datetime_string_from_system(false, true).left(16), "played": Hud.play_time,
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(d))
+	if exact_spot(): d["at"] = [p.pos.x, p.pos.y]
+	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
+	if f == null: return false
+	f.store_string(JSON.stringify(d)); f.close()
+	if OS.has_feature("web") and not _asked_to_keep:   # the browser may otherwise clear the journey out when the disk is full
+		_asked_to_keep = true
+		JavaScriptBridge.eval("navigator.storage && navigator.storage.persist && navigator.storage.persist()")
 	save_t = 0.0
+	return true
+
+## In a village street he comes back to the very spot; from a cellar, a wood or a memory, to the village it belongs to.
+func exact_spot() -> bool:
+	return road_village() == current and current != "" and player.hp > 0.0 and state != State.DEAD \
+		and is_instance_valid(level) and level.get("in_flashback") != true and player.guise == ""
+
+func read_save(slot := -1) -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot))) if FileAccess.file_exists(slot_path(slot)) else null
+	return d if d is Dictionary else {}
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
 func saved_level() -> String:
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH)) if has_save() else null
-	return str(d.get("road", "")) if d is Dictionary else ""
+	return str(read_save().get("road", ""))
 
-func continue_game() -> void:
+func continue_game(slot := -1) -> void:
 	if transitioning: return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH)) if has_save() else null
-	if not (d is Dictionary):
+	var d := read_save(slot)
+	if d.is_empty():
 		start_game()
 		return
 	player.reset_stats()
@@ -436,7 +457,10 @@ func continue_game() -> void:
 	saved_road = d.get("road", "") if d.get("road") != null else ""
 	dusk = 0.45
 	state = State.PLAY
-	Loader.goto_level(saved_road if saved_road != "" else home())
+	Hud.play_time = float(d.get("played", 0.0))
+	current = ""   # wherever he was a moment ago, this is another journey
+	var spot: Variant = d.get("at")
+	Loader.goto_level(saved_road if saved_road != "" else home(), Vector2(spot[0], spot[1]) if spot is Array and saved_road != "" else null)
 
 func start_game() -> void:
 	player.reset_stats()

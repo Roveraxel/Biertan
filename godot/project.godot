@@ -19,6 +19,7 @@ Audio="*res://scripts/core/audio_manager.gd"
 Loader="*res://scripts/core/level_loader.gd"
 Hud="*res://scripts/ui/game_hud.gd"
 HudMap="*res://scripts/ui/hud_map.gd"
+Pause="*res://scripts/ui/pause_menu.gd"
 
 [display]
 

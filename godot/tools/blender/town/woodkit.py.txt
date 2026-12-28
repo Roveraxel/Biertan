@@ -1,6 +1,12 @@
 # A forest level: a trail through thick wood, clearings, a brook or not. from woodkit import *; ground(...) then grow(...); render(name,(rows,4))
 import vkit; from vkit import *
 WW=[2576]
+def fray(g_,a=6,b=0,w=15,seed=5):
+    """leaves lie thin at the edge of a clearing: breaks the clean curve between classes a and b"""
+    r=np.random.default_rng(seed); n=np.zeros(g_.shape,np.float32)
+    for s,k in((40,1.),(14,.8),(5,.7),(2,.5)): q=r.normal(0,1,(g_.shape[0]//s+2,g_.shape[1]//s+2)).astype(np.float32); n+=k*cv2.resize(q,None,fx=s,fy=s,interpolation=1 if s>5 else 0)[:g_.shape[0],:g_.shape[1]]
+    d=cv2.distanceTransform((g_!=b).astype(np.uint8),2,5)-cv2.distanceTransform((g_!=a).astype(np.uint8),2,5); m=(g_==a)|(g_==b); f=d+n*w*.62
+    near=np.abs(d)<w*2.4; out=g_.copy(); out[m&near&(f>0)]=a; out[m&near&(f<=0)]=b; return out
 def ground(name,trail,clear,brook=None,H0=966,W_=300,seed=2,gaps=()):
     """clear: (cx,cy,rx,ry,grass_rx,grass_ry); returns class map (plan size), trail points, brook points"""
     g_=np.full((H0+4,WW[0]),7,np.uint8); T=smooth(trail) if trail else np.zeros((0,2)); m=np.zeros_like(g_)

@@ -67,6 +67,7 @@ func build() -> void:
 	var guests := [["baron", "The baron of Biertan", Vector2(-60, -20)], ["finpriest", "Father Bálint", Vector2(40, -90)], ["lorena", "Lorena", Vector2(-130, 175)],
 		["bvlad", "Vlad Laurențiu", Vector2(140, 175)], ["bmagda", "Magda", Vector2(210, 120)], ["butcher", "Meister Thomas", Vector2(-330, 60)],
 		["captain", "The spiriduș captain", Vector2(-120, 210)], ["mbear", "The bear", Vector2(420, 40)]]
+	if has("ml_c_vladmarin"): guests.append(["vladmarin", "Vlad Marin", Vector2(330, 215)])
 	if has("favour_solomonar"): guests.append(["solomonar", "The miller", Vector2(-440, -60)])
 	for it in guests: allies[it[0]] = add_prop("npc", it[0], it[1], ALTAR + it[2], "E   Talk")
 	add_decor(ALTAR + Vector2(80, -30), "joimarita", 20.0)
@@ -301,6 +302,9 @@ func talk(id: String) -> bool:
 		"lorena": G.start_dialogue("Lorena", ["There. No. There. Take your hat off. No, put it on again."])
 		"bvlad", "bmagda": G.start_dialogue("Magda and Vlad", ["Magda: Stand straight.", "Vlad: I'm straight.", "Magda: Then stand somewhere else, you make the tree look crooked."])
 		"butcher": G.start_dialogue("Meister Thomas", ["Hats! Look at them! HATS!"])
+		"vladmarin":
+			if has("vm_listen"): G.start_dialogue("Vlad Marin", ["(He holds up one finger. There's a widow from Copșa Mare talking to him. He's nodding.)", "(It's costing him a great deal.)"])
+			else: G.start_dialogue("Vlad Marin", ["Look at him. Dead two hundred years, and HE gets one.", "> Have you eaten?", "I've drunk."])
 		"captain": G.start_dialogue("The spiriduș captain", ["Tell him to go faster. It's getting COLD."])
 		"mbear": G.start_dialogue("The bear", ["(Somebody's put a ribbon on it. It has decided not to notice. It's looking at the ham.)"])
 		"solomonar": G.start_dialogue("The miller", ["Forty loaves. I counted them out and I'll count them back.", "(He moves the mushrooms to the far end of the table.)"])

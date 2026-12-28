@@ -3,7 +3,7 @@
 ## scaled by height/720. Autoloaded as Hud.
 extends CanvasLayer
 
-const ITEMS := ["Begin the Hunt", "Continue", "Chapters", "Bestiary", "Quit"]
+const ITEMS := ["Begin the Hunt", "Continue", "Saved journeys", "Chapters", "Bestiary", "Quit"]
 var chapter_open := false
 var chapter_idx := 0
 var _chapter_rects: Array[Rect2] = []
@@ -232,7 +232,7 @@ func _process(dt: float) -> void:
 			toasts.clear()
 			banner_t = 0.0
 		last_state = G.state
-	if G.state != G.State.TITLE and G.state != G.State.BESTIARY: play_time += dt
+	if G.state != G.State.TITLE and G.state != G.State.BESTIARY and G.state != G.State.PAUSE: play_time += dt
 	cv.queue_redraw()
 	var scr := cv.size
 	pixel.u = maxi(1, roundi(scr.y / 380.0))
@@ -335,17 +335,18 @@ func _begin(journey: Callable) -> void:
 func activate(i: int) -> void:
 	var enabled := has_save if i == 1 else true
 	if not enabled:
-		msg = "Complete the game to unlock Chapter Select." if i == 2 else "%s is not yet part of this tale." % ITEMS[i]
+		msg = "There is no journey to go on with yet."
 		msg_t = 2.5
 		return
 	match i:
 		0: _begin(G.start_game)
 		1: play_time = 0.0; G.continue_game()
-		2: chapter_open = true; chapter_idx = 0
-		3:
+		2: Pause.open_title()
+		3: chapter_open = true; chapter_idx = 0
+		4:
 			if has_node("/root/HudMap"): get_node("/root/HudMap").open_bestiary()
 			else: msg = "The bestiary is still being written."; msg_t = 2.5
-		4:
+		5:
 			if OS.has_feature("web"): msg = "Close the tab to leave the valley."; msg_t = 2.5
 			else: get_tree().quit()
 
@@ -485,11 +486,11 @@ func _draw_title() -> void:
 	ink(Rect2(x, 370 * s, 500 * s, 40 * s), "of Transylvania", 33 * s, WAX, font)
 	_menu_rects.clear()
 	for i in ITEMS.size():
-		var r := Rect2(x, (452 + i * 58) * s, 330 * s, 54 * s)
+		var r := Rect2(x, (436 + i * 52) * s, 330 * s, 50 * s)
 		_menu_rects.append(r)
 		var enabled := has_save if i == 1 else true
 		if i == menu_idx: PrintPage.lozenge(cv, Vector2(x - 34 * s, r.get_center().y), 13 * s)
-		ink(r, ITEMS[i], 40 * s, Color(INKED, 1.0 if enabled else 0.34), font, ML)
+		ink(r, ITEMS[i], 37 * s, Color(INKED, 1.0 if enabled else 0.34), font, ML)
 	if msg_t > 0.0: ink(Rect2(x, H - 58 * s, 600 * s, 28 * s), msg, 22 * s, WAX, font)
 	if not chapter_open: return
 	box(Rect2(0, 0, W, H), Color(INKED, 0.55))

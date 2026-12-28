@@ -1,7 +1,8 @@
 from lib import *; import lib
 g=np.random.default_rng(3); ZH=5.
 @grp
-def tree(x,y,s=1.,ramp=0,z=0.):
+def tree(x,y,s=1.,ramp=0,z=0.):   # ramp 7: a green apple tree with its fruit
+    fruit=ramp==7; ramp=2 if fruit else ramp
     c=W(x,y,z); m=Mesh('tree'); m.smooth=True; h=2.1*s; 
     t=Mesh('trunk'); t.cyl(c,c+Z*h*1.35,.30*s,PLANKV,0,8,.2*s)
     for k in range(4): a=k*1.7+x; t.cyl(c+Z*h*.95,c+Z*h*1.5+np.array([math.cos(a),math.sin(a),0])*1.1*s,.13*s,PLANKV,0,6,.07*s)
@@ -10,6 +11,11 @@ def tree(x,y,s=1.,ramp=0,z=0.):
     for k in range(15):
         a=k*2.4+x; q=math.sqrt((k+.5)/15); rr=(1-q*.38)*1.15*s; m.blob(c+np.array([math.cos(a)*q*1.75*s,math.sin(a)*q*1.75*s,h+1.5*s+(1-q*q)*2.1*s+g_.uniform(-.35,.35)*s]),rr*g_.uniform(.85,1.12),ramp,g_,LEAF,.88,12,.10)
     m.out()
+    if fruit:
+        f=Mesh('apples'); o=c+np.array([0,0,h+2.3*s])
+        for k in range(26): a=math.pi*(1.08+.84*g_.random()); e=g_.uniform(-.35,1.05); d=np.array([math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)]); p=o+d*np.array([2.72,2.72,2.35])*s; f.lathe(p,[(0,-.17),(.17,-.05),(.17,.06),(0,.17)],FLAT,90,7)
+        for k in range(5): a=g_.uniform(3.4,6.); p=c+np.array([math.cos(a),math.sin(a),0])*g_.uniform(.8,1.7)*s; f.lathe(p,[(0,0),(.13,.08),(.12,.18),(0,.25)],FLAT,90,7)
+        f.out()
 @grp
 def bush(x,y,s=1.,ramp=2,z=0.):
     c=W(x,y,z); m=Mesh('bush'); m.smooth=True; g_=np.random.default_rng(abs(int(x*3+y)))

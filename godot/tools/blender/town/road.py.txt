@@ -4,8 +4,8 @@ TR=[(-20,560),(230,548),(480,520),(730,508),(990,528),(1250,546),(1500,524),(176
 CLR=[(300,560,200,130,60,30),(985,500,235,165,170,96),(1430,262,250,165,170,95),(1400,690,470,150,430,116),(2230,520,250,140,150,80)]
 BK=[(1830,-30),(1815,150),(1850,330),(1838,480),(1800,640),(1836,800),(1812,1000)]
 C1,T,B=ground('road',TR,CLR,BK,W_=330)
-cv2.polylines(C1,[smooth(TR).astype(np.int32)],False,1,40); L_=smooth([(1120,540),(1190,440),(1290,350),(1400,290)]); cv2.polylines(C1,[L_.astype(np.int32)],False,6,90); cv2.polylines(C1,[L_.astype(np.int32)],False,1,24)
-cv2.imwrite('road_class.png',cv2.resize(C1,None,fx=2,fy=2,interpolation=0))
+cv2.polylines(C1,[smooth(TR).astype(np.int32)],False,1,40); L_=smooth([(1120,540),(1190,440),(1290,350),(1360,300)]); cv2.polylines(C1,[L_[:len(L_)*2//3].astype(np.int32)],False,6,90); cv2.polylines(C1,[L_.astype(np.int32)],False,1,24)
+C1=fray(C1); cv2.imwrite('road_class.png',cv2.resize(C1,None,fx=2,fy=2,interpolation=0))
 tree(905,440,1.75,2); troita(1000,452); bench(1068,476)
 _f=[(1030,372,150,110,0,0),(1190,440,130,95,0,0),(1300,350,130,95,0,0)]
 grow(C1,T,B,CLR+_f,(.10,.05,.18,.16,.33,.18),avoid=((905,450),(1000,470),(1068,486),(1430,262)),ferns=260)

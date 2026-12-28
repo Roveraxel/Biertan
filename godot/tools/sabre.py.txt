@@ -1,0 +1,57 @@
+# python3 tools/sabre.py.txt [out folder]   The hunter carries his sabre in the RIGHT hand in every walking frame of the eight directions.
+# Takes the frames as they were drawn (git: 564a634), rubs out blades in the wrong hand, draws one and the same blade in the right one.
+import cv2,numpy as np,subprocess,sys
+R='sprites/Pixel/hunter/'; OUT=sys.argv[1] if len(sys.argv)>1 and sys.argv[1][0]!='-' else R
+def src(f): return cv2.imdecode(np.frombuffer(subprocess.run(['git','show','564a634:./'+R+f],capture_output=True).stdout,np.uint8),-1)
+HAND={'south':[(20,42),None,(19,42),(18,41),(19,37),(19,39)],'south-east':[None,(30,46),(26,45),None,None,None],
+ 'east':[(34,48),(39,46),(36,47),(31,49),(23,47),(29,47)],'north-east':[(42,44),(46,40),(44,42),(40,46),(36,48),(39,47)],
+ 'north':[(43,40),(43,37),(43,38),(43,43),(42,45),(43,44)],'north-west':[(41,41),(39,43),(40,43),(42,39),(45,39),(42,39)],
+ 'west':[(27,45)]*6,'south-west':[(20,37),(17,37),(20,38),(22,36),(24,37),(24,36)]}
+TIP={'south':((13,14),2),'south-east':((17,11),2),'east':((17,8),2),'north-east':((10,8),1.5),'north':((6,14),-2),'north-west':((7,13),-1.5),'west':((-16,8),-2),'south-west':((-3,16),1.5)}
+UNDER=('west','north-west')
+h=lambda s:np.array([int(s[i:i+2],16) for i in(5,3,1)]+[255],np.uint8)
+LIGHT,MID,DARK,GOLD=h('#dcecf2'),h('#93adc0'),h('#07070b'),h('#c9973d')
+def skin(im): b,g,r,a=[im[...,i].astype(int) for i in range(4)]; return (a>100)&(r>150)&(r-b>60)&(r-g>40)&(b>45)
+def poly(im,pts): m=np.zeros(im.shape[:2],np.uint8); cv2.fillPoly(m,[np.array(pts,np.int32)],1); im[m>0]=0; edge(im,m>0)
+def edge(im,where):   # the figure gets its black line back where something was rubbed out
+    a=im[...,3]>100; n=cv2.dilate((a&(im[...,:3].max(2)>40)).astype(np.uint8),np.uint8([[0,1,0],[1,1,1],[0,1,0]]))>0; im[where&~a&n]=DARK
+def rub(d,k,im):
+    if (d,k)==('south',4): poly(im,[(43,46),(48,46),(48,50),(40,60),(30,60),(30,57),(35,55),(38,51)]); im[38:44,47:]=0
+    if d=='north' and k in(1,2): im[47:,:25]=0; edge(im,np.pad(np.ones((17,25),bool),((47,0),(0,39))))
+    if (d,k)==('north',5): im[45:,46:]=0
+    if (d,k)==('north-west',4): im[28:37,:14]=0; im[36:46,:12]=0; im[41:46,:18]=0; q=(im[...,0]>=im[...,2])&(im[...,0]>110); q[:, 18:]=0; im[q]=0; edge(im,np.pad(np.ones((18,20),bool),((28,18),(0,44))))
+    return im
+def blade(im,d,hand):
+    (dx,dy),bow=TIP[d]; x0,y0=hand; L=np.hypot(dx,dy); nx,ny=-dy/L,dx/L; lay=np.zeros_like(im); n=60; P=[]
+    for i in range(n):
+        t=(i+.5)/n; s=np.sin(np.pi*t)*bow; P.append((x0+dx*(.10+.90*t)+nx*s,y0+dy*(.10+.90*t)+ny*s,t))
+    for off,c,to in((1,MID,.86),(0,LIGHT,1.)):
+        for x,y,t in P:
+            if t<=to: X,Y=int(round(x-(ny if abs(dx)>abs(dy) else 0)*0+(0 if abs(dx)>abs(dy) else off))),int(round(y+(off if abs(dx)>abs(dy) else 0))); lay[min(max(Y,0),63),min(max(X,0),63)]=c
+    for s in(-2,2): lay[int(round(y0+dy*.10+ny*s)),int(round(x0+dx*.10+nx*s))]=GOLD
+    m=lay[...,3]>0; o=cv2.dilate(m.astype(np.uint8),np.uint8([[0,1,0],[1,1,1],[0,1,0]]))>0; lay[o&~m]=DARK
+    out=im.copy(); v=lay[...,3]>0
+    if d in UNDER: v&=~(im[...,3]>100)
+    out[v]=lay[v]
+    yy,xx=np.mgrid[:64,:64]; near=skin(im)&(np.hypot(xx-x0,yy-y0)<4.2); out[near]=im[near]; return out
+if __name__=='__main__':
+    nude=R.replace('hunter/','hunter_notrousers/')
+    if '--notrousers' in sys.argv: R=nude; OUT=nude
+    for d in HAND:
+        for k in range(6):
+            im=cv2.flip(src(f'walk_east_{k}.png'),1) if d=='west' else rub(d,k,src(f'walk_{d}_{k}.png'))   # west was drawn with black limbs: east, turned round
+            if HAND[d][k]: im=blade(im,d,HAND[d][k])
+            cv2.imwrite(f'{OUT}/walk_{d}_{k}.png',im)
+    for d,at in(('north',(45,42)),('north-east',(40,44)),('north-west',(43,40))):   # standing with his back to us the blade was missing too
+        im=src(f'rotation_{d}.png')
+        if d=='north-west': im[45:50,16:21]=0; edge(im,np.pad(np.ones((5,5),bool),((45,14),(16,43))))
+        cv2.imwrite(f'{OUT}/rotation_{d}.png',blade(im,d,at))
+    if '--nohat' in sys.argv:   # bareheaded (the pitici have his hat): the same walk with the head of the standing hatless figure
+        N='sprites/Pixel/hunter_nohat/'; box=lambda q:(np.where((q[...,3]>100).any(1))[0][0],np.where((q[...,3]>100)[np.where((q[...,3]>100).any(1))[0][0]+4])[0])
+        for d in HAND:
+            a=src(f'rotation_{d}.png'); b=cv2.imread(N+f'rotation_{d}.png',-1); ya,xa=box(a)
+            for k in range(6):
+                w=cv2.imread(f'{OUT}/walk_{d}_{k}.png',-1); yw,xw=box(w); dy=yw-ya; dx=int(round(xw.mean()-xa.mean())); cut=16; w[:cut+dy]=0
+                h_=np.roll(b,(dy,dx),(0,1)); m=h_[...,3]>100; m[cut+dy:]=False; m[:max(dy,0)]=False; w[m]=h_[m]; cv2.imwrite(N+f'walk_{d}_{k}.png',w)
+        for d,at in(('north',(45,42)),('north-east',(40,44)),('north-west',(43,40))):
+            f=N+f'rotation_{d}.png'; im=cv2.imdecode(np.frombuffer(subprocess.run(['git','show','564a634:./'+f],capture_output=True).stdout,np.uint8),-1); cv2.imwrite(f,blade(im,d,at))

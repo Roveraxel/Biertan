@@ -53,6 +53,7 @@ func _people() -> void:
 	add_prop("npc", "orchard", "The orchard keeper", at(2256, 754), "E   Speak with the orchard keeper", Color("5a4a2a"))
 	add_prop("npc", "mbaker", "The baker", at(1330, 1186), "E   Speak with the baker", Color("6a5a4a"))
 	add_prop("npc", "mchild", "A child", at(700, 880), "E   Speak with the child")
+	add_prop("npc", "vladmarin", "Vlad Marin", at(VM.x, VM.y), "E   Speak with Vlad Marin")
 	kids.append(add_prop("npc", "kidsa", "Children", at(1306, 818), "E   ..."))
 	kids.append(add_prop("npc", "kidsb", "Children", at(1350, 814), "E   ..."))
 	granny = add_prop("npc", "mgranny", "A grandmother", at(1560, 890), "E   ...")
@@ -79,7 +80,12 @@ func _process(dt: float) -> void:
 	var bare := G.side_has("ml_pantsless") and not G.side_has("ml_pants") and not in_flashback
 	G.player.no_trousers = bare
 	if in_flashback and flash_id == "dog": _dog_step(dt)
-	elif in_flashback and G.player.drunk_t <= 0.0: G.player.drunk_t = 2.0
+	elif in_flashback:
+		if G.player.drunk_t <= 0.0: G.player.drunk_t = 2.0
+		cheer_t -= dt
+		if cheer_t <= 0.0 and G.state == G.State.PLAY and is_instance_valid(friend):
+			cheer_t = 3.4
+			Fx.text(friend.pos, CHEER[cheer_n % CHEER.size()], Color(1, 0.92, 0.75), 95.0); cheer_n += 1
 	if dusk: _dusk_step(dt)
 	if not bare or G.state != G.State.PLAY: return
 	var pl: Vector2 = G.player.pos
@@ -97,6 +103,16 @@ func _process(dt: float) -> void:
 		Audio.sfx_at("bark", dog_at, -8.0)
 
 # ------------------------------------------------------------------ the flashbacks
+
+const VM := Vector2(1120, 905)
+const CHEER := ["You're doing very well!", "Look at those ARMS!", "Behind you! No. The other behind!", "I believe in you!", "Salma should see this!"]
+var friend: Prop                  # Vlad Marin, wherever there is a bad idea
+var cheer_t := 0.0
+var cheer_n := 0
+
+func _bring_friend(at_: Vector2) -> void:
+	friend = add_prop("npc", "vmlast", "Vlad Marin", free_spot(at_, 30.0), "")
+	flash_props.append(friend); cheer_t = 1.5
 
 func flash_line() -> String:
 	match flash_id:
@@ -122,11 +138,12 @@ func flashback(id: String) -> void:
 	match id:
 		"cup":
 			Hud.banner("LAST NIGHT · CRIȘ", "The feast. Your cup is never empty for long.")
+			_bring_friend(g + Vector2(-190, -40))
 			G.start_choice("Last night", [
-				"(You're standing on the table. You have opinions.)", "Somebody's uncle: Speech!",
+				"(You're standing on the table. You have opinions.)", "Vlad Marin: Tell them! Tell them all of it!",
 			], ["(Dance.)", "I'll wrestle all of you.", "(Sing.)"], func(pick: int):
 				var said := ["(You dance. It's going very well. Then there's no more table.)", "(Nobody wants to. You explain to them why they do.)", "(You know one song. It's about Ion's mother. It isn't about that Ion's mother, but he can't know that.)"]
-				G.start_dialogue("Last night", [said[pick], "Ion: What did you say?"], func():
+				G.start_dialogue("Last night", [said[pick], "Vlad Marin: That's what I'd have done.", "Ion: What did you say?", "(Vlad Marin holds your coat. He says you don't need any help. He says it from quite far away.)"], func():
 					Hud.banner("THE BRAWL", "There are two of everybody. Hit the one in the middle.")
 					for i in 4:
 						var a := i * PI / 2.0 + 0.4
@@ -136,9 +153,11 @@ func flashback(id: String) -> void:
 		"twig":
 			Hud.banner("LAST NIGHT · THE FOREST EDGE", "An old woman under the trees. You have something important to tell her.")
 			flash_props.append(add_prop("npc", "muma", "Muma Pădurii", free_spot(g + Vector2(0, -180), 30.0), ""))
+			_bring_friend(g + Vector2(-230, 70))
 			flash_props.append(add_prop("npc", "mbear", "The bear", free_spot(g + Vector2(260, -60), 40.0), ""))
 			G.start_choice("Last night", [
 				"(She's standing at the edge of the wood. The moon's on her. She has moss in her hair and a beetle.)",
+				"Vlad Marin: Tell her. If you don't tell them, they leave you. If you do tell them they leave you as well, but you've told them.",
 				"(You've had a lot to drink, and you've never been so sure of anything.)",
 			], ["You're the most beautiful woman in Transylvania.", "I'll look after them. All of them. I swear on my hat.", "Take my flute."], func(pick: int):
 				var said := [
@@ -152,14 +171,17 @@ func flashback(id: String) -> void:
 					"Muma Pădurii: Asking what?",
 					"> If they're hungry.",
 					"(She's quiet for a while. The bear puts his paw on your shoulder. You both nearly go over.)",
+					"Vlad Marin: I never said anything like that to Salma.", "Muma Pădurii: (without looking at him) She told me.",
 					"Muma Pădurii: Sleep. Then come and say it again.",
 				], func():
 					G.side_add("ml_fluier")
 					_end_flash()))
 		_:
 			Hud.banner("LAST NIGHT · THE PLUM ORCHARD", "The top tree has the best plums. You fall out of it. Then the wolves come.")
+			_bring_friend(g + Vector2(-170, -60))
 			G.start_dialogue("Last night", [
-				"(The best ones are at the top. You're at the top.)", "(You're not at the top.)", "(Yellow eyes. Six of them, or three, and you're seeing double.)", "(A branch. A barrel lid.)", "> COME ON, THEN.",
+				"Vlad Marin: Salma liked plums. (He looks up.) The good ones are at the top. You could do it. Look at you.",
+				"(The best ones are at the top. You're at the top.)", "(You're not at the top.)", "(Yellow eyes. Six of them, or three, and you're seeing double.)", "Vlad Marin: Three of them, one of you. That's nearly fair.", "(He's in the tree. He got up there very quickly, for a man with a broken heart.)", "(A branch. A barrel lid.)", "> COME ON, THEN.",
 			], func():
 				for i in 3:
 					var a := i * 2.1
@@ -174,6 +196,7 @@ func _foe_down() -> void:
 	if flash_id == "cup":
 		G.start_dialogue("Last night", [
 			"(Ion's asleep. You've put a coat on him. It's his.)",
+			"Vlad Marin: Beautiful. Nobody ever hit anybody for me. (He's got two cups. They're both for you.)",
 			"(You take a cup for the road. You remember the road. You remember most of the cup.)",
 		], _end_flash)
 	elif flash_id == "stones":
@@ -183,7 +206,7 @@ func _foe_down() -> void:
 			"(They run. You run after them, to say no hard feelings.)", "(There's a church in the way.)",
 			"(Up. A rope. You pull it. It's the loudest thing you've ever done and you do it again.)",
 			"(And from a long way off, over all the hills, something answers. One stroke. Like somebody clearing his throat.)",
-			"> I AM THE KING OF MĂLÂNCRAV!", "(A king has a flag. You look down to see what you've got.)",
+			"> I AM THE KING OF MĂLÂNCRAV!", "Vlad Marin: (from a long way down) A king needs a FLAG!", "(That's true. You look down to see what you've got.)",
 		], _end_flash)
 
 func _end_flash() -> void:
@@ -252,6 +275,7 @@ func _dog_begin() -> void:
 	await Hud.fade_to(0.0, 0.5)
 	G.start_dialogue("Azorel", [
 		"(He's fallen out of a tree. He's all right. He's told the tree it's all right too.)", "(He smells of plums, and plums, and bear.)",
+		"(The tall one's asleep under what's left of it. He's still complaining.)",
 		"(There's hay by the church. If he lies down here the wolves will come back.)", "(You'll have to walk him.)"])
 
 func _dog_step(dt: float) -> void:

@@ -1,10 +1,10 @@
 ## "The Morning After", Mălâncrav. The hunter wakes without his trousers and reconstructs the night from four
-## witnesses and three memories (each a short playable flashback), climbs the tower for his trousers, clears
+## witnesses, the man who got him drunk (Vlad Marin) and three memories (each a short playable flashback), climbs the tower for his trousers, clears
 ## the crypt his bell-ringing woke, and keeps a drunken oath to Muma Pădurii.
 class_name MlQuest
 extends RefCounted
 
-const WITNESSES := ["msexton", "orchard", "mbaker", "mchild"]
+const WITNESSES := ["msexton", "orchard", "mbaker", "mchild", "vladmarin"]
 const FLASH := ["cup", "twig", "stones"]
 
 static var crypt_door := Vector2.ZERO
@@ -79,13 +79,14 @@ func _timeline() -> String:
 	parts.append("the brawl at Criș" if has("ml_f_cup") else "? ? ?")
 	parts.append(("the old woman at the forest edge" if has("ml_f_twig") else "an old woman at the forest edge? ? ?") if has("ml_c_mchild") else "? ? ?")
 	parts.append(("the plum tree, the wolves, the tower" if has("ml_f_stones") else "a plum thief and wolves? ? ?") if has("ml_c_orchard") else "? ? ?")
+	if has("ml_c_vladmarin"): parts.append("Vlad Marin, filling the cup")
 	if has("ml_c_mbaker"): parts.append("a bear eating a loaf")
 	return " → ".join(parts) + "  (witnesses %d/%d, memories %d/%d)" % [heard(), WITNESSES.size(), remembered(), FLASH.size()]
 
 func marker(id: String) -> bool:
 	match id:
 		"petru": return not has("ml_job")
-		"msexton", "orchard", "mbaker", "mchild":
+		"msexton", "orchard", "mbaker", "mchild", "vladmarin":
 			return (has("ml_job") and not has("ml_c_" + id)) or (id == "msexton" and has("ml_stake") and not has("ml_done"))
 		"muma": return has("ml_moroi") and not has("ml_stake")
 	return false
@@ -114,15 +115,16 @@ func talk(id: String) -> bool:
 			_witness("orchard", "The orchard keeper", [
 				"(He looks at your legs. He looks at the sky.)", "Nice morning.", "> What happened to your tree?",
 				"Somebody fell out of it. The top one. After the good plums. I give him that, he knew which ones.",
-				"Then the wolves came, and he stood there with a branch and the lid off my barrel. He was singing.", "> Did he win?", "I'm not sure they were playing the same game."])
+				"Then the wolves came, and he stood there with a branch and the lid off my barrel. He was singing. Your friend was up what's left of the tree. He kept shouting that you were doing very well.", "> Did he win?", "I'm not sure they were playing the same game."])
 		"mbaker":
 			_witness("mbaker", "The baker", [
 				"Two in the morning. I open the shutter, there's a bear.", "> And?", "He was sitting. He had one of my loaves in both hands. He nodded at me.",
-				"There was a man with him, explaining something about love.", "> To the bear?", "The bear thought he should tell her."])
+				"There were two men with him. One was explaining love. The good-looking one was saying it never lasts.", "> To the bear?", "The bear thought he should tell her."])
 		"mchild":
 			_witness("mchild", "A child", [
 				"You told her she was beautiful!", "> Who?", "The old one! At the wood! With the bark! (She can hardly stand.)",
 				"She went green! And then you gave her your flute, and you got down on your knee, and you fell over!"])
+		"vladmarin": _vlad_marin()
 		"kidsa", "kidsb": G.start_dialogue("Children", ["Your Majesty!"] if has("ml_pants") else ["(They can't speak. One of them has to be held up.)"])
 		"mgranny": G.start_dialogue("A grandmother", ["Well. Now I can't see anything. (She sounds disappointed.)"] if has("ml_pants") else ["Shame on you! Next to a church!", "(She has brought a chair out.)"])
 		"muma":
@@ -130,6 +132,28 @@ func talk(id: String) -> bool:
 		"mbear": G.start_dialogue("The bear", ["(It still has your bow on its leg. It's grey now. It shows it to you.)"])
 		_: return false
 	return true
+
+## Tall, handsome, fit, and left by everybody. He filled the cup last night and thought every idea was a good one.
+func _vlad_marin() -> void:
+	var who := "Vlad Marin"
+	if not has("ml_job"):
+		G.start_dialogue(who, ["(He lifts his cup to you. He looks at your legs.)", "You see? You left them. For me it's always the other way round."])
+		return
+	var first := not has("ml_c_vladmarin")
+	mark("ml_c_vladmarin")
+	if first: Hud.toast("Last night: %d/%d witnesses" % [heard(), WITNESSES.size()])
+	if has("vm_listen"): G.start_dialogue(who, ["Say something.", "> What?", "Anything. I'm practising."]); return
+	if has("vm_drink"): G.start_dialogue(who, ["(He's found another cup.) To Salma. No. To you. You didn't leave.", "> I'm leaving now.", "(He nods. He's used to it.)"]); return
+	Talk.open("vladmarin", who, ["(He hasn't slept, and it suits him. He's got a cup. It's early for a cup.)", "My friend! What a night. You were magnificent."] if first else ["Sit. Everybody else is leaving me, you may as well sit."], func() -> Array:
+		var list: Array = [
+			["drunk", "Did you get me drunk?", ["I kept you company. You held the cup.", "> Who filled it?", "Somebody had to. You had plans."]],
+			["stop", "Why didn't you stop me?", ["From what? You said, I'm going to tell that old woman she's beautiful. I said, tell her. You said, I'm going up that tree. I said, look at those arms, of course you are.", "> And the trousers?", "You said a king needs a flag. I said, a king does need a flag."]],
+			["salma", "Who's Salma?", ["(He puts the cup down for that one.)", "She left me. Thursday. She said, Vlad Marin, you're very beautiful and I'm very tired.", "She took the good pan."]]]
+		if Talk.asked("vladmarin", "salma"): list.append(["others", "Has this happened before?", ["Ilse. Then the other Ilse. Then Dorothea, and she'd only come about the roof.", "> What did they say?", "All the same thing. All of them. I wasn't listening."]])
+		if Talk.asked("vladmarin", "others"):
+			list.append(["listen", "Next time, listen to her.", ["To what?", "> To what she says.", "(He's quiet for so long that a hen comes to have a look.)", "The whole thing?"], {"end": true, "do": func(): mark("vm_listen")}])
+			list.append(["better", "You're better off without them.", ["That's what I say! That's what I told you about the trousers.", "(He fills the cup.)"], {"end": true, "do": func(): mark("vm_drink")}])
+		return list)
 
 func _petru() -> void:
 	if not has("ml_job"):

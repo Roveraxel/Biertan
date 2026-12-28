@@ -163,7 +163,7 @@ func _key(k: String, x: float, y: float) -> float:   # a letter on a worn bone c
 func _keys(H: float, a: float) -> void:
 	if a < 1.0: draw_set_transform(Vector2(0, roundf((1.0 - a) * 30.0)))
 	var x := 10.0
-	for it in [["WASD", "walk"], ["click", "strike"], ["Space", "dodge"], ["Q", "drink"], ["M", "map"]]:
+	for it in [["WASD", "walk"], ["click", "strike"], ["Space", "dodge"], ["Q", "drink"], ["M", "map"], ["Esc", "save, menu"]]:
 		x += _key(it[0], x, H - 24) + 4; say(Vector2(x, H - 13), it[1], DIM); x += wide(it[1]) + 11
 	draw_set_transform(Vector2.ZERO)
 
@@ -189,6 +189,8 @@ func _prompt(near: Node) -> void:
 	if key: s = s.substr(1).strip_edges()
 	var at := _at(Fx.to3(near.pos, 1.75 if near is Prop and near.kind == "npc" else 1.2))
 	var w := wide(s) + (28.0 if key else 12.0)
+	var head := _at(Fx.to3(G.player.pos, 2.3))   # never across the hunter's face
+	if absf(head.x - at.x) < w / 2 + 10 and at.y > head.y and at.y - 20 < _at(Fx.to3(G.player.pos)).y: at.y = head.y
 	var r := Rect2(floorf(clampf(at.x - w / 2, 4, size.x - w - 4)), floorf(clampf(at.y - 20, 64, size.y - 32)), w, 19)
 	tag(r)
 	var x := r.position.x + 6

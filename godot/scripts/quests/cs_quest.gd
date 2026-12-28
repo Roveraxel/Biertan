@@ -113,6 +113,12 @@ func talk(id: String) -> bool:
 		"towerkid": _mad("towerkid", "A boy by the church", ["In... and out. In... and out.", "> What is?", "The tower. It's got a cold."])
 		"muma":
 			if is_instance_valid(G.level) and G.level.has_method("meet_muma"): G.level.meet_muma()
+		"vladmarin":
+			Talk.open("vmfeast", "Vlad Marin", ["(He's the best-looking man at the table, and he's looking at the table.)", "Sit. There's room. There's always room next to me."], func() -> Array: return [
+				["who", "Who are you?", ["Vlad Marin. I mow. I lift things. I ran to Mălâncrav once for a bet.", "> Did you win?", "There was a girl at the other end. She'd moved."]],
+				["salma", "What's the matter?", ["Salma's left me. On Thursday. I'd just done my hair.", "> Why did she go?", "She said I only talk about myself. I said, me?"]],
+				["drink", "How many have you had?", ["Not enough to forget her name.", "It's Salma."]],
+				["later", "Gheorghe's waiting for me.", ["Go, go. Everybody goes. I'll keep you a cup."], {"end": true, "keep": true}]])
 		"feaster": G.start_dialogue("A villager", ["I bowed to a scarecrow. For three days. (He looks over his shoulder.) Don't tell my wife.", "> The hen?", "She doesn't know I know."])
 		_: return false
 	return true
@@ -135,7 +141,9 @@ func _gheorghe() -> void:
 			"(He looks at the fire. The whole street's rye is in it.)",
 			"She laid eggs in that hat. Real ones. We ate them. I haven't asked Denisa about it and I'm not going to.",
 			"Sit down. No, here. You're the only guest this month who hasn't told me what the church is thinking.",
-			"(A cup. Somebody's uncle. Another cup. Something green, from Denisa's shelf.)",
+			"(The man next to you fills your cup. He's tall. He's handsome. There's nobody else on his bench.)",
+			"Vlad Marin: Salma's left me.", "> I'm sorry.", "Vlad Marin: Drink. (He fills it again.) They all leave me. Every one. Drink.",
+			"(Another cup. Something green, from Denisa's shelf. He's telling you about Ilse now.)",
 			"(It's the first time on this road that you don't say no.)", "(The lanterns have got brothers.)", "(The fiddles go on without you.)",
 		], func(): if is_instance_valid(G.level) and G.level.has_method("feast"): G.level.feast())
 	else: G.start_dialogue(who, ["You sang.", "> I don't sing.", "No, I know that now."])

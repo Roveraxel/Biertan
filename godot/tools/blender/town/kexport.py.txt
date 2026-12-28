@@ -11,7 +11,7 @@ for r in range(NR):
 pic=cv2.imread(N+'.png'); T=lambda q:(np.array(q,float)*2).round().astype(np.int32); F=lambda p:np.array((p[0]/19.8,-p[1]/9.9)); G=lambda p:(p[0]*19.8,-p[1]*9.9)
 def cross(m,a,b,mid,hw,t0,t1,v):   # a passage through a wall that runs a-b
     a,b=F(a),F(b); e=(b-a)/np.linalg.norm(b-a); n=np.array([-e[1],e[0]]); p=a+e*np.dot(F(mid)-a,e); cv2.fillConvexPoly(m,T([G(p+e*s*hw+n*t) for s,t in((-1,t0),(1,t0),(1,t1),(-1,t1))]),v)
-OPEN=S['open']; KEEP=S['keep']; SKIP=('mound','wheel_','beds','_roof','_cap','_parts','bridge','cartwheel','garden_cap','shop_hams','forge_glow')
+OPEN=S['open']; KEEP=S['keep']; SKIP=('apples','mound','wheel_','beds','_roof','_cap','_parts','bridge','cartwheel','garden_cap','shop_hams','forge_glow')
 def foot(gn):
     m=np.zeros((H,W),np.uint8)
     for mesh,zm,polys in LOW[gn]:
