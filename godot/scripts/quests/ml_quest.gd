@@ -1,5 +1,5 @@
 ## "The Morning After", Mălâncrav. The hunter wakes without his trousers and reconstructs the night from four
-## witnesses, the man who got him drunk (Vlad Marin) and three memories (each a short playable flashback), climbs the tower for his trousers, clears
+## witnesses, the man who got him drunk (Vlad) and three memories (each a short playable flashback), climbs the tower for his trousers, clears
 ## the crypt his bell-ringing woke, and keeps a drunken oath to Muma Pădurii.
 class_name MlQuest
 extends RefCounted
@@ -39,6 +39,7 @@ func _to(id: String, label: String) -> Array:
 
 func target() -> Array:
 	if _flashing(): return G.level.dog_target()
+	if G.current == "belltower": return G.level.climb_target()
 	if G.current == "malcrypt": return []
 	if not has("ml_job"): return _to("petru", "Petru the farmer")
 	if remembered() < FLASH.size() or heard() < WITNESSES.size():
@@ -62,7 +63,7 @@ func target() -> Array:
 
 func objective() -> String:
 	if _flashing(): return G.level.flash_line()
-	if G.current == "malcrypt": return G.level.line()
+	if G.current in ["malcrypt", "belltower"]: return G.level.line()
 	if not has("ml_arrive"): return ""
 	if not has("ml_pants") and not has("ml_job"): return "Find my pants.  (What happened last night?)"
 	if not has("ml_pants") and (heard() < WITNESSES.size() or remembered() < FLASH.size()):
@@ -79,7 +80,7 @@ func _timeline() -> String:
 	parts.append("the brawl at Criș" if has("ml_f_cup") else "? ? ?")
 	parts.append(("the old woman at the forest edge" if has("ml_f_twig") else "an old woman at the forest edge? ? ?") if has("ml_c_mchild") else "? ? ?")
 	parts.append(("the plum tree, the wolves, the tower" if has("ml_f_stones") else "a plum thief and wolves? ? ?") if has("ml_c_orchard") else "? ? ?")
-	if has("ml_c_vladmarin"): parts.append("Vlad Marin, filling the cup")
+	if has("ml_c_vladmarin"): parts.append("Vlad, filling the cup")
 	if has("ml_c_mbaker"): parts.append("a bear eating a loaf")
 	return " → ".join(parts) + "  (witnesses %d/%d, memories %d/%d)" % [heard(), WITNESSES.size(), remembered(), FLASH.size()]
 
@@ -135,7 +136,7 @@ func talk(id: String) -> bool:
 
 ## Tall, handsome, fit, and left by everybody. He filled the cup last night and thought every idea was a good one.
 func _vlad_marin() -> void:
-	var who := "Vlad Marin"
+	var who := "Vlad"
 	if not has("ml_job"):
 		G.start_dialogue(who, ["(He lifts his cup to you. He looks at your legs.)", "You see? You left them. For me it's always the other way round."])
 		return
@@ -146,9 +147,9 @@ func _vlad_marin() -> void:
 	if has("vm_drink"): G.start_dialogue(who, ["(He's found another cup.) To Salma. No. To you. You didn't leave.", "> I'm leaving now.", "(He nods. He's used to it.)"]); return
 	Talk.open("vladmarin", who, ["(He hasn't slept, and it suits him. He's got a cup. It's early for a cup.)", "My friend! What a night. You were magnificent."] if first else ["Sit. Everybody else is leaving me, you may as well sit."], func() -> Array:
 		var list: Array = [
-			["drunk", "Did you get me drunk?", ["I kept you company. You held the cup.", "> Who filled it?", "Somebody had to. You had plans."]],
+			["drunk", "What happened last night?", ["Everything. (He's proud of it.)", "You danced. You fell in love. You fell out of a tree. Then I went up the tower to call Salma, and you came up after me to get me down.", "> Did she answer?", "Biertan answered."]],
 			["stop", "Why didn't you stop me?", ["From what? You said, I'm going to tell that old woman she's beautiful. I said, tell her. You said, I'm going up that tree. I said, look at those arms, of course you are.", "> And the trousers?", "You said a king needs a flag. I said, a king does need a flag."]],
-			["salma", "Who's Salma?", ["(He puts the cup down for that one.)", "She left me. Thursday. She said, Vlad Marin, you're very beautiful and I'm very tired.", "She took the good pan."]]]
+			["salma", "Who's Salma?", ["(He puts the cup down for that one.)", "She left me. Thursday. She said, Vlad, you're very beautiful and I'm very tired.", "She took the good pan."]]]
 		if Talk.asked("vladmarin", "salma"): list.append(["others", "Has this happened before?", ["Ilse. Then the other Ilse. Then Dorothea, and she'd only come about the roof.", "> What did they say?", "All the same thing. All of them. I wasn't listening."]])
 		if Talk.asked("vladmarin", "others"):
 			list.append(["listen", "Next time, listen to her.", ["To what?", "> To what she says.", "(He's quiet for so long that a hen comes to have a look.)", "The whole thing?"], {"end": true, "do": func(): mark("vm_listen")}])
@@ -181,7 +182,7 @@ func _msexton() -> void:
 	else:
 		_witness("msexton", "The bell-ringer", [
 			"Three in the morning. My bell.", "> How was it?", "...Not bad. You've got no left hand, but you've got feeling.",
-			"I didn't go up. There was a man on my roof shouting that he had no flag, and then he had one. (He looks up. You look up. You both look down again.)"])
+			"I didn't go up. There was a man up there shouting for a Salma. And another one shouting that he had no flag, and then he had one. (He looks up. You look up. You both look down again.)"])
 
 func _witness(id: String, who: String, lines: Array) -> void:
 	if not has("ml_job"):
@@ -198,6 +199,7 @@ func use(p: Prop) -> void:
 			if has("ml_f_" + p.id): return
 			if not unlocked(p.id): G.start_dialogue(p.display, ["(It seems to know you. You don't know it.)"])
 			else: G.level.flashback(p.id)
+		"rope": G.level.use_rope()
 		"tower":
 			if has("ml_pants"): G.start_dialogue("The church tower", ["(The weathervane looks cold.)"])
 			elif remembered() < FLASH.size() or heard() < WITNESSES.size(): G.start_dialogue("The church tower", ["(There's something on the weathervane. It's brown. It has two legs.)", "> Later."])

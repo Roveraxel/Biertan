@@ -1,28 +1,28 @@
-## Things that travel the road with the hunter, whatever village he is in: Magda and Vlad with the cart,
+## Things that travel the road with the hunter, whatever village he is in: Magda and Laurențiu with the cart,
 ## Lorena's notes left at the troițe, and the small bags of dark earth somebody keeps leaving one village ahead.
 class_name Road
 extends RefCounted
 
-## Where the cart has pulled up: [what Vlad says, what Magda says].
+## Where the cart has pulled up: [what Laurențiu says, what Magda says].
 const CART := {
 	"crit": [
-		["Vlad Laurențiu: You made good time. For a man on foot.", "Magda: Good time? We have been here since TUESDAY.", "Vlad: It is Wednesday, dragă.", "Magda: EXACTLY.", "(He hands her an apple without looking. She takes it without looking. Neither of them has stopped glaring.)"],
-		["Magda: He drives like he is delivering eggs to a funeral. HAIDA, I tell him. Haida!", "Vlad, from the cart: The horse has only the four legs, Magda.", "Magda: (trying very hard not to smile) Then get a better horse."]],
+		["Laurențiu: You made good time. For a man on foot.", "Magda: Good time? We have been here since TUESDAY.", "Laurențiu: It is Wednesday, dragă.", "Magda: EXACTLY.", "(He hands her an apple without looking. She takes it without looking. Neither of them has stopped glaring.)"],
+		["Magda: He drives like he is delivering eggs to a funeral. HAIDA, I tell him. Haida!", "Laurențiu, from the cart: The horse has only the four legs, Magda.", "Magda: (trying very hard not to smile) Then get a better horse."]],
 	"sapartoc": [
-		["Vlad Laurențiu: Seventy-seven souls and no shop. I could retire here.", "Magda: You could not sit still for one afternoon.", "Vlad: I sat still for you for three years before you noticed.", "(Magda opens her mouth, shuts it again, and goes to check a wheel that does not need checking.)"],
-		["Magda: Three churches and not one of them open. I knocked at all of them. LOUDLY.", "Vlad: The whole valley heard, dragă.", "Magda: Good!"]],
+		["Laurențiu: Seventy-seven souls and no shop. I could retire here.", "Magda: You could not sit still for one afternoon.", "Laurențiu: I sat still for you for three years before you noticed.", "(Magda opens her mouth, shuts it again, and goes to check a wheel that does not need checking.)"],
+		["Magda: Three churches and not one of them open. I knocked at all of them. LOUDLY.", "Laurențiu: The whole valley heard, dragă.", "Magda: Good!"]],
 	"cris": [
-		["Vlad Laurențiu: Don't eat the bread. Magda had one slice and argued with a fence post for an hour.", "Magda: I WON that argument.", "Vlad: You did. I was very proud."],
-		["Magda: You went into that forest and came out with a twig. A TWIG. I wait an hour for a twig?", "Vlad: She was worried. She walked to the last house and back eleven times.", "Magda: I was stretching my legs!"]],
+		["Laurențiu: Don't eat the bread. Magda had one slice and argued with a fence post for an hour.", "Magda: I WON that argument.", "Laurențiu: You did. I was very proud."],
+		["Magda: You went into that forest and came out with a twig. A TWIG. I wait an hour for a twig?", "Laurențiu: She was worried. She walked to the last house and back eleven times.", "Magda: I was stretching my legs!"]],
 	"richisvillage": [
-		["Vlad Laurențiu: No note for you this time. I knocked at Lorena's in Viscri. The gate stood open and nobody came.", "Probably at the neighbours'. Still. She always comes out for the salt, and the lamp was burning in the window in broad day.", "(He turns his hat round in his hands, once.) I'll ask again on the way back."],
-		["Magda: Frost in October and seven women dancing on a hill in their shirts. I told Vlad, I am not going up there.", "Vlad: I did not ask you to.", "Magda: You were ABOUT to.", "(He was not. He lets her have it. She knows he is letting her have it.)"]],
+		["Laurențiu: No note for you this time. I knocked at Lorena's in Viscri. The gate stood open and nobody came.", "Probably at the neighbours'. Still. She always comes out for the salt, and the lamp was burning in the window in broad day.", "(He turns his hat round in his hands, once.) I'll ask again on the way back."],
+		["Magda: Frost in October and seven women dancing on a hill in their shirts. I told Laurențiu, I am not going up there.", "Laurențiu: I did not ask you to.", "Magda: You were ABOUT to.", "(He was not. He lets her have it. She knows he is letting her have it.)"]],
 }
 
 ## Lorena's notes, pinned under a stone at the troiță.
 const NOTES := {
 	"crit": ["(A folded note under a stone at the foot of the troiță. Lorena's hand, small and straight.)",
-		"\"Vlad says you walk like a man carrying a wardrobe. Azorel walks like a man carrying nothing, and he is the one who has to keep up with you.\"",
+		"\"Laurențiu says you walk like a man carrying a wardrobe. Azorel walks like a man carrying nothing, and he is the one who has to keep up with you.\"",
 		"\"Wear the scarf. L.\""],
 	"sapartoc": ["(Another note, weighted with a pebble.)",
 		"\"The dogs bark all night now. Thank you for that. Nobody in Viscri has slept since you left.\"",
@@ -31,7 +31,7 @@ const NOTES := {
 		"\"I heard about Saschiz. A giant. And you sat down and talked to it. Of course you did.\"",
 		"\"Your side of the bed is cold, and so is his basket. Give Azorel the end of the sausage. Not all of it. L.\""],
 	"malancrav": ["(A note. The paper has been folded and unfolded, as if somebody read it on the way.)",
-		"\"Vlad tells me there was a feast in Criș. He would not tell me the rest, and Magda could not stop laughing long enough to.\"",
+		"\"Laurențiu tells me there was a feast in Criș. He would not tell me the rest, and Magda could not stop laughing long enough to.\"",
 		"\"I will ask you myself. Bring the trousers. L.\""],
 }
 
@@ -43,7 +43,7 @@ const BAGS := {
 	"ieleridge": Vector2(2000, 1010),     # at the edge of the ring
 }
 
-## Vlad's căruță and its horse, one pixel of theirs to one of his; `at` is under the horse's front hoof, half way along.
+## Laurențiu's căruță and its horse, one pixel of theirs to one of his; `at` is under the horse's front hoof, half way along.
 static func cart(level: Level, at: Vector2) -> void:
 	level.add_decor(at, "horse_cart")
 	level.add_cbox(at + Vector2(-76, -44), Vector2(168, 48), -14.0)
@@ -65,7 +65,7 @@ static func dress(level: Level) -> void:
 				far = q.distance_to(tr); at = q
 		at = level.spots.get("cart", at)   # a level that knows where the cart pulls up
 		cart(level, at + Vector2(0, -40))
-		var v := level.add_prop("npc", "road_vlad", "Vlad Laurențiu", at + Vector2(-55, 60), "E   Speak with Vlad")
+		var v := level.add_prop("npc", "road_vlad", "Laurențiu", at + Vector2(-55, 60), "E   Speak with Laurențiu")
 		var mg := level.add_prop("npc", "road_magda", "Magda", at + Vector2(55, 60), "E   Speak with Magda")
 		v.facing = Vector2(1, 0); mg.facing = Vector2(-1, 0)   # squared up to each other, as always
 	if NOTES.has(id) and not G.side_has("note_" + id):
@@ -89,8 +89,8 @@ static func bags_found() -> int:
 static func use(p: Prop) -> bool:
 	var id: String = G.current
 	match p.id:
-		"road_vlad": G.start_dialogue("Vlad and Magda", CART[id][0])
-		"road_magda": G.start_dialogue("Magda and Vlad", CART[id][1])
+		"road_vlad": G.start_dialogue("Laurențiu and Magda", CART[id][0])
+		"road_magda": G.start_dialogue("Magda and Laurențiu", CART[id][1])
 		"road_note":
 			G.start_dialogue("Lorena's note", NOTES[id], func():
 				G.side_add("note_" + id)

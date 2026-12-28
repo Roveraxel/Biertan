@@ -1,0 +1,14 @@
+# The tower to the game: picture, walk mask along the treads, the rails as cut-outs. python3 belltower_export.py <game sprites/Scenes/>
+import cv2,numpy as np,json,os,sys,glob
+O=sys.argv[1]+'belltower/'; J=json.load(open('belltower.json')); w,h=J['w'],J['h']; C=6; I=np.load('belltower_i.npy'); I=I[(I.shape[0]-h)//2:,(I.shape[1]-w)//2:][:h,:w]; pic=cv2.imread('belltower.png')[...,:3]
+os.makedirs(O+'src',exist_ok=True); [os.remove(p) for p in glob.glob(O+'*.png')]; m=np.zeros((h,w),np.uint8)
+for q in J['spots']['walk']: cv2.fillPoly(m,[np.array(q).round().astype(np.int32)],1)
+low=m[int(J['spots']['way'][0][1])-10:]; M=np.array([[m[y*C:y*C+C,x*C:x*C+C].mean()>.5 for x in range(-(-w//C))] for y in range(h//C)]).astype(np.uint8); k,l,s,_=cv2.connectedComponentsWithStats(M,connectivity=4); print('pieces',[int(v) for v in s[1:,4]])
+cv2.imwrite(O+'walk.png',M*255); cv2.imwrite(O+'picture.png',pic); occ=[]; G={}
+for n,v in J['names'].items(): G.setdefault(v.split('|')[1],[]).append(int(n))
+for g,(a,b) in J['spots']['base'].items():
+    k=np.isin(I,G.get(g,[])); ys,xs=np.where(k)
+    if len(ys)<20: continue
+    x0,x1,y0,y1=int(xs.min()),int(xs.max())+1,int(ys.min()),int(ys.max())+1; c=np.dstack([pic[y0:y1,x0:x1],(k[y0:y1,x0:x1]*255).astype(np.uint8)]); c[c[...,3]==0]=0; cv2.imwrite(O+g+'.png',c)
+    p,q=sorted((a,b)); occ.append([g,x0,y0,x1,y1,[int(np.interp(x,(p[0],q[0]),(p[1],q[1]))) for x in list(range(x0,x1,8))+[x1-1]]])
+json.dump(occ,open(O+'occ.json','w')); json.dump([[round(v) for v in p] for p in J['spots']['way']],open(O+'way.json','w')); v=pic.copy(); W=cv2.resize(M,(M.shape[1]*C,M.shape[0]*C),interpolation=0)[:h,:w]; v[:W.shape[0]][W>0]=(v[:W.shape[0]][W>0]*.5+np.array([200,120,0])*.5).astype(np.uint8); cv2.imwrite('/tmp/w/bt.png',cv2.resize(v,None,fx=.62,fy=.62)); print('cut-outs',len(occ),J['spots']['way'])

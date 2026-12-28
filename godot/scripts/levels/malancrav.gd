@@ -53,7 +53,7 @@ func _people() -> void:
 	add_prop("npc", "orchard", "The orchard keeper", at(2256, 754), "E   Speak with the orchard keeper", Color("5a4a2a"))
 	add_prop("npc", "mbaker", "The baker", at(1330, 1186), "E   Speak with the baker", Color("6a5a4a"))
 	add_prop("npc", "mchild", "A child", at(700, 880), "E   Speak with the child")
-	add_prop("npc", "vladmarin", "Vlad Marin", at(VM.x, VM.y), "E   Speak with Vlad Marin")
+	add_prop("npc", "vladmarin", "Vlad", at(VM.x, VM.y), "E   Speak with Vlad")
 	kids.append(add_prop("npc", "kidsa", "Children", at(1306, 818), "E   ..."))
 	kids.append(add_prop("npc", "kidsb", "Children", at(1350, 814), "E   ..."))
 	granny = add_prop("npc", "mgranny", "A grandmother", at(1560, 890), "E   ...")
@@ -105,13 +105,14 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------ the flashbacks
 
 const VM := Vector2(1120, 905)
+static var STONES := Vector2.ZERO   # where he stood when the plum stones took him back
 const CHEER := ["You're doing very well!", "Look at those ARMS!", "Behind you! No. The other behind!", "I believe in you!", "Salma should see this!"]
-var friend: Prop                  # Vlad Marin, wherever there is a bad idea
+var friend: Prop                  # Vlad, wherever there is a bad idea
 var cheer_t := 0.0
 var cheer_n := 0
 
 func _bring_friend(at_: Vector2) -> void:
-	friend = add_prop("npc", "vmlast", "Vlad Marin", free_spot(at_, 30.0), "")
+	friend = add_prop("npc", "vmlast", "Vlad", free_spot(at_, 30.0), "")
 	flash_props.append(friend); cheer_t = 1.5
 
 func flash_line() -> String:
@@ -124,6 +125,7 @@ func flash_line() -> String:
 func flashback(id: String) -> void:
 	in_flashback = true; flash_id = id
 	flash_from = G.player.pos
+	if id == "stones": STONES = flash_from
 	if id == "dog":
 		_dog_begin()
 		return
@@ -140,10 +142,10 @@ func flashback(id: String) -> void:
 			Hud.banner("LAST NIGHT · CRIȘ", "The feast. Your cup is never empty for long.")
 			_bring_friend(g + Vector2(-190, -40))
 			G.start_choice("Last night", [
-				"(You're standing on the table. You have opinions.)", "Vlad Marin: Tell them! Tell them all of it!",
+				"(You're standing on the table. You have opinions.)", "Vlad: Tell them! Tell them all of it!",
 			], ["(Dance.)", "I'll wrestle all of you.", "(Sing.)"], func(pick: int):
 				var said := ["(You dance. It's going very well. Then there's no more table.)", "(Nobody wants to. You explain to them why they do.)", "(You know one song. It's about Ion's mother. It isn't about that Ion's mother, but he can't know that.)"]
-				G.start_dialogue("Last night", [said[pick], "Vlad Marin: That's what I'd have done.", "Ion: What did you say?", "(Vlad Marin holds your coat. He says you don't need any help. He says it from quite far away.)"], func():
+				G.start_dialogue("Last night", [said[pick], "Vlad: That's what I'd have done.", "Ion: What did you say?", "(Vlad holds your coat. He says you don't need any help. He says it from quite far away.)"], func():
 					Hud.banner("THE BRAWL", "There are two of everybody. Hit the one in the middle.")
 					for i in 4:
 						var a := i * PI / 2.0 + 0.4
@@ -157,7 +159,7 @@ func flashback(id: String) -> void:
 			flash_props.append(add_prop("npc", "mbear", "The bear", free_spot(g + Vector2(260, -60), 40.0), ""))
 			G.start_choice("Last night", [
 				"(She's standing at the edge of the wood. The moon's on her. She has moss in her hair and a beetle.)",
-				"Vlad Marin: Tell her. If you don't tell them, they leave you. If you do tell them they leave you as well, but you've told them.",
+				"Vlad: Tell her. If you don't tell them, they leave you. If you do tell them they leave you as well, but you've told them.",
 				"(You've had a lot to drink, and you've never been so sure of anything.)",
 			], ["You're the most beautiful woman in Transylvania.", "I'll look after them. All of them. I swear on my hat.", "Take my flute."], func(pick: int):
 				var said := [
@@ -171,7 +173,7 @@ func flashback(id: String) -> void:
 					"Muma Pădurii: Asking what?",
 					"> If they're hungry.",
 					"(She's quiet for a while. The bear puts his paw on your shoulder. You both nearly go over.)",
-					"Vlad Marin: I never said anything like that to Salma.", "Muma Pădurii: (without looking at him) She told me.",
+					"Vlad: I never said anything like that to Salma.", "Muma Pădurii: (without looking at him) She told me.",
 					"Muma Pădurii: Sleep. Then come and say it again.",
 				], func():
 					G.side_add("ml_fluier")
@@ -180,8 +182,8 @@ func flashback(id: String) -> void:
 			Hud.banner("LAST NIGHT · THE PLUM ORCHARD", "The top tree has the best plums. You fall out of it. Then the wolves come.")
 			_bring_friend(g + Vector2(-170, -60))
 			G.start_dialogue("Last night", [
-				"Vlad Marin: Salma liked plums. (He looks up.) The good ones are at the top. You could do it. Look at you.",
-				"(The best ones are at the top. You're at the top.)", "(You're not at the top.)", "(Yellow eyes. Six of them, or three, and you're seeing double.)", "Vlad Marin: Three of them, one of you. That's nearly fair.", "(He's in the tree. He got up there very quickly, for a man with a broken heart.)", "(A branch. A barrel lid.)", "> COME ON, THEN.",
+				"Vlad: Salma liked plums. (He looks up.) The good ones are at the top. You could do it. Look at you.",
+				"(The best ones are at the top. You're at the top.)", "(You're not at the top.)", "(Yellow eyes. Six of them, or three, and you're seeing double.)", "Vlad: Three of them, one of you. That's nearly fair.", "(He's in the tree. He got up there very quickly, for a man with a broken heart.)", "(A branch. A barrel lid.)", "> COME ON, THEN.",
 			], func():
 				for i in 3:
 					var a := i * 2.1
@@ -196,18 +198,18 @@ func _foe_down() -> void:
 	if flash_id == "cup":
 		G.start_dialogue("Last night", [
 			"(Ion's asleep. You've put a coat on him. It's his.)",
-			"Vlad Marin: Beautiful. Nobody ever hit anybody for me. (He's got two cups. They're both for you.)",
+			"Vlad: Beautiful. Nobody ever hit anybody for me. (He's got two cups. They're both for you.)",
 			"(You take a cup for the road. You remember the road. You remember most of the cup.)",
 		], _end_flash)
 	elif flash_id == "stones":
-		await G.show_story("flash_stones2")
-		Hud.fade_to(0.0, 0.6)
 		G.start_dialogue("Last night", [
-			"(They run. You run after them, to say no hard feelings.)", "(There's a church in the way.)",
-			"(Up. A rope. You pull it. It's the loudest thing you've ever done and you do it again.)",
-			"(And from a long way off, over all the hills, something answers. One stroke. Like somebody clearing his throat.)",
-			"> I AM THE KING OF MĂLÂNCRAV!", "Vlad Marin: (from a long way down) A king needs a FLAG!", "(That's true. You look down to see what you've got.)",
-		], _end_flash)
+			"(They run. You run after them, to say no hard feelings.)",
+			"Vlad: (He's seen the church tower. He's had an idea. He's already running.) She'll hear me from up THERE!",
+			"> Vlad. No. VLAD! Come DOWN!",
+		], func():
+			in_flashback = false
+			G.player.drunk_t = 0.0
+			Loader.goto_level("belltower"))
 
 func _end_flash() -> void:
 	if not in_flashback: return
@@ -275,7 +277,7 @@ func _dog_begin() -> void:
 	await Hud.fade_to(0.0, 0.5)
 	G.start_dialogue("Azorel", [
 		"(He's fallen out of a tree. He's all right. He's told the tree it's all right too.)", "(He smells of plums, and plums, and bear.)",
-		"(The tall one's asleep under what's left of it. He's still complaining.)",
+		"(The tall one's gone on ahead. You can hear him. Everybody can hear him.)",
 		"(There's hay by the church. If he lies down here the wolves will come back.)", "(You'll have to walk him.)"])
 
 func _dog_step(dt: float) -> void:
@@ -330,7 +332,7 @@ func _dog_church() -> void:
 		if is_instance_valid(e): e.queue_free()
 	flash_foes.clear()
 	G.start_dialogue("Azorel", [
-		"(He's found a door. He's found some stairs. He's told you to guard the kingdom.)", "(BONG.)", "(BONG.)",
+		"(The tall one's gone in at a door, shouting. Yours has gone in after him. He's told you to guard the kingdom.)", "(SALMAAAAAA. From very high up.)", "(BONG.)", "(BONG.)",
 		"(You put your ears flat. And then the wind goes round, and there's a smell.)", "(It isn't plums.)"], func():
 			if is_instance_valid(master): remove_prop(master)
 			trail = [[free_spot(at(1040, 560)), "(old earth. from a deep place)"], [free_spot(at(1130, 556)), "(boots. they've never been rained on)"], [free_spot(at(1215, 548)), "(soap)"]]

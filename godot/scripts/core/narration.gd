@@ -20,7 +20,7 @@ const LINES := {
 	"recap_sighisoara": [
 		"In Sighișoara the butchers' guild was losing bacon, a slab a night, and nobody had seen the thief.",
 		"My brave hunter followed flour footprints with long toes, all the way under the tower, and found the spiriduși. One of them stole his hat. He still will not talk about the hat.",
-		"So the guild feeds the little ones now, and they sweep and mend at night. And at dawn Vlad's cart took him east. Towards me.",
+		"So the guild feeds the little ones now, and they sweep and mend at night.",
 	],
 	"recap_cris": [
 		"In Criș they burned the rye in the square and laid the tables, because the curse of the forest was lifted. By him. He was very proud. Somebody's uncle kept pouring.",

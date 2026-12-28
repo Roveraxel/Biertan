@@ -70,12 +70,12 @@ func _day() -> void:
 		add_prop("npc", it[0], it[1], it[2], "E   Talk")
 	add_decor(Vector2(1610, 2700) * Z, "barrel"); add_decor(Vector2(1000, 2760) * Z, "crate"); add_decor(Vector2(880, 2600) * Z, "bench")
 	add_torch(Vector2(1300, 2650) * Z, 420.0, Color(1, 0.75, 0.5), 0.6)
-	# Vlad and Magda, by the old graves in the middle ring (at the foot of the stair once it is over)
+	# Laurențiu and Magda, by the old graves in the middle ring (at the foot of the stair once it is over)
 	var gr := in_band(1, 195.0)
 	add_prop("task", "grave", "An old grave", gr + Vector2(0, 30), "E   Look at the grave")
 	var cart := Vector2(1480, 2800) * Z if fled else gr + Vector2(150, 60)
 	add_decor(cart + Vector2(0, -40), "handcart", 30.0)
-	var v := add_prop("npc", "bvlad", "Vlad Laurențiu", cart + Vector2(-55, 30), "E   Speak with Vlad")
+	var v := add_prop("npc", "bvlad", "Laurențiu", cart + Vector2(-55, 30), "E   Speak with Laurențiu")
 	var mg := add_prop("npc", "bmagda", "Magda", _clear(cart + (Vector2(55, 30) if fled else Vector2(10, -95))), "E   Speak with Magda")
 	v.facing = Vector2(1, 0); mg.facing = Vector2(-1, 0)
 	add_prop("clue", "kennel", "A kennel", in_band(0, 62.0) + Vector2(0, 50), "E   Look at the kennel")
@@ -178,7 +178,7 @@ func _guard_down(ring: int) -> void:
 func ionut_out() -> void:
 	add_prop("npc", "ionut", "Ionuț", spots["ioncell"] + Vector2(60, 70), "E   Speak with Ionuț", Color("4a6a3a"))
 
-## Ionuț goes down to Vlad's cart and home.
+## Ionuț goes down to Laurențiu's cart and home.
 func ionut_leaves() -> void:
 	var p := _prop("ionut")
 	if p: p.walk(find_path(p.pos, on_ring(1, 20.0), 8.0, p), 150.0, func(): p.retire())

@@ -54,7 +54,7 @@ const STORIES := {
 		"panels": [
 			{"art": "sighisoara_1", "text": "The guild's bacon was going missing from the Butchers' Tower, a slab a night, and Meister Thomas wanted a man who could catch thieves nobody had seen."},
 			{"art": "sighisoara_2", "text": "Flour footprints with long toes led under the tower, to the spiriduși: little house spirits gone hungry since the town stopped leaving them a bowl. One of them took the hunter's hat."},
-			{"art": "sighisoara_3", "text": "Now the guild feeds them, and they sweep and mend at night. The hat came back. At dawn Vlad Laurențiu's cart left for Viscri, Magda arguing on the bench and Azorel guarding the salt."},
+			{"art": "sighisoara_3", "text": "Now the guild feeds them, and they sweep and mend at night. The hat came back. At dawn Laurențiu's cart left for Viscri, Magda arguing on the bench and Azorel guarding the salt."},
 		],
 		"fact": "",
 	},
@@ -102,7 +102,7 @@ const ROAD := {
 	"richisvillage": "richisvillage", "richisforest": "richisvillage", "ieleridge": "richisvillage",
 	"biertanfort": "biertanfort", "sacristy": "biertanfort", "draculhouse": "sighisoara",
 	"viscri_church": "viscri", "crit_church": "crit", "saschiz_church": "saschiz", "apold_church": "apold",
-	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara", "tintower": "sighisoara", "winter1507": "sighisoara", "cloasterf": "cloasterf", "copsa": "copsa",
+	"gorge": "gorge", "vineyard": "vineyard", "forest": "forest", "tunnel": "tunnel", "hillchurch": "sighisoara", "tintower": "sighisoara", "belltower": "malancrav", "winter1507": "sighisoara", "cloasterf": "cloasterf", "copsa": "copsa",
 }
 const NAMES := {
 	"stana": "the stână", "sighisoara": "Sighișoara", "viscri": "Viscri", "crit": "Criț", "saschiz": "Saschiz", "cloasterf": "the inn at Cloașterf", "copsa": "Copșa Mare",

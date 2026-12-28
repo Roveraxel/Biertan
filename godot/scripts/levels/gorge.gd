@@ -68,8 +68,8 @@ func _process(dt: float) -> void:
 			G.start_dialogue("The gorge", [
 				"(The cart stops. The road's turned into stones. It's the first morning since you've known them that nobody's shouted. She's wearing his hat.)",
 				"Magda: That's it for the horse. He'll have gone to Viscri, the tunnel comes out there. The other way in is through the Wolf Forest, past the vines.",
-				"Magda: Eat first. Mushroom stew. I made it.", "Vlad: I picked them.",
-				"(It's good. There's a lot of it. Azorel sniffs the bowl and goes to sit somewhere else.)", "Vlad: The spotted ones were the prettiest.",
+				"Magda: Eat first. Mushroom stew. I made it.", "Laurențiu: I picked them.",
+				"(It's good. There's a lot of it. Azorel sniffs the bowl and goes to sit somewhere else.)", "Laurențiu: The spotted ones were the prettiest.",
 				"(They're gone, and there's an old quarry in front of you, and the rock's breathing. There's a man sitting in the road with a very large book on his knee.)"])
 	if not cursed or G.state != G.State.PLAY: return
 	var live := is_instance_valid(balaur) and not balaur.done
@@ -165,8 +165,8 @@ func talk(id: String) -> bool:
 			"(It's a mill. It has a wheel. The wheel's got three boards missing and your sabre in it. There's grain all over the yard, and four sacks with holes in them.)",
 			"The miller: Why did you hit my mill?", "> It started it.",
 			"The miller: You called it a WORM.", "(Azorel yawns. He's been sitting on the same stone the whole time.)",
-			"The miller: What have you been eating?", "> Stew.", "The miller: Whose?", "> Vlad picked the mushrooms.", "The miller: Ah. He sold me some in spring. I married a gatepost.",
-			"(You put the boards back. It takes you till noon. He holds the nails and doesn't say anything, which is worse. Then you break Vlad's loaf and give him the bigger half.)",
+			"The miller: What have you been eating?", "> Stew.", "The miller: Whose?", "> Laurențiu picked the mushrooms.", "The miller: Ah. He sold me some in spring. I married a gatepost.",
+			"(You put the boards back. It takes you till noon. He holds the nails and doesn't say anything, which is worse. Then you break Laurențiu's loaf and give him the bigger half.)",
 			"The miller: The one with the keys comes through here at night. With a cart, from Biertan. Up to the Wolf Forest. I thought, what does a church want with a forest? He never buys flour.",
 			"> His lordship sends him.", "The miller: Does he? He's always on his own when he whistles.",
 		], func():

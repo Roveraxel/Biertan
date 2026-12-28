@@ -94,14 +94,14 @@ func arrive() -> void:
 	mark("cs_arrive")
 	G.start_dialogue("Magda", [
 		"(She's been standing in the road for some time. There's a track where her foot goes.)",
-		"NOW he comes.", "> Where's Vlad?", "Slow. Like you. You'd get on, you could be slow together.",
+		"NOW he comes.", "> Where's Laurențiu?", "Slow. Like you. You'd get on, you could be slow together.",
 		"There's a man in there talking to a goose, and nobody's selling, so I've had enough. The forester's on the square. HAIDA!"])
 
 func talk(id: String) -> bool:
 	match id:
 		"magda":
 			Talk.open(id, "Magda", ["HAIDA!"], func() -> Array: return [
-				["vlad", "Vlad says he's not in a hurry.", ["He said that? (She turns round to look down the road.)", "He said that at the wedding. In the church. The priest had to wait."]],
+				["vlad", "Laurențiu says he's not in a hurry.", ["He said that? (She turns round to look down the road.)", "He said that at the wedding. In the church. The priest had to wait."]],
 				["mad", "What's wrong with them?", ["They bowed to me. (She thinks about it.) That part was all right."]],
 				["eat", "Have you eaten here?", ["Their bread? It's black. I've got my own bread."], {"do": func(): mark("cs_hint_bread")}]])
 		"gheorghe": _gheorghe()
@@ -114,8 +114,8 @@ func talk(id: String) -> bool:
 		"muma":
 			if is_instance_valid(G.level) and G.level.has_method("meet_muma"): G.level.meet_muma()
 		"vladmarin":
-			Talk.open("vmfeast", "Vlad Marin", ["(He's the best-looking man at the table, and he's looking at the table.)", "Sit. There's room. There's always room next to me."], func() -> Array: return [
-				["who", "Who are you?", ["Vlad Marin. I mow. I lift things. I ran to Mălâncrav once for a bet.", "> Did you win?", "There was a girl at the other end. She'd moved."]],
+			Talk.open("vmfeast", "Vlad", ["(He's the best-looking man at the table, and he's looking at the table.)", "Sit. There's room. There's always room next to me."], func() -> Array: return [
+				["who", "Who are you?", ["Vlad. I mow. I lift things. I ran to Mălâncrav once for a bet.", "> Did you win?", "There was a girl at the other end. She'd moved."]],
 				["salma", "What's the matter?", ["Salma's left me. On Thursday. I'd just done my hair.", "> Why did she go?", "She said I only talk about myself. I said, me?"]],
 				["drink", "How many have you had?", ["Not enough to forget her name.", "It's Salma."]],
 				["later", "Gheorghe's waiting for me.", ["Go, go. Everybody goes. I'll keep you a cup."], {"end": true, "keep": true}]])
@@ -142,7 +142,7 @@ func _gheorghe() -> void:
 			"She laid eggs in that hat. Real ones. We ate them. I haven't asked Denisa about it and I'm not going to.",
 			"Sit down. No, here. You're the only guest this month who hasn't told me what the church is thinking.",
 			"(The man next to you fills your cup. He's tall. He's handsome. There's nobody else on his bench.)",
-			"Vlad Marin: Salma's left me.", "> I'm sorry.", "Vlad Marin: Drink. (He fills it again.) They all leave me. Every one. Drink.",
+			"Vlad: Salma's left me.", "> I'm sorry.", "Vlad: Drink. (He fills it again.) They all leave me. Every one. Drink.",
 			"(Another cup. Something green, from Denisa's shelf. He's telling you about Ilse now.)",
 			"(It's the first time on this road that you don't say no.)", "(The lanterns have got brothers.)", "(The fiddles go on without you.)",
 		], func(): if is_instance_valid(G.level) and G.level.has_method("feast"): G.level.feast())

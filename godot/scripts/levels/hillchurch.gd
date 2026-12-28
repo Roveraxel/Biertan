@@ -65,9 +65,9 @@ func build() -> void:
 	add_torch(ALTAR, 620.0, Color(1, 0.78, 0.5), 1.0)
 	for p in [ALTAR + Vector2(-330, 150), ALTAR + Vector2(330, 150)]: add_brazier(p)
 	var guests := [["baron", "The baron of Biertan", Vector2(-60, -20)], ["finpriest", "Father Bálint", Vector2(40, -90)], ["lorena", "Lorena", Vector2(-130, 175)],
-		["bvlad", "Vlad Laurențiu", Vector2(140, 175)], ["bmagda", "Magda", Vector2(210, 120)], ["butcher", "Meister Thomas", Vector2(-330, 60)],
+		["bvlad", "Laurențiu", Vector2(140, 175)], ["bmagda", "Magda", Vector2(210, 120)], ["butcher", "Meister Thomas", Vector2(-330, 60)],
 		["captain", "The spiriduș captain", Vector2(-120, 210)], ["mbear", "The bear", Vector2(420, 40)]]
-	if has("ml_c_vladmarin"): guests.append(["vladmarin", "Vlad Marin", Vector2(330, 215)])
+	if has("ml_c_vladmarin"): guests.append(["vladmarin", "Vlad", Vector2(330, 215)])
 	if has("favour_solomonar"): guests.append(["solomonar", "The miller", Vector2(-440, -60)])
 	for it in guests: allies[it[0]] = add_prop("npc", it[0], it[1], ALTAR + it[2], "E   Talk")
 	add_decor(ALTAR + Vector2(80, -30), "joimarita", 20.0)
@@ -285,7 +285,7 @@ func _judgement() -> void:
 			"The baron: (a long way off) And at midnight, madam?", "Joimărița: (a long way off) At midnight you'll be too tired.",
 			"(There's a place laid at the end of the table that nobody's sitting at. You did that. Nobody asks. When you look again the plate's empty.)" if G.side_has("ap_plate") else "(You look at the end of the table. There ought to have been one more plate.)",
 			"(There's a small light on the window ledge. It's got a strip of your shirt round its neck. It's watching the colac.)" if G.side_has("rs_named") else "(The candles are nearly down.)",
-			"(Magda's crying. Vlad holds out a handkerchief without looking, and she takes it without looking.)", "Magda: It's hay fever.",
+			"(Magda's crying. Laurențiu holds out a handkerchief without looking, and she takes it without looking.)", "Magda: It's hay fever.",
 			"(The miller has gone round and tasted the stew before anybody else could. He's sitting down now. He's telling the font that he's married.)",
 			"(The bells go on down the valley. Criș. Mălâncrav. Richiș. Biertan.)", "Lorena: Right. Home. And now, from the beginning, and slowly. The trousers.",
 		], func():
@@ -300,11 +300,11 @@ func talk(id: String) -> bool:
 	match id:
 		"baron": G.start_dialogue("The baron of Biertan", ["Is it straight? She'll say it isn't."])
 		"lorena": G.start_dialogue("Lorena", ["There. No. There. Take your hat off. No, put it on again."])
-		"bvlad", "bmagda": G.start_dialogue("Magda and Vlad", ["Magda: Stand straight.", "Vlad: I'm straight.", "Magda: Then stand somewhere else, you make the tree look crooked."])
+		"bvlad", "bmagda": G.start_dialogue("Magda and Laurențiu", ["Magda: Stand straight.", "Laurențiu: I'm straight.", "Magda: Then stand somewhere else, you make the tree look crooked."])
 		"butcher": G.start_dialogue("Meister Thomas", ["Hats! Look at them! HATS!"])
 		"vladmarin":
-			if has("vm_listen"): G.start_dialogue("Vlad Marin", ["(He holds up one finger. There's a widow from Copșa Mare talking to him. He's nodding.)", "(It's costing him a great deal.)"])
-			else: G.start_dialogue("Vlad Marin", ["Look at him. Dead two hundred years, and HE gets one.", "> Have you eaten?", "I've drunk."])
+			if has("vm_listen"): G.start_dialogue("Vlad", ["(He holds up one finger. There's a widow from Copșa Mare talking to him. He's nodding.)", "(It's costing him a great deal.)"])
+			else: G.start_dialogue("Vlad", ["Look at him. Dead two hundred years, and HE gets one.", "> Have you eaten?", "I've drunk."])
 		"captain": G.start_dialogue("The spiriduș captain", ["Tell him to go faster. It's getting COLD."])
 		"mbear": G.start_dialogue("The bear", ["(Somebody's put a ribbon on it. It has decided not to notice. It's looking at the ham.)"])
 		"solomonar": G.start_dialogue("The miller", ["Forty loaves. I counted them out and I'll count them back.", "(He moves the mushrooms to the far end of the table.)"])

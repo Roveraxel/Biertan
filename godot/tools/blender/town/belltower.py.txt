@@ -1,0 +1,48 @@
+# The church tower of Malancrav cut open, the way it looked to a drunk man: seven flights of wooden stair against the west wall, and the bell.
+from clib import *; W_,H_=1180,1640; g=np.random.default_rng(1460)
+Z0=-(H_/2-150)/(P*CE); HX=7.0; YB=2.4; YF=-1.6; RUN=5.3; RISE=4.9; N=7; TOP=Z0+N*RISE; H1=N*RISE+7.2
+def B(m,x,y,z,a,b,k,kd=None,r=0): m.box(V(x,y,z),X_,Y_,Z,a,b,kd or FLAT,k if kd is None else r)
+floor('floor',[(-HX,YF),(HX,YF),(HX,YB),(-HX,YB)],FLAGS,0,Z0)
+WIN=[]
+for k in range(N): u=(9.6 if k%2==0 else 2.6)+.7; z=k*RISE+RISE*.5+1.9; WIN.append((u,z,u+.8,z+1.5,'lancet',.5))
+WIN+=[(3.0,N*RISE+1.0,4.6,N*RISE+4.6,'lancet',.6),(10.8,N*RISE+1.0,12.4,N*RISE+4.6,'lancet',.6),(1.9,0,3.9,2.7,'door',.3)]
+backwall('west',-HX-.7,HX+.7,YB,H1,WIN,seed=3.,z0=Z0); sidewall('l',-HX-.7,YF,YB,H1,z0=Z0); sidewall('r',HX,YF,YB,H1,z0=Z0); lowwall('front',-HX-.7,HX+.7,YF,z0=Z0)
+SPOTS['walk']=[]; way=[]
+Pp=lambda x,y,z:[float(v) for v in px(x,y,z,W_,H_)]
+def poly(q): SPOTS['walk'].append([Pp(*p) for p in q])
+y0,y1=.55,YB-.05
+SPOTS['walk'].append([Pp(-HX+.2,YF+.3,Z0),Pp(HX-.2,YF+.3,Z0),Pp(HX-.2,YB-.1,Z0),Pp(-HX+.2,YB-.1,Z0)])
+for k in range(N):
+    s=1 if k%2==0 else -1; za=Z0+k*RISE; zb=za+RISE; xa=-s*RUN; xb=s*RUN; GRP[0]=f'flight{k}'; m=Mesh('stairs'); n=19; rl=n if k<N-1 else n-2
+    for i in range(n):   # treads, worn hollow, one or two mended with a new board
+        x=xa+(xb-xa)*(i+.5)/n; z=za+RISE*(i+1)/n; w=abs(xb-xa)/n/2+.05; kk=int(g.choice([21,22,24,21,22])); B(m,x,0,z,(-w,y0+g.uniform(-.05,.05),-.09),(w,y1,0),kk if g.random()>.07 else 15)
+        B(m,x-s*w,0,z,(-.02,y0+.04,-RISE/n),(.02,y1,-.06),9)
+        for _ in range(2): u=g.uniform(-w,w); B(m,x+u*.6,0,z,(-.03,g.uniform(y0+.1,y1-.4),.0),(.03,g.uniform(y1-.35,y1),.004),20)
+    m.out(); GRP[0]=f'rail{k}'; m=Mesh('stairs')
+    for yy in(y0-.06,):   # the string that carries them, and the rail
+        for dz,th,kk in((-.42,.17,21),(1.02,.05,24)): xe=xa+(xb-xa)*rl/n; ze=za+RISE*rl/n; m.cyl(V(xa,yy,za+dz+.15),V(xe,yy,ze+dz+.15),th,FLAT,kk,6 if th<.1 else 4)
+        for i in range(0,rl+1,3): x=xa+(xb-xa)*i/n; z=za+RISE*i/n; m.cyl(V(x,yy,z-.1),V(x,yy,z+1.15),.045,FLAT,21,6)
+    m.out(); GRP[0]=''
+    poly([(xa-s*.25,y0+.12,za),(xb+s*.1,y0+.12,zb),(xb+s*.1,y1-.1,zb),(xa-s*.25,y1-.1,za)]); way.append(Pp(xa-s*.1,1.4,za))
+    if k<N-1:
+        GRP[0]=f'land{k}'; m=Mesh('stairs'); xo=s*(HX-.02); x_0,x_1=min(xb,xo),max(xb,xo)
+        for i in range(5): d=(y1-y0)/5; B(m,0,0,zb,(x_0,y0+i*d,-.10),(x_1,y0+(i+1)*d-.02,0),(22,21,24,22,21)[i])
+        m.out(); GRP[0]=f'lrail{k}'; m=Mesh('stairs'); B(m,0,0,zb,(x_0,y0-.10,-.34),(x_1,y0+.04,-.08),21); m.cyl(V(xo-s*.1,y1-.1,zb-1.5),V(xb+s*.2,y0+.1,zb-.2),.11,FLAT,21,6); m.cyl(V(x_0,y0-.06,zb+1.1),V(x_1,y0-.06,zb+1.1),.05,FLAT,24,6); m.cyl(V(xo-s*.12,y0-.06,zb),V(xo-s*.12,y0-.06,zb+1.15),.055,FLAT,21,6); m.out(); GRP[0]=''
+        poly([(xb-s*.2,y0+.12,zb),(xo-s*.25,y0+.12,zb),(xo-s*.25,y1-.1,zb),(xb-s*.2,y1-.1,zb)]); way.append(Pp(s*(HX-.9),1.4,zb))
+# the bell chamber: boards over everything but the stair head, the frame, the bell with its rope
+s=1 if (N-1)%2==0 else -1; GRP[0]='loft'; m=Mesh('stairs'); 
+for i in range(6): d=(y1+.2-y0)/6; B(m,0,0,TOP,(-HX,y0-.2+i*d,-.12),(HX,y0-.2+(i+1)*d-.02,0),(22,21,24,22,21,22)[i])
+B(m,0,0,TOP,(-HX,y0-.32,-.5),(HX,y0-.16,-.06),21); m.out(); GRP[0]=''
+poly([(-HX+.2,y0,TOP),(HX-.2,y0,TOP),(HX-.2,y1-.1,TOP),(-HX+.2,y1-.1,TOP)]); way.append(Pp(s*RUN,1.4,TOP)); way.append(Pp(0,1.2,TOP))
+GRP[0]='frame'; m=Mesh('hang')
+for x in(-1.9,1.9): B(m,x,1.9,TOP,(-.13,-.13,0),(.13,.13,5.2),21); m.cyl(V(x*1.65,1.9,TOP+.1),V(x,1.9,TOP+2.6),.10,FLAT,22,6)
+B(m,0,1.9,TOP+5.0,(-2.4,-.16,0),(2.4,.16,.36),21); B(m,0,1.9,TOP+4.55,(-1.0,-.13,0),(1.0,.13,.45),9)
+c=V(0,1.75,TOP+2.75); m.lathe(c,[(1.02,0),(1.05,.10),(.92,.30),(.74,.75),(.64,1.25),(.50,1.55),(.20,1.68),(0,1.70)],FLAT,14,22); m.lathe(c,[(1.06,.08),(1.08,.13),(1.03,.18)],FLAT,11,22); m.lathe(c,[(.735,.80),(.75,.85),(.715,.90)],FLAT,11,22); m.lathe(c,[(.66,1.20),(.675,1.25),(.64,1.30)],FLAT,11,22); m.lathe(c,[(0,.02),(1.0,.02)],FLAT,1,18); m.cyl(c+Z*.6,c-Z*.18,.05,FLAT,4,6); m.lathe(c-Z*.34,[(0,0),(.14,.06),(.15,.16),(.06,.24)],FLAT,4,8)
+m.cyl(V(.95,1.7,TOP+4.7),V(.95,1.5,TOP+.9),.03,FLAT,60,5); m.lathe(V(.95,1.5,TOP+.75),[(0,0),(.07,.04),(.07,.22),(.03,.3)],FLAT,18,6); m.out(); GRP[0]=''
+for i,(u,z0_,u1,z1_,_,_2) in enumerate(WIN[:-1]):
+    x=(u+u1)/2-HX-.7; GRP[0]='glass'; m=Mesh('hang'); hh=z1_-z0_; w=(u1-u)/2; m.poly([V(x+a,YB+.12,Z0+z0_+b) for a,b in((-w,0),(w,0),(w,hh),(-w,hh))],FLAT,13); m.out(); GRP[0]=''; lamp(x,YB-.5,Z0+z0_+hh*.5,130 if i<N else 420,(.55,.68,1.),.5)
+for k in range(N): s_=1 if k%2==0 else -1; torch(f't{k}',-s_*3.6,YB-.05,Z0+k*RISE+3.05,190)
+for i,(k,sx) in enumerate(((1,1),(3,1),(4,-1),(6,-1))): cobweb(f'w{i}',sx*(HX-.02),YB-.05,Z0+k*RISE+3.6,1.3,-sx)
+lamp(0,-4,Z0+3,260,(1,.7,.45),.8); [lamp(0,-6,Z0+z,300,(.6,.68,.95),1.2) for z in range(6,int(N*RISE)+5,6)]
+barrel('b1',4.9,1.55,1.1,z=Z0); barrel('b2',5.8,.7,1.05,z=Z0); crate('c1',3.4,1.6,.95,.1,z=Z0); sack('s1',2.2,1.7,1.,z=Z0); sack('s2',-1.2,1.75,.9,z=TOP) if 0 else None
+SPOTS['way']=way; SPOTS['base']={f'rail{k}':[Pp((-1 if k%2==0 else 1)*RUN,y0-.2,Z0+k*RISE),Pp((1 if k%2==0 else -1)*RUN,y0-.2,Z0+(k+1)*RISE)] for k in range(N)}; [SPOTS['base'].update({f'lrail{k}':[Pp(-HX,y0-.2,Z0+(k+1)*RISE),Pp(HX,y0-.2,Z0+(k+1)*RISE)]}) for k in range(N-1)]; SPOTS['rooms']=1; finish('belltower',W_,H_,.10,40)

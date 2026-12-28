@@ -36,7 +36,7 @@ func target() -> Array:
 	if not has("fin_dawn"): return _to("baron", "The baron")
 	if prep() < PREP.size():
 		var l := []
-		if not has("fin_p_fir"): l.append(["bvlad", "Vlad's cart"])
+		if not has("fin_p_fir"): l.append(["bvlad", "Laurențiu's cart"])
 		if not has("fin_p_priest"): l.append(["finpriest", "A priest, asleep"])
 		if not has("fin_p_table"): l.append(["butcher", "Meister Thomas"])
 		return _near(l)
@@ -153,14 +153,14 @@ func _thomas() -> void:
 
 func _cart() -> void:
 	if not has("fin_dawn"):
-		G.start_dialogue("Vlad and Magda", ["(Not here yet. It's a long road, and he won't have hurried the horse.)"])
+		G.start_dialogue("Laurențiu and Magda", ["(Not here yet. It's a long road, and he won't have hurried the horse.)"])
 	elif has("fin_p_fir"):
-		G.start_dialogue("Magda and Vlad", ["Vlad: I cried at ours.", "Magda: You had hay fever.", "Vlad: It was January."])
+		G.start_dialogue("Magda and Laurențiu", ["Laurențiu: I cried at ours.", "Magda: You had hay fever.", "Laurențiu: It was January."])
 	else:
-		G.start_dialogue("Vlad and Magda", [
-			"Magda: ALL NIGHT! We drove all night! He stopped twice to ask the horse how it was!", "Vlad: He was tired.", "Magda: I was tired! Did you ask ME?", "Vlad: I asked you. You said HAIDA.",
-			"> I need a fir tree.", "(Vlad looks at the back of the cart. Then at Magda. Magda looks at the clock.)",
-			"Magda: I made him cut one. On the way. I had a feeling.", "Vlad: She stood under it and told me which way it would fall.", "Magda: And?", "Vlad: And then I pulled her out.",
+		G.start_dialogue("Laurențiu and Magda", [
+			"Magda: ALL NIGHT! We drove all night! He stopped twice to ask the horse how it was!", "Laurențiu: He was tired.", "Magda: I was tired! Did you ask ME?", "Laurențiu: I asked you. You said HAIDA.",
+			"> I need a fir tree.", "(Laurențiu looks at the back of the cart. Then at Magda. Magda looks at the clock.)",
+			"Magda: I made him cut one. On the way. I had a feeling.", "Laurențiu: She stood under it and told me which way it would fall.", "Magda: And?", "Laurențiu: And then I pulled her out.",
 			"(It has ribbons on it already. They're hers. He carries it up the hill, and she goes behind telling him he's holding it wrong, with her hand flat on his back.)",
 			"(As it goes past: \"You may hold my distaff.\" \"Madam, my father fought at Rozgony.\" \"And you?\" \"I held the horse.\" \"Good. Then you know how to hold something.\")",
 		], func(): mark("fin_p_fir"); Hud.toast("The fir tree (%d/%d)" % [prep(), PREP.size()]))

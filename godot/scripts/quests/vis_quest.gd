@@ -105,7 +105,7 @@ func arrive() -> void:
 	if has("vis_arrive"): return
 	mark("vis_arrive")
 	G.start_dialogue("Viscri", [
-		"Vlad: This is you. I'm going round by Bunești.", "> It's shorter through the village.", "Vlad: It is.",
+		"Laurențiu: This is you. I'm going round by Bunești.", "> It's shorter through the village.", "Laurențiu: It is.",
 		"(He turns the cart in the road. Azorel does not get down. You lift him off the salt.)",
 		"(He walks so close that you trip over him.)",
 		"(Every yard has a dog in it. Not one of them gets up.)"])

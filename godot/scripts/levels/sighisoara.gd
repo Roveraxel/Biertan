@@ -127,7 +127,7 @@ func _tutorial() -> void:
 	if not G.side_has("sig_crow"):
 		_crow = add_decor(P("crow"), "crow", 10.0)
 		add_prop("task", "clock_crow", "Clock Tower crow", P("crow") + Vector2(0, 24), "E   Shoo the crow")
-	add_prop("npc", "vlad", "Vlad Laurențiu · Merchant", P("vlad"), "E   Speak with Vlad Laurențiu", Color("4a5a6a"))
+	add_prop("npc", "vlad", "Laurențiu · Merchant", P("vlad"), "E   Speak with Laurențiu", Color("4a5a6a"))
 	add_prop("troita", "travel", "The Clock Tower gate", P("travel"), "E   Set out from the Clock Tower gate")
 	butcher_at_tower = P("thomas_tower")
 	butcher = add_prop("npc", "butcher", "Meister Thomas · Guild master", butcher_at_tower if G.side_has("sig_job") else P("stall"), "E   Speak with Meister Thomas", Color("6a3a30"))
@@ -192,7 +192,7 @@ func _finale() -> void:
 	add_decor(P("bell") + Vector2(0, -30), "bell_rope")
 	add_prop("task", "bell", "The Clock Tower bell", P("bell"), "E   Ring the bell")
 	if has.call("fin_dawn"):   # the wedding of the dead wants three things
-		add_prop("npc", "bvlad", "Vlad Laurențiu", P("vlad"), "E   Speak with Vlad")
+		add_prop("npc", "bvlad", "Laurențiu", P("vlad"), "E   Speak with Laurențiu")
 		add_prop("npc", "bmagda", "Magda", P("vlad") + Vector2(110, 0), "E   Speak with Magda")
 		add_prop("npc", "finpriest", "Father Bálint", P("priest"), "E   Wake the priest", Color("3a3430"))
 		add_decor(P("joimarita") + Vector2(0, -30), "joimarita", 20.0)

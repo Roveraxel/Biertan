@@ -95,7 +95,7 @@ func objective() -> String:
 	if not has("bt_arrive"): return ""
 	if has("bt_fled"): return "He has gone down the stair under his tomb. Follow him: the stair in the sacristy, or the road down the hill to the gorge."
 	if has("bt_night"):
-		if has("bt_bolt0") and not has("bt_vm"): return "Vlad and Magda are locked in the marriage prison, by the outer wall. Get them out."
+		if has("bt_bolt0") and not has("bt_vm"): return "Laurențiu and Magda are locked in the marriage prison, by the outer wall. Get them out."
 		for i in 3:
 			if not has("bt_bolt%d" % i): return "Biertan by night. Fight through %s. (Gates open: %d/3)" % [WALLS[i], bolts()]
 		return "The three gates stand open. He is in the church."
@@ -139,7 +139,7 @@ func arrive() -> void:
 			"(The Keeper's running along the top of the inner wall with a sack on his shoulder, and he's shaking it out as he goes, like a man feeding hens. Where it lands, the ground gets up.)",
 			"The Keeper: IT ISN'T ME! IT'S HIM! (He shakes the corners out.)",
 			"(All of Biertan is coming down the stair in its nightshirts.)",
-			"(Vlad's cart goes past, full of nightshirts. The chestnut seller has the horse by the ears. Vlad isn't on it. Nor is Magda.)", "The chestnut seller: They're in the little tower! They had words in the square, and he LOCKED them in!",
+			"(Laurențiu's cart goes past, full of nightshirts. The chestnut seller has the horse by the ears. Laurențiu isn't on it. Nor is Magda.)", "The chestnut seller: They're in the little tower! They had words in the square, and he LOCKED them in!",
 			"(The street's empty before you've got to the top of it. Above you three gates come down, one after the other.)",
 		], func(): Hud.banner("THE LOCKED DOOR", "Three walls between you and the church, and nobody in them asleep."))
 
@@ -176,11 +176,11 @@ func talk(id: String) -> bool:
 
 func _cart() -> void:
 	if not has("bt_supper"):
-		Talk.open("bcart", "Vlad and Magda", ["Vlad: They pay. They don't haggle.", "Magda: I asked for double. She gave me double. I gave it BACK, it was horrible."], func() -> Array: return [
-			["horse", "How's the horse?", ["Vlad: He won't go up the hill.", "Magda: He's got more sense than some."]],
+		Talk.open("bcart", "Laurențiu and Magda", ["Laurențiu: They pay. They don't haggle.", "Magda: I asked for double. She gave me double. I gave it BACK, it was horrible."], func() -> Array: return [
+			["horse", "How's the horse?", ["Laurențiu: He won't go up the hill.", "Magda: He's got more sense than some."]],
 			["woman", "Have you spoken to anyone?", ["Magda: I said good morning to a woman and she thought about it."]]])
-	elif not has("bt_i_grave"): G.start_dialogue("Vlad Laurențiu", ["There's a grave up there I want you to look at. I don't know why. I put my hand on it and I wiped my hand."])
-	else: G.start_dialogue("Vlad and Magda", ["Magda: We're sleeping on the cart. With the horse in.", "Vlad: She's right.", "Magda: Say that again."])
+	elif not has("bt_i_grave"): G.start_dialogue("Laurențiu", ["There's a grave up there I want you to look at. I don't know why. I put my hand on it and I wiped my hand."])
+	else: G.start_dialogue("Laurențiu and Magda", ["Magda: We're sleeping on the cart. With the horse in.", "Laurențiu: She's right.", "Magda: Say that again."])
 
 ## Rozalia's son, who came here with a load of tiles and was kept for the baron. The Keeper himself hands over the key.
 func _ionut() -> void:
@@ -288,12 +288,12 @@ func use(p: Prop) -> void:
 				else:
 					G.start_dialogue("The marriage prison", [
 						"(You've got your shoulder to the door before you hear it. Nobody's shouting.)",
-						"Vlad: Is that you? Good. Don't open it.", "Magda: We're talking.",
+						"Laurențiu: Is that you? Good. Don't open it.", "Magda: We're talking.",
 						"> There are dead people in the yard.", "Magda: In here?", "> No.", "Magda: Well, then.",
-						"Vlad: Nineteen years ago I told her the horse was lame. So I could stay another day. It wasn't lame.",
+						"Laurențiu: Nineteen years ago I told her the horse was lame. So I could stay another day. It wasn't lame.",
 						"Magda: He's only NOW telling me. There's nothing wrong with this spoon, by the way. You can both use it.",
 						"> I'll leave it unlocked.", "Magda: Leave it shut, there's a draught. We'll come in the morning.",
-					], func(): mark("bt_vm"); Hud.toast("Vlad and Magda will come in the morning."))
+					], func(): mark("bt_vm"); Hud.toast("Laurențiu and Magda will come in the morning."))
 			elif has("bt_vm"): G.start_dialogue("The marriage prison", ["(Empty. The bed's made. They've taken the spoon.)"])
 			elif has("bt_prison"): G.start_dialogue("The marriage prison", ["(One bed, one plate. The spoon's gone. They've taken it with them.)"])
 			elif not has("bt_talked"): G.start_dialogue("The marriage prison", ["(A tower the size of a cupboard. One bed, one plate, one spoon.)"])
@@ -322,9 +322,9 @@ func use(p: Prop) -> void:
 				mark("bt_i_grave")
 				G.start_dialogue("The dug-over grave", [
 					"(You can only read the year. 1321.)", "(It's been dug this week. Under that it's been dug last month. Under that it's been dug.)",
-					"Vlad: (He's rubbing a bit of it between his fingers.) I know this.", "Magda: It's earth, Vlad.",
-					"Vlad: Linen bags. This big, tied with candle wick. A crate every month. \"Church goods.\" Viscri, Criș, Mălâncrav, Richiș. He pays in advance.",
-					"Magda: And you never LOOKED?", "Vlad: They were tied up so nicely.", "(She's gone white. She hits him on the arm, and then keeps hold of it.)",
+					"Laurențiu: (He's rubbing a bit of it between his fingers.) I know this.", "Magda: It's earth, Laurențiu.",
+					"Laurențiu: Linen bags. This big, tied with candle wick. A crate every month. \"Church goods.\" Viscri, Criș, Mălâncrav, Richiș. He pays in advance.",
+					"Magda: And you never LOOKED?", "Laurențiu: They were tied up so nicely.", "(She's gone white. She hits him on the arm, and then keeps hold of it.)",
 				], func():
 					if first: Hud.toast("Biertan: %d/%d" % [proofs(), PROOFS.size()]))
 		"ledger":

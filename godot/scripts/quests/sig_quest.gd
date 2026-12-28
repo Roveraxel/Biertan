@@ -1,7 +1,7 @@
 ## "The Stolen Bacon", Sighișoara's opening job. Look: four clues around the Butchers' Tower. Use things: the
 ## butcher and his wife, the child who saw "little men", a crate, a lantern lit at the hearth, the lever in the
 ## guild sign. Fight: the cellar under the tower, where a spiriduș steals the hunter's hat and the spiriduși
-## faint rather than die. Then the captain's apology, the food-for-work deal brokered with the guild, and Vlad
+## faint rather than die. Then the captain's apology, the food-for-work deal brokered with the guild, and Laurențiu
 ## Laurențiu's cart to Viscri. Progress is kept as flags in G.side, so it saves with the game.
 class_name SigQuest
 extends RefCounted
@@ -49,7 +49,7 @@ func target() -> Array:
 	if not has("sig_lever"): return _to("sign", "Guild sign")
 	if not has("sig_cellar"): return _to("cellar", "Cellar door")
 	if not has("sig_deal"): return _to("butcher", "Meister Thomas")
-	return _to("vlad", "Vlad's cart")
+	return _to("vlad", "Laurențiu's cart")
 
 func objective() -> String:
 	if not has("sig_notice"): return "Find work."
@@ -60,7 +60,7 @@ func objective() -> String:
 	if not has("sig_open"): return "Get into the cellar under the Butchers' Tower."
 	if not has("sig_cellar"): return "Get your hat back. Deal with the bacon thieves." if has("sig_hat_lost") else "Go down into the cellar."
 	if not has("sig_deal"): return "Broker a deal for the spiriduși with Meister Thomas."
-	return "Find Vlad Laurențiu's cart in the lower town and ride to Viscri."
+	return "Find Laurențiu's cart in the lower town and ride to Viscri."
 
 func marker(id: String) -> bool:
 	match id:
@@ -171,7 +171,7 @@ func _thomas() -> void:
 func _pay_lines() -> Array:
 	var n: String = {30: "Thirty", 25: "Twenty-five", 20: "Twenty", 15: "Fifteen", 10: "Ten"}.get(pay_due(), str(pay_due()))
 	return ["%s. Count it if you like." % n, "If you want more work, Viscri is asking for someone. Trouble with dogs, I think. I didn't read it all.",
-		"> Lorena's in Viscri.", "Who's Lorena?", "> How do I get there?", "Vlad Laurențiu, in the lower town. He has a cart. He talks.",
+		"> Lorena's in Viscri.", "Who's Lorena?", "> How do I get there?", "Laurențiu, in the lower town. He has a cart. He talks.",
 		"(Somebody pulls at your trousers. It is the captain. He gives you a bent tin button and waits until you put it in your pocket.)"] + (
 		["(Then he gives you a small bottle as well, and pats your knee.)"] if has("sig_middle") else [])
 
@@ -242,7 +242,7 @@ func _hat_back() -> void:
 	Hud.toast("Hat recovered. Go back to Meister Thomas.")
 
 func _vlad() -> void:
-	var who := "Vlad Laurențiu, merchant"
+	var who := "Laurențiu, merchant"
 	Talk.open("vlad", who, ["There he is! Get on, get on." if has("sig_deal") else "Wheel's off. Unless you know about wheels?"], func() -> Array:
 		var t: Array = []
 		if has("sig_deal"):

@@ -143,7 +143,7 @@ func _physics_process(dt: float) -> void:
 
 	var md := mouse_world() - pos
 	if md.length() > 8.0 and (_mouse_t < 2.0 or dir == Vector2.ZERO): facing = md.normalized()
-	if drunk_t > 0.0: facing = facing.rotated(deg_to_rad(sin(now * 2.3) * 55.0))   # swings go wide
+	if drunk_t > 0.0: facing = (dir.normalized() if dir != Vector2.ZERO else (md.normalized() if md.length() > 8.0 else facing)).rotated(deg_to_rad(sin(now * 2.3) * (30.0 if dir != Vector2.ZERO else 55.0)))   # swings go wide
 	elif attack_t > 0.0 or attack_cd > 0.08: facing = aim   # he looks where he strikes, whichever way his feet go
 	elif dir != Vector2.ZERO: facing = dir
 

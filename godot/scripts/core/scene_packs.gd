@@ -5,12 +5,12 @@ class_name ScenePacks
 extends RefCounted
 
 const OF := {"stana": "stana", "road_stretch": "road", "sighisoara": "sig_city", "viscri": "viscri", "crypt": "viscri", "crit": "crit", "critforest": "crit", "saschiz": "saschiz", "uriasi": "saschiz", "cloasterf": "saschiz",
-	"sapartoc": "sapartoc", "apold": "sapartoc", "cris": "cris", "crisforest": "cris", "malancrav": "cris",
+	"sapartoc": "sapartoc", "apold": "sapartoc", "cris": "cris", "crisforest": "cris", "malancrav": "cris", "belltower": "cris",
 	"richisvillage": "richis", "richisforest": "richis", "ieleridge": "richis", "copsa": "copsa",
 	"biertanfort": "biertan", "gorge": "biertan", "vineyard": "wolf", "forest": "wolf", "tunnel": "wolf", "winter1507": "winter"}
 ## Which folders of sprites/Scenes each pack holds. The insides of the churches (halls) stay in the game itself.
 const HOLDS := {"stana": ["stana"], "road": ["road"], "sig_city": ["sig_city"], "viscri": ["viscri"], "crit": ["crit", "critforest"], "saschiz": ["saschiz", "uriasi", "cloasterf"],
-	"sapartoc": ["sapartoc", "apold"], "cris": ["cris", "crisforest", "malancrav"], "richis": ["richisvillage", "richisforest", "ieleridge"], "copsa": ["copsa"],
+	"sapartoc": ["sapartoc", "apold"], "cris": ["cris", "crisforest", "malancrav", "belltower"], "richis": ["richisvillage", "richisforest", "ieleridge"], "copsa": ["copsa"],
 	"biertan": ["biertanfort", "gorge"], "wolf": ["vineyard", "forest", "tunnel"],
 	"winter": ["apoldw"]}
 const AHEAD := {"stana": ["sig_city"], "sighisoara": ["road", "viscri"], "viscri": ["road", "crit"], "crit": ["road", "saschiz"], "saschiz": ["road", "sapartoc"],

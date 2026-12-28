@@ -53,7 +53,7 @@ func _feast_table() -> void:
 	var guests := ["oakman", "henwoman", "goose1", "goose2", "farmer", "towerkid"]
 	for i in guests.size():
 		add_prop("npc", guests[i], "A villager", tb + Vector2(-300 + i * 100, -90 if i % 2 == 0 else 90), "E   Talk")
-	add_prop("npc", "vladmarin", "Vlad Marin", tb + Vector2(-400, 40), "E   Sit down next to him")
+	add_prop("npc", "vladmarin", "Vlad", tb + Vector2(225, -30), "E   Sit down next to him")
 	add_prop("npc", "feaster", "A villager", tb + Vector2(360, 20), "E   Talk")
 
 func feast() -> void:
