@@ -25,7 +25,7 @@ func _run() -> void:
 	Loader.enter("saschiz")
 	for i in 30: await physics_frame
 	print("in Saschiz ", _far())
-	G.player.pos = G.level.free_spot(G.level.spots["ilinca"] + Vector2(-260, 130), 20.0)   # up the street, already in sight of her
+	G.player.pos = G.level.spots["ilinca"] + Vector2(0, 245)   # up the street, already in sight of her
 	for i in 500: await physics_frame
 	var near: Array = G.level.props.filter(func(p): return p.id.begins_with("kid")).map(func(p): return roundi(p.pos.distance_to(G.level.spots["ilinca"])))
 	var ok: bool = near.size() == 3 and near.max() < 260 and G.level.kids.is_empty()
