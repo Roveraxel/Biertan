@@ -355,4 +355,4 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 
 ## 28 Dec, 15:40: bestiary pictures done, DEPLOYED
 - Saint Friday = old photograph (`bestiary_prints.py.txt`, threshold -1 = photograph). Iele = painting cut again stroke by stroke (`bestiary_burin.py.txt`). Painter and photographer unknown, see CREDITS.md. fig_*.png need mipmaps on, or thin lines turn jagged on the page.
-- 28 Dec, after the deploy: "Q heal" on the keys row; at 40% health or less with a tincture left the flask hops and shows "Q heal" (`pixel_hud.gd thirsty()`, test `?level=cellar3&flags=test_hurt,sig_cellar`). NOT deployed. PARKED by the owner, too complex for a simple game: cooking with buffs, inventory, crafting, holy water.
+- 28 Dec, after the deploy: "Q heal" on the keys row; at 40% health or less with a tincture left the flask hops and shows "Q heal" (`pixel_hud.gd thirsty()`, test `?level=cellar3&flags=test_hurt,sig_cellar`). DEPLOYED 28 Dec 18:20. PARKED by the owner, too complex for a simple game: cooking with buffs, inventory, crafting, holy water.
