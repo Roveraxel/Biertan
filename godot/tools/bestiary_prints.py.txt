@@ -1,11 +1,12 @@
 # Real prints of 1487-1864 (public domain, photographs from Wikimedia Commons, .ai/style/bestiary_1500) -> ink on clear paper for the bestiary.
+# the iele are cut by bestiary_burin.py.txt
 # from godot/: python3 tools/bestiary_prints.py.txt
 import cv2,numpy as np,glob
 S='.ai/style/bestiary_1500/'; O='sprites/UI/print/fig_'
 # page: file, crop (parts of the width and height), who and when (for CREDITS.md only, the owner wants no source on the page), how dark counts as ink
 T=dict(wolf=(3,(.03,.03,.975,.97),'Olaus Magnus, 1555',.70),spiridus=(1,(.151,.02,.650,.985),'Olaus Magnus, 1555',.6),sleeper=(13,(.138,.015,.866,.99),'Olaus Magnus, 1555',.6),strigoi=(15,(0,0,1,1),'Nuremberg Chronicle, 1493',.6),
 moroi=(15,(.40,.60,.93,.99),'Nuremberg Chronicle, 1493',.6),pricolici=(19,(.0,.0,1,1),'Die Emeis, Strasbourg, 1517',.6),vineri=(200,(.045,.035,.965,.955),'Old photograph of a dressed Saint Paraskeva',-1),giant=(22,(.06,.03,.98,.99),'Unknown cutter, 1487',.6),muma=(18,(.01,.0,.985,.99),'Nuremberg Chronicle, 1493',.62),
-iele=(140,(.015,.012,.985,.985),'English chapbook, 17th century',.66),vantoasa=(6,(.142,.015,.862,.99),'Olaus Magnus, 1555',.6),unwed=(28,(.02,.075,.985,.985),'Hans Holbein, Dance of Death, 1538',.66),solomonar=(31,(.0,.0,1,1),'Olaus Magnus, 1555',.6),balaur=(23,(.06,.165,.975,.845),'Conrad Gessner, 1587',.70),martolea=(27,(.0,.0,1,1),'Ulrich Molitor, about 1489',.72),varcolac=(30,(.0,.0,1,1),'Nuremberg Chronicle, 1493',.62))
+vantoasa=(6,(.142,.015,.862,.99),'Olaus Magnus, 1555',.6),unwed=(28,(.02,.075,.985,.985),'Hans Holbein, Dance of Death, 1538',.66),solomonar=(31,(.0,.0,1,1),'Olaus Magnus, 1555',.6),balaur=(23,(.06,.165,.975,.845),'Conrad Gessner, 1587',.70),martolea=(27,(.0,.0,1,1),'Ulrich Molitor, about 1489',.72),varcolac=(30,(.0,.0,1,1),'Nuremberg Chronicle, 1493',.62))
 for n,(i,(x0,y0,x1,y1),who,th) in T.items():
     a=cv2.imread(glob.glob(S+'%02d.*'%i)[0]); h,w=a.shape[:2]; a=a[int(y0*h):int(y1*h),int(x0*w):int(x1*w)]; k=1150/max(a.shape[:2]); a=cv2.resize(a,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC if k>1 else cv2.INTER_AREA)
     v=a.max(2).astype(np.float32)   # colour washes stay bright in one channel, ink in none

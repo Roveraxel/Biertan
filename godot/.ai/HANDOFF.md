@@ -352,3 +352,6 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - Saschiz (`saschiz.gd`) and the giants' fortress (`uriasi.gd`) are modelled and in the game too; pack `scene_saschiz.pck`. Kit got `cart`, `pot`, `ruin`, `vines`, `stack`, `keep(rk=GLAZED)`; ground class 8 = dark earth he can walk on.
 - STORY PASS, walk tests of Viscri, Criț, the Criț forest, Saschiz and the fortress: 0 unreachable. NOT deployed (live is 22 Dec).
 - Next in the row, still the old block-built levels: sapartoc, apold (+church), cris (+forest), malancrav (+crypt), richisvillage (+forest, ieleridge), biertanfort, sacristy, gorge, vineyard, forest, tunnel; and the small church halls.
+
+## 28 Dec, 15:40: bestiary pictures done, DEPLOYED
+- Saint Friday = old photograph (`bestiary_prints.py.txt`, threshold -1 = photograph). Iele = painting cut again stroke by stroke (`bestiary_burin.py.txt`). Painter and photographer unknown, see CREDITS.md. fig_*.png need mipmaps on, or thin lines turn jagged on the page.
