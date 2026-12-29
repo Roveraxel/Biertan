@@ -252,33 +252,9 @@ func set_light(moon_col: Color, moon_e: float, shadow: float, sky: Color, eq: Co
 	var crisp: bool = is_instance_valid(G.level) and G.level.get("crisp") == true   # pixel pictures keep the colours they were drawn in
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if crisp else Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.2 if crisp else 1.3
-	env.glow_enabled = not crisp and _eased == 0
+	env.glow_enabled = not crisp
 
 var force_ortho := false
-
-## When a machine cannot keep up, the world is drawn with fewer points (the writing stays sharp). Looked at every four seconds of play; it never goes back up, so it cannot flicker.
-const EASE := [1.0, 0.75, 0.5]
-var _eased := 0
-var _ease_t := -3.0   # the first seconds in a place are always slow
-var _ease_n := 0
-var _ease_stuck := 0   # long moments in a row: a machine on its knees
-func _ease(dt: float) -> void:
-	if not OS.has_feature("web") or G.state != G.State.PLAY or G.transitioning:
-		_ease_t = -3.0; _ease_n = 0; _ease_stuck = 0
-		return
-	_ease_stuck = _ease_stuck + 1 if dt > 0.4 else 0
-	if dt > 0.4 and _ease_stuck < 6:   # one long moment: the tab was asleep, or a place was being built
-		_ease_t = -3.0; _ease_n = 0
-		return
-	_ease_t += dt
-	if _ease_t > 0.0: _ease_n += 1
-	if _ease_t < 4.0: return
-	if _ease_n / _ease_t < 18.0 and _eased < EASE.size() - 1:
-		_eased += 1
-		get_viewport().scaling_3d_scale = EASE[_eased]
-		env.glow_enabled = false
-		print("WEIGH eased to ", EASE[_eased], " at ", snappedf(_ease_n / _ease_t, 0.1), " pictures a second")
-	_ease_t = 0.0; _ease_n = 0
 
 func snap_camera() -> void:
 	cam_target = player.global_position
@@ -288,7 +264,6 @@ func _process(dt: float) -> void:
 	player.visible = G.state != G.State.TITLE and is_instance_valid(G.level) and not hide_player and not G.level.hide_hunter
 	_apply_yaw()
 	_place_camera(dt)
-	_ease(dt)
 
 func _place_camera(dt: float) -> void:
 	var target := player.global_position
