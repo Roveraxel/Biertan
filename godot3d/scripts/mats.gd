@@ -47,7 +47,7 @@ static func leaves(tex: String, sway: float, tuft: bool, tint := Vector3.ONE) ->
 ## People and things: painted corner by corner, with the weave of what they are made of.
 static func thing(name: String) -> Material:
 	if _c.has("t_" + name): return _c["t_" + name]
-	if name in ["fur", "linen"]:
+	if name in ["fur", "linen", "strand"]:
 		var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/%s.gdshader" % name)
 		if name == "linen": sm.set_shader_parameter("weave", load(T + "linen_alb.png")); sm.set_shader_parameter("nor", load(T + "linen_nor.png"))
 		_c["t_" + name] = sm; return sm
@@ -57,9 +57,10 @@ static func thing(name: String) -> Material:
 		m.albedo_texture = load(T + t + "_alb.png"); m.normal_enabled = true; m.normal_texture = load(T + t + "_nor.png"); m.normal_scale = depth; m.uv1_scale = Vector3(scale, scale, 1); m.albedo_color = Color(gain, gain, gain)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match name:
-		"skin", "skin_f", "skin_o": m.albedo_texture = load(T + name + ".jpg"); m.normal_enabled = true; m.normal_texture = load(T + "skin_nor.png"); m.normal_scale = 0.8; m.roughness = 0.58; m.rim_enabled = true; m.rim = 0.25; m.rim_tint = 0.6
+		"skin", "skin_f", "skin_o", "skin_z", "skin_m": m.albedo_texture = load(T + name + ".jpg"); m.normal_enabled = true; m.normal_texture = load(T + "skin_nor.png"); m.normal_scale = 0.8; m.roughness = 0.58; m.rim_enabled = true; m.rim = 0.25; m.rim_tint = 0.6
 		"shirt": weave.call("linen", 9.0, 0.7, 1.9)
 		"cloth": weave.call("linen", 12.0, 0.6, 2.4); m.metallic_specular = 0.05; m.roughness = 1.0
+		"rag": weave.call("linen", 8.0, 1.0, 1.9); m.metallic_specular = 0.05; m.roughness = 1.0
 		"leather": weave.call("leather", 7.0, 0.5, 2.1); m.roughness = 0.6
 		"hide": weave.call("leather", 8.0, 0.55, 2.1); m.roughness = 0.9
 		"wool": weave.call("wool", 6.0, 1.6, 1.9); m.roughness = 1.0

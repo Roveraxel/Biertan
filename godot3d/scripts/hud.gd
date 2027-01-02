@@ -4,12 +4,14 @@ extends Control
 const CREAM := Color("ece2cd"); const INK := Color("1a1512"); const RED := Color("a3252b")
 var text := _f("BiertanText"); var head := _f("BiertanTextura")
 var task := ""; var key := ""; var line := ""; var recipe: Array = []; var gauge := {}; var note := ""; var note_t := 0.0; var help_t := 14.0; var paused := true; var help := "WASD walk    Shift run    Mouse look    Wheel nearer or farther"
+var life := -1.0; var life_slow := 1.0; var foe := ""; var foe_life := 0.0; var foe_slow := 1.0; var hint := ""; var title := ""; var sub := ""; var title_t := 0.0; var black := 0.0; var hurt := 0.0
 
 func _f(n: String) -> Font:
 	var v := FontVariation.new(); v.base_font = load("res://assets/fonts/%s.ttf" % n); v.spacing_space = 4; return v
 
 func _ready() -> void: set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
-func _process(dt: float) -> void: note_t -= dt; help_t -= dt; queue_redraw()
+func banner(a: String, b: String, t := 4.5) -> void: title = a; sub = b; title_t = t
+func _process(dt: float) -> void: title_t -= dt; hurt = maxf(0.0, hurt - dt * 1.6); life_slow = move_toward(life_slow, maxf(life, 0.0), dt * 0.35); foe_slow = move_toward(foe_slow, foe_life, dt * 0.35); note_t -= dt; help_t -= dt; queue_redraw()
 func say(s: String, t := 4.0) -> void: note = s; note_t = t
 
 func put(f: Font, s: String, at: Vector2, size: int, c: Color, mid := false) -> void:
@@ -18,12 +20,24 @@ func put(f: Font, s: String, at: Vector2, size: int, c: Color, mid := false) -> 
 	if c != RED and Color(c, 1.0) != INK: draw_string_outline(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(0.05, 0.04, 0.03, 0.55 * c.a))
 	draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
 
+func _bar(r: Rect2, v: float, slow: float) -> void:
+	draw_rect(r.grow(3), Color(INK, 0.9)); draw_rect(r.grow(3), Color(CREAM, 0.7), false, 1.5); draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(slow, 0, 1), r.size.y)), Color("c9b48c")); draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(v, 0, 1), r.size.y)), RED)
+
 func _draw() -> void:
 	var z := get_viewport_rect().size
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, z), Color(0.05, 0.04, 0.03, 0.55))
 		put(head, "Sighișoara", Vector2(z.x / 2, z.y * 0.42), 74, CREAM, true); put(text, "Click to walk", Vector2(z.x / 2, z.y * 0.42 + 54), 28, CREAM, true); put(text, help, Vector2(z.x / 2, z.y - 60), 20, CREAM, true)
 		return
+	if hurt > 0.0:
+		for i in 9: draw_rect(Rect2(Vector2.ONE * i * 9.0, z - Vector2.ONE * i * 18.0), Color(0.35, 0.02, 0.02, hurt * 0.5 * (1.0 - i / 9.0)), false, 9.0)
+	if black > 0.0: draw_rect(Rect2(Vector2.ZERO, z), Color(0.03, 0.025, 0.02, black))
+	if life >= 0.0: _bar(Rect2(40, z.y - 84, 270, 13), life, life_slow); put(text, "Hunter", Vector2(40, z.y - 94), 22, CREAM)
+	if foe != "":
+		_bar(Rect2(z.x / 2 - 230, 62, 460, 11), foe_life, foe_slow); put(head, foe, Vector2(z.x / 2, 50), 34, CREAM, true)
+		if hint != "": put(text, hint, Vector2(z.x / 2, 104), 24, CREAM, true)
+	if title_t > 0.0:
+		var a := clampf(title_t, 0.0, 1.0); put(head, title, Vector2(z.x / 2, z.y * 0.36), 68, Color(CREAM, a), true); put(text, sub, Vector2(z.x / 2, z.y * 0.36 + 46), 27, Color(CREAM, a), true)
 	if task != "": draw_rect(Rect2(36, 31, 5, 24), RED); put(text, task, Vector2(52, 51), 24, CREAM)
 	if key != "":
 		var w := text.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x; var x := z.x / 2 - (w + 44) / 2

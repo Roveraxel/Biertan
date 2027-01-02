@@ -19,18 +19,23 @@ PEOPLE=dict(
  stout_man=dict(sex='male',young=.55,fat=.62,h=1.74,face=[('head/head-round',.7),('head/head-fat-incr',.6),('nose/nose-volume-incr',.8),('chin/chin-width-incr',.5),('neck/neck-double-incr',.6)]+LR('volume-incr',.5),vest=0,head='felt',beard='mus',hair='#5b3d24',shirtc='#a89a7c',legc='#3f4248'),
  young_man=dict(sex='male',young=1.,fat=0.,h=1.80,face=[('head/head-triangular',.5),('nose/nose-point-up',.5),('nose/nose-scale-horiz-decr',.5),('mouth/mouth-scale-horiz-incr',.4)],vest=1,head='none',beard='none',hair='#6b4a2a',vestc='#5b5a4a',shirtc='#8f8a7c',legc='#5a4632'),
  woman=dict(sex='female',young=.85,fat=.08,h=1.64,face=[('head/head-oval',.5),('nose/nose-point-up',.3)]+LR('bones-incr',.5),vest=0,head='scarf',beard='none',hair='#4a3322',gown='#5a2f2c',apron='#a39779',scarf='#a89d84',shirtc='#aba087'),
- old_woman=dict(sex='female',young=.08,fat=.22,h=1.57,face=[('nose/nose-hump-incr',.6),('head/head-round',.5),('mouth/mouth-angles-down',.6)],vest=1,head='scarf',beard='none',hair='#8d867b',gown='#33363d',apron='#6d6250',scarf='#3b2f2c',vestc='#57493a',shirtc='#9c927c'))
+ old_woman=dict(sex='female',young=.08,fat=.22,h=1.57,face=[('nose/nose-hump-incr',.6),('head/head-round',.5),('mouth/mouth-angles-down',.6)],vest=1,head='scarf',beard='none',hair='#8d867b',gown='#33363d',apron='#6d6250',scarf='#3b2f2c',vestc='#57493a',shirtc='#9c927c'),
+ # the dead: a strigoi in the torn shirt he was buried in, and the strigoi mort, who was a lord
+ strigoi=dict(sex='male',young=.25,fat=0.,thin=.85,mu=(('minmuscle',.7),('averagemuscle',.3)),h=1.80,face=[('head/head-rectangular',.6),('nose/nose-hump-incr',.5),('nose/nose-scale-vert-incr',.4),('mouth/mouth-angles-down',.8)]+LR('volume-decr',1.),vest=0,head='long',beard='none',hair='#1d1916',gown='#8b8069',rag=.44,shirtc='#8b8069',bare=1,skin='skin_z',sash='#651b17',locks=420,lock=.40),
+ mort=dict(sex='male',young=.45,fat=0.,h=2.02,face=[('head/head-rectangular',.9),('chin/chin-prominent-incr',.8),('nose/nose-hump-incr',.8),('mouth/mouth-angles-down',.8)]+LR('volume-decr',.9)+LR('bones-incr',.8),vest=1,head='long',beard='none',hair='#b9bbb8',gown='#26231f',rag=.26,shirtc='#3b352e',vestc='#2b2c20',legc='#1f1d1a',skin='skin_m',sash='#3c2a18',locks=520,lock=.46))
+DEAD=('strigoi','mort')
 WHO=next((a_ for a_ in sys.argv[1:] if a_ in PEOPLE),'hunter'); ME=PEOPLE[WHO]; GOWN='gown' in ME; SKIP=set()
 if WHO!='hunter': SKIP|={'m_strap','m_bag','m_flap'}
 if not ME['vest']: SKIP|={'m_vest','m_wool','m_lining'}
-if GOWN: SKIP|={'m_breeches','m_wrapL','m_wrapR','m_wrap'}
+if 'rag' in ME: SKIP|={'m_apron'}|({'m_breeches','m_wrapL','m_wrapR','m_wrap','m_shoeL','m_shoeR','m_shoe'} if ME.get('bare') else set())
+elif GOWN: SKIP|={'m_breeches','m_wrapL','m_wrapR','m_wrap'}
 if ME['head']=='scarf': SKIP|={'m_hair'}
 if ME['head']!='cap': SKIP|={'m_cap','m_capin'}
 SX=ME['sex']; YO=ME['young']; M_='macrodetails/'
 for age,w in(('young',YO),('old',1-YO)):
     T(M_+f'caucasian-{SX}-{age}',w)
-    for mu,q in((('maxmuscle',.62),('averagemuscle',.38)) if SX=='male' else (('averagemuscle',.7),('minmuscle',.3))):
-        for we,f_ in(('averageweight',1-ME['fat']),('maxweight',ME['fat'])):
+    for mu,q in(ME['mu'] if 'mu' in ME else (('maxmuscle',.62),('averagemuscle',.38)) if SX=='male' else (('averagemuscle',.7),('minmuscle',.3))):
+        for we,f_ in(('averageweight',1-ME['fat']-ME.get('thin',0)),('maxweight',ME['fat']),('minweight',ME.get('thin',0))):
             if f_>0: T(M_+f'universal-{SX}-{age}-{mu}-{we}',w*q*f_); T(M_+f'proportions/{SX}-{age}-{mu}-{we}-idealproportions',w*q*.6*f_)
 for n_,w_ in ME['face']: T(n_,w_)
 co=np.c_[co[:,0],-co[:,2],co[:,1]]*.1; nb=max(max(f) for f,g_ in zip(faces,grp) if g_=='body')+1; co[:,2]-=co[:nb,2].min(); H=co[:nb,2].max(); co*=ME['h']/H
@@ -141,11 +146,21 @@ edge=[k for k,c in cnt.items() if c==1]; print('vest',len(VP),'edge',len(edge))
 if not ME['vest']: VP=VP-V(0,0,90)   # no sheepskin: far out of the way of every ray
 # ---- the gown: wide, in folds from the waist, and the apron over it
 if GOWN:
-    n_=132; zs=np.arange(WA+.035,.075,-.026); G0=[]
+    n_=132; zs=np.arange(WA+.035,ME.get('rag',.075),-.026); G0=[]
     for z_ in zs:
         t_=np.clip((WA-z_)/(WA-.07),0,1); k_=np.clip((WA-z_)/.14,0,1); rx=hipr[0]*(.80+.34*k_+.62*t_); ry=hipr[1]*(.93+.34*k_+.85*t_)
         for i in range(n_): a_=2*math.pi*i/n_; f_=1+(.045*math.sin(a_*17+.6*math.sin(a_*3))+.03*math.sin(a_*29+1))*min(1,k_*1.5); G0.append((rx*f_*math.cos(a_),cy+ry*f_*math.sin(a_),z_))
-    G0=np.array(G0); GF=[[j*n_+i,j*n_+(i+1)%n_,(j+1)*n_+(i+1)%n_,(j+1)*n_+i][::-1] for j in range(len(zs)-1) for i in range(n_)]; go=obj('gown',G0,GF); GP=drape(go,np.where(G0[:,2]>WA-.005,1.,0.),55,bend=.5); GP=iron(GP,GF,3); print('gown',len(GP))
+    G0=np.array(G0); g_w=.5 if 'rag' in ME else 1.; G0[:,0]*=1-.22*(1-g_w)*np.clip((WA-G0[:,2])/.4,0,1); GF=[[j*n_+i,j*n_+(i+1)%n_,(j+1)*n_+(i+1)%n_,(j+1)*n_+i][::-1] for j in range(len(zs)-1) for i in range(n_)]; go=obj('gown',G0,GF); GP=drape(go,np.where(G0[:,2]>WA-.005,1.,0.),55,bend=.5); GP=iron(GP,GF,3); print('gown',len(GP))
+    if 'rag' in ME:   # torn: tongues of cloth of every length, and a hole or two
+        a_=np.arctan2(G0[:,1]-cy,G0[:,0]); dn=G0[:,2]-zs[-1]; tr_=.07+.09*np.abs(np.sin(a_*4.3+1))*np.abs(np.sin(a_*11.7))+.10*np.clip(np.sin(a_*2.1+2),0,1)**3+.05*(np.sin(a_*37)>.3); ok=(dn>tr_)&~((np.sin(a_*7+G0[:,2]*31)*np.sin(G0[:,2]*43+a_*3)>.90)&(dn<.3)); GF=[f for f in GF if all(ok[i] for i in f)]
+        for _ in range(7):   # no square corners where it tore
+            c_={}
+            for f in GF:
+                for i in range(4): k=tuple(sorted((f[i],f[(i+1)%4]))); c_[k]=c_.get(k,0)+1
+            nb_={}; [(nb_.setdefault(a,[]).append(b),nb_.setdefault(b,[]).append(a)) for (a,b),n in c_.items() if n==1]; Q=GP.copy()
+            for a,L2 in nb_.items():
+                if GP[a][2]<WA-.03: Q[a]=GP[a]*.45+GP[L2].mean(0)*.55
+            GP=Q
 # ---- shoes and wraps
 def shoe(s):
     m=isb('foot'+s,'toe'+s)|(isb('shin'+s)&(B[:nb,2]<.125)); o=piece(m&(B[:nb,2]<.14),.007,'sh'+s); mod(o,'REMESH',mode='VOXEL',voxel_size=.009); mod(o,'SMOOTH',factor=.7,iterations=14); P=P_(o); f=jz('DEF-foot'+s); tp=np.clip((f[1]-.10-P[:,1])/.10,0,1); P[:,2]+=.016*tp**2; P[:,2]=np.maximum(P[:,2],.002+.016*tp**2); cut2=P[:,2]<.085+.03*np.clip((P[:,1]-f[1]+.06)/.10,0,1); [setattr(v,'co',Vector(p)) for v,p in zip(o.data.vertices,P)]; cut(o,lambda Q:cut2); return P_(o),F_(o)
@@ -153,6 +168,7 @@ SHOE=[shoe(s) for s in('.L','.R')]
 def limb(s,z0,z1,off): m=isb('shin'+s,'foot'+s); k=[f for f in body if all(m[i] and z0<B[i][2]<z1 for i in f)]; u=sorted({i for f in k for i in f}); q={a_:b_ for b_,a_ in enumerate(u)}; o=obj('wr'+s,(B[:nb]+bn*off)[u],[[q[i] for i in f] for f in k]); mod(o,'SUBSURF',levels=3 if WHO=='hunter' else 2,render_levels=3 if WHO=='hunter' else 2); return P_(o),F_(o)
 WRAP=[limb(s,.06,kz-.035,.006) for s in('.L','.R')]
 # ---- putting it all into the glb: weights from the skin underneath, back to the rest pose, daylight in the folds
+if ME.get('bare'): BP=BP-V(0,0,90); SHOE=[(P-V(0,0,90),F) for P,F in SHOE]
 INV=lambda W_:np.linalg.inv(np.einsum('ij,jab->iab',W_,DP)); allP=[B[:nb],SP,BP,VP]+[x[0] for x in SHOE]+([GP] if GOWN else []); allF=[body,SF,BF,VF]+[x[1] for x in SHOE]+([GF] if GOWN else []); off=np.cumsum([0]+[len(p) for p in allP]); big=BVHTree.FromPolygons([tuple(p) for p in np.concatenate(allP)],[[i+o for i in f] for o,F in zip(off,allF) for f in F])
 DIR=[]; 
 for i in range(26): z=(i+.5)/26; a_=i*2.399963; s_=math.sqrt(1-z*z); DIR.append((s_*math.cos(a_),s_*math.sin(a_),z))
@@ -205,11 +221,11 @@ def suv(P,N):
         w_=jz('DEF-hand'+s); d=jz('DEF-forearm'+s)-w_; d/=np.linalg.norm(d); e1=np.cross(d,V(0,1,0)); e1/=np.linalg.norm(e1); e2=np.cross(d,e1); k=arms&(P[:,0]*g>0); q=P-w_; u[k]=(np.arctan2(q@e1,q@e2)*.055)[k]; v[k]=(q@d)[k]
     return np.c_[u,v]
 SN,SW,SU=nrm(SP,SF),weights(SP,SF,'skirt'),suv(SP,None); far_=(np.abs(SP[:,0])>.185)&(SP[:,2]>WA+.16)|arms
-for nm_,ks in(('m_sleeves',[f for f in SF if any(far_[i] for i in f)]),('m_shirt',[f for f in SF if not any(far_[i] for i in f) and not(GOWN and min(SP[i][2] for i in f)<WA-.03)])):   # apart, for the same reason as the face
+for nm_,ks in(('m_sleeves',[f for f in SF if any(far_[i] for i in f)]),('m_shirt',[f for f in SF if not any(far_[i] for i in f) and not(GOWN and min(SP[i][2] for i in f)<WA-(.03 if 'rag' not in ME else .05))])):   # apart, for the same reason as the face
     u=np.array(sorted({i for f in ks for i in f})); q={a_:b_ for b_,a_ in enumerate(u)}; emit(nm_,'linen',SP[u],[[q[i] for i in f] for f in ks],shirtc,W_=SW[u],N=SN[u],uv=lambda P,N,u=u:SU[u],mark=mk[u])
 if GOWN:
-    emit('m_gown','cloth',GP,GF,ME['gown'],kind='gown',uv=lambda P,N:np.c_[np.arctan2(P[:,0],-(P[:,1]-cy))*.28,-P[:,2]])
-    an=np.arctan2(GP[:,0],-(GP[:,1]-cy)); am_=(np.abs(an)<.62)&(GP[:,2]>.24); ks=[f for f in GF if all(am_[i] for i in f)]; u=np.array(sorted({i for f in ks for i in f})); q={a_:b_ for b_,a_ in enumerate(u)}; emit('m_apron','cloth',(GP+nrm(GP,GF)*.009)[u],[[q[i] for i in f] for f in ks],ME['apron'],kind='gown',uv=lambda P,N:np.c_[P[:,0],-P[:,2]])
+    emit('m_gown','rag' if 'rag' in ME else 'cloth',GP,GF,ME['gown'],kind='gown',uv=lambda P,N:np.c_[np.arctan2(P[:,0],-(P[:,1]-cy))*.28,-P[:,2]])
+    an=np.arctan2(GP[:,0],-(GP[:,1]-cy)); am_=(np.abs(an)<.62)&(GP[:,2]>.24); ks=[f for f in GF if all(am_[i] for i in f)]; u=np.array(sorted({i for f in ks for i in f})); q={a_:b_ for b_,a_ in enumerate(u)}; emit('m_apron','cloth',(GP+nrm(GP,GF)*.009)[u],[[q[i] for i in f] for f in ks],ME.get('apron','#a39779'),kind='gown',uv=lambda P,N:np.c_[P[:,0],-P[:,2]])
 emit('m_breeches','cloth',BP,BF,ME.get('legc','#64543f'))
 emit('m_vest','hide',VP,VF,lambda P,N,a_:hexc(ME.get('vestc','#6b5440'))*(1+.10*np.sin(P[:,2]*23+P[:,0]*9)[:,None]),kind='vest')
 inner=VP-nrm(VP,VF)*.011; ring=[]; m2={}   # the wool: inside, and standing out round every edge
@@ -230,7 +246,7 @@ t=np.array(RF); fn=np.cross(RP[t[:,1]]-RP[t[:,0]],RP[t[:,3]]-RP[t[:,0]]); fc=RP[
 emit('m_wool','fur',RP,RF,'#a2957b',uv=lambda P,N:np.c_[np.tile(np.cumsum(np.full(ne,.013)),K_),np.repeat(np.linspace(0,.05,K_),ne)],shells=(5,.013),kind='vest'); emit('m_lining','wool',inner,[f[::-1] for f in VF],'#9c9078',kind='vest')
 for (P,F),s in zip(SHOE,('.L','.R')): emit('m_shoe'+s[1],'leather',P,F,lambda P,N,a_:np.where((P[:,2]<.012)[:,None],hexc('#2c1a10'),hexc('#5a3a22')),W_=np.eye(NB)[[IX['DEF-foot'+s] if p[1]>jz('DEF-toe'+s)[1] else IX['DEF-toe'+s] for p in P]]*.999+.001/NB if False else None)
 for (P,F),s in zip(WRAP,('.L','.R')):
-    N=nrm(P,F); cx=P[:,0].mean(); hel=(P[:,2]*17+np.arctan2(P[:,1]-P[:,1].mean(),P[:,0]-cx)/6.2832)%1.; P=P+N*(.0035*(1-hel)**.6)[:,None]; emit('m_wrap'+s[1],'shirt',P,F,lambda P,N,a_,h=hel:np.tile(hexc('#a59a82'),(len(P),1))*(np.where(h>.90,.5,1.)*(.86+.14*(1-h)))[:,None])
+    N=nrm(P,F); cx=P[:,0].mean(); hel=(P[:,2]*17+np.arctan2(P[:,1]-P[:,1].mean(),P[:,0]-cx)/6.2832)%1.; P=P+N*(.0035*(1-hel)**.6)[:,None]; emit('m_wrap'+s[1],'shirt',P,F,lambda P,N,a_,h=hel:np.tile(hexc('#3a342b' if WHO=='mort' else '#a59a82'),(len(P),1))*(np.where(h>.90,.5,1.)*(.86+.14*(1-h)))[:,None])
 # straps of the shoes, belt, strap, bag
 def band(C,UP,w,th,name,mat,colr,**k):   # a flat belt along a closed or open line: C centres, UP across, outward by the skin
     C,UP=np.array(C),np.array(UP); T_=np.gradient(C,axis=0); T_/=np.linalg.norm(T_,axis=1,keepdims=True); O=np.cross(UP,T_); O/=np.linalg.norm(O,axis=1,keepdims=True); pr=[(-.5,0),(-.47,1),(-.2,1.12),(.2,1.12),(.47,1),(.5,0)]; P=np.concatenate([C+UP*w*a_+O*th*b_ for a_,b_ in pr]); n=len(C); F=[[k_*n+i,k_*n+i+1,(k_+1)*n+i+1,(k_+1)*n+i] for k_ in range(len(pr)-1) for i in range(n-1)]; c0=C.mean(0); N=nrm(P,F); 
@@ -245,8 +261,8 @@ def round_(z,n=72,tilt=0.,bv=clo,sm=5,g_=.002):
     C=np.array(C); r_=np.linalg.norm((C-V(0,cy,0))[:,:2],axis=1)
     for _ in range(sm): r_=np.maximum(r_,(np.roll(r_[:-1],1)+np.roll(r_[:-1],-1))[np.r_[0:n,0]]/2)*.5+.5*(np.roll(r_[:-1],1)+np.roll(r_[:-1],-1))[np.r_[0:n,0]]/2
     a_=np.linspace(0,2*np.pi,n+1); return np.c_[np.cos(a_)*r_,np.sin(a_)*r_+cy,C[:,2]]
-C=round_(WA,bv=clo,g_=.002 if ME['vest'] else .008); band(C,np.tile(V(0,0,1),(len(C),1)),.085,.005,'m_belt','leather','#41281a')
-for dz_ in(-.026,0.,.026): C2=C+V(0,0,dz_); d=(C-V(0,cy,0))*V(1,1,0); d/=np.linalg.norm(d,axis=1,keepdims=True); band(C2+d*.0052,np.tile(V(0,0,1),(len(C),1)),.009,.0022,f'm_belt{dz_}','leather','#2a180e')
+C=round_(WA,bv=clo,g_=.020 if 'rag' in ME else .002 if ME['vest'] else .008); band(C,np.tile(V(0,0,1),(len(C),1)),.085,.005,'m_belt','cloth' if 'sash' in ME else 'leather',ME.get('sash','#41281a'))
+for dz_ in(-.026,0.,.026) if 'sash' not in ME else (): C2=C+V(0,0,dz_); d=(C-V(0,cy,0))*V(1,1,0); d/=np.linalg.norm(d,axis=1,keepdims=True); band(C2+d*.0052,np.tile(V(0,0,1),(len(C),1)),.009,.0022,f'm_belt{dz_}','leather','#2a180e')
 # the strap over the left shoulder to the bag on his right hip
 SC=[]; c0=V(0,cy,(WA+nk)/2+.01); up=V(math.sin(.74),0,math.cos(.74)); sd_=V(up[2],0,-up[0]); 
 for i in range(97):
@@ -257,7 +273,7 @@ nr_=V(-up[0],0,up[2]); d=SC-c0; d/=np.linalg.norm(d,axis=1,keepdims=True); SC+=d
 bx=-(abs(C[:,0]).max()+.030); bz=WA-.12; o=obj('bag',*lath([(0,0,-.085,.060,.018),(0,0,-.08,.080,.032),(0,0,-.02,.084,.036),(0,0,.045,.078,.030),(0,0,.062,.070,.020)],28)); mod(o,'SUBSURF',levels=1,render_levels=1); Q=P_(o); fl_=Q.copy(); R_=ax('z',90); Q=Q@R_.T*V(1,1,1)+V(bx,cy+.01,bz); hipw=np.zeros((1,NB)); hipw[0,IX['DEF-hips']]=.8; hipw[0,IX['DEF-thigh.R']]=.2; emit('m_bag','leather',Q,F_(o),'#5c3c25',W_=np.repeat(hipw,len(Q),0))
 k=fl_[:,2]>-.022; o2=obj('flap',fl_*V(1.05,1.18,1.)+V(0,0,.004),F_(o)); cut(o2,lambda P:(P[:,2]>-.03-.02*np.cos(P[:,0]*22)+.0)); Q=P_(o2)@R_.T+V(bx,cy+.01,bz); emit('m_flap','leather',Q,F_(o2),'#472c1a',W_=np.repeat(hipw,len(Q),0))
 # ---- skin: only what shows; the face with a beard of real thickness
-see=np.array([isb('head','neck','hand','f_','thumb')[i] or (isb('forearm')[i] and min(abs(lo(B[i:i+1],'.L')[0]),abs(lo(B[i:i+1],'.R')[0]))<.12) for i in range(nb)]); hd=jz('DEF-head'); eyeL=(mh('eye.L')); face_=[f for f in body if all(see[i] for i in f)]; u=sorted({i for f in face_ for i in f}); q={a_:b_ for b_,a_ in enumerate(u)}; FP,FF=sub_(B[u],[[q[i] for i in f] for f in face_],1)
+see=np.array([isb('head','neck','hand','f_','thumb',*(('shin','foot','toe','thigh') if ME.get('bare') else ()))[i] or (isb('forearm')[i] and min(abs(lo(B[i:i+1],'.L')[0]),abs(lo(B[i:i+1],'.R')[0]))<.12) for i in range(nb)]); hd=jz('DEF-head'); eyeL=(mh('eye.L')); face_=[f for f in body if all(see[i] for i in f)]; u=sorted({i for f in face_ for i in f}); q={a_:b_ for b_,a_ in enumerate(u)}; FP,FF=sub_(B[u],[[q[i] for i in f] for f in face_],1)
 E_=[skin_((mh('eye'+s)[None]-0),np.eye(NB)[[IX['DEF-head']]],A)[0]-V(0,0,dz) for s in('.L','.R')]; ez=E_[0][2]; top=FP[:,2].max(); 
 def facec(P,N,a_):
     c=np.tile(hexc('#a8744f'),(len(P),1)); h=P[:,2]>nk; x,y,z=P[:,0],P[:,1],P[:,2]-ez; fr=np.clip((-y+hd[1]-.02)/.05,0,1)*h
@@ -273,7 +289,7 @@ for nm_,m in(('m_face',FP[:,2]>nk-.06),('m_hands',FP[:,2]<=nk-.06)):   # apart, 
     ky={}; F2=[]   # every corner with the place it has on the photograph of skin
     for f,t in zip(FF,FT):
         if all(m[i] for i in f): F2.append([ky.setdefault((i,round(a_[0]*8192),round(a_[1]*8192)),len(ky)) for i,a_ in zip(f,t)])
-    ks=list(ky); u=np.array([k[0] for k in ks]); tu=np.array([[k[1]/8192,1-k[2]/8192] for k in ks]); emit(nm_,{'male':'skin','female':'skin_f'}[SX] if YO>.3 else 'skin_o',FP[u],F2,lambda P,N,a_:np.ones((len(P),3))*np.clip(.55+.6*a_,0,1)[:,None],W_=FW[u],N=FN[u],uv=lambda P,N,tu=tu:tu)
+    ks=list(ky); u=np.array([k[0] for k in ks]); tu=np.array([[k[1]/8192,1-k[2]/8192] for k in ks]); emit(nm_,ME.get('skin') or ({'male':'skin','female':'skin_f'}[SX] if YO>.3 else 'skin_o'),FP[u],F2,lambda P,N,a_:np.ones((len(P),3))*np.clip(.55+.6*a_,0,1)[:,None],W_=FW[u],N=FN[u],uv=lambda P,N,tu=tu:tu)
 N=nrm(FP,FF); x,y,z=FP[:,0],FP[:,1],FP[:,2]-ez; f_=(-y+hd[1]); jaw=((z<-.060-.014*np.clip(1-np.abs(x)/.03,0,1)+.030*np.clip((np.abs(x)-.035)/.03,0,1)+.06*np.clip((np.abs(x)-.062)/.01,0,1))&(z>-.155)&(f_>.004)); dr_x=np.maximum(0,np.abs(x)-.020); mus=(np.abs(x)<(.036 if WHO=='hunter' else .050))&(z<-.058-.35*dr_x)&(z>-.080-.9*dr_x)&(f_>.045); lips=(np.abs(x)<.024)&(z<-.0765)&(z>-.092)&(f_>.05); beard=(jaw if ME['beard']=='full' else mus if ME['beard']=='mus' else jaw&False)|(mus&(ME['beard']!='none')); beard=beard&~lips&(FP[:,2]>nk+.01); hair=(FP[:,2]>nk+.03)&((z>.045)|((f_<-.012)&(z>-.085))|((np.abs(x)>.062)&(z>-.01)&(f_<.03)))
 def sel(m):
     k=[f for f in FF if all(m[i] for i in f)]
@@ -298,6 +314,20 @@ if ME['head']=='scarf':   # a kerchief: the shape of the head, loosened, open ro
 if ME['head']=='felt':   # a felt hat with a brim, pushed a little back
     R_=[(0,hc,top-.046,hw*1.06,hl*1.06),(0,hc,top-.044,hw*1.6,hl*1.5),(0,hc,top-.056,hw*2.25,hl*2.0),(0,hc,top-.050,hw*2.27,hl*2.02),(0,hc,top-.036,hw*1.6,hl*1.5),(0,hc,top-.028,hw*1.12,hl*1.12),(0,hc,top-.005,hw*1.07,hl*1.08),(0,hc,top+.022,hw*.98,hl*1.0),(0,hc,top+.040,hw*.78,hl*.84),(.004,hc,top+.043,hw*.45,hl*.5)]
     P,F=lath(R_,48); P=np.array(P); a_=np.arctan2(P[:,1]-hc,P[:,0]); br_=np.hypot((P[:,0])/hw,(P[:,1]-hc)/hl)>1.3; P[:,2]+=np.where(br_,.020*np.sin(a_*2+.7)+.009*np.sin(a_*5+1)+.007*np.sin(a_*3),0)-(P[:,1]-hc)*.10+.004*np.sin(P[:,0]*40); o=obj('felt',P,F[:-2]+[F[-1]]); mod(o,'SUBSURF',levels=1,render_levels=1); P=P_(o); emit('m_felt','wool',P,F_(o),'#4a4032',W_=np.repeat(HW,len(P),0))
+if ME['head']=='long':   # hair to the shoulders and below: ribbons that fall from the scalp and lie on whatever they meet
+    pick=np.where(hair&(FP[:,2]>ez-.04))[0]; rg=np.random.default_rng(8); LP,LF,LC,LU=[],[],[],[]; col_=hexc(ME['hair'])
+    for j in range(int(ME['locks']*1.7)):
+        i=int(rg.choice(pick)); p=FP[i]+FN[i]*.003; side=V(FP[i][0],FP[i][1]-hd[1],0); side/=np.linalg.norm(side)+1e-6; d=FN[i]*.35+side*.7+V(0,0,-.2); L_=ME['lock']*rg.uniform(.55,1.1); K=12; w0=rg.uniform(.006,.012); pts=[p]
+        for k in range(K):
+            d=d*.55+V(0,0,-1)*.45+V(*rg.normal(0,.10,3)); d/=np.linalg.norm(d); p=p+d*L_/K; lc,ln,_,ds=big.find_nearest(Vector(p))
+            lc,ln=np.array(lc),np.array(ln); g_=(p-lc)@ln
+            if g_<.012: p=p+ln*(.012-g_)
+            f_=-(p[1]-hd[1])
+            if f_>.055 and abs(p[0])<.058: p[0]=math.copysign(.058+.02*rg.random(),p[0] if p[0] else 1)
+            pts.append(p)
+        pts=np.array(pts); tn=np.gradient(pts,axis=0); o_=pts-V(hd[0],hd[1],0); o_[:,2]=0; wd=np.cross(tn,o_); wd/=np.linalg.norm(wd,axis=1,keepdims=True)+1e-9; w_=w0*np.linspace(1,.15,K+1)[:,None]; b0=len(LP); sh_=rg.uniform(.6,1.35)
+        LP+=list(pts-wd*w_)+list(pts+wd*w_); LC+=[col_*sh_*(.75+.35*k/K) for k in range(K+1)]*2; LF+=[[b0+k,b0+k+1,b0+K+2+k,b0+K+1+k] for k in range(K)]
+    LP=np.array(LP); LC=np.array(LC); h_=np.clip((LP[:,2]-nk)/.10,0,1)[:,None]; LW=np.zeros((len(LP),NB)); LW[:,IX['DEF-head']]=h_[:,0]; LW[:,IX['DEF-spine.003']]=1-h_[:,0]; LN=LP-V(hd[0],hd[1],ez-.05); LN/=np.linalg.norm(LN,axis=1,keepdims=True); emit('m_locks','strand',LP,LF,lambda P,N,a_:LC,W_=LW,N=LN,uv=lambda P,N:np.c_[np.tile(np.r_[np.zeros(13),np.ones(13)],len(P)//26),np.tile(np.linspace(0,1,13),len(P)//13)])
 # ---- bones and how he moves, straight from the library's file, with this man's lengths
 import struct
 G=json.load(open(LIB+'ual/glTF/AnimationLibrary_Godot_Standard.gltf')); RAW=open(LIB+'ual/glTF/AnimationLibrary_Godot_Standard.bin','rb').read(); CT={5126:np.float32,5123:np.uint16,5121:np.uint8,5125:np.uint32}; NC={'SCALAR':1,'VEC3':3,'VEC4':4,'MAT4':16}
@@ -308,8 +338,8 @@ for n in BN:
     nd=G['nodes'][ndx[n]]; q=nd.get('rotation',[0,0,0,1]); p=PAR[n]; GR[n]=(GR[p] if p else np.eye(3))@qm(q); LT[n]=(GR[p].T@(nw[n]-nw[p])) if p else nw[n]; bones.append((n,IX[p] if p else -1,LT[n],q,GR[n],nw[n]))
 AN=[]
 for a_ in G['animations']:
-    if a_['name'] not in('Idle_Loop','Walk_Loop','Jog_Fwd_Loop','Sprint_Loop','Idle_Talking_Loop','Interact','PickUp_Table','Walk_Formal_Loop'): continue
-    if WHO!='hunter' and a_['name'] not in('Idle_Loop','Walk_Loop','Idle_Talking_Loop'): continue
+    if a_['name'] not in('Idle_Loop','Walk_Loop','Jog_Fwd_Loop','Sprint_Loop','Idle_Talking_Loop','Interact','PickUp_Table','Walk_Formal_Loop','Crouch_Fwd_Loop','Crouch_Idle_Loop','Sword_Attack','Sword_Idle','Roll','Punch_Cross','Hit_Chest','Hit_Head','Death01'): continue
+    if WHO!='hunter' and a_['name'] not in('Idle_Loop','Walk_Loop','Idle_Talking_Loop') and not(WHO in DEAD and a_['name'] in('Crouch_Fwd_Loop','Crouch_Idle_Loop','Sprint_Loop','Sword_Attack','Punch_Cross','Hit_Chest','Hit_Head','Death01')): continue
     tr=[]
     for c in a_['channels']:
         n=G['nodes'][c['target']['node']]['name']; pa=c['target']['path']; sp_=a_['samplers'][c['sampler']]

@@ -373,3 +373,5 @@ His words: no alchemy table like Kingdom Come's (it was built and taken out), on
 - ?at=x,z,yaw,pitch[,y,turn of the body,distance] stands him somewhere for a picture.
 - People: python3 tools/human.py hunter|old_man|stout_man|young_man|woman|old_woman (about 2-4 minutes each, one at a time). crook() in town3d.py bends the houses.
 - Known: sacks are still angular; speed never measured on a real graphics card; about 145 MB to download.
+- Night fight (2 Jan 2027): E at the tree in the square -> midnight. scripts/battle.gd (waves, bell, braziers, dawn), foe.gd (strigoi, strigoi mort), sword.gd, sound.gd; hunter.gd "the fight". Same rule as in 2D: steel skids off the strigoi mort until the bell pins him (here the clock strikes by itself every 13 s). Figures: tools/human.py strigoi | mort.
+- Tests: tools/fight_test.gd (plays itself), night_test.gd (tree, death, morning), fight_shots.gd (pictures at chosen moments), fight_film.gd (film, about 1 s a frame here). In the browser: ?fight=1. Mouse and keys in a real fight were not tried by hand.
