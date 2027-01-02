@@ -4,7 +4,7 @@ extends SceneTree
 func _init() -> void:
 	var a := OS.get_cmdline_user_args(); var want := Array(a[2].split(",")); var close := a.size() > 3
 	change_scene_to_file("res://main.tscn"); await process_frame; await process_frame; RenderingServer.render_loop_enabled = false; await process_frame
-	var s := current_scene; var b: Battle = s.battle; var t := 0.0; var seen := {}; var last := {}; var acts := {}; var la := ""; var wave_t := {}
+	var s := current_scene; var b: Battle = s.battle; seed(7); var t := 0.0; var seen := {}; var last := {}; var acts := {}; var la := ""; var wave_t := {}
 	while t < 200.0 and not want.is_empty():
 		await process_frame; t += 1.0 / 30.0; var now := []
 		if b.man.act != la: la = b.man.act; acts[la] = acts.get(la, 0) + 1

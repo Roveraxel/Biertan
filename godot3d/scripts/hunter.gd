@@ -138,6 +138,7 @@ func _heads(on: bool) -> void:
 # ---- the fight
 signal struck(from: Vector3, dir: Vector3, heavy: bool)
 signal fell
+signal began(at: Vector3)
 var armed := false; var act := ""; var act_t := 0.0; var hp := 100.0; var safe := 0.0; var shake := 0.0
 var driven := false; var drive := Vector2.ZERO        # the test walks him by these
 var aim: Callable                                     # (place, direction) -> direction of whoever he means to hit
@@ -160,7 +161,7 @@ func facing() -> Vector3: return -body.global_basis.z
 func strike() -> void:
 	if act == "":
 		act = "blow"; act_t = 0.0; _more = false; _hit = false; var f := Vector3(-sin(yaw), 0, -cos(yaw)); _dir = aim.call(global_position, f) if aim.is_valid() else f
-		ap.play("Sword_Attack", 0.10); ap.speed_scale = FAST; ap.seek(0.10); sword.swing(true)
+		ap.play("Sword_Attack", 0.10); ap.speed_scale = FAST; ap.seek(0.10); sword.swing(true); began.emit(global_position)
 	elif act == "blow" and act_t * FAST > 0.18: _more = true
 
 func roll() -> void:
@@ -170,7 +171,7 @@ func roll() -> void:
 
 func wound(dmg: float, from: Vector3) -> bool:
 	if safe > 0.0 or act == "dead": return false
-	hp -= dmg; safe = 0.7; shake = 0.9; _dir = (global_position - from) * Vector3(1, 0, 1); _dir = _dir.normalized(); act_t = 0.0; sword.swing(false); Sound.at(self, "hunter_hurt", -3.0)
+	hp -= dmg; safe = 0.9; shake = 0.9; _dir = (global_position - from) * Vector3(1, 0, 1); _dir = _dir.normalized(); act_t = 0.0; sword.swing(false); Sound.at(self, "hunter_hurt", -3.0)
 	if hp <= 0.0: act = "dead"; ap.play("Death01", 0.1); ap.speed_scale = 1.1; fell.emit()
 	else: act = "hurt"; ap.play("Hit_Chest" if randf() < 0.6 else "Hit_Head", 0.05); ap.speed_scale = 0.9
 	return true

@@ -10,9 +10,9 @@ func _init() -> void:
 		await process_frame; n += 1; t += 1.0 / 20.0
 		for f: OmniLight3D in b.fires: f.shadow_enabled = false
 		var k: bool = b.lord != null and is_instance_valid(b.lord)
-		if k and b.lord.pinned > 4.3 and mark < 0.0: mark = t
-		var want: bool = (t > 2.6 and t < 8.6) or (mark > 0.0 and t - mark < 6.5)
-		if mark > 0.0 and t - mark > 6.6: break
+		if k and b.lord.state == "fade" and mark < 0.0: mark = t
+		var want: bool = (t > 2.8 and t < 11.4) or (mark > 0.0 and t - mark < 5.5)
+		if mark > 0.0 and t - mark > 5.6: break
 		if want != on:
 			if on: print("CUT %d %d" % [start, n])
 			else: start = n

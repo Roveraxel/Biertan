@@ -1,0 +1,13 @@
+# xvfb-run Godot --rendering-driver opengl3 -s tools/portrait.gd -- who out.png [animation] [seconds]     front, back, face, belt
+extends SceneTree
+func _init() -> void:
+	var a := OS.get_cmdline_user_args(); root.size = Vector2i(1280, 800); var w := Node3D.new(); root.add_child(w); await process_frame
+	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.20, 0.21, 0.23); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.70, 0.80); e.ambient_light_energy = 0.55; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 0.95; e.adjustment_enabled = true; e.adjustment_saturation = 0.88; var we := WorldEnvironment.new(); we.environment = e; w.add_child(we)
+	for q: Array in [[Vector3(-32, 38, 0), 1.7, Color(1, 0.90, 0.78), true], [Vector3(-20, -150, 0), 1.3, Color(0.7, 0.82, 1.0), false], [Vector3(-25, 205, 0), 0.9, Color(1.0, 0.88, 0.75), true]]: var l := DirectionalLight3D.new(); l.rotation_degrees = q[0]; l.light_energy = q[1]; l.light_color = q[2]; l.shadow_enabled = q[3]; l.directional_shadow_max_distance = 9.0; w.add_child(l)
+	var b: Node3D = (load("res://assets/%s.glb" % a[0]) as PackedScene).instantiate(); w.add_child(b); Mats.dress(b); var ap: AnimationPlayer = b.find_children("*", "AnimationPlayer", true, false)[0]; var sk: Skeleton3D = b.find_children("*", "Skeleton3D", true, false)[0]; Hunter.ease_stance(ap, sk); ap.play(a[2] if a.size() > 2 else "Idle"); ap.seek(float(a[3]) if a.size() > 3 else 0.5, true); ap.pause()
+	for m in b.find_children("*", "MeshInstance3D", true, false): m.extra_cull_margin = 2.0
+	var cam := Camera3D.new(); w.add_child(cam); cam.make_current(); cam.near = 0.02; var hd := sk.get_bone_global_pose(sk.find_bone("DEF-head")).origin; var hp := sk.get_bone_global_pose(sk.find_bone("DEF-hips")).origin; var out := Image.create(1920, 1240, false, Image.FORMAT_RGB8); var x := 0
+	for q: Array in [[Vector3(0.5, 1.0, 3.3), Vector3(0, 0.93, 0), 34, 480, 1240], [Vector3(0.6, 1.25, -3.3), Vector3(0, 0.93, 0), 34, 480, 1240], [hd + Vector3(0.20, 0.06, 0.72), hd + Vector3(0, 0.06, 0), 27, 960, 620], [hp + Vector3(0.35, 0.25, 1.1), hp + Vector3(0, 0.06, 0), 36, 480, 620], [hp + Vector3(-0.5, 0.45, -1.1), hp + Vector3(0, 0.12, 0), 40, 480, 620]]:
+		root.size = Vector2i(q[3], q[4]); cam.fov = q[2]; cam.look_at_from_position(q[0], q[1]); for i in 3: await process_frame
+		await RenderingServer.frame_post_draw; var im := root.get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var n: int = [0, 1, 2, 3, 4][x]; out.blit_rect(im, Rect2i(0, 0, q[3], q[4]), [Vector2i(0, 0), Vector2i(480, 0), Vector2i(960, 0), Vector2i(960, 620), Vector2i(1440, 620)][n]); x += 1
+	out.save_png(a[1]); quit()

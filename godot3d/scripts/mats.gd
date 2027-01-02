@@ -47,9 +47,11 @@ static func leaves(tex: String, sway: float, tuft: bool, tint := Vector3.ONE) ->
 ## People and things: painted corner by corner, with the weave of what they are made of.
 static func thing(name: String) -> Material:
 	if _c.has("t_" + name): return _c["t_" + name]
-	if name in ["fur", "linen", "strand"]:
-		var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/%s.gdshader" % name)
-		if name == "linen": sm.set_shader_parameter("weave", load(T + "linen_alb.png")); sm.set_shader_parameter("nor", load(T + "linen_nor.png"))
+	if name in ["fur", "linen", "linen_s", "strand", "rag"]:
+		var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/%s.gdshader" % name.get_slice("_", 0))
+		if name.begins_with("linen"): sm.set_shader_parameter("weave", load(T + "linen_alb.png")); sm.set_shader_parameter("nor", load(T + "linen_nor.png"))
+		if name == "linen_s": sm.set_shader_parameter("sleeve", 1.0)
+		if name == "rag": sm.set_shader_parameter("weave", load(T + "linen_alb.png")); sm.set_shader_parameter("nor", load(T + "linen_nor.png"))
 		_c["t_" + name] = sm; return sm
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.85; m.metallic_specular = 0.3
@@ -60,11 +62,17 @@ static func thing(name: String) -> Material:
 		"skin", "skin_f", "skin_o", "skin_z", "skin_m": m.albedo_texture = load(T + name + ".jpg"); m.normal_enabled = true; m.normal_texture = load(T + "skin_nor.png"); m.normal_scale = 0.8; m.roughness = 0.58; m.rim_enabled = true; m.rim = 0.25; m.rim_tint = 0.6
 		"shirt": weave.call("linen", 9.0, 0.7, 1.9)
 		"cloth": weave.call("linen", 12.0, 0.6, 2.4); m.metallic_specular = 0.05; m.roughness = 1.0
-		"rag": weave.call("linen", 8.0, 1.0, 1.9); m.metallic_specular = 0.05; m.roughness = 1.0
 		"leather": weave.call("leather", 7.0, 0.5, 2.1); m.roughness = 0.6
 		"hide": weave.call("leather", 8.0, 0.55, 2.1); m.roughness = 0.9
 		"wool": weave.call("wool", 6.0, 1.6, 1.9); m.roughness = 1.0
-		"eye": m.roughness = 0.12; m.metallic_specular = 0.6
+		"strip_red", "strip_gold", "back_red", "back_gold":   # embroidery: thread over hide
+			m.albedo_texture = load(T + name + ".png"); m.normal_enabled = true; m.normal_texture = load(T + name + "_nor.png"); m.normal_scale = 1.5; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5; m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE; m.alpha_antialiasing_edge = 0.3; m.roughness = 0.62; m.metallic_specular = 0.35; m.albedo_color = Color(1.25, 1.25, 1.25); m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			if "gold" in name: m.metallic = 0.45; m.roughness = 0.42; m.albedo_color = Color(1.7, 1.6, 1.4)
+		"brass": m.metallic = 0.85; m.roughness = 0.38; m.albedo_color = Color(1.5, 1.5, 1.5)
+		"hairs": m.roughness = 0.9; m.metallic_specular = 0.08; m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		"skinny": m.roughness = 0.42; m.metallic_specular = 0.4; m.rim_enabled = true; m.rim = 0.3
+		"claw": m.roughness = 0.28; m.metallic_specular = 0.6
+		"eye": m.roughness = 0.04; m.metallic_specular = 0.75; m.albedo_texture = load(T + "eye.jpg")
 		"metal", "iron": m.metallic = 0.75; m.roughness = 0.42 if name == "metal" else 0.55
 		"wood": m.normal_enabled = true; m.normal_texture = load(T + "brown_planks_05_nor_gl_1k.jpg"); m.albedo_texture = load(T + "brown_planks_05_diff_1k.jpg"); m.albedo_color = Color(1.35, 1.65, 2.1); m.uv1_scale = Vector3(0.28, 0.28, 1); m.roughness = 0.75
 		"stone", "brick", "clay":
