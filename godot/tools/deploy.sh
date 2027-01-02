@@ -3,7 +3,7 @@
 set -e
 T=$(mktemp -d)
 git clone -q --branch gh-pages --single-branch https://github.com/Roveraxel/Biertan "$T"
-cd "$T"; git rm -rq . 2>/dev/null || true
+cd "$T"; git rm -rq . ':!3d' 2>/dev/null || true
 cp -r "$OLDPWD"/build/web/* . ; rm -f *.import index.pck-*
 git add -A; git commit -qm "Deploy $(date +%F\ %H:%M)"
 git push -q https://github.com/Roveraxel/Biertan HEAD:gh-pages

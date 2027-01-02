@@ -75,6 +75,7 @@ func _process(dt: float) -> void:
 	for f: OmniLight3D in fires: f.light_energy = 2.4 + 0.5 * sin(Time.get_ticks_msec() * 0.011 + f.position.x) + 0.35 * sin(Time.get_ticks_msec() * 0.027 + f.position.z * 3.0)
 	if not on:
 		var at := man.global_position.distance_to(BENCH) < 3.2
+		hud.task = "" if at else "Go to the big tree in the square and wait there for midnight"
 		hud.key = "Sit under the tree until midnight" if at and not hud.paused else ""
 		if at and not hud.paused and Input.is_physical_key_pressed(KEY_E): begin()
 		return
