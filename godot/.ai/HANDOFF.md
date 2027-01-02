@@ -364,3 +364,11 @@ Old `sighisoara` level has a trigger (spots["up_town"], inside the clock-tower p
 - `scene_book.pck` = bestiary, map and loading drawings, photographs; `BestiaryEntry.engraving` is now a path.
 - The picture is NEVER drawn with fewer points on slow machines: the owner refused it (29 Dec).
 - Checks: `node tests/sweep/weigh.js "level=stana&fast=1&tour=viscri,crit,..."` (downloads, memory, holes in the picture). `build/.gdignore` must exist, or the export swallows its own output.
+
+
+## 3D trial (2 Jan 2027): godot3d/
+Separate Godot project; the 2D game is untouched and nothing of this is live. Third person, the hunter and the town only.
+His words: no alchemy table like Kingdom Come's (it was built and taken out), only the character and the town for now.
+- tools/town3d.py (town.glb, from the 2D town builder, needs /tmp/w/town), tools/human.py (hunter.glb), tools/trees3d.py, tools/glbw.py. Sources in CREDITS.md.
+- ?at=x,z,yaw,pitch[,y,turn of the body,distance] stands him somewhere for a picture.
+- Known: townspeople all share the hunter's face; no women yet; sacks are angular; cloth is black from below; speed never measured on a real graphics card.
