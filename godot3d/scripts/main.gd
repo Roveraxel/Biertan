@@ -92,19 +92,13 @@ func _green() -> void:
 	var tuft := st.commit(); var gm := Mats.leaves("tuft.png", 0.03, true, Vector3(0.58, 0.68, 0.52))
 	for c: Vector2i in cells: _many(tuft, gm, cells[c], false, 1.0, 38.0)
 
-## Townspeople: the same body in other clothes. [x, z, looks towards, what he does, vest, shirt, hat]
+## Townspeople: who, where, which way he looks (0 is towards the south), what he does.
 func _folk() -> void:
-	var f := [[15.6, 9.0, 205.0, "Idle_Talking", Color(0.8, 0.9, 1.2), Vector3(0.9, 0.95, 1.0), false], [14.6, 7.6, 25.0, "Idle", Color(1.3, 1.25, 1.1), Vector3(0.75, 0.68, 0.55), true], [14.9, 20.6, 180.0, "Idle", Color(0.62, 0.55, 0.5), Vector3(0.62, 0.56, 0.46), false], [25.0, 8.6, 200.0, "Idle_Talking", Color(0.7, 0.8, 0.6), Vector3(0.95, 0.9, 0.8), true], [1.0, 9.5, 300.0, "Walk", Color(1.1, 0.9, 0.75), Vector3(0.55, 0.60, 0.66), false]]
-	for p: Array in f:
-		var n: Node3D = (load("res://assets/hunter.glb") as PackedScene).instantiate(); add_child(n); Mats.dress(n); n.position = Vector3(p[0], 0, p[1]); n.rotation.y = deg_to_rad(p[2]); n.scale = Vector3.ONE * randf_range(0.95, 1.03)
-		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-			var s := str(m.name); m.extra_cull_margin = 0.5
-			if s.begins_with("m_strap") or s.begins_with("m_bag") or s.begins_with("m_flap") or (s.begins_with("m_cap") and not p[6]) or s.right(2) in ["_3", "_4", "_5", "_6", "_7"] and s.begins_with("m_wool"): m.queue_free(); continue
-			var mt := m.get_surface_override_material(0)
-			if s in ["m_vest", "m_breeches"]: mt = mt.duplicate(); (mt as StandardMaterial3D).albedo_color *= p[4]; m.set_surface_override_material(0, mt)
-			elif s in ["m_shirt", "m_sleeves"]: mt = mt.duplicate(); (mt as ShaderMaterial).set_shader_parameter("dye", p[5]); m.set_surface_override_material(0, mt)
-		var ap: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false)[0]; ap.play(p[3]); ap.seek(randf() * 2.0)
-		if p[3] == "Walk": walkers.append([n, Vector3(1.0, 0, 9.5), Vector3(24.0, 0, 16.5)])
+	for p: Array in [["stout_man", 14.9, 21.5, 0.0, "Idle"], ["woman", 14.2, 24.3, 170.0, "Idle_Talking"], ["old_woman", 24.5, 12.7, 185.0, "Idle"], ["young_man", 23.9, 9.7, 10.0, "Idle_Talking"], ["old_man", 15.6, 9.0, 205.0, "Idle_Talking"], ["stout_man", 14.5, 7.6, 30.0, "Idle"], ["old_woman", 2.0, 10.9, 120.0, "Idle_Talking"], ["woman", 3.3, 10.0, 300.0, "Idle"], ["young_man", -2.0, 17.0, 90.0, "Walk"], ["woman", 30.0, 20.0, 270.0, "Walk"]]:
+		var n: Node3D = (load("res://assets/%s.glb" % p[0]) as PackedScene).instantiate(); add_child(n); Mats.dress(n); n.position = Vector3(p[1], 0, p[2]); n.rotation.y = deg_to_rad(p[3])
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): m.extra_cull_margin = 0.5
+		var ap: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false)[0]; Hunter.ease_stance(ap, n.find_children("*", "Skeleton3D", true, false)[0], 0.95 if "woman" in p[0] else 0.72); ap.play(p[4]); ap.seek(randf() * 2.0)
+		if p[4] == "Walk": walkers.append([n, n.position, Vector3(28.0, 0, 16.8) if p[0] == "young_man" else Vector3(6.0, 0, 19.0)])
 		else: var c := CapsuleShape3D.new(); c.radius = 0.3; c.height = 1.75; _solid(c, n.position + Vector3(0, 0.88, 0))
 
 var walkers := []

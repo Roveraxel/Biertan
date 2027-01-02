@@ -11,6 +11,7 @@ uniform float bump = 1.0;
 uniform float chroma = 0.35;    // how much of the photograph's own colour stays
 uniform float metal = 0.0;
 uniform float dirt = 0.0;       // damp and mud at the foot of the walls
+uniform float thin = 0.0;       // cloth: the sun comes through
 uniform float moss = 0.0;       // roofs: tiles burnt unevenly, soot, lichen on the old ones
 uniform float wear = 0.0;       // old limewash: washed out, streaked, gone to the stone in places
 uniform sampler2D under : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -52,5 +53,5 @@ void fragment() {
 	}
 	ALBEDO = min(a, vec3(0.92)); ROUGHNESS = rough; METALLIC = metal; SPECULAR = 0.35;
 	NORMAL_MAP = nm; NORMAL_MAP_DEPTH = nd;
-	AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;
+	BACKLIGHT = a * thin; AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;
 }

@@ -22,6 +22,7 @@ static func town(name: String) -> Material:
 		"stone", "rubble", "brick": m = surf("castle_wall_slates", st, 2.1 if name != "brick" else 1.1, 0.95, 1.5, 0.45, 0.5)
 		"wood", "plankv", "shutter": m = surf("brown_planks_05", wd, 1.5 if name != "shutter" else 0.9, 0.9, 1.2, 0.12, 0.35)
 		"metal": m = surf("clay_plaster", pl, 3.0, 0.42, 0.25, 0.0, 0.0, 0.7)
+		"cloth": m = surf("clay_plaster", pl, 1.2, 1.0, 0.4, 0.0, 0.0); m.set_shader_parameter("thin", 0.55)
 		"glass": m = ShaderMaterial.new(); m.shader = load("res://shaders/glass.gdshader")
 		"ground": m = _c["lawn"]
 		"leaf": m = surf("forest_leaves_02", Vector3(0.287, 0.176, 0.055), 0.8, 0.95, 1.4, 0.0)
@@ -56,7 +57,7 @@ static func thing(name: String) -> Material:
 		m.albedo_texture = load(T + t + "_alb.png"); m.normal_enabled = true; m.normal_texture = load(T + t + "_nor.png"); m.normal_scale = depth; m.uv1_scale = Vector3(scale, scale, 1); m.albedo_color = Color(gain, gain, gain)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match name:
-		"skin": m.albedo_texture = load(T + "skin.jpg"); m.normal_enabled = true; m.normal_texture = load(T + "skin_nor.png"); m.normal_scale = 0.8; m.roughness = 0.58; m.rim_enabled = true; m.rim = 0.25; m.rim_tint = 0.6
+		"skin", "skin_f", "skin_o": m.albedo_texture = load(T + name + ".jpg"); m.normal_enabled = true; m.normal_texture = load(T + "skin_nor.png"); m.normal_scale = 0.8; m.roughness = 0.58; m.rim_enabled = true; m.rim = 0.25; m.rim_tint = 0.6
 		"shirt": weave.call("linen", 9.0, 0.7, 1.9)
 		"cloth": weave.call("linen", 12.0, 0.6, 2.4); m.metallic_specular = 0.05; m.roughness = 1.0
 		"leather": weave.call("leather", 7.0, 0.5, 2.1); m.roughness = 0.6

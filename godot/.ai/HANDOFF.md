@@ -371,4 +371,5 @@ Separate Godot project; the 2D game is untouched and nothing of this is live. Th
 His words: no alchemy table like Kingdom Come's (it was built and taken out), only the character and the town for now.
 - tools/town3d.py (town.glb, from the 2D town builder, needs /tmp/w/town), tools/human.py (hunter.glb), tools/trees3d.py, tools/glbw.py. Sources in CREDITS.md.
 - ?at=x,z,yaw,pitch[,y,turn of the body,distance] stands him somewhere for a picture.
-- Known: townspeople all share the hunter's face; no women yet; sacks are angular; cloth is black from below; speed never measured on a real graphics card.
+- People: python3 tools/human.py hunter|old_man|stout_man|young_man|woman|old_woman (about 2-4 minutes each, one at a time). crook() in town3d.py bends the houses.
+- Known: sacks are still angular; speed never measured on a real graphics card; about 145 MB to download.

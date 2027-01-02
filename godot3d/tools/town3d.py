@@ -27,13 +27,15 @@ lib.Mesh.out=out
 town=open('town.py').read(); main=town[town.index("    ZH=5.\n"):]; main=main[:main.index("    # ---- the ground, and river stones")]
 # trees and bushes are planted in Godot: only their places are kept
 i,j=main.index("    @grp\n    def tree("),main.index("    for q in((1700,772"); main=main[:i]+"    TREES=[]\n    def tree(x,y,s=1.,ramp=0,z=0.): TREES.append(('tree',*W(x,y,z),s,ramp))\n    def bush(x,y,s=1.,ramp=2,z=0.): TREES.append(('bush',*W(x,y,z),s,ramp))\n"+main[j:]
-i=main.index("        for i in range(7): m.box(q(-w+.2"); j=main.index("\n",i); main=main[:i]+'''        for i in range(7):   # baskets of apples and onions, loaves, a crock or two
+i=main.index("        for i in range(7): m.box(q(-w+.2"); j=main.index("\n",i); main=main[:i]+'''        gd=Mesh('goods'); gd.smooth=True; gl=Mesh('loaf'); gl.smooth=True
+        for i in range(7):   # baskets of apples and onions, loaves, a crock or two
             o=q(-w+.28+i*.47,-.52+g.uniform(-.06,.06),.93); t_=g.random()
             if t_<.5:
                 m.lathe(o,[(.13,0),(.19,.15),(.20,.15),(.17,.13)],FLAT,22,12); fk=int(g.choice([12,14,15,10])); n_=12
-                for k in range(n_): a=k*2.4; r=.125*math.sqrt(k/n_); m.lathe(o+np.array([math.cos(a)*r,math.sin(a)*r,.12+.07*(1-k/n_)]),[(0,0),(.034,.02),(.040,.042),(.03,.07),(0,.08)],FLAT,fk,7)
-            elif t_<.75: [m.lathe(o+np.array([u,v,z_]),[(0,0),(.10,.01),(.125,.05),(.09,.10),(0,.12)],FLAT,14,10) for u,v,z_ in((-.1,0,0),(.12,.06,0),(.01,.03,.10))]
-            else: m.lathe(o,[(.09,0),(.15,.10),(.16,.20),(.09,.32),(.11,.36),(.08,.35)],FLAT,int(g.choice([9,6,5])),12)'''+main[j:]
+                for k in range(n_): a=k*2.4; r=.125*math.sqrt(k/n_); gd.lathe(o+np.array([math.cos(a)*r,math.sin(a)*r,.12+.07*(1-k/n_)]),[(0,0),(.034,.02),(.040,.042),(.03,.07),(0,.08)],FLAT,fk,7)
+            elif t_<.75: [gl.lathe(o+np.array([u,v,z_]),[(0,0),(.09,.004),(.122,.03),(.125,.05),(.108,.085),(.07,.108),(.03,.117),(0,.119)],FLAT,14,18) for u,v,z_ in((-.1,0,0),(.12,.06,0),(.01,.03,.10))]
+            else: gd.lathe(o,[(.09,0),(.15,.10),(.16,.20),(.09,.32),(.11,.36),(.08,.35)],FLAT,int(g.choice([9,6,5])),16)
+        gd.out(); gl.out()'''+main[j:]
 ns={'__name__':'town3d'}; exec(compile(town[:town.index("# ---------------- the town\n")],'town','exec'),ns); t0=time.time(); exec(compile("if True:\n"+main,'main','exec'),ns); W=lib.W; print('built',len(REC),'things',round(time.time()-t0),'s')
 # ------- the market and what people leave by their walls
 g2=np.random.default_rng(21); from mathutils.bvhtree import BVHTree as _B; from mathutils import Vector as _V; import cv2 as _c
@@ -94,10 +96,11 @@ def rocks(V,T,F,lv=2,sink=.35,sq=.55):
         ix=sorted({i for f in fs for i in f}); c=V[ix].mean(0); R=np.linalg.norm(V[ix]-c,axis=1).mean(); tr=[V[[f[0],f[i],f[i+1]]] for f in fs for i in range(1,len(f)-1)]
         for _ in range(lv): tr=[x for t in tr for m in[((t[0]+t[1])/2,(t[1]+t[2])/2,(t[2]+t[0])/2)] for x in(np.array([t[0],m[0],m[2]]),np.array([m[0],t[1],m[1]]),np.array([m[2],m[1],t[2]]),np.array([m[0],m[1],m[2]]))]
         P=np.round(np.concatenate(tr),4); U,inv=np.unique(P,axis=0,return_inverse=True); inv=inv.ravel(); d=U-c; r=np.linalg.norm(d,axis=1); dn=d/np.maximum(r,1e-6)[:,None]; r2=r*(1-sq)+R*sq; w=(U+gi*3.7)
-        r2=r2*(1+.10*nz(w,1.7,gi)+.05*nz(w,4.3,gi+1)+.022*nz(w,11.,gi+2)); cr=np.abs(nz(w,2.3,gi+5)); r2-=R*.10*np.exp(-(cr/.10)**2); U=c+dn*r2[:,None]*[1.12,1.12,.95]-[0,0,sink]; o=len(PO); PO+=list(U); FO+=[[int(a)+o for a in t] for t in inv.reshape(-1,3)]
+        r2=r2*(1+.10*nz(w,1.7,gi)+.05*nz(w,4.3,gi+1)+.022*nz(w,11.,gi+2)); cr=np.abs(nz(w,2.3,gi+5)); r2-=R*.10*np.exp(-(cr/.10)**2); U=c+dn*r2[:,None]*([1.12,1.12,.95] if sink>.2 else [1,1,1])-[0,0,sink]; o=len(PO); PO+=list(U); FO+=[[int(a)+o for a in t] for t in inv.reshape(-1,3)]
     return np.array(PO,np.float32),np.repeat(t0[None],len(PO),0),FO
 for i,(n,grp,V,T,F,sm) in enumerate(REC):
     if n=='rock': V,T,F=rocks(V.astype(float),T,F); REC[i]=(n,grp,V,T,F,True)
+    if n=='sack': V,T,F=rocks(V.astype(float),T,F,2,0.,.10); REC[i]=(n,grp,V,T,F,True)
     if n=='hay_load_roof': V,T,F=rocks(V.astype(float),T,F,3,.12,.25); REC[i]=(n,grp,V,T,F,True)
 K_=dict(PLASTER=1,TILES=2,STONE=3,WOOD=4,SHINGLE=5,SLATE=6,LEAF=7,FLAT=8,RUBBLE=9,GLAZED=10,METAL=11,THATCH=12,SHUTTER=13,PLANKV=14,GROUND=15,COBBLE=16,ROCK=17,BRICK=18,GLASS=19); KN={v:k.lower() for k,v in K_.items()}
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)])/255.
@@ -164,9 +167,14 @@ def ao(p,n,ce):
 def uvof(q,nn):
     if abs(nn[2])>.97: return np.c_[q[:,0],-q[:,1]]
     h=np.cross([0,0,1.],nn); h/=np.linalg.norm(h); sl=np.cross(nn,h); return np.c_[q@h,-(q@sl)]
+# nothing in an old town is straight: walls lean and belly, ridges sag. One slow wave for the whole town, so that no seam opens
+def crook(p):
+    x,y,z=p[:,0],p[:,1],p[:,2]; h_=np.clip(z/5.,0,1.6)
+    dx=h_*(.10*np.sin(x*.31+1.7*np.sin(y*.23))+.05*np.sin(y*.83+z*.9+x*.4)+.03*np.sin(y*1.7+z*1.9)); dy=h_*(.10*np.sin(y*.29+1.3*np.sin(x*.27)+2.)+.05*np.sin(x*.79+z*.8+1.)+.03*np.sin(x*1.6+z*2.1+.5))
+    dz=np.clip((z-2.2)/4.,0,1)*(.13*np.sin(x*.62+y*.51+.8)+.06*np.sin(x*1.35-y*1.1)); return p+np.c_[dx,dy,dz]
 t0=time.time(); SPL=1.05
 for q,nn,k,r,sm,nv,n,isleaf in faces:
-    name=KN[k]; c=lin(tint(k,r)); name='wood' if name=='flat' and r in(8,9,21,22,24) else name; ce=q.mean(0); cell=(int(ce[0]//CELL),int(ce[1]//CELL)); m=len(q)
+    name=KN[k]; c=lin(tint(k,r)) if n!='loaf' else lin(hx('#6e4a2a')); name='wood' if name=='flat' and r in(8,9,21,22,24) else name; ce=q.mean(0); cell=(int(ce[0]//CELL),int(ce[1]//CELL)); m=len(q)
     if m==4:
         e=[np.linalg.norm(q[(i+1)%4]-q[i]) for i in range(4)]; nu=max(1,min(24,math.ceil(max(e[0],e[2])/SPL))); nw=max(1,min(24,math.ceil(max(e[1],e[3])/SPL)))
         uu,vv=np.meshgrid(np.linspace(0,1,nu+1),np.linspace(0,1,nw+1)); uu,vv=uu.ravel()[:,None],vv.ravel()[:,None]; pts=(q[0]*(1-uu)+q[1]*uu)*(1-vv)+(q[3]*(1-uu)+q[2]*uu)*vv
@@ -175,6 +183,9 @@ for q,nn,k,r,sm,nv,n,isleaf in faces:
     else: pts=q; idx=[t for i in range(1,m-1) for t in(0,i,i+1)]; nrm=np.repeat(nn[None],m,0) if not sm else nv
     uv=uvof(pts,nn); A=np.array([ao(p,nn,ce) for p in pts]) if not isleaf else np.full(len(pts),.85)
     var=1.
+    if n=='stall_cloth': name='cloth'
+    if not isleaf:
+        T1=np.cross(nrm,[.31,.52,.79]); T1/=np.maximum(np.linalg.norm(T1,axis=1,keepdims=True),1e-9); T2=np.cross(nrm,T1); p0=crook(pts); nrm=np.cross(crook(pts+T1*.05)-p0,crook(pts+T2*.05)-p0); nrm/=np.linalg.norm(nrm,axis=1,keepdims=True); pts=p0
     if name=='glass': cc=np.array([g.random()<.33,0.,0.]) if r==0 else np.array([.5,1.,0.]); col=np.repeat(cc[None],len(pts),0); uv=(pts-q.min(0))@np.c_[np.cross([0,0,1.],nn),[0,0,1.]]; col[:,2]=g.random()
     else: col=c[None]*A[:,None]
     add(name,cell,pts[idx],nrm[idx],uv[idx],np.c_[col,A][idx],sm)

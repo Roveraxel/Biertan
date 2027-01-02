@@ -30,7 +30,7 @@ func _ready() -> void:
 	ap = it.find_children("*", "AnimationPlayer", true, false)[0]; ap.playback_default_blend_time = 0.25
 	sk = body.find_children("*", "Skeleton3D", true, false)[0]
 	for i in sk.get_bone_count(): _b[sk.get_bone_name(i)] = i
-	_ease_stance()
+	ease_stance(ap, sk)
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		m.extra_cull_margin = 0.5
 		for n in ["m_face", "m_cap", "m_beard", "m_hair", "m_eye", "m_vest", "m_wool", "m_lining", "m_strap", "m_belt", "m_bag", "m_flap", "m_shirt", "m_breeches"]: if str(m.name).begins_with(n): _head_meshes.append(m)
@@ -72,14 +72,18 @@ func _process(dt: float) -> void:
 	if not busy: _move(sp); _camera(dt)
 
 ## The library's idle is a fighter's, legs wide. He is only waiting: bring the legs most of the way back under him.
-func _ease_stance() -> void:
-	var a := ap.get_animation("Idle")
+static func ease_stance(player: AnimationPlayer, sk: Skeleton3D, hard := 0.72) -> void:
+	for n: String in ["Idle", "Idle_Talking"]: if player.has_animation(n): _ease(player.get_animation(n), sk, hard)
+
+static func _ease(a: Animation, sk: Skeleton3D, hard: float) -> void:
+	if a.has_meta("eased"): return
+	a.set_meta("eased", true)
 	for t in a.get_track_count():
 		var b := str(a.track_get_path(t).get_concatenated_subnames()); var i := sk.find_bone(b); if i < 0: continue
 		var leg := "thigh" in b or "shin" in b or "foot" in b
 		for k in a.track_get_key_count(t):
-			if leg and a.track_get_type(t) == Animation.TYPE_ROTATION_3D: a.track_set_key_value(t, k, (a.track_get_key_value(t, k) as Quaternion).slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), 0.72))
-			elif b == "DEF-hips" and a.track_get_type(t) == Animation.TYPE_POSITION_3D: a.track_set_key_value(t, k, (a.track_get_key_value(t, k) as Vector3).lerp(sk.get_bone_rest(i).origin, 0.72))
+			if leg and a.track_get_type(t) == Animation.TYPE_ROTATION_3D: a.track_set_key_value(t, k, (a.track_get_key_value(t, k) as Quaternion).slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), hard))
+			elif b == "DEF-hips" and a.track_get_type(t) == Animation.TYPE_POSITION_3D: a.track_set_key_value(t, k, (a.track_get_key_value(t, k) as Vector3).lerp(sk.get_bone_rest(i).origin, hard))
 
 ## The library walks and runs for him (Quaternius, CC0); how fast it plays follows how fast he really goes.
 func _move(sp: float) -> void:
